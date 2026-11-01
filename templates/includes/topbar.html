@@ -1,0 +1,18 @@
+
+<header class="app-topbar">
+    <h5 class="mb-0">{{ page_title|default:"OjasIMS" }}</h5>
+
+    <div class="d-flex align-items-center gap-3">
+        <span>
+            <i class="bi bi-person-circle"></i>
+            {{ request.user.username }}
+        </span>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger btn-sm" type="submit">
+                Logout
+            </button>
+        </form>
+    </div>
+</header>
