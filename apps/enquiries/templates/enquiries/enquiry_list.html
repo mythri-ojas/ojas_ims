@@ -1,9 +1,19 @@
-
 {% extends "layouts/base.html" %}
 
 {% block title %}Enquiries | OjasIMS{% endblock %}
 
 {% block content %}
+
+{% if messages %}
+<div class="mb-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
@@ -12,124 +22,116 @@
             Manage student enquiries and follow-ups.
         </p>
     </div>
-    <button class="btn btn-primary" data-bs-toggle="modal"
+    {% if can_manage_enquiries %}
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal"
             data-bs-target="#newEnquiryModal">
         + New Enquiry
     </button>
+    {% endif %}
 </div>
 
-<!-- ENQUIRY SUMMARY CARDS -->
-<div class="row g-3 mb-4" id="enquiryCards">
-
+<div class="row g-3 mb-4">
     <div class="col-md-4 col-xl-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <small class="text-muted">Total Enquiries</small>
-                <h3 class="fw-bold mt-2" id="totalEnquiries">0</h3>
+                <h3 class="fw-bold mt-2">{{ stats.total }}</h3>
                 <small class="text-primary">All enquiries</small>
             </div>
         </div>
     </div>
-
     <div class="col-md-4 col-xl-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <small class="text-muted">New Enquiries</small>
-                <h3 class="fw-bold mt-2" id="newEnquiries">0</h3>
+                <h3 class="fw-bold mt-2">{{ stats.new_count }}</h3>
                 <small class="text-info">Awaiting contact</small>
             </div>
         </div>
     </div>
-
     <div class="col-md-4 col-xl-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <small class="text-muted">Follow-ups Due</small>
-                <h3 class="fw-bold mt-2" id="followupsDue">0</h3>
+                <h3 class="fw-bold mt-2 {% if stats.followups_due %}text-danger{% endif %}">
+                    {{ stats.followups_due }}
+                </h3>
                 <small class="text-danger">Today / Overdue</small>
             </div>
         </div>
     </div>
-
     <div class="col-md-4 col-xl-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <small class="text-muted">Interested</small>
-                <h3 class="fw-bold mt-2" id="interestedEnquiries">0</h3>
+                <h3 class="fw-bold mt-2">{{ stats.interested_count }}</h3>
                 <small class="text-success">Potential admissions</small>
             </div>
         </div>
     </div>
-
     <div class="col-md-4 col-xl-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <small class="text-muted">Converted</small>
-                <h3 class="fw-bold mt-2" id="convertedEnquiries">0</h3>
+                <h3 class="fw-bold mt-2">{{ stats.converted_count }}</h3>
                 <small class="text-success">Joined students</small>
             </div>
         </div>
     </div>
-
     <div class="col-md-4 col-xl-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <small class="text-muted">Conversion Rate</small>
-                <h3 class="fw-bold mt-2" id="conversionRate">0%</h3>
+                <h3 class="fw-bold mt-2">{{ stats.conversion_rate }}%</h3>
                 <small class="text-secondary">Enquiry to admission</small>
             </div>
         </div>
     </div>
-
 </div>
 
-<!-- ENQUIRY LIST -->
 <div class="card border-0 shadow-sm">
-
     <div class="card-header bg-white border-0 pt-3">
-        <div class="row g-3 align-items-center">
-
-            <div class="col-md-5">
+        <form method="get" action="{% url 'enquiry_list' %}" class="row g-3 align-items-end">
+            <div class="col-lg-3">
                 <h5 class="fw-semibold mb-0">Enquiry Records</h5>
             </div>
-
-            <div class="col-md-3">
+            <div class="col-md-3 col-lg-3">
+                <label class="form-label small text-muted mb-1" for="searchEnquiry">Search</label>
                 <input type="text"
                        class="form-control"
                        id="searchEnquiry"
-                       placeholder="Search name / mobile">
+                       name="q"
+                       value="{{ filters.q }}"
+                       placeholder="Name / mobile / ID">
             </div>
-
-            <div class="col-md-2">
-                <select class="form-select" id="statusFilter">
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label small text-muted mb-1" for="statusFilter">Status</label>
+                <select class="form-select" id="statusFilter" name="status">
                     <option value="">All Status</option>
-                    <option>New</option>
-                    <option>Contacted</option>
-                    <option>Follow-up</option>
-                    <option>Interested</option>
-                    <option>Not Interested</option>
-                    <option>Joined/Converted</option>
-                    <option>Closed</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
                 </select>
             </div>
-
-            <div class="col-md-2">
-                <select class="form-select" id="courseFilter">
+            <div class="col-md-3 col-lg-2">
+                <label class="form-label small text-muted mb-1" for="courseFilter">Course</label>
+                <select class="form-select" id="courseFilter" name="course">
                     <option value="">All Courses</option>
-                    <option>Python</option>
-                    <option>Java</option>
-                    <option>Fullstack</option>
-                    <option>Spoken English</option>
-                    <option>Spanish</option>
-                    <option>MS Office</option>
-                    <option>Tally</option>
-                    <option>C Language</option>
+                    {% for course in courses %}
+                    <option value="{{ course.id }}" {% if filters.course == course.id|stringformat:"s" %}selected{% endif %}>
+                        {{ course.name }}
+                    </option>
+                    {% endfor %}
                 </select>
             </div>
-
-        </div>
+            <div class="col-md-12 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+                <a href="{% url 'enquiry_list' %}" class="btn btn-outline-secondary w-100">Clear</a>
+            </div>
+        </form>
     </div>
-
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -145,483 +147,251 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody id="enquiryTableBody"></tbody>
+                <tbody>
+                    {% for enquiry in enquiries %}
+                    <tr class="{% if enquiry.is_follow_up_overdue %}table-warning{% endif %}">
+                        <td class="fw-semibold">
+                            <a href="{% url 'enquiry_detail' enquiry.pk %}" class="text-decoration-none">
+                                {{ enquiry.enquiry_code }}
+                            </a>
+                        </td>
+                        <td>{{ enquiry.candidate_name }}</td>
+                        <td>{{ enquiry.mobile }}</td>
+                        <td>{{ enquiry.course.name }}</td>
+                        <td>{{ enquiry.get_source_display }}</td>
+                        <td>
+                            {% if enquiry.status == "NEW" %}
+                            <span class="badge text-bg-info">{{ enquiry.get_status_display }}</span>
+                            {% elif enquiry.status == "INTERESTED" %}
+                            <span class="badge text-bg-success">{{ enquiry.get_status_display }}</span>
+                            {% elif enquiry.status == "CONVERTED" %}
+                            <span class="badge text-bg-primary">{{ enquiry.get_status_display }}</span>
+                            {% elif enquiry.status == "NOT_INTERESTED" or enquiry.status == "CLOSED" %}
+                            <span class="badge text-bg-secondary">{{ enquiry.get_status_display }}</span>
+                            {% elif enquiry.status == "FOLLOW_UP" or enquiry.status == "CONTACTED" %}
+                            <span class="badge text-bg-warning">{{ enquiry.get_status_display }}</span>
+                            {% else %}
+                            <span class="badge text-bg-secondary">{{ enquiry.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if enquiry.next_follow_up_at %}
+                                {{ enquiry.next_follow_up_at|date:"d M Y, H:i" }}
+                                {% if enquiry.is_follow_up_overdue %}
+                                <span class="badge text-bg-danger ms-1">Overdue</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">
+                            <a href="{% url 'enquiry_detail' enquiry.pk %}"
+                               class="btn btn-sm btn-outline-secondary">
+                                View
+                            </a>
+                            {% if can_manage_enquiries %}
+                            <a href="{% url 'enquiry_detail' enquiry.pk %}"
+                               class="btn btn-sm btn-outline-success">
+                                Follow-up
+                            </a>
+                            <a href="{% url 'enquiry_update' enquiry.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                Edit
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            {% if filters.q or filters.status or filters.course %}
+                                No enquiries match your filters.
+                            {% else %}
+                                No enquiries yet. Click <strong>+ New Enquiry</strong> to add one.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
-        <div class="text-muted small" id="enquiryCount"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <div class="text-muted small">
+                {% if page_obj.paginator.count %}
+                    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                    of {{ page_obj.paginator.count }}
+                    enquir{{ page_obj.paginator.count|pluralize:"y,ies" }}.
+                {% else %}
+                    Showing 0 enquiries.
+                {% endif %}
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav aria-label="Enquiry pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                        {% if page_obj.has_previous %}
+                        <a class="page-link"
+                           href="?q={{ filters.q|urlencode }}&status={{ filters.status|urlencode }}&course={{ filters.course|urlencode }}&page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                        {% else %}
+                        <span class="page-link">Previous</span>
+                        {% endif %}
+                    </li>
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+                    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                        {% if page_obj.has_next %}
+                        <a class="page-link"
+                           href="?q={{ filters.q|urlencode }}&status={{ filters.status|urlencode }}&course={{ filters.course|urlencode }}&page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+                        {% else %}
+                        <span class="page-link">Next</span>
+                        {% endif %}
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
     </div>
 </div>
 
-<!-- NEW ENQUIRY MODAL -->
-<div class="modal fade" id="newEnquiryModal" tabindex="-1">
+{% if can_manage_enquiries %}
+<div class="modal fade" id="newEnquiryModal" tabindex="-1" aria-labelledby="newEnquiryModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-
             <div class="modal-header">
-                <h5 class="modal-title">New Enquiry</h5>
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="modal"></button>
+                <h5 class="modal-title" id="newEnquiryModalLabel">New Enquiry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-
-            <form id="newEnquiryForm">
+            <form method="post" action="{% url 'enquiry_create' %}" novalidate>
+                {% csrf_token %}
                 <div class="modal-body">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
                     <div class="row g-3">
-
                         <div class="col-md-6">
-                            <label class="form-label">Candidate Name *</label>
-                            <input type="text" class="form-control"
-                                   id="candidateName" required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Mobile Number *</label>
-                            <input type="tel" class="form-control"
-                                   id="candidateMobile"
-                                   pattern="[0-9]{10}"
-                                   maxlength="10" required>
+                            <label class="form-label" for="{{ form.candidate_name.id_for_label }}">
+                                Candidate Name *
+                            </label>
+                            {{ form.candidate_name }}
+                            {% if form.candidate_name.errors %}
+                            <div class="text-danger small">{{ form.candidate_name.errors|striptags }}</div>
+                            {% endif %}
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Course *</label>
-                            <select class="form-select"
-                                    id="candidateCourse" required>
-                                <option value="">Select Course</option>
-                                <option>Python</option>
-                                <option>Java</option>
-                                <option>Fullstack</option>
-                                <option>Spoken English</option>
-                                <option>Spanish</option>
-                                <option>MS Office</option>
-                                <option>Tally</option>
-                                <option>C Language</option>
-                            </select>
+                            <label class="form-label" for="{{ form.mobile.id_for_label }}">
+                                Mobile Number *
+                            </label>
+                            {{ form.mobile }}
+                            {% if form.mobile.errors %}
+                            <div class="text-danger small">{{ form.mobile.errors|striptags }}</div>
+                            {% endif %}
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Enquiry Source</label>
-                            <select class="form-select" id="candidateSource">
-                                <option>Walk-in</option>
-                                <option>Phone</option>
-                                <option>WhatsApp</option>
-                                <option>Website</option>
-                                <option>Social Media</option>
-                                <option>Referral</option>
-                            </select>
+                            <label class="form-label" for="{{ form.course.id_for_label }}">
+                                Course *
+                            </label>
+                            {{ form.course }}
+                            {% if form.course.errors %}
+                            <div class="text-danger small">{{ form.course.errors|striptags }}</div>
+                            {% endif %}
                         </div>
 
-                        <div class="col-md-12">
-                            <label class="form-label">Remarks</label>
-                            <textarea class="form-control"
-                                      id="candidateRemarks"
-                                      rows="2"></textarea>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.source.id_for_label }}">
+                                Enquiry Source
+                            </label>
+                            {{ form.source }}
+                            {% if form.source.errors %}
+                            <div class="text-danger small">{{ form.source.errors|striptags }}</div>
+                            {% endif %}
                         </div>
 
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.status.id_for_label }}">
+                                Status
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="text-danger small">{{ form.status.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.assigned_to.id_for_label }}">
+                                Assigned To
+                            </label>
+                            {{ form.assigned_to }}
+                            {% if form.assigned_to.errors %}
+                            <div class="text-danger small">{{ form.assigned_to.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.next_follow_up_at.id_for_label }}">
+                                Next Follow-up
+                            </label>
+                            {{ form.next_follow_up_at }}
+                            {% if form.next_follow_up_at.errors %}
+                            <div class="text-danger small">{{ form.next_follow_up_at.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.next_follow_up_action.id_for_label }}">
+                                Next Follow-up Action
+                            </label>
+                            {{ form.next_follow_up_action }}
+                            {% if form.next_follow_up_action.errors %}
+                            <div class="text-danger small">{{ form.next_follow_up_action.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.remarks.id_for_label }}">
+                                Remarks
+                            </label>
+                            {{ form.remarks }}
+                            {% if form.remarks.errors %}
+                            <div class="text-danger small">{{ form.remarks.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
-
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light"
-                            data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">
-                        Save Enquiry
-                    </button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Enquiry</button>
                 </div>
             </form>
-
         </div>
     </div>
 </div>
-
-<!-- FOLLOW-UP MODAL -->
-<div class="modal fade" id="followupModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-
-            <div class="modal-header">
-                <h5 class="modal-title">Record Follow-up</h5>
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="modal"></button>
-            </div>
-
-            <form id="followupForm">
-                <div class="modal-body">
-                    <input type="hidden" id="followupEnquiryId">
-
-                    <p class="text-muted mb-3" id="followupCandidate"></p>
-
-                    <div class="mb-3">
-                        <label class="form-label">Comments *</label>
-                        <textarea class="form-control"
-                                  id="followupComments"
-                                  rows="3" required></textarea>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Status *</label>
-                        <select class="form-select"
-                                id="followupStatus" required>
-                            <option>Contacted</option>
-                            <option>Follow-up</option>
-                            <option>Interested</option>
-                            <option>Not Interested</option>
-                            <option>Joined/Converted</option>
-                            <option>Closed</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Next Follow-up</label>
-                        <input type="datetime-local"
-                               class="form-control"
-                               id="nextFollowup">
-                    </div>
-
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light"
-                            data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">
-                        Save Follow-up
-                    </button>
-                </div>
-            </form>
-
-        </div>
-    </div>
-</div>
+{% endif %}
 
 {% endblock %}
 
 {% block extra_js %}
-{{ block.super }}
+{% if can_manage_enquiries and show_create_modal %}
 <script>
-(function () {
-    "use strict";
-
-    // STATIC DEMO DATA - NO DATABASE REQUIRED
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    function relativeDate(days) {
-        const date = new Date(today);
-        date.setDate(date.getDate() + days);
-        return date.getFullYear() + "-" +
-            String(date.getMonth() + 1).padStart(2, "0") + "-" +
-            String(date.getDate()).padStart(2, "0") + "T10:00";
+document.addEventListener("DOMContentLoaded", function () {
+    var modalElement = document.getElementById("newEnquiryModal");
+    if (modalElement && window.bootstrap) {
+        bootstrap.Modal.getOrCreateInstance(modalElement).show();
     }
-
-    let enquiries = [
-        {
-            id: "ENQ-2026-0418",
-            name: "Rahul Kumar",
-            mobile: "9876543210",
-            course: "Python",
-            source: "Walk-in",
-            status: "Interested",
-            followup: relativeDate(0),
-            history: []
-        },
-        {
-            id: "ENQ-2026-0417",
-            name: "Priya Reddy",
-            mobile: "9876543211",
-            course: "Spoken English",
-            source: "WhatsApp",
-            status: "Follow-up",
-            followup: relativeDate(-1),
-            history: []
-        },
-        {
-            id: "ENQ-2026-0416",
-            name: "Sai Kiran",
-            mobile: "9876543212",
-            course: "Java",
-            source: "Phone",
-            status: "New",
-            followup: "",
-            history: []
-        },
-        {
-            id: "ENQ-2026-0415",
-            name: "Anusha",
-            mobile: "9876543213",
-            course: "Spanish",
-            source: "Referral",
-            status: "Contacted",
-            followup: relativeDate(2),
-            history: []
-        },
-        {
-            id: "ENQ-2026-0414",
-            name: "Mahesh Babu",
-            mobile: "9876543214",
-            course: "Fullstack",
-            source: "Website",
-            status: "Joined/Converted",
-            followup: "",
-            history: []
-        },
-        {
-            id: "ENQ-2026-0413",
-            name: "Divya Sri",
-            mobile: "9876543215",
-            course: "MS Office",
-            source: "Social Media",
-            status: "Not Interested",
-            followup: "",
-            history: []
-        },
-        {
-            id: "ENQ-2026-0412",
-            name: "Naveen",
-            mobile: "9876543216",
-            course: "Tally",
-            source: "Walk-in",
-            status: "Follow-up",
-            followup: relativeDate(1),
-            history: []
-        },
-        {
-            id: "ENQ-2026-0411",
-            name: "Swathi",
-            mobile: "9876543217",
-            course: "C Language",
-            source: "Phone",
-            status: "Closed",
-            followup: "",
-            history: []
-        }
-    ];
-
-    const closedStatuses = [
-        "Joined/Converted", "Closed", "Not Interested"
-    ];
-
-    const statusColors = {
-        "New": "info",
-        "Contacted": "primary",
-        "Follow-up": "warning",
-        "Interested": "success",
-        "Not Interested": "secondary",
-        "Joined/Converted": "success",
-        "Closed": "dark"
-    };
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, function (char) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            }[char];
-        });
-    }
-
-    function isDue(enquiry) {
-        if (!enquiry.followup || closedStatuses.includes(enquiry.status)) {
-            return false;
-        }
-        return new Date(enquiry.followup) < new Date(
-            today.getFullYear(),
-            today.getMonth(),
-            today.getDate() + 1
-        );
-    }
-
-    function formatDate(value) {
-        if (!value) return "-";
-        return new Date(value).toLocaleString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
-
-    function renderCards() {
-        const total = enquiries.length;
-        const count = status =>
-            enquiries.filter(e => e.status === status).length;
-
-        const converted = count("Joined/Converted");
-
-        document.getElementById("totalEnquiries").textContent = total;
-        document.getElementById("newEnquiries").textContent = count("New");
-        document.getElementById("followupsDue").textContent =
-            enquiries.filter(isDue).length;
-        document.getElementById("interestedEnquiries").textContent =
-            count("Interested");
-        document.getElementById("convertedEnquiries").textContent = converted;
-        document.getElementById("conversionRate").textContent =
-            total ? ((converted / total) * 100).toFixed(1) + "%" : "0%";
-    }
-
-    function renderTable() {
-        const search = document.getElementById("searchEnquiry")
-            .value.trim().toLowerCase();
-        const status = document.getElementById("statusFilter").value;
-        const course = document.getElementById("courseFilter").value;
-
-        const filtered = enquiries.filter(e =>
-            (e.name.toLowerCase().includes(search) ||
-             e.mobile.includes(search) ||
-             e.id.toLowerCase().includes(search)) &&
-            (!status || e.status === status) &&
-            (!course || e.course === course)
-        );
-
-        const tbody = document.getElementById("enquiryTableBody");
-
-        if (!filtered.length) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="8" class="text-center text-muted py-4">
-                        No enquiries found.
-                    </td>
-                </tr>`;
-        } else {
-            tbody.innerHTML = filtered.map(e => `
-                <tr>
-                    <td class="fw-semibold">${escapeHTML(e.id)}</td>
-                    <td>${escapeHTML(e.name)}</td>
-                    <td>${escapeHTML(e.mobile)}</td>
-                    <td>${escapeHTML(e.course)}</td>
-                    <td>${escapeHTML(e.source)}</td>
-                    <td>
-                        <span class="badge bg-${statusColors[e.status] || "secondary"}">
-                            ${escapeHTML(e.status)}
-                        </span>
-                    </td>
-                    <td>
-                        <span class="${isDue(e) ? "text-danger fw-semibold" : ""}">
-                            ${formatDate(e.followup)}
-                        </span>
-                    </td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-primary followup-btn"
-                                data-id="${escapeHTML(e.id)}">
-                            Follow-up
-                        </button>
-                    </td>
-                </tr>
-            `).join("");
-        }
-
-        document.getElementById("enquiryCount").textContent =
-            `Showing ${filtered.length} of ${enquiries.length} enquiries`;
-    }
-
-    function refresh() {
-        renderCards();
-        renderTable();
-    }
-
-    ["searchEnquiry", "statusFilter", "courseFilter"].forEach(id => {
-        document.getElementById(id).addEventListener(
-            id === "searchEnquiry" ? "input" : "change",
-            renderTable
-        );
-    });
-
-    document.getElementById("newEnquiryForm")
-        .addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            const name = document.getElementById("candidateName").value.trim();
-            const mobile = document.getElementById("candidateMobile").value.trim();
-
-            if (!name || !/^[0-9]{10}$/.test(mobile)) {
-                alert("Enter a valid name and 10-digit mobile number.");
-                return;
-            }
-
-            const year = new Date().getFullYear();
-            const maxSequence = enquiries.reduce((max, enquiry) => {
-                const match = enquiry.id.match(/^ENQ-\d{4}-(\d+)$/);
-                return match ? Math.max(max, Number(match[1])) : max;
-            }, 0);
-
-            enquiries.unshift({
-                id: `ENQ-${year}-${String(maxSequence + 1).padStart(4, "0")}`,
-                name: name,
-                mobile: mobile,
-                course: document.getElementById("candidateCourse").value,
-                source: document.getElementById("candidateSource").value,
-                status: "New",
-                followup: "",
-                remarks: document.getElementById("candidateRemarks").value,
-                history: []
-            });
-
-            this.reset();
-            bootstrap.Modal.getInstance(
-                document.getElementById("newEnquiryModal")
-            ).hide();
-
-            refresh();
-        });
-
-    document.getElementById("enquiryTableBody")
-        .addEventListener("click", function (event) {
-            const button = event.target.closest(".followup-btn");
-            if (!button) return;
-
-            const enquiry = enquiries.find(e => e.id === button.dataset.id);
-            if (!enquiry) return;
-
-            document.getElementById("followupForm").reset();
-            document.getElementById("followupEnquiryId").value = enquiry.id;
-            document.getElementById("followupCandidate").textContent =
-                `${enquiry.name} | ${enquiry.course} | ${enquiry.mobile}`;
-            document.getElementById("followupStatus").value =
-                enquiry.status === "New" ? "Contacted" : enquiry.status;
-
-            new bootstrap.Modal(
-                document.getElementById("followupModal")
-            ).show();
-        });
-
-    document.getElementById("followupForm")
-        .addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            const enquiry = enquiries.find(e =>
-                e.id === document.getElementById("followupEnquiryId").value
-            );
-            if (!enquiry) return;
-
-            const comments = document.getElementById("followupComments")
-                .value.trim();
-            const status = document.getElementById("followupStatus").value;
-            const nextDate = document.getElementById("nextFollowup").value;
-
-            if (!comments) {
-                alert("Follow-up comments are required.");
-                return;
-            }
-
-            enquiry.history.push({
-                date: new Date().toISOString(),
-                comments: comments,
-                status: status,
-                nextFollowup: nextDate
-            });
-
-            enquiry.status = status;
-            enquiry.followup = closedStatuses.includes(status) ? "" : nextDate;
-
-            bootstrap.Modal.getInstance(
-                document.getElementById("followupModal")
-            ).hide();
-
-            refresh();
-        });
-
-    refresh();
-})();
+});
 </script>
+{% endif %}
 {% endblock %}

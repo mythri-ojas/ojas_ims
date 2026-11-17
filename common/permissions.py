@@ -1,0 +1,90 @@
+from functools import wraps
+
+from django.contrib import messages
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
+
+from apps.accounts.models import User
+from common.choices import EnquiryStatus
+
+
+ENQUIRY_VIEW_ROLES = {
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.FINANCE,
+    User.Role.COUNSELLOR,
+    User.Role.COORDINATOR,
+    User.Role.DIRECTOR,
+    User.Role.RECEPTIONIST,
+}
+
+ENQUIRY_MANAGE_ROLES = {
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.COUNSELLOR,
+    User.Role.COORDINATOR,
+    User.Role.DIRECTOR,
+    User.Role.RECEPTIONIST,
+}
+
+ENQUIRY_CONVERT_ROLES = {
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.DIRECTOR,
+}
+
+# Statuses only senior roles may set.
+ENQUIRY_RESTRICTED_STATUSES = {
+    EnquiryStatus.CONVERTED,
+    EnquiryStatus.CLOSED,
+}
+
+
+def get_user_role(user):
+    if not getattr(user, "is_authenticated", False):
+        return None
+    if user.is_superuser:
+        return User.Role.ADMIN
+    return getattr(user, "role", None)
+
+
+def can_view_enquiries(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in ENQUIRY_VIEW_ROLES)
+
+
+def can_manage_enquiries(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in ENQUIRY_MANAGE_ROLES)
+
+
+def can_convert_enquiries(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in ENQUIRY_CONVERT_ROLES)
+
+
+def enquiry_permission_flags(user) -> dict:
+    return {
+        "can_view_enquiries": can_view_enquiries(user),
+        "can_manage_enquiries": can_manage_enquiries(user),
+        "can_convert_enquiries": can_convert_enquiries(user),
+    }
+
+
+def role_required(check_func, *, message="You do not have permission for this action."):
+    """Decorator: require login + a role check function returning True/False."""
+
+    def decorator(view_func):
+        @wraps(view_func)
+        def _wrapped(request, *args, **kwargs):
+            user = request.user
+            if not user.is_authenticated:
+                return redirect_to_login(request.get_full_path())
+            if not check_func(user):
+                messages.error(request, message)
+                raise PermissionDenied(message)
+            return view_func(request, *args, **kwargs)
+
+        return _wrapped
+
+    return decorator

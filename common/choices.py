@@ -1,0 +1,28 @@
+from django.db import models
+
+
+class EnquirySource(models.TextChoices):
+    WALK_IN = "WALK_IN", "Walk-in"
+    PHONE = "PHONE", "Phone"
+    WHATSAPP = "WHATSAPP", "WhatsApp"
+    WEBSITE = "WEBSITE", "Website"
+    SOCIAL_MEDIA = "SOCIAL_MEDIA", "Social Media"
+    REFERRAL = "REFERRAL", "Referral"
+
+
+class EnquiryStatus(models.TextChoices):
+    NEW = "NEW", "New"
+    CONTACTED = "CONTACTED", "Contacted"
+    FOLLOW_UP = "FOLLOW_UP", "Follow-up"
+    INTERESTED = "INTERESTED", "Interested"
+    NOT_INTERESTED = "NOT_INTERESTED", "Not Interested"
+    CONVERTED = "CONVERTED", "Joined/Converted"
+    CLOSED = "CLOSED", "Closed"
+
+
+class FollowUpAction(models.TextChoices):
+    CALLED = "CALLED", "Called"
+    WHATSAPP = "WHATSAPP", "WhatsApp"
+    VISIT = "VISIT", "Visit"
+    EMAIL = "EMAIL", "Email"
+    OTHER = "OTHER", "Other"

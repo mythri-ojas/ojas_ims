@@ -1,0 +1,145 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{% if is_edit %}Edit{% else %}New{% endif %} Enquiry | OjasIMS{% endblock %}
+
+{% block content %}
+
+{% if messages %}
+<div class="mb-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">
+            {% if is_edit %}Edit Enquiry{% else %}New Enquiry{% endif %}
+        </h4>
+        <p class="text-muted mb-0">
+            {% if enquiry %}
+                {{ enquiry.enquiry_code }} — {{ enquiry.candidate_name }}
+            {% else %}
+                Capture candidate enquiry details.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'enquiry_list' %}" class="btn btn-outline-secondary">Back to list</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.candidate_name.id_for_label }}">
+                        Candidate Name *
+                    </label>
+                    {{ form.candidate_name }}
+                    {% if form.candidate_name.errors %}
+                    <div class="text-danger small">{{ form.candidate_name.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.mobile.id_for_label }}">
+                        Mobile Number *
+                    </label>
+                    {{ form.mobile }}
+                    {% if form.mobile.errors %}
+                    <div class="text-danger small">{{ form.mobile.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.course.id_for_label }}">
+                        Course *
+                    </label>
+                    {{ form.course }}
+                    {% if form.course.errors %}
+                    <div class="text-danger small">{{ form.course.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.source.id_for_label }}">
+                        Enquiry Source
+                    </label>
+                    {{ form.source }}
+                    {% if form.source.errors %}
+                    <div class="text-danger small">{{ form.source.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.status.id_for_label }}">
+                        Status
+                    </label>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                    <div class="text-danger small">{{ form.status.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.assigned_to.id_for_label }}">
+                        Assigned To
+                    </label>
+                    {{ form.assigned_to }}
+                    {% if form.assigned_to.errors %}
+                    <div class="text-danger small">{{ form.assigned_to.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.next_follow_up_at.id_for_label }}">
+                        Next Follow-up
+                    </label>
+                    {{ form.next_follow_up_at }}
+                    {% if form.next_follow_up_at.errors %}
+                    <div class="text-danger small">{{ form.next_follow_up_at.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.next_follow_up_action.id_for_label }}">
+                        Next Follow-up Action
+                    </label>
+                    {{ form.next_follow_up_action }}
+                    {% if form.next_follow_up_action.errors %}
+                    <div class="text-danger small">{{ form.next_follow_up_action.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.remarks.id_for_label }}">
+                        Remarks
+                    </label>
+                    {{ form.remarks }}
+                    {% if form.remarks.errors %}
+                    <div class="text-danger small">{{ form.remarks.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    {% if is_edit %}Update Enquiry{% else %}Save Enquiry{% endif %}
+                </button>
+                <a href="{% url 'enquiry_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

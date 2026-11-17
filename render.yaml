@@ -1,17 +1,18 @@
-
 services:
   - type: web
     name: ojas-ims
     runtime: python
     plan: free
+    autoDeploy: true
 
     buildCommand: bash build.sh
-
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
-
     healthCheckPath: /accounts/login/
 
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.9"
+
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings.production
 
@@ -21,6 +22,7 @@ services:
       - key: DJANGO_SECRET_KEY
         generateValue: true
 
+      # Set this manually in the Render dashboard to your Neon DATABASE_URL.
       - key: DATABASE_URL
         sync: false
 
@@ -29,6 +31,3 @@ services:
 
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
         value: https://ojas-ims.onrender.com
-
-      - key: PYTHON_VERSION
-        value: 3.13.9
