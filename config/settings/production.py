@@ -1,4 +1,3 @@
-
 from .base import *
 
 DEBUG = False
@@ -14,16 +13,14 @@ CSRF_TRUSTED_ORIGINS = env.list(
 )
 
 SECURE_SSL_REDIRECT = True
-
-SECURE_PROXY_SSL_HEADER = (
-    "HTTP_X_FORWARDED_PROTO",
-    "https",
-)
-
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
-
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
-
 X_FRAME_OPTIONS = "DENY"
+
+# Fail fast in production if the database URL is missing.
+DATABASES = {
+    "default": env.db("DATABASE_URL"),
+}

@@ -1,42 +1,119 @@
-
 {% extends "layouts/base.html" %}
 
 {% block title %}Dashboard | OjasIMS{% endblock %}
 
 {% block content %}
 
-<h4 class="mb-2">Welcome, {{ request.user.username }}</h4>
+<h4 class="mb-2">Welcome, {{ request.user.get_full_name|default:request.user.username }}</h4>
 <p class="text-muted mb-4">Ojas Institute Management System</p>
 
-<div class="row g-3">
-
+<div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <h6>Total Enquiries</h6>
-                <h2>0</h2>
+                <h6 class="text-muted">Total Enquiries</h6>
+                <h2 class="fw-bold mb-0">{{ total_enquiries }}</h2>
             </div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <h6>Total Admissions</h6>
-                <h2>0</h2>
+                <h6 class="text-muted">Total Admissions</h6>
+                <h2 class="fw-bold mb-0">{{ total_admissions }}</h2>
+                <small class="text-muted">Module pending</small>
             </div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <h6>Today's Collection</h6>
-                <h2>₹0</h2>
+                <h6 class="text-muted">Today's Collection</h6>
+                <h2 class="fw-bold mb-0">₹{{ todays_collection }}</h2>
+                <small class="text-muted">Module pending</small>
             </div>
         </div>
     </div>
+</div>
 
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h5 class="fw-semibold mb-0">Overdue Follow-ups</h5>
+            <small class="text-muted">Enquiries with next follow-up due today or earlier</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge {% if overdue_follow_ups_count %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
+                {{ overdue_follow_ups_count }} overdue
+            </span>
+            <a href="{% url 'enquiry_list' %}" class="btn btn-sm btn-outline-primary">View all enquiries</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Enquiry ID</th>
+                        <th>Candidate</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                        <th>Due</th>
+                        <th>Assigned</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enquiry in overdue_follow_ups %}
+                    <tr class="table-warning">
+                        <td class="fw-semibold">
+                            <a href="{% url 'enquiry_detail' enquiry.pk %}" class="text-decoration-none">
+                                {{ enquiry.enquiry_code }}
+                            </a>
+                        </td>
+                        <td>
+                            {{ enquiry.candidate_name }}
+                            <div class="small text-muted">{{ enquiry.mobile }}</div>
+                        </td>
+                        <td>{{ enquiry.course.name }}</td>
+                        <td>{{ enquiry.get_status_display }}</td>
+                        <td>
+                            {{ enquiry.next_follow_up_at|date:"d M Y, H:i" }}
+                            {% if enquiry.next_follow_up_action %}
+                            <div class="small text-muted">{{ enquiry.get_next_follow_up_action_display }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if enquiry.assigned_to %}
+                                {{ enquiry.assigned_to.get_full_name|default:enquiry.assigned_to.username }}
+                            {% else %}
+                                <span class="text-muted">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">
+                            <a href="{% url 'enquiry_detail' enquiry.pk %}" class="btn btn-sm btn-outline-success">
+                                Follow-up
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No overdue follow-ups. Great work staying current.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if overdue_follow_ups_count > overdue_follow_ups|length %}
+        <div class="text-muted small mt-3">
+            Showing {{ overdue_follow_ups|length }} of {{ overdue_follow_ups_count }} overdue follow-ups.
+        </div>
+        {% endif %}
+    </div>
 </div>
 
 {% endblock %}
