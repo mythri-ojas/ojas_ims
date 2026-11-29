@@ -1,23 +1,61 @@
+{% load branding shell %}
+{% nav_current "dashboard" as dashboard_current %}
+{% nav_current "enquiry" as enquiry_current %}
+{% nav_current "admissions" as admissions_current %}
+{% get_branding as branding %}
+<aside id="appSidebar" class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-labelledby="appBrandName">
+    <div class="app-sidebar-top">
+        <div class="app-brand">
+            {% branding_mark variant="sidebar" %}
+        </div>
+        <button type="button" class="btn-close btn-close-white app-sidebar-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Close menu"></button>
+    </div>
 
-<aside class="app-sidebar">
-    <h4 class="mb-4">OjasIMS</h4>
+    <div class="offcanvas-body app-sidebar-body">
+        <nav class="app-nav" aria-label="Main">
+            <p class="app-nav-heading">Navigation</p>
+            <ul class="app-nav-list">
+                <li>
+                    <a href="{% url 'dashboard' %}"
+                       class="sidebar-link{% if dashboard_current %} is-active{% endif %}"
+                       data-nav="dashboard"
+                       data-sidebar-tooltip="Dashboard"
+                       {% if dashboard_current %}aria-current="{{ dashboard_current }}"{% endif %}>
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                        <span class="sidebar-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'enquiry_list' %}"
+                       class="sidebar-link{% if enquiry_current %} is-active{% endif %}"
+                       data-nav="enquiry"
+                       data-sidebar-tooltip="Enquiry"
+                       {% if enquiry_current %}aria-current="{{ enquiry_current }}"{% endif %}>
+                        <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                        <span class="sidebar-label">Enquiry</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admission_list' %}"
+                       class="sidebar-link{% if admissions_current %} is-active{% endif %}"
+                       data-nav="admissions"
+                       data-sidebar-tooltip="Admissions"
+                       {% if admissions_current %}aria-current="{{ admissions_current }}"{% endif %}>
+                        <i class="bi bi-person-check" aria-hidden="true"></i>
+                        <span class="sidebar-label">Admissions</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
 
-    <nav class="d-flex flex-column gap-2">
-
-        <a href="{% url 'dashboard' %}" class="sidebar-link">
-            <i class="bi bi-speedometer2"></i>
-            Dashboard
-        </a>
-
-        <a href="{% url 'enquiry_list' %}" class="sidebar-link">
-            <i class="bi bi-person-lines-fill"></i>
-            Enquiry
-        </a>
-
-        <a href="{% url 'admission_list' %}" class="sidebar-link">
-            <i class="bi bi-person-check"></i>
-            Admissions
-        </a>
-
-    </nav>
+        <div class="app-sidebar-meta">
+            <p class="app-sidebar-branch">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                <span class="sidebar-label">{{ branding.centre_label }}</span>
+            </p>
+            <p class="app-sidebar-version">
+                <span class="sidebar-label">{{ branding.release_label }}</span>
+            </p>
+        </div>
+    </div>
 </aside>

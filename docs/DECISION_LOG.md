@@ -1,0 +1,80 @@
+# Decision Log
+
+Entries are one of: **Confirmed** (already in the product or explicitly set by the Release 1 foundation task), **Proposed** (recommended, not built), or **Pending** (do not implement until approved).
+
+## Confirmed
+
+| ID | Decision |
+| --- | --- |
+| C1 | OjasIMS stays a Django template monolith. No SPA framework, Tailwind, or Django REST Framework unless a later decision says so. |
+| C2 | Django remains on the 5.2 pin in `requirements/base.txt` (5.2.17). Do not upgrade for its own sake. |
+| C3 | `accounts.User` remains `AUTH_USER_MODEL`. Existing migrations stay. Databases are not reset. |
+| C4 | Roles in the user model: Administrator, Manager, Finance, Counsellor, Coordinator, Director, Receptionist. Default role is Receptionist. |
+| C5 | Enquiry permissions in `common/permissions.py` are the current rule: Finance can view and cannot create or edit; only Admin, Manager, and Director may set Converted or Closed. |
+| C6 | The prototype is a reference. `localStorage`, demo rows, and client-side totals are not production logic. |
+| C7 | Design tokens, type scale, and logo rules in `DESIGN_SYSTEM.md` are the visual standard for future UI. The prototype indigo theme is not the standard. |
+| C8 | Money is decimal, server-side, and historically preserved once finance exists. Collections minus faculty payments are not automatically “profit”. |
+| C9 | Tests for new work use `config.settings.test` through pytest. |
+| C10 | Feature work stops at the approved item. Commits, pushes, and deploys happen only when the user asks. |
+| C11 | P002 confirmed `config.settings.test` uses SQLite `:memory:` with no database host. The 25 November 2026 run of `manage.py test --settings=config.settings.test` passed 30 tests and destroyed that database. |
+| C12 | P002 confirmed `makemigrations --check --dry-run --settings=config.settings.test` printed “No changes detected”. Model files and migration files match. |
+| C13 | Approved primary colors remain Midnight Navy `#071B36` and Ocean Teal `#167D83`. Indigo `#3156d5` appears only as a prototype color that must not be copied. |
+| C14 | P003 loaded the global design system from the base layout. The stylesheet name is `static/css/design-tokens.css`. The logo file on disk is `static/images/branding/mythri-ojas-logo.jpg`. It was not edited or placed in the UI. Text links use `#11666D` because it has stronger contrast than the primary teal. Brand green is not used for text. |
+| C15 | P004 builds the shell on the existing base layout. Sidebar widths are 256px and 76px. The topbar is 64px. Below 992px the same sidebar is a Bootstrap offcanvas; 768px was not used because the offcanvas fit at the tested widths. `localStorage` key `ojasims.ui.sidebarCollapsed` stores only `1` or `0`. `static/js/` was added because the repository had no shared JavaScript directory. Navigation text uses Inter, as this task required; the earlier type table had listed Plus Jakarta Sans for navigation. The branch label is Anantapuramu because this task required that label. B1 remains open for other surfaces. The shell does not add role-based link hiding. Breadcrumbs come from the known named routes and `{% block breadcrumbs %}`, not from the raw URL path. Bootstrap’s `offcanvas-lg` rule forces a transparent background and automatic height, so `base.css` overrides those two declarations. The logo slot is empty. |
+| C16 | P005 centralizes branding in `common/branding.py` and `templates/includes/branding.html` without a settings change or new app. The shell uses the 256×256 derivative `mythri-ojas-logo-256.jpg`; the original 2000×2000 JPEG is preserved. Collapsed sidebar uses product initials **OJ**, not a cropped company mark. Favicon is the documented SVG product mark `ojasims-favicon.svg`. Logo `error` handling lives in `app-shell.js`. Login redesign stays for P006. B1 centre spelling stays Anantapuramu in the shell. |
+| C17 | P006 adds `templates/layouts/auth_base.html`, `static/css/auth.css`, and `static/js/auth.js` for the unauthenticated login page only. Login keeps Django’s built-in auth URLs and `AuthenticationForm` field names. Split layout starts at 992px to match the shell breakpoint. Invalid credentials show Django’s existing generic error text in an accessible alert; the custom example wording was not substituted so auth messaging stays stock. Password reset, Remember Me, registration, and MFA stay out of the UI (see M6). |
+
+## Proposed (do not implement until a task approves them)
+
+| ID | Proposal |
+| --- | --- |
+| P1 | Done in P003 as `static/css/design-tokens.css`, not `tokens.css`. |
+| P2 | Done in P003. Inter and Plus Jakarta Sans variable WOFF2 files and OFL licenses are under `static/fonts/`. |
+| P3 | Done in P005: original path kept; UI serves the documented 256px derivative. |
+| P9 | Done in P005: `common/__init__.py` added when branding constants were placed in `common/`. |
+| P4 | Add `services` functions per app when a use case writes more than one model. Keep enquiry follow-up’s atomic block as the pattern. |
+| P5 | Extend `role_required` to dashboard and future modules instead of login-only views. |
+| P6 | Replace `Max()` enquiry codes with a concurrency-safe generator before volume increases. Needs a migration plan. |
+| P7 | Correct `README.md` so it matches `build.sh` (migrate does run) and the enquiry module. |
+| P8 | Vendor Bootstrap and Bootstrap Icons later if CDN dependence becomes unacceptable. Not required for the first layout task. |
+| P10 | Create a `faculty` app only after B4 is approved. Do not store faculty as free text on batches. |
+| P11 | Keep a future student profile inside `admissions`. Do not add a students app unless one person must own several admissions. |
+| P12 | Put institute legal and receipt identity in `core` when those fields are approved. Keep the logo and tokens in static files. |
+| P13 | Put expenses, payments, receipts, and faculty payout rows in `finance`. Reports read them. |
+
+## Pending business decisions
+
+| ID | Question | Why it blocks work |
+| --- | --- | --- |
+| B1 | Centre name spelling and git branch: task says Anantapuramu; README and prototype say Ananthapur. No branch named Anantapuramu exists. Current branch is `feature_1`. | Branding string and branch policy. |
+| B2 | Enquiry shape. Django stores one course. The prototype stores several courses, preferred timings, qualification, and email. | Changing the model is a migration and a screen change. |
+| B3 | Course fees. The prototype hardcodes fees such as Python with AI at 18000. The Django `Course` model has no fee, and seeded names differ from the prototype list. | Do not hardcode fees. Need an approved fee source. |
+| B4 | Where faculty lives, and whether salary is a fixed amount, a percentage, or both. | Blocks faculty master, batches, and revenue share. |
+| B5 | Batch number format. The prototype builds one from faculty initials, course letters, and date-time in the browser. | Do not copy that generator. |
+| B6 | Receipt number. README describes a continuing `MOT` sequence (example style `MOT1464`). Not implemented. Starting number and reset rules are unconfirmed. | Blocks receipt printing. |
+| B7 | Admission number format and whether direct admission without an enquiry is allowed. README says direct admission is planned. | Blocks admission models. |
+| B8 | After any payment, who may change the agreed fee, and what audit record is required. README states the idea without a workflow. | Blocks fee modification. |
+| B9 | Admission cancellation restricted to Director. Stated in the README, not implemented, and not specified as a status model. | Blocks cancellation. |
+| B10 | What “profit” or contribution includes. Prototype gain is period receipts minus faculty salary payments, and its own README says that is not net profit. | Blocks revenue labels. |
+| B11 | GSTIN, tax rates, and legal lines on receipts. Prototype refuses to invent them. | Blocks tax invoices. |
+| B12 | Whether certificates are in Release 1, and their data. | Empty `certificates` app stays unused. |
+| B13 | Whether the operations dashboard and the revenue dashboard are two pages, matching the prototype, or one page. | Blocks dashboard IA. |
+| B14 | Resolved by the file now present: `static/images/branding/mythri-ojas-logo.jpg`. P003 did not rename or edit it. | Use this path for the later logo placement task. |
+| B15 | Role names. The model has Finance, Coordinator, and no Faculty role. The review list also names Accountant, Lab Coordinator, and Faculty. Map or extend roles only after a permission matrix is approved. | Blocks new role checks. Current enquiry rules stay as they are. |
+| B16 | Whether the same mobile may have several open enquiries. The database allows it. | Blocks any uniqueness rule on enquiry mobile. |
+| B17 | Batch capacity. Neither the Django models nor the prototype masters define a seat limit. | Blocks capacity enforcement. |
+
+## Conflicts between prototype and Django
+
+| Topic | Django now | Prototype |
+| --- | --- | --- |
+| Storage | PostgreSQL via `DATABASE_URL` | `localStorage` key usage in `js/storage.js` |
+| Auth | Session login and roles | Hardcoded display user, no login |
+| Courses | Eight seeded names, no fees | Five courses with demo fees |
+| Enquiry | One course, no email or qualification | Multi-course, timings, qualification, email |
+| Conversion | Status flag only | Creates an admission in the browser |
+| Payments | None | Cash, online, and split payments |
+| Theme | Early navy/Arial shell | Indigo sidebar and buttons |
+| Brand | Logo file unused | CSS square “brand”, not the company logo |
+
+Do not resolve these by copying the prototype.

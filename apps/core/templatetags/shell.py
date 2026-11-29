@@ -1,0 +1,77 @@
+import re
+
+from django import template
+
+register = template.Library()
+
+NAV_SECTIONS = {
+    "dashboard": {"dashboard"},
+    "enquiry": {
+        "enquiry_list",
+        "enquiry_create",
+        "enquiry_detail",
+        "enquiry_update",
+        "enquiry_followup_create",
+    },
+    "admissions": {"admission_list"},
+}
+
+NAV_NAMESPACES = {
+    "dashboard": {"core", "dashboard"},
+    "enquiry": {"enquiry", "enquiries"},
+    "admissions": {"admission", "admissions"},
+}
+
+
+@register.simple_tag(takes_context=True)
+def nav_current(context, section):
+    """Return ``page`` when the request belongs to a known shell section."""
+    request = context.get("request") if context else None
+    match = getattr(request, "resolver_match", None) if request is not None else None
+    if match is None:
+        return ""
+    url_name = getattr(match, "url_name", "") or ""
+    namespace = getattr(match, "namespace", "") or ""
+    if url_name in NAV_SECTIONS.get(section, ()):
+        return "page"
+    if namespace and namespace in NAV_NAMESPACES.get(section, ()):
+        return "page"
+    return ""
+
+
+@register.filter
+def user_label(user):
+    if not getattr(user, "is_authenticated", False):
+        return "Account"
+    full_name = ""
+    get_full_name = getattr(user, "get_full_name", None)
+    if callable(get_full_name):
+        full_name = (get_full_name() or "").strip()
+    if full_name:
+        return full_name
+    username = (getattr(user, "username", "") or "").strip()
+    return username or "Account"
+
+
+@register.filter
+def user_initials(user):
+    label = user_label(user)
+    if label == "Account":
+        return "OJ"
+    parts = re.findall(r"[A-Za-z0-9]+", label)
+    if not parts:
+        return "OJ"
+    if len(parts) == 1:
+        token = parts[0]
+        return token[:2].upper()
+    return (parts[0][0] + parts[1][0]).upper()
+
+
+@register.filter
+def user_role_label(user):
+    if not getattr(user, "is_authenticated", False):
+        return ""
+    getter = getattr(user, "get_role_display", None)
+    if not callable(getter):
+        return ""
+    return (getter() or "").strip()

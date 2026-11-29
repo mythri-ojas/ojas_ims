@@ -1,0 +1,69 @@
+# Development Status
+
+Inspection date: 25 November 2026. Branch `feature_1` (same commit as `develop`: `91c551c`). `main` does not yet contain the enquiry commit.
+
+OjasIMS-R1-P002 re-checked this baseline and executed the isolated test suite. Details are in `docs/BASELINE_TEST_REPORT.md`: 30 tests discovered, 30 passed, 0 failed, 0 skipped. `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` both exited 0. The module table below is unchanged because this task added no behavior.
+
+Status labels:
+
+- **Working** — usable behavior and persistence, with known limits.
+- **Partial** — some real behavior, important gaps remain.
+- **Stub** — app is installed but has no domain model or workflow.
+- **Not started** — no module.
+
+`README.md` is older than this status. It still describes enquiry models as future work.
+
+## Modules
+
+| Module | Status | Evidence |
+| --- | --- | --- |
+| Project skeleton, settings, WhiteNoise, Gunicorn, Render blueprint | Working | `config/`, `requirements/base.txt`, `render.yaml`, `build.sh` |
+| Custom user and roles | Working | `accounts.User`, migration, Django admin. No in-app user screens. |
+| Login and logout | Working | P006 premium responsive login on `auth_base.html` with official branding. Django auth URLs, CSRF, redirects, and POST logout unchanged. No password-reset UI. |
+| Shared layout | Working | P004 shell plus P005 official logo branding in sidebar/offcanvas, compact topbar brand, favicon, and logo fallback. Auth layout is separate from the shell. |
+| Dashboard | Partial | Real enquiry count and overdue list. Admissions and collections are `0`. Any logged-in user can open it. |
+| Course master | Partial | Model, admin, seed of Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, C Language. No fee, no staff UI outside admin. |
+| Enquiry list, create, edit, search, pagination | Working | Views, ModelForms, templates, tests. Single course per enquiry. |
+| Enquiry follow-up | Working | History model, atomic update of status and next follow-up, tests. |
+| Enquiry permissions | Working | View: all current roles. Manage: all except Finance. Converted/Closed: Admin, Manager, Director. Superuser treated as Admin. |
+| Enquiry identifier | Partial | `ENQ-YYYY-####` on save. Not concurrency-safe. |
+| Batches | Stub | Empty models and views. No URLs. |
+| Faculty | Not started | No app and no model. Prototype uses a text faculty name. |
+| Admissions | Stub | Placeholder template behind login. No model. |
+| Enquiry conversion to admission | Not started | Status `CONVERTED` does not create an admission. |
+| Fees, payments, dues, receipts | Not started | `finance` is empty. |
+| Expenses and faculty salary | Not started | Prototype only. |
+| Revenue dashboard | Not started | Prototype only. |
+| Certificates | Stub | Empty app. Not approved to build. |
+| Reports | Stub | Empty app. |
+| Audit | Stub | Empty app. Enquiry writes are not audited. |
+| Automated tests | Partial | Enquiry tests only. Other apps have empty `tests.py`. |
+| Global design system | Working | P003 tokens and fonts load on the shell and the auth layout. P004–P006 apply them to shell, branding, and login. |
+| Official logo in the UI | Working | P005/P006: original preserved; UI uses `mythri-ojas-logo-256.jpg` via branding config. Shell, offcanvas, and login show the logo. Collapsed chrome uses product initials OJ. |
+| Production deploy verified | Not verified | Render config exists. This inspection did not deploy or open the hosted site. |
+
+## Enquiry behavior that is implemented
+
+- Fields: code, candidate name, 10-digit Indian mobile, one course, source, status, remarks, next follow-up time and action, created by, assigned to.
+- Statuses: New, Contacted, Follow-up, Interested, Not Interested, Joined/Converted, Closed.
+- Sources: Walk-in, Phone, WhatsApp, Website, Social Media, Referral.
+- Follow-up actions: Called, WhatsApp, Visit, Email, Other.
+- Open statuses require a next follow-up timestamp.
+- Terminal statuses for overdue detection: Converted, Closed, Not Interested.
+- List filters: name, mobile, code, status, course. Page size 10.
+
+## Tests
+
+`apps/enquiries/tests/` covers the mobile validator, code generation, overdue queries, form validation, role limits on Converted, list login, finance view-only, counsellor create, search, follow-up history, and the dashboard overdue panel. Other apps only have empty `tests.py` scaffolds. Django discovered 30 tests, all in the enquiry package.
+
+P002 executed the original 30 enquiry tests. P003 ran the same suite plus three design-system tests: 33 discovered, 33 passed, under `config.settings.test` on Python 3.14.3. The in-memory database was destroyed. Render’s blueprint still requests Python 3.13.9. That interpreter was not used.
+
+P004 ran the same suite plus shell tests on 29 November 2026. `config.settings.test` used SQLite `:memory:` with no database host. `manage.py check --settings=config.settings.test` reported no issues. Pytest discovered 44 tests: 44 passed, 0 failed, 0 skipped. Browser checks used a temporary SQLite file, not the production database. Viewports checked: 320, 375, 390, 768, 1024, 1440, and 1920. No models or migrations were changed.
+
+P005 ran the complete suite on 29 November 2026 before and after branding work. Pre-implementation baseline: 44 passed. Post-implementation: 51 discovered, 51 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps/core/test_branding.py` for branding config, component variants, logo assets, and shell integration. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p005.sqlite3` on `127.0.0.1:8766`, then removed the file and stopped the server. Screenshots: `docs/verification/p005/`. No models, migrations, settings, auth, enquiry, or admission behavior changes.
+
+P006 ran the complete suite on 29 November 2026. Pre-implementation baseline: 51 passed. Post-implementation: 61 discovered, 61 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps/core/test_auth_login.py` for login presentation, CSRF fields, invalid/valid auth, safe `next` handling, protected redirect, and logout. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p006.sqlite3` on `127.0.0.1:8767`, then removed the file and stopped the server. Screenshots: `docs/verification/p006/`. No models, migrations, User model, auth backend, enquiry, or admission behavior changes.
+
+## Git and local files
+
+Untracked at inspection: `docs/` (including the prototype) and `static/images/`. Application Python files for enquiries are committed on `feature_1` and `develop`.

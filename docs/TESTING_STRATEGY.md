@@ -1,0 +1,66 @@
+# Testing Strategy
+
+## Automated tests
+
+Runner: pytest with pytest-django. `pytest.ini` sets:
+
+```text
+DJANGO_SETTINGS_MODULE = config.settings.test
+```
+
+`config/settings/test.py` forces an in-memory SQLite database and a fast password hasher. It sets placeholder environment variables only when they are missing, then replaces `DATABASES` so tests do not use Neon.
+
+Run from the project root:
+
+```powershell
+pytest
+pytest apps/enquiries/tests
+```
+
+`python manage.py test` is not the default. `manage.py` loads `config.settings.local`, which reads `DATABASE_URL`. On PostgreSQL, Django’s test runner still connects to that host to create a test database. Do not use it against a shared or production Neon URL.
+
+This foundation task did not run pytest. Existing enquiry tests are described in `DEVELOPMENT_STATUS.md`. A future task may claim a pass only after the command exits successfully in that task.
+
+## What each feature must cover
+
+- Valid input persists the expected rows.
+- Invalid input returns errors and writes nothing.
+- Anonymous requests redirect to login.
+- Each relevant role is allowed or rejected. Include Finance where view and edit differ.
+- Unique constraints and duplicate submits.
+- Multi-model actions roll back together.
+- Totals: agreed fee, amount collected, and outstanding due stay consistent.
+- Identifier generation does not collide when two creates overlap, once that generator exists.
+
+Use Django’s test client and the patterns in `apps/enquiries/tests/`. Prefer factories already in `apps/enquiries/tests/factories.py` for enquiry fixtures.
+
+## Regression
+
+After a feature change, run that app’s tests and the enquiry suite. Enquiry is the only workflow with coverage, so it is the regression baseline for permissions, follow-up, and the dashboard overdue list.
+
+Do not drop or skip tests to make a run green. If a test is wrong, change it in the same task and say why.
+
+## Manual browser testing
+
+Required when templates, CSS, or navigation change. Automated tests do not replace it.
+
+Exercise the changed flow as a staff user: open, submit valid data, submit invalid data, and use the back path. Check empty and error states.
+
+Viewports: 320, 375, 390, 768, 1024, 1440, and 1920 px. Confirm there is no page-level horizontal scroll, no covered buttons, and that tables scroll inside their container. Keyboard: reach every control, see focus, and close modals with Escape.
+
+Record manual results separately from pytest. “Looks correct in a screenshot” is not a completed check.
+
+## Accessibility
+
+Target WCAG 2.2 AA for new UI: labels, contrast, focus, and status text that does not rely on color alone. There is no automated accessibility suite in the repo yet. Until one is added, record manual keyboard and zoom checks in the task report.
+
+## Release acceptance
+
+A Release 1 feature is acceptable when:
+
+1. The approved behavior is implemented on the server.
+2. New and regression pytest modules pass under `config.settings.test`.
+3. Role checks are enforced in views, not only in templates.
+4. Migrations are backward-compatible and were not applied to production as part of development.
+5. Responsive notes list the viewports that were actually checked.
+6. Open questions from `DECISION_LOG.md` that the feature depends on are marked confirmed.

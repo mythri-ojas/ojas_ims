@@ -1,0 +1,27 @@
+---
+description: Feature-by-feature Cursor workflow and stop conditions
+alwaysApply: true
+---
+
+# Development Workflow
+
+Read the Cursor rules and `docs/CURSOR_WORKFLOW.md` before editing. Implement only the approved feature.
+
+## Before code
+
+1. Inspect the existing app, templates, and tests that the feature touches.
+2. Read the matching screens in `docs/reference/frontend_v2/` when the feature has a prototype.
+3. List impacted files, dependencies, and open business questions.
+4. If a rule, number format, fee, or new app is undecided, write the question and wait. Do not guess.
+
+## While implementing
+
+- Preserve working enquiry, auth, course, and layout behavior.
+- Migrations are additive. Do not reset the database.
+- Add tests in the same change. Run the relevant pytest modules.
+- Do not refactor unrelated apps.
+- Do not commit, push, or deploy unless the user asks in that request.
+
+## After implementing
+
+Report changed files, commands run, pass/fail results, responsive checks, and anything still unresolved. Update `docs/DEVELOPMENT_STATUS.md` when a module’s status actually changes. Then stop.

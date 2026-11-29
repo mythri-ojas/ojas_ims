@@ -1,0 +1,24 @@
+{% with name=request.resolver_match.url_name %}
+<nav class="app-breadcrumbs" aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+        {% if name == "dashboard" %}
+        <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+        {% elif name == "enquiry_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Enquiry</li>
+        {% elif name == "enquiry_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'enquiry_list' %}">Enquiry</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New Enquiry</li>
+        {% elif name == "enquiry_detail" or name == "enquiry_followup_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'enquiry_list' %}">Enquiry</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Details</li>
+        {% elif name == "enquiry_update" %}
+        <li class="breadcrumb-item"><a href="{% url 'enquiry_list' %}">Enquiry</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Enquiry</li>
+        {% elif name == "admission_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Admissions</li>
+        {% else %}
+        <li class="breadcrumb-item active" aria-current="page">{{ page_title|default:"OjasIMS" }}</li>
+        {% endif %}
+    </ol>
+</nav>
+{% endwith %}

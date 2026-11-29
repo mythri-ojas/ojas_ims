@@ -1,0 +1,74 @@
+# Feature Gap Analysis
+
+OjasIMS-R1-P002. Comparison of `docs/reference/frontend_v2/` with the Django project on `feature_1`. Status words are limited to: Implemented, Partially Implemented, Not Implemented, Scaffold Only, Requires Verification, Requires Business Approval.
+
+A screen is not complete because a URL or an empty model file exists.
+
+## Prototype inventory
+
+| Kind | Path | Role |
+| --- | --- | --- |
+| Shell | `index.html` | Sidebar, topbar, toast, script loader. No login. |
+| Pages | `pages/dashboard.html`, `enquiry.html`, `enquiry-form.html`, `admissions.html`, `admission-form.html`, `batch-form.html`, `revenue.html` | Markup shells filled by JavaScript. |
+| Styles | `css/style.css` | Indigo prototype theme. Not the approved palette. |
+| Config and demo data | `js/config.js`, `js/data.js` | Menus, demo courses with fees, three demo enquiries, three demo admissions, three demo payments. |
+| Persistence | `js/storage.js` | `localStorage` key `ojasims_dynamic_v1`. Collections: enquiries, admissions, payments, batches, expenses. |
+| Calculations | `js/domain.js` | Dues, batch status, batch numbers, `MOT` receipt numbers, receipt rendering. Uses `Number`, not decimal. |
+| Screens | `js/dashboard.js`, `enquiry.js`, `admission.js`, `admissions.js`, `batches.js`, `revenue.js`, `ui.js`, `renderer.js`, `app.js` | Interactions and page rendering. |
+
+Demo rows use fictional names and `example.com` addresses. They are not institute records. Do not import them.
+
+## Django surfaces that exist
+
+| Surface | App | What it actually does |
+| --- | --- | --- |
+| `/accounts/login/` and logout | Django auth | Session login. Bare template. |
+| `/` | `core` | Enquiry count and up to 10 overdue follow-ups. Admission and collection figures are `0`. |
+| `/enquiries/` and create, edit, detail, follow-up | `enquiries` | Server-side CRUD, filters, pagination, roles, history. |
+| `/admissions/` | `admissions` | Static sentence. No records. |
+| Admin | `accounts`, `courses`, `enquiries` | User, course, enquiry, follow-up admin. |
+| Course model | `courses` | Name and active flag. Seeded names. No fee. |
+
+`batches`, `finance`, `certificates`, `reports`, and `audit` have no models, forms, URLs, or templates.
+
+## Comparison
+
+| Function | Prototype files | Django home | Django today | Status | Missing | Depends on | Pending decision |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Staff shell, sidebar, topbar | `index.html`, `css/style.css`, `js/app.js` | `templates/layouts`, `includes/sidebar.html`, `topbar.html` | Three links, no breadcrumbs, no offcanvas, no logo | Partially Implemented | Approved tokens, logo, mobile nav, active link | Layout task | Logo filename B14 |
+| Login | None | `templates/registration/login.html` | Django login works. Page does not extend the layout or load Bootstrap. | Partially Implemented | Branded login | Layout task | None for behavior |
+| Operations dashboard KPIs | `pages/dashboard.html`, `js/dashboard.js`, `js/config.js` | `core.views.dashboard` | Enquiries and overdue follow-ups are real. Admissions, dues, batches, and collections are absent or zero. | Partially Implemented | Batch, admission, and due metrics | Batches, admissions, finance | B13 two dashboards or one |
+| Latest admissions and period collections | `js/dashboard.js` | `core` | Not queried. No admission model. | Not Implemented | Models and queries | Admissions, finance | B7, B10 |
+| Enquiry list, search, status and course filters | `pages/enquiry.html`, `js/enquiry.js` | `enquiries` | Name, mobile, code, status, and course filters. Page size 10. KPIs for total, new, overdue, interested, converted. | Partially Implemented | Closed KPI, email and qualification columns | Enquiry model change if those fields are required | B2 |
+| New enquiry | `pages/enquiry-form.html`, `js/config.js` | `EnquiryForm` | One course, mobile, source, status, remarks, next follow-up, assignee. | Partially Implemented | Multi-course, timings, qualification, email | Migration if B2 adds fields | B2 |
+| Follow-up history | `js/enquiry.js`, `js/storage.js` | `EnquiryFollowUp` | Atomic save of action, remarks, status, and next follow-up. | Implemented | — | — | — |
+| Mark enquiry converted | `js/storage.js` `createAdmission` | Enquiry status `CONVERTED` | Status can be set by Admin, Manager, or Director. No admission row is created. | Partially Implemented | Admission link and lock against double conversion | Admissions | B2, B7 |
+| Course catalogue | `js/config.js` masters | `courses.Course` | Unique name, active flag, admin, eight seeded names. | Partially Implemented | Staff UI, fee | Course UI task | B3 |
+| Faculty master | Free-text `facultyName` in `js/admission.js` and `js/batches.js` | None | No model. | Not Implemented | Person record separate from users | Proposed `faculty` app | B4 |
+| Batch create and list | `pages/batch-form.html`, `js/batches.js`, `js/domain.js` | `batches` | Empty app. | Scaffold Only | Batch model, dates, timing, faculty, standard fee | Courses, faculty | B4, B5, B17 |
+| Batch number | `domain.js` `batchNumber` | None | Prototype builds initials + course letters + date + time + AM/PM in the browser. | Requires Business Approval | Server generator | Batches | B5 |
+| Direct admission | `pages/admission-form.html`, `js/admission.js` | `admissions` | Placeholder page only. | Scaffold Only | Student, batch, agreed fee, initial payment | Batches, finance | B3, B7 |
+| Enquiry-to-admission | `storage.js` `createAdmission` | Enquiry status only | Conversion does not copy the candidate into an admission. | Not Implemented | Transaction across enquiry, admission, and payment | Both modules | B7 |
+| Initial and later payments | `js/admission.js`, `js/data.js` | `finance` | Empty app. Prototype modes: Cash, Online, Multi Payment. Demo data also contains Bank Transfer, which is not in the mode list. | Not Implemented | Decimal payments, modes, outstanding balance | Admissions | B6, B8 |
+| Outstanding dues | `domain.js` `paid` / `enriched` | None | Prototype due = agreed fee minus successful payments, using `Number`. | Not Implemented | Server-side decimal balance | Payments | B10 |
+| Receipt number and print | `domain.js` `nextReceipt`, print CSS in `style.css` | None | Prototype uses `MOT` plus one past 1463, in the browser. | Requires Business Approval | Server sequence and print template | Finance | B6, B11 |
+| Expenses | `js/revenue.js`, `storage.js` | `finance` | Empty collection in demo data. Revenue screen filters expenses by date. | Not Implemented | Expense model and UI | Finance | B10 |
+| Faculty salary allocation | `js/revenue.js` | None | Expenses with type Faculty Salary and `batchAllocations`. Batch gain = period receipts minus allocated salary. | Requires Business Approval | Payout model. Must not be labelled profit. | Faculty, batches, finance | B4, B10 |
+| Revenue dashboard | `pages/revenue.html`, `js/revenue.js` | None | Not routed. | Not Implemented | Read models for the date filters described in the prototype README | Finance data | B10, B13 |
+| User administration | None | `accounts` admin | Django admin edits role and phone. No in-app user screen. | Partially Implemented | In-app user UI | Approved permission matrix | B15 |
+| Roles for Accountant, Lab Coordinator, Faculty | None | `accounts.User.Role` | Finance, Coordinator, and six other roles exist. Accountant, Lab Coordinator, and Faculty do not. | Requires Business Approval | Mapping onto current roles or new choices | Do not add roles yet | B15 |
+| Audit trail | None | `audit` | Empty app. Enquiry saves are not audited. | Scaffold Only | Event model and writers | Defined events | — |
+| Certificates | Not in the prototype navigation | `certificates` | Empty app. | Scaffold Only | Specification | Approval | B12 |
+| Automated tests for the above | Prototype has none | `apps/enquiries/tests` | 30 enquiry tests passed in P002. No tests for unimplemented modules. | Partially Implemented | Tests with each future feature | — | — |
+
+## Calculation rules that must stay on the server
+
+Observed in the prototype and not approved as Django rules:
+
+- Due = agreed fee minus the sum of payments whose status is `successful`.
+- Batch status is Upcoming, Ongoing, or Closed by comparing today with start and end dates.
+- Batch gain = receipts in the selected period minus faculty-salary allocations to that batch in the period. The prototype README says this is not net profit.
+- Receipt numbers are `MOT` + an integer continuing after 1463.
+- Batch numbers are derived in the browser from faculty, course, date, and time.
+
+Django enquiry codes (`ENQ-YYYY-####`) are a separate, implemented sequence. They are not concurrency-safe. See `DATABASE_MODEL_REVIEW.md`.

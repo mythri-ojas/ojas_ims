@@ -4,17 +4,6 @@
 
 {% block content %}
 
-{% if messages %}
-<div class="mb-3">
-    {% for message in messages %}
-    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    {% endfor %}
-</div>
-{% endif %}
-
 <div class="d-flex justify-content-between align-items-start mb-4 gap-3 flex-wrap">
     <div>
         <h4 class="fw-bold mb-1">{{ enquiry.enquiry_code }}</h4>

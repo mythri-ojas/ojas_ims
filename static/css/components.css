@@ -1,0 +1,440 @@
+/* Bootstrap component theme and reusable Ojas classes.
+   Shell layout (sidebar, topbar, offcanvas) stays in base.css. */
+
+a {
+    color: var(--ojas-primary-hover);
+}
+
+a:hover {
+    color: var(--ojas-brand-navy);
+}
+
+:focus-visible {
+    outline: 2px solid var(--ojas-primary-hover);
+    outline-offset: 2px;
+}
+
+.app-sidebar :focus-visible {
+    outline-color: var(--ojas-surface);
+}
+
+.btn {
+    --bs-btn-focus-shadow-rgb: var(--ojas-primary-rgb);
+    min-height: 40px;
+    padding: 0.375rem 0.875rem;
+    font-family: var(--ojas-font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: var(--ojas-radius-sm);
+}
+
+.btn-sm {
+    min-height: 32px;
+    font-size: 0.8125rem;
+}
+
+.btn-primary {
+    --bs-btn-color: var(--ojas-surface);
+    --bs-btn-bg: var(--ojas-primary);
+    --bs-btn-border-color: var(--ojas-primary);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: var(--ojas-primary-hover);
+    --bs-btn-hover-border-color: var(--ojas-primary-hover);
+    --bs-btn-active-color: var(--ojas-surface);
+    --bs-btn-active-bg: var(--ojas-primary-hover);
+    --bs-btn-active-border-color: var(--ojas-primary-hover);
+    --bs-btn-disabled-color: var(--ojas-text-secondary);
+    --bs-btn-disabled-bg: var(--ojas-primary-light);
+    --bs-btn-disabled-border-color: var(--ojas-border);
+}
+
+.btn-secondary {
+    --bs-btn-color: var(--ojas-surface);
+    --bs-btn-bg: var(--ojas-secondary);
+    --bs-btn-border-color: var(--ojas-secondary);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: var(--ojas-brand-navy);
+    --bs-btn-hover-border-color: var(--ojas-brand-navy);
+    --bs-btn-active-color: var(--ojas-surface);
+    --bs-btn-active-bg: var(--ojas-brand-navy);
+    --bs-btn-active-border-color: var(--ojas-brand-navy);
+    --bs-btn-disabled-color: var(--ojas-text-secondary);
+    --bs-btn-disabled-bg: var(--ojas-background);
+    --bs-btn-disabled-border-color: var(--ojas-border);
+}
+
+.btn-success {
+    --bs-btn-color: var(--ojas-surface);
+    --bs-btn-bg: var(--ojas-success);
+    --bs-btn-border-color: var(--ojas-success);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--ojas-success) 82%, black);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--ojas-success) 82%, black);
+    --bs-btn-active-color: var(--ojas-surface);
+    --bs-btn-active-bg: color-mix(in srgb, var(--ojas-success) 82%, black);
+    --bs-btn-active-border-color: color-mix(in srgb, var(--ojas-success) 82%, black);
+}
+
+.btn-warning {
+    --bs-btn-color: var(--ojas-surface);
+    --bs-btn-bg: var(--ojas-warning);
+    --bs-btn-border-color: var(--ojas-warning);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--ojas-warning) 82%, black);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--ojas-warning) 82%, black);
+    --bs-btn-active-color: var(--ojas-surface);
+    --bs-btn-active-bg: color-mix(in srgb, var(--ojas-warning) 82%, black);
+    --bs-btn-active-border-color: color-mix(in srgb, var(--ojas-warning) 82%, black);
+}
+
+.btn-danger {
+    --bs-btn-color: var(--ojas-surface);
+    --bs-btn-bg: var(--ojas-danger);
+    --bs-btn-border-color: var(--ojas-danger);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--ojas-danger) 82%, black);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--ojas-danger) 82%, black);
+    --bs-btn-active-color: var(--ojas-surface);
+    --bs-btn-active-bg: color-mix(in srgb, var(--ojas-danger) 82%, black);
+    --bs-btn-active-border-color: color-mix(in srgb, var(--ojas-danger) 82%, black);
+}
+
+.btn-info {
+    --bs-btn-color: var(--ojas-surface);
+    --bs-btn-bg: var(--ojas-info);
+    --bs-btn-border-color: var(--ojas-info);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--ojas-info) 82%, black);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--ojas-info) 82%, black);
+    --bs-btn-active-color: var(--ojas-surface);
+    --bs-btn-active-bg: color-mix(in srgb, var(--ojas-info) 82%, black);
+    --bs-btn-active-border-color: color-mix(in srgb, var(--ojas-info) 82%, black);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--ojas-primary-hover);
+    --bs-btn-border-color: var(--ojas-primary);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: var(--ojas-primary);
+    --bs-btn-hover-border-color: var(--ojas-primary);
+    --bs-btn-active-color: var(--ojas-surface);
+    --bs-btn-active-bg: var(--ojas-primary-hover);
+    --bs-btn-active-border-color: var(--ojas-primary-hover);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--ojas-secondary);
+    --bs-btn-border-color: var(--ojas-secondary);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: var(--ojas-secondary);
+    --bs-btn-hover-border-color: var(--ojas-secondary);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--ojas-danger);
+    --bs-btn-border-color: var(--ojas-danger);
+    --bs-btn-hover-color: var(--ojas-surface);
+    --bs-btn-hover-bg: var(--ojas-danger);
+    --bs-btn-hover-border-color: var(--ojas-danger);
+}
+
+.btn:disabled,
+.btn.disabled {
+    opacity: 1;
+}
+
+.form-control,
+.form-select {
+    min-height: 44px;
+    color: var(--ojas-text-primary);
+    background-color: var(--ojas-surface);
+    border: 1px solid var(--ojas-border);
+    border-radius: var(--ojas-radius-sm);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--ojas-primary-hover);
+    box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+    color: var(--ojas-text-secondary);
+    background-color: var(--ojas-background);
+    border-color: var(--ojas-border);
+    opacity: 1;
+}
+
+.invalid-feedback,
+.ojas-field-error {
+    color: var(--ojas-danger);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.was-validated .form-control:invalid,
+.form-control.is-invalid {
+    border-color: var(--ojas-danger);
+}
+
+.card,
+.ojas-content-card,
+.ojas-kpi-card {
+    background: var(--ojas-surface);
+    border: 1px solid var(--ojas-border);
+    border-radius: var(--ojas-radius-lg);
+    box-shadow: var(--ojas-shadow-sm);
+}
+
+.card-header,
+.card-footer {
+    background: var(--ojas-surface);
+    border-color: var(--ojas-border);
+}
+
+.ojas-kpi-card {
+    padding: var(--ojas-space-4);
+}
+
+.table {
+    --bs-table-color: var(--ojas-text-primary);
+    --bs-table-bg: var(--ojas-surface);
+    --bs-table-border-color: var(--ojas-border);
+    --bs-table-striped-bg: var(--ojas-background);
+    --bs-table-hover-bg: var(--ojas-primary-light);
+}
+
+.table thead th {
+    color: var(--ojas-text-secondary);
+    background: var(--ojas-background);
+}
+
+.dropdown-menu {
+    border: 1px solid var(--ojas-border);
+    border-radius: var(--ojas-radius-md);
+    box-shadow: var(--ojas-shadow-md);
+}
+
+.dropdown-item:focus,
+.dropdown-item:hover {
+    background: var(--ojas-primary-light);
+    color: var(--ojas-text-primary);
+}
+
+.alert {
+    border-radius: var(--ojas-radius-md);
+    border-width: 1px;
+}
+
+.alert-success {
+    color: var(--ojas-success);
+    background: var(--ojas-success-light);
+    border-color: color-mix(in srgb, var(--ojas-success) 35%, white);
+}
+
+.alert-warning {
+    color: var(--ojas-warning);
+    background: var(--ojas-warning-light);
+    border-color: color-mix(in srgb, var(--ojas-warning) 35%, white);
+}
+
+.alert-danger,
+.alert-error {
+    color: var(--ojas-danger);
+    background: var(--ojas-danger-light);
+    border-color: color-mix(in srgb, var(--ojas-danger) 35%, white);
+}
+
+.alert-info {
+    color: var(--ojas-info);
+    background: var(--ojas-info-light);
+    border-color: color-mix(in srgb, var(--ojas-info) 35%, white);
+}
+
+.badge {
+    font-weight: 600;
+    border-radius: var(--ojas-radius-sm);
+}
+
+.text-bg-success,
+.badge.bg-success {
+    color: var(--ojas-success) !important;
+    background-color: var(--ojas-success-light) !important;
+}
+
+.text-bg-warning,
+.badge.bg-warning {
+    color: var(--ojas-warning) !important;
+    background-color: var(--ojas-warning-light) !important;
+}
+
+.text-bg-danger,
+.badge.bg-danger {
+    color: var(--ojas-danger) !important;
+    background-color: var(--ojas-danger-light) !important;
+}
+
+.text-bg-info,
+.badge.bg-info {
+    color: var(--ojas-info) !important;
+    background-color: var(--ojas-info-light) !important;
+}
+
+.text-bg-secondary,
+.badge.bg-secondary {
+    color: var(--ojas-text-secondary) !important;
+    background-color: var(--ojas-background) !important;
+}
+
+.page-link {
+    color: var(--ojas-primary-hover);
+    border-color: var(--ojas-border);
+}
+
+.page-item.active .page-link {
+    color: var(--ojas-surface);
+    background: var(--ojas-primary);
+    border-color: var(--ojas-primary);
+}
+
+.page-item.disabled .page-link {
+    color: var(--ojas-text-muted);
+    background: var(--ojas-background);
+}
+
+.modal-content {
+    border: 1px solid var(--ojas-border);
+    border-radius: var(--ojas-radius-lg);
+    box-shadow: var(--ojas-shadow-md);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--ojas-border);
+}
+
+.ojas-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--ojas-radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ojas-status::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.ojas-status--success {
+    color: var(--ojas-success);
+    background: var(--ojas-success-light);
+    border-color: color-mix(in srgb, var(--ojas-success) 35%, white);
+}
+
+.ojas-status--warning {
+    color: var(--ojas-warning);
+    background: var(--ojas-warning-light);
+    border-color: color-mix(in srgb, var(--ojas-warning) 35%, white);
+}
+
+.ojas-status--danger {
+    color: var(--ojas-danger);
+    background: var(--ojas-danger-light);
+    border-color: color-mix(in srgb, var(--ojas-danger) 35%, white);
+}
+
+.ojas-status--info {
+    color: var(--ojas-info);
+    background: var(--ojas-info-light);
+    border-color: color-mix(in srgb, var(--ojas-info) 35%, white);
+}
+
+.ojas-status--neutral {
+    color: var(--ojas-text-secondary);
+    background: var(--ojas-background);
+    border-color: var(--ojas-border);
+}
+
+.ojas-form-section {
+    margin-bottom: var(--ojas-space-6);
+    padding-bottom: var(--ojas-space-6);
+    border-bottom: 1px solid var(--ojas-border);
+}
+
+.ojas-required::after {
+    content: " *";
+    color: var(--ojas-danger);
+    font-weight: 700;
+}
+
+.ojas-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.ojas-empty {
+    padding: var(--ojas-space-8) var(--ojas-space-4);
+    text-align: center;
+    color: var(--ojas-text-secondary);
+    background: var(--ojas-surface);
+    border: 1px dashed var(--ojas-border);
+    border-radius: var(--ojas-radius-md);
+}
+
+.ojas-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ojas-space-2);
+}
+
+.ojas-money--positive {
+    color: var(--ojas-success);
+}
+
+.ojas-money--pending {
+    color: var(--ojas-warning);
+}
+
+.ojas-money--overdue {
+    color: var(--ojas-danger);
+}
+
+.ojas-col-money {
+    text-align: right;
+}
+
+.ojas-loading {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ojas-space-2);
+    color: var(--ojas-text-secondary);
+    font-size: 0.875rem;
+}
+
+.ojas-loading::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--ojas-border);
+    border-top-color: var(--ojas-primary);
+    border-radius: 50%;
+    animation: ojas-spin 0.8s linear infinite;
+}
+
+@keyframes ojas-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

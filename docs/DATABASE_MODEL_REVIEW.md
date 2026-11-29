@@ -1,0 +1,101 @@
+# Database Model Review
+
+OjasIMS-R1-P002. Facts below come from model classes and migration files. No database was queried. No migration was created.
+
+Installed apps with tables of their own: `accounts`, `courses`, `enquiries`, plus Django `admin`, `auth`, `contenttypes`, and `sessions`. `batches`, `admissions`, `finance`, `certificates`, `reports`, `audit`, and `core` have no models and no migrations.
+
+Primary keys are Django `BigAutoField` ids unless noted. `AUTH_USER_MODEL` is `accounts.User`.
+
+## Existing relationships
+
+```mermaid
+erDiagram
+    User ||--o{ Enquiry : "created_by"
+    User ||--o{ Enquiry : "assigned_to"
+    User ||--o{ EnquiryFollowUp : "created_by"
+    Course ||--o{ Enquiry : course
+    Enquiry ||--o{ EnquiryFollowUp : follow_ups
+    User }o--o{ Group : groups
+    User }o--o{ Permission : user_permissions
+    Group }o--o{ Permission : permissions
+```
+
+`Group` and `Permission` are Django auth tables. The application does not seed groups. Enquiry access is a `role` string on `User`, not a row in `auth_permission`.
+
+## Model notes
+
+### accounts.User
+
+Extends `AbstractUser`. Extra columns: `role` (default `RECEPTIONIST`, max length 20) and `phone_number` (blank, max length 15). Username is unique. Email is not unique. `is_active`, `is_staff`, `is_superuser`, `date_joined`, and `last_login` come from Django.
+
+Deletion: enquiry foreign keys use `SET_NULL`, so deleting a user keeps the enquiry and clears created-by or assigned-to.
+
+### courses.Course
+
+`name` unique, `is_active` default true, `created_at`, `updated_at`. No fee column. Migration `0002_seed_default_courses` inserts Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, and C Language. Enquiries use `on_delete=PROTECT`, so a course that has enquiries cannot be deleted.
+
+### enquiries.Enquiry
+
+| Column | Constraint |
+| --- | --- |
+| `enquiry_code` | Unique, not editable, max length 20. Set in `save()` from `Max()` of codes for the current year. |
+| `candidate_name` | Required, max length 150. |
+| `mobile` | Max length 10. Python validator for `^[6-9]\d{9}$`. Indexed. Not unique. The validator runs on `full_clean()`, which forms call. The database has no check constraint. |
+| `course` | Foreign key, `PROTECT`. |
+| `source` | Default Walk-in. |
+| `status` | Default New. Indexed. |
+| `remarks` | Blank allowed. |
+| `next_follow_up_at` | Null allowed. Indexed. |
+| `next_follow_up_action` | Blank allowed. |
+| `created_by`, `assigned_to` | Null allowed, `SET_NULL`. |
+| `created_at`, `updated_at` | Automatic. |
+
+Composite index on `(status, next_follow_up_at)`. There is no `updated_by`. There is no one-to-one or many-to-many on this model.
+
+### enquiries.EnquiryFollowUp
+
+Foreign key to enquiry with `CASCADE`. Required remarks. `status_after` required. Next follow-up nullable. `created_by` nullable, `SET_NULL`. `created_at` only. Deleting an enquiry deletes its follow-up rows. The staff UI does not expose a delete action. Django admin can still delete.
+
+## Integrity gaps in the current schema
+
+| Risk | Observation |
+| --- | --- |
+| Duplicate enquiries | Same mobile and name can be saved many times. Index only. Decision B16. |
+| Duplicate students | No student table. |
+| Duplicate admission or receipt numbers | No admission, payment, or receipt tables. Prototype sequences are not in PostgreSQL. |
+| Concurrent enquiry codes | Two saves can read the same `Max()` and one insert will hit the unique constraint. There is no retry. |
+| Historical fees | No monetary columns exist, so nothing is preserved yet. Future amounts need `DecimalField`, not float. |
+| Batch capacity | Not modeled. The prototype masters do not define seats either. Decision B17. |
+| Referential integrity | Course deletion is protected. User deletion nulls enquiry actors. Follow-ups cascade with the enquiry. |
+| Audit | No audit table. `created_by` on enquiry and follow-up is the only actor stamp. |
+
+`Enquiry.save()` does not call `full_clean()`. A path that saves an enquiry without a form can store a mobile the validator would reject.
+
+## Proposed future relationships
+
+This diagram is a recommendation from the prototype’s collections. It is not an approved schema and it is not in the database.
+
+```mermaid
+erDiagram
+    Course ||--o{ Batch : schedules
+    Faculty ||--o{ Batch : teaches
+    Enquiry |o--o| Admission : "optional conversion"
+    Course ||--o{ Admission : for
+    Batch ||--o{ Admission : contains
+    Admission ||--o{ Payment : collects
+    Payment ||--|| Receipt : issues
+    Expense ||--o{ SalaryAllocation : splits
+    Faculty ||--o{ SalaryAllocation : paid
+    Batch ||--o{ SalaryAllocation : "share of"
+    User ||--o{ AuditEvent : actor
+```
+
+Placement if this is later approved:
+
+- `Faculty` and compensation terms in a new `faculty` app.
+- Admission, and a student profile if needed, in `admissions`.
+- `Payment`, `Receipt`, `Expense`, and `SalaryAllocation` in `finance`.
+- `AuditEvent` in `audit`.
+- Institute legal text in `core`, not on these transactional tables.
+
+Do not generate admission, receipt, or batch numbers until B5, B6, and B7 are decided. Do not copy the prototype’s JavaScript formulas into the database.

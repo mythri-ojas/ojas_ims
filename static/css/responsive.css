@@ -1,0 +1,76 @@
+/* Reusable responsive helpers. The shell and its 992px breakpoint stay in base.css. */
+
+.ojas-content {
+    width: min(100%, 90rem);
+    margin-inline: auto;
+}
+
+.ojas-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ojas-space-4);
+}
+
+img,
+svg,
+video,
+canvas {
+    max-width: 100%;
+}
+
+@media (min-width: 375px) {
+    .ojas-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 768px) {
+    .ojas-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .ojas-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1440px) {
+    .ojas-kpi-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .ojas-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ojas-actions .btn {
+        width: 100%;
+    }
+
+    .modal-dialog {
+        margin: var(--ojas-space-3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .ojas-loading::before {
+        animation: none;
+    }
+}

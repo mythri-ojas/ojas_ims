@@ -1,0 +1,69 @@
+# Security Review
+
+OjasIMS-R1-P002 static review. No settings were changed. No secrets are copied here. `.env` is ignored by git (`.gitignore` line for `.env`). `git ls-files` shows `.env.example` only, and that file contains placeholders.
+
+Findings are observations. Corrections were not implemented.
+
+## Critical
+
+None in the tracked tree. No password, token, or database URL was found in the files read for this review. This does not certify the Neon project or the Render service.
+
+## High
+
+| ID | Finding | Recommended action |
+| --- | --- | --- |
+| H1 | `build.sh` runs `python manage.py migrate --noinput`, and `render.yaml` sets `autoDeploy: true`. A deploy builds against whatever `DATABASE_URL` is stored on that Render service. The README says the build script does not migrate. The script is the one that runs. | Before the next production deploy, confirm the attached database is the intended one and that auto-migrate on every push is accepted. Do not point the preview service at a production branch by accident. |
+| H2 | `python manage.py test` without `--settings=config.settings.test` uses `config.settings.local` and therefore `DATABASE_URL`. Django can open that host to create a test database. | Keep using `config.settings.test`, as P002 did. Do not run the bare `manage.py test` command against Neon. |
+
+## Medium
+
+| ID | Finding | Recommended action |
+| --- | --- | --- |
+| M1 | Dashboard and `/admissions/` use `@login_required` only. Enquiry pages check roles. Every role defined today may view enquiries, so the dashboard matches that rule only by coincidence. | When roles change, call a permission helper from the dashboard. Do not show mobile numbers to a role that cannot open the enquiry list. |
+| M2 | Enquiry codes are allocated with `Max()` and no row lock or retry. Concurrent creates can fail the unique constraint or, in a race, need a manual retry the UI does not implement. | Replace the generator before go-live volume. Keep the unique constraint. |
+| M3 | Mobile format is a Python validator, not a database constraint. `save()` does not call `full_clean()`. | Keep form entry on the form path. Add a constraint only with an approved migration. |
+| M4 | Production sets secure cookies, SSL redirect, nosniff, and a referrer policy. It does not set `SECURE_HSTS_SECONDS` or a Content-Security-Policy. | Add HSTS after HTTPS is confirmed stable. CSP belongs with a decision to keep or vendor the CDN assets. |
+| M5 | Bootstrap CSS, Bootstrap Icons, and Bootstrap JavaScript load from jsDelivr in `templates/layouts/base.html` without Subresource Integrity. | Vendor the files or pin them with SRI when the layout task touches that template. |
+| M6 | Password-reset routes are included via `django.contrib.auth.urls`. Production does not set `EMAIL_BACKEND` or an SMTP host. Local settings use the console backend. | Leave reset disabled in the UI until email is configured. A broken reset should not be linked from login. |
+| M7 | `role_required` adds a message and then raises `PermissionDenied`. There is no custom 403 template, so the message is easy to miss. Access is still denied. | A 403 page can be added with the layout work. Do not turn the denial into a silent redirect that skips the status code. |
+| M8 | `MEDIA_ROOT` is local disk. Render’s free disk is ephemeral. No model has a file field yet. | Do not store student documents until private durable storage is chosen. |
+| M9 | The course seed migration’s reverse function deletes those course names. | Do not reverse `courses.0002` on a database that has enquiries. |
+
+## Low
+
+| ID | Finding | Recommended action |
+| --- | --- | --- |
+| L1 | Login is not rate-limited. Acceptable for a small staff group. Revisit before a public URL is advertised. | No change in the layout task. |
+| L2 | `django-debug-toolbar` is pinned for local installs and is not in `INSTALLED_APPS`. | Leave it disabled in production. |
+| L3 | Sessions use Django defaults (database sessions, about two weeks, HttpOnly, SameSite Lax). Production marks the session cookie secure. | Enough for the current staff app. |
+| L4 | Django groups exist on the user model and are unused. Authorization is the `role` field. | Do not invent a second permission system until B15 is approved. |
+| L5 | `docs/reference/frontend_v2/js/data.js` holds fictional demo people, mobiles, and `example.com` mail. `storage.js` tells the reader not to enter real student data. The prototype is not wired into Django static files. | Keep the prototype under `docs/`. Do not collect it into `STATIC_ROOT` or paste real records into it. |
+| L6 | Local `DEBUG` is forced on in `config/settings/local.py`. Production forces it off. Test settings force it off. | Do not copy local settings into production. |
+
+## Authentication and sessions (facts)
+
+- Login, logout, password change, and password reset views come from Django.
+- Logout is a POST with a CSRF token in `templates/includes/topbar.html`.
+- `CsrfViewMiddleware` is enabled.
+- Production `CSRF_TRUSTED_ORIGINS` comes from the environment. `render.yaml` sets `https://ojas-ims.onrender.com`.
+- `ALLOWED_HOSTS` is empty unless `DJANGO_ALLOWED_HOSTS` is set. Local settings override that to localhost. The blueprint sets `ojas-ims.onrender.com`.
+- Superusers are treated as Admin by `get_user_role`. They still pass through the same enquiry checks as Admin. Financial audit does not exist yet, so there is nothing for a superuser to bypass there.
+
+## Role coverage versus the names in this review
+
+| Name in the review request | In `accounts.User.Role` |
+| --- | --- |
+| Director | `DIRECTOR` |
+| Manager | `MANAGER` |
+| Admin | `ADMIN` (label Administrator) |
+| Counsellor | `COUNSELLOR` |
+| Receptionist | `RECEPTIONIST` |
+| Accountant | Not present. Closest label is Finance. |
+| Lab Coordinator | Not present. Closest label is Coordinator. |
+| Faculty | Not present |
+
+Enquiry view is allowed for every current role. Enquiry create and edit exclude Finance. Converted and Closed require Admin, Manager, or Director. A full matrix for future modules is decision B15. This task did not add roles.
+
+## Frontend reference
+
+The prototype has no authentication. Its README states that data stays in one browser and must not include real student or financial records. The bundled rows look like demonstrations. No secret key or connection string was found in `docs/reference/frontend_v2/`.

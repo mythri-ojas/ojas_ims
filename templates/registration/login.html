@@ -1,7 +1,123 @@
-<h2>OjasIMS Login</h2>
+{% extends "layouts/auth_base.html" %}
+{% load branding %}
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Login</button>
-</form>
+{% block title %}Sign in | {{ branding.app_name }}{% endblock %}
+
+{% block body %}
+{% get_branding as branding %}
+<div class="auth-shell">
+    <aside class="auth-brand-panel" aria-label="{{ branding.app_name }} branding">
+        {% branding_mark variant="auth" %}
+        <ul class="auth-value-list">
+            <li>
+                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                <span>Simplified enquiry management</span>
+            </li>
+            <li>
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <span>Seamless student admissions</span>
+            </li>
+            <li>
+                <i class="bi bi-building" aria-hidden="true"></i>
+                <span>Centralized institute operations</span>
+            </li>
+        </ul>
+        <p class="auth-brand-tagline">Manage efficiently. Operate confidently.</p>
+    </aside>
+
+    <main id="auth-main" class="auth-form-panel" tabindex="-1">
+        <div class="auth-form-card">
+            <h1 class="auth-form-heading">Welcome back</h1>
+            <p class="auth-form-lead">
+                Sign in to {{ branding.app_name }} to continue managing institute operations.
+            </p>
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger auth-alert" role="alert">
+                {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" id="loginForm" novalidate>
+                {% csrf_token %}
+                {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <div class="auth-field">
+                    <label for="{{ form.username.id_for_label }}">
+                        Username
+                        <span class="auth-required" aria-hidden="true">*</span>
+                        <span class="visually-hidden">required</span>
+                    </label>
+                    <input type="text"
+                           name="{{ form.username.html_name }}"
+                           id="{{ form.username.id_for_label }}"
+                           value="{{ form.username.value|default_if_none:'' }}"
+                           class="auth-input{% if form.username.errors %} is-invalid{% endif %}"
+                           autocomplete="username"
+                           autocapitalize="none"
+                           spellcheck="false"
+                           required
+                           autofocus
+                           aria-required="true"
+                           placeholder="Enter your username"
+                           {% if form.username.errors %}aria-invalid="true" aria-describedby="username-error"{% endif %}>
+                    {% if form.username.errors %}
+                    <div class="auth-field-error" id="username-error">
+                        {% for error in form.username.errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.password.id_for_label }}">
+                        Password
+                        <span class="auth-required" aria-hidden="true">*</span>
+                        <span class="visually-hidden">required</span>
+                    </label>
+                    <div class="auth-password-wrap">
+                        <input type="password"
+                               name="{{ form.password.html_name }}"
+                               id="{{ form.password.id_for_label }}"
+                               class="auth-input{% if form.password.errors %} is-invalid{% endif %}"
+                               autocomplete="current-password"
+                               required
+                               aria-required="true"
+                               placeholder="Enter your password"
+                               {% if form.password.errors %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+                        <button type="button"
+                                class="auth-password-toggle"
+                                id="passwordVisibilityToggle"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                                aria-controls="{{ form.password.id_for_label }}">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    {% if form.password.errors %}
+                    <div class="auth-field-error" id="password-error">
+                        {% for error in form.password.errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary auth-submit" id="loginSubmit">
+                    <span class="auth-submit-spinner" aria-hidden="true"></span>
+                    <span class="auth-submit-label">Sign in</span>
+                </button>
+            </form>
+
+            <p class="auth-assist">Need assistance? Contact your administrator.</p>
+            <p class="auth-notice">Access is restricted to authorized institute personnel.</p>
+
+            <footer class="auth-footer">
+                <p>&copy; {% now "Y" %} {{ branding.company_name }}</p>
+                <p>{{ branding.app_name }} · {{ branding.release_label }}</p>
+            </footer>
+        </div>
+    </main>
+</div>
+{% endblock %}
