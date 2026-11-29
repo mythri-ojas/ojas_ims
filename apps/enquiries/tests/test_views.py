@@ -77,7 +77,8 @@ class EnquiryViewTests(TestCase):
         response = self.client.get(reverse("enquiry_list"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Enquiry Records")
-        self.assertNotContains(response, "+ New Enquiry")
+        self.assertNotContains(response, 'id="openNewEnquiryBtn"')
+        self.assertNotContains(response, 'id="newEnquiryModal"')
 
     def test_search_filters_enquiries(self):
         make_enquiry(
@@ -147,5 +148,5 @@ class EnquiryViewTests(TestCase):
         self.client.force_login(self.counsellor)
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Overdue Follow-ups")
+        self.assertContains(response, "Enquiry Follow-ups Due")
         self.assertContains(response, overdue.enquiry_code)

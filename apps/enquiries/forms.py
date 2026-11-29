@@ -39,21 +39,32 @@ class EnquiryForm(forms.ModelForm):
         ]
         widgets = {
             "candidate_name": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "Candidate full name"}
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Enter candidate full name",
+                    "autocomplete": "name",
+                    "maxlength": "150",
+                }
             ),
             "mobile": forms.TextInput(
                 attrs={
                     "class": "form-control",
-                    "placeholder": "10-digit mobile",
+                    "placeholder": "10-digit mobile number",
                     "inputmode": "numeric",
+                    "autocomplete": "tel-national",
                     "maxlength": "10",
+                    "pattern": "[6-9][0-9]{9}",
                 }
             ),
             "course": forms.Select(attrs={"class": "form-select"}),
             "source": forms.Select(attrs={"class": "form-select"}),
             "status": forms.Select(attrs={"class": "form-select"}),
             "remarks": forms.Textarea(
-                attrs={"class": "form-control", "rows": 2, "placeholder": "Optional remarks"}
+                attrs={
+                    "class": "form-control",
+                    "rows": 3,
+                    "placeholder": "Optional notes from the conversation",
+                }
             ),
             "next_follow_up_at": forms.DateTimeInput(
                 attrs={"class": "form-control", "type": "datetime-local"},
@@ -77,11 +88,14 @@ class EnquiryForm(forms.ModelForm):
         self.fields["assigned_to"].queryset = self.fields[
             "assigned_to"
         ].queryset.filter(is_active=True).order_by("first_name", "username")
+        self.fields["assigned_to"].empty_label = "Assign to me"
         self.fields["next_follow_up_at"].input_formats = [
             "%Y-%m-%dT%H:%M",
             "%Y-%m-%d %H:%M:%S",
             "%Y-%m-%d %H:%M",
         ]
+        for required_name in ("candidate_name", "mobile", "course"):
+            self.fields[required_name].widget.attrs["aria-required"] = "true"
         current_status = self.instance.status if self.instance.pk else None
         self.fields["status"].choices = _status_choices_for_user(
             user,
@@ -96,6 +110,15 @@ class EnquiryForm(forms.ModelForm):
             self.initial["next_follow_up_at"] = (
                 self.instance.next_follow_up_at.strftime("%Y-%m-%dT%H:%M")
             )
+
+        if self.is_bound:
+            for name, field in self.fields.items():
+                css = field.widget.attrs.get("class", "")
+                if self.errors.get(name):
+                    if "is-invalid" not in css.split():
+                        field.widget.attrs["class"] = f"{css} is-invalid".strip()
+                    field.widget.attrs["aria-invalid"] = "true"
+                    field.widget.attrs["aria-describedby"] = f"id_{name}_error"
 
     def clean_candidate_name(self):
         name = self.cleaned_data["candidate_name"].strip()

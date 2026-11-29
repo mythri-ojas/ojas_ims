@@ -32,7 +32,7 @@ canvas {
 
 @media (min-width: 1024px) {
     .ojas-kpi-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -54,6 +54,20 @@ canvas {
 
     .modal-dialog {
         margin: var(--ojas-space-3);
+    }
+
+    .ojas-enquiry-modal__dialog {
+        max-width: none;
+        margin: var(--ojas-space-3);
+    }
+
+    .ojas-enquiry-modal .modal-body {
+        max-height: none;
+    }
+
+    .ojas-enquiry-modal .modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
     }
 }
 

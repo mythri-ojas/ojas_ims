@@ -268,9 +268,39 @@ Login uses `templates/layouts/auth_base.html`, not the authenticated shell. It l
 
 Authentication styles are scoped under `.auth-*` so they do not restyle the authenticated application shell.
 
+## Operations dashboard (P007)
+
+`apps/core/templates/core/dashboard.html` uses existing page-title, KPI, content-card, status, table-wrap, and empty-state classes.
+
+| Piece | Behavior |
+| --- | --- |
+| Header | `ojas-page-title` “Operations Dashboard” plus short description |
+| KPI grid | `.ojas-kpi-grid`: 1 / 2 / 3 / 3 / 6 columns at 320, 375, 768, 1024, 1440 |
+| KPI cards | `.ojas-kpi-card` with icon, title, tabular value, optional link; unavailable cards use an em dash and reason text |
+| Tables | `.ojas-table-wrap` for horizontal scroll; status via `.ojas-status` with visible text |
+| Empty / unavailable | `.ojas-empty` panels for missing admissions, batches, finance, and action centre |
+
+Functional definitions live in `docs/DASHBOARD_SPECIFICATION.md`. Do not invent KPI values for unimplemented modules.
+
+## New Enquiry form (P008)
+
+Create stays a Bootstrap modal on `enquiry_list.html`. Field markup lives in `enquiries/includes/enquiry_create_fields.html`. Helper script: `static/js/enquiry-form.js`.
+
+| Piece | Behavior |
+| --- | --- |
+| Entry | Primary Ocean Teal button with `bi-plus-lg`, gated by `can_manage_enquiries` |
+| Dialog | `.ojas-enquiry-modal` / `.ojas-enquiry-modal__dialog` (~880px max), scrollable body |
+| Sections | `.ojas-form-section` with `__title` and `__hint` for Student, Course, Enquiry, Follow-up |
+| Required | `.ojas-required` appends a red asterisk; labels remain visible |
+| Errors | `.is-invalid` on controls plus `.ojas-field-error` text (`role="alert"`) |
+| Actions | Cancel dismisses; Save Enquiry uses primary button with check icon and busy label |
+| Responsive | Two columns from `md` up; single column and stacked footer actions on small screens |
+
+Do not add prototype-only fields (email, qualification, multi-course, preferred timings) until B2 is approved. Spec: `docs/ENQUIRY_MANAGEMENT_SPECIFICATION.md`.
+
 ## Current UI versus this standard
 
-| Surface | After P006 |
+| Surface | After P008 |
 | --- | --- |
 | `templates/layouts/base.html` | Design stylesheets, skip link, shell, favicon, and `app-shell.js` with logo fallback. |
 | `templates/layouts/auth_base.html` | Auth-only layout with tokens, typography, components, `auth.css`, `auth.js`. |
@@ -280,6 +310,7 @@ Authentication styles are scoped under `.auth-*` so they do not restyle the auth
 | `templates/includes/sidebar.html` | Official logo branding, three named links, active state, centre label, Release 1. |
 | `templates/includes/topbar.html` | Menu button, compact product brand, account menu with POST logout. |
 | `templates/registration/login.html` | Premium responsive login using auth layout and branding. |
-| Enquiry and dashboard templates | Same screen markup. Titles keep `… \| OjasIMS`. |
+| `core/dashboard.html` | Operations dashboard with six KPIs, enquiry tables, and unavailable states for admissions/batches/finance. |
+| New Enquiry modal | Sectioned create form with design-system validation, course select, and modal helpers. |
 | Logo files | Original preserved; 256px derivative used in UI; SVG product favicon added. |
 | Prototype | Indigo theme and browser storage. Reference only. |

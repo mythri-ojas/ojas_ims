@@ -194,6 +194,102 @@ a:hover {
 }
 
 .ojas-kpi-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ojas-space-2);
+    min-height: 7.5rem;
+    padding: var(--ojas-space-4);
+    color: var(--ojas-text-primary);
+    text-decoration: none;
+}
+
+.ojas-kpi-card--link {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ojas-kpi-card--link:hover,
+.ojas-kpi-card--link:focus-visible {
+    border-color: var(--ojas-primary);
+    box-shadow: var(--ojas-shadow-md);
+    color: var(--ojas-text-primary);
+    text-decoration: none;
+}
+
+.ojas-kpi-card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--ojas-space-2);
+}
+
+.ojas-kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--ojas-radius-sm);
+    background: var(--ojas-primary-light);
+    color: var(--ojas-primary-hover);
+    font-size: 1rem;
+}
+
+.ojas-kpi-card--success .ojas-kpi-icon {
+    background: var(--ojas-success-light);
+    color: var(--ojas-success);
+}
+
+.ojas-kpi-card--warning .ojas-kpi-icon {
+    background: var(--ojas-warning-light);
+    color: var(--ojas-warning);
+}
+
+.ojas-kpi-card--danger .ojas-kpi-icon {
+    background: var(--ojas-danger-light);
+    color: var(--ojas-danger);
+}
+
+.ojas-kpi-card--info .ojas-kpi-icon {
+    background: var(--ojas-info-light);
+    color: var(--ojas-info);
+}
+
+.ojas-kpi-card--neutral .ojas-kpi-icon,
+.ojas-kpi-card--unavailable .ojas-kpi-icon {
+    background: var(--ojas-background);
+    color: var(--ojas-text-secondary);
+}
+
+.ojas-kpi-title {
+    color: var(--ojas-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.ojas-kpi-meta {
+    color: var(--ojas-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.ojas-kpi-card--unavailable .ojas-kpi-value {
+    color: var(--ojas-text-muted);
+}
+
+.ojas-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ojas-space-3);
+    margin-bottom: var(--ojas-space-4);
+}
+
+.ojas-page-header {
+    max-width: 48rem;
+}
+
+.ojas-content-card {
     padding: var(--ojas-space-4);
 }
 
@@ -371,10 +467,63 @@ a:hover {
     border-bottom: 1px solid var(--ojas-border);
 }
 
+.ojas-form-section--last {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.ojas-form-section__title {
+    margin: 0 0 var(--ojas-space-1);
+    font-family: var(--ojas-font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ojas-text-primary);
+}
+
+.ojas-form-section__hint {
+    margin: 0 0 var(--ojas-space-3);
+    font-family: var(--ojas-font-body);
+    font-size: 0.8125rem;
+    color: var(--ojas-text-muted);
+}
+
 .ojas-required::after {
     content: " *";
     color: var(--ojas-danger);
     font-weight: 700;
+}
+
+.ojas-enquiry-modal__dialog {
+    max-width: min(880px, calc(100vw - 1.5rem));
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.ojas-enquiry-modal .modal-header {
+    align-items: flex-start;
+    gap: var(--ojas-space-3);
+}
+
+.ojas-enquiry-modal .modal-body {
+    max-height: min(70vh, 36rem);
+}
+
+.ojas-enquiry-form .form-label {
+    font-family: var(--ojas-font-body);
+    font-weight: 600;
+    color: var(--ojas-text-primary);
+}
+
+.ojas-enquiry-form .form-control.is-invalid,
+.ojas-enquiry-form .form-select.is-invalid {
+    border-color: var(--ojas-danger);
+}
+
+.ojas-enquiry-form .form-control.is-invalid:focus,
+.ojas-enquiry-form .form-select.is-invalid:focus {
+    border-color: var(--ojas-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ojas-danger) 25%, transparent);
 }
 
 .ojas-table-wrap {

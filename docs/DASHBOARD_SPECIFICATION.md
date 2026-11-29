@@ -1,0 +1,63 @@
+# Operations Dashboard Specification
+
+**Task:** OjasIMS-R1-P007  
+**Surface:** `/` (`dashboard`)  
+**Layout:** authenticated shell (`templates/layouts/base.html`)
+
+## Functional requirements
+
+Provide a centralized operations overview for institute staff covering admissions, enquiries, batches, follow-ups, and collections—using only data the Django models can support today.
+
+## KPI definitions
+
+| Order | KPI | Status | Calculation | Navigation |
+| --- | --- | --- | --- | --- |
+| 1 | Total Admissions | Unavailable | No admission model | Admissions placeholder page |
+| 2 | Total Enquiries | Live | `Enquiry.objects.count()` | Enquiry list |
+| 3 | Ongoing Batches | Unavailable | No batch model | None |
+| 4 | New Enquiries | Live | `status = NEW` | Enquiry list `?status=NEW` |
+| 5 | Enquiry Follow-ups | Live | Enquiries with `next_follow_up_at <= now`, excluding Converted, Closed, Not Interested. Counts enquiries, not follow-up history rows. | In-page `#dashboard-enquiry-followups` |
+| 6 | Dues Follow-ups | Unavailable | No payment / due model | None |
+
+Unavailable KPIs render an em dash and a short dependency reason. They never show a fabricated `0`.
+
+## Sections
+
+| Section | Status | Data source |
+| --- | --- | --- |
+| Latest Admissions | Unavailable | Needs admission model, course/batch/date/payment status |
+| Course-wise Enquiries | Partial / live | Latest 10 enquiries by `-created_at`, `-id`. One course per enquiry. Preferred timings not stored (B2) → “Not captured”. |
+| Enquiry Follow-ups Due | Live | Same queryset as KPI 5, limited to 10 rows |
+| Action Centre | Unavailable | Needs admissions grouped by batch |
+| Today’s Collections | Unavailable | Needs finance payments, modes, and batch links |
+
+## Query logic
+
+Implemented in `apps/core/dashboard.py` → `build_dashboard_context()`.
+
+1. One aggregate for total and new enquiry counts.  
+2. One count for due follow-ups.  
+3. One sliced follow-up list with `select_related("course", "assigned_to")`.  
+4. One sliced recent-enquiry list with `select_related`.
+
+Approximate budget: 4 queries. No Redis or Celery.
+
+## Permissions
+
+Dashboard remains `@login_required` only, matching the pre-P007 behaviour. Enquiry data on the dashboard is visible to any authenticated role, including Finance. A broader role matrix is deferred (B15 / proposed P5).
+
+## Missing dependencies
+
+- Admission Management (models, payment status, cancellation rules B7–B9)
+- Batch Management (status/date rules B5, B17)
+- Finance Management (payments, modes, dues B6, B8, B10)
+- Enquiry preferred timings / multi-course (B2)
+
+## Acceptance criteria
+
+- Six KPI cards in the required order with live or unavailable states.
+- No fake statistics or invented payment/batch values.
+- Latest Admissions and finance/action sections explain missing modules.
+- Course-wise enquiry table uses real enquiry rows and existing actions.
+- Responsive layout without page-level horizontal scroll.
+- Automated tests cover counts, ordering, empty/unavailable states, and access.

@@ -21,9 +21,9 @@ Status labels:
 | Custom user and roles | Working | `accounts.User`, migration, Django admin. No in-app user screens. |
 | Login and logout | Working | P006 premium responsive login on `auth_base.html` with official branding. Django auth URLs, CSRF, redirects, and POST logout unchanged. No password-reset UI. |
 | Shared layout | Working | P004 shell plus P005 official logo branding in sidebar/offcanvas, compact topbar brand, favicon, and logo fallback. Auth layout is separate from the shell. |
-| Dashboard | Partial | Real enquiry count and overdue list. Admissions and collections are `0`. Any logged-in user can open it. |
+| Dashboard | Partial | P007 operations dashboard: live enquiry KPIs and follow-up/recent enquiry tables. Admissions, batches, dues, finance, and action-centre sections show unavailable states. Still login-only for access. |
 | Course master | Partial | Model, admin, seed of Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, C Language. No fee, no staff UI outside admin. |
-| Enquiry list, create, edit, search, pagination | Working | Views, ModelForms, templates, tests. Single course per enquiry. |
+| Enquiry list, create, edit, search, pagination | Working | Views, ModelForms, templates, tests. Single course per enquiry. P008 enhances the New Enquiry modal presentation only. |
 | Enquiry follow-up | Working | History model, atomic update of status and next follow-up, tests. |
 | Enquiry permissions | Working | View: all current roles. Manage: all except Finance. Converted/Closed: Admin, Manager, Director. Superuser treated as Admin. |
 | Enquiry identifier | Partial | `ENQ-YYYY-####` on save. Not concurrency-safe. |
@@ -64,6 +64,10 @@ P005 ran the complete suite on 29 November 2026 before and after branding work. 
 
 P006 ran the complete suite on 29 November 2026. Pre-implementation baseline: 51 passed. Post-implementation: 61 discovered, 61 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps/core/test_auth_login.py` for login presentation, CSRF fields, invalid/valid auth, safe `next` handling, protected redirect, and logout. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p006.sqlite3` on `127.0.0.1:8767`, then removed the file and stopped the server. Screenshots: `docs/verification/p006/`. No models, migrations, User model, auth backend, enquiry, or admission behavior changes.
 
+P007 ran the complete suite on 29 November 2026. Pre-implementation baseline: 61 passed. Post-implementation: 71 discovered, 71 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps/core/dashboard.py` and `apps/core/test_dashboard.py`. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p007.sqlite3` on `127.0.0.1:8768`, then removed the file and stopped the server. Screenshots: `docs/verification/p007/`. No models, migrations, auth, enquiry workflow, or admission behavior changes.
+
+P008 ran the complete suite on 29 November 2026. Pre-implementation baseline (including uncommitted P007 work): 71 passed. Post-implementation: 81 discovered, 81 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Enhanced New Enquiry modal presentation; added `apps/enquiries/tests/test_enquiry_create_form.py` and `static/js/enquiry-form.js`. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p008.sqlite3` on `127.0.0.1:8769`, then removed the file and stopped the server. Screenshots: `docs/verification/p008/`. No models, migrations, auth logic, enquiry workflow rules, or admission behavior changes.
+
 ## Git and local files
 
-Untracked at inspection: `docs/` (including the prototype) and `static/images/`. Application Python files for enquiries are committed on `feature_1` and `develop`.
+Branch `feature_1`. P007 and P008 application/doc changes remain uncommitted pending an explicit checkpoint request. Do not discard local work.

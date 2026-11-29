@@ -1,4 +1,5 @@
 {% extends "layouts/base.html" %}
+{% load static %}
 
 {% block title %}Enquiries | OjasIMS{% endblock %}
 
@@ -12,9 +13,15 @@
         </p>
     </div>
     {% if can_manage_enquiries %}
-    <button class="btn btn-primary" type="button" data-bs-toggle="modal"
-            data-bs-target="#newEnquiryModal">
-        + New Enquiry
+    <button class="btn btn-primary"
+            type="button"
+            id="openNewEnquiryBtn"
+            data-bs-toggle="modal"
+            data-bs-target="#newEnquiryModal"
+            aria-haspopup="dialog"
+            aria-controls="newEnquiryModal">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        New Enquiry
     </button>
     {% endif %}
 </div>
@@ -196,7 +203,7 @@
                             {% if filters.q or filters.status or filters.course %}
                                 No enquiries match your filters.
                             {% else %}
-                                No enquiries yet. Click <strong>+ New Enquiry</strong> to add one.
+                                No enquiries yet. Click <strong>New Enquiry</strong> to add one.
                             {% endif %}
                         </td>
                     </tr>
@@ -252,117 +259,50 @@
 </div>
 
 {% if can_manage_enquiries %}
-<div class="modal fade" id="newEnquiryModal" tabindex="-1" aria-labelledby="newEnquiryModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade ojas-enquiry-modal"
+     id="newEnquiryModal"
+     tabindex="-1"
+     aria-labelledby="newEnquiryModalLabel"
+     aria-describedby="newEnquiryModalDesc"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable ojas-enquiry-modal__dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="newEnquiryModalLabel">New Enquiry</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div>
+                    <h2 class="modal-title h5 mb-1" id="newEnquiryModalLabel">New Enquiry</h2>
+                    <p class="text-secondary small mb-0" id="newEnquiryModalDesc">
+                        Capture candidate details, course interest, and an optional follow-up plan.
+                    </p>
+                </div>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close New Enquiry form"></button>
             </div>
-            <form method="post" action="{% url 'enquiry_create' %}" novalidate>
+            <form method="post"
+                  action="{% url 'enquiry_create' %}"
+                  id="newEnquiryForm"
+                  class="ojas-enquiry-form"
+                  novalidate
+                  data-ojas-enquiry-create="1">
                 {% csrf_token %}
                 <div class="modal-body">
-                    {% if form.non_field_errors %}
-                    <div class="alert alert-danger">
-                        {{ form.non_field_errors }}
-                    </div>
-                    {% endif %}
-
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.candidate_name.id_for_label }}">
-                                Candidate Name *
-                            </label>
-                            {{ form.candidate_name }}
-                            {% if form.candidate_name.errors %}
-                            <div class="text-danger small">{{ form.candidate_name.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.mobile.id_for_label }}">
-                                Mobile Number *
-                            </label>
-                            {{ form.mobile }}
-                            {% if form.mobile.errors %}
-                            <div class="text-danger small">{{ form.mobile.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.course.id_for_label }}">
-                                Course *
-                            </label>
-                            {{ form.course }}
-                            {% if form.course.errors %}
-                            <div class="text-danger small">{{ form.course.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.source.id_for_label }}">
-                                Enquiry Source
-                            </label>
-                            {{ form.source }}
-                            {% if form.source.errors %}
-                            <div class="text-danger small">{{ form.source.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.status.id_for_label }}">
-                                Status
-                            </label>
-                            {{ form.status }}
-                            {% if form.status.errors %}
-                            <div class="text-danger small">{{ form.status.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.assigned_to.id_for_label }}">
-                                Assigned To
-                            </label>
-                            {{ form.assigned_to }}
-                            {% if form.assigned_to.errors %}
-                            <div class="text-danger small">{{ form.assigned_to.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.next_follow_up_at.id_for_label }}">
-                                Next Follow-up
-                            </label>
-                            {{ form.next_follow_up_at }}
-                            {% if form.next_follow_up_at.errors %}
-                            <div class="text-danger small">{{ form.next_follow_up_at.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.next_follow_up_action.id_for_label }}">
-                                Next Follow-up Action
-                            </label>
-                            {{ form.next_follow_up_action }}
-                            {% if form.next_follow_up_action.errors %}
-                            <div class="text-danger small">{{ form.next_follow_up_action.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-12">
-                            <label class="form-label" for="{{ form.remarks.id_for_label }}">
-                                Remarks
-                            </label>
-                            {{ form.remarks }}
-                            {% if form.remarks.errors %}
-                            <div class="text-danger small">{{ form.remarks.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-                    </div>
+                    {% include "enquiries/includes/enquiry_create_fields.html" %}
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Enquiry</button>
+                <div class="modal-footer ojas-actions">
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal"
+                            data-ojas-enquiry-cancel>
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="saveEnquiryBtn"
+                            data-ojas-enquiry-submit>
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        <span data-ojas-enquiry-submit-label>Save Enquiry</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -373,7 +313,9 @@
 {% endblock %}
 
 {% block extra_js %}
-{% if can_manage_enquiries and show_create_modal %}
+{% if can_manage_enquiries %}
+<script src="{% static 'js/enquiry-form.js' %}" defer></script>
+{% if show_create_modal %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     var modalElement = document.getElementById("newEnquiryModal");
@@ -382,5 +324,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 </script>
+{% endif %}
 {% endif %}
 {% endblock %}

@@ -1,0 +1,146 @@
+{% comment %}
+  Shared New Enquiry field markup for the create modal.
+  Renders only EnquiryForm fields that exist today. Prototype-only fields
+  (email, qualification, multi-course, preferred timings) are intentionally omitted.
+{% endcomment %}
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger" role="alert" id="enquiryCreateFormErrors">
+    {{ form.non_field_errors }}
+</div>
+{% endif %}
+
+<section class="ojas-form-section" aria-labelledby="enquiryStudentHeading">
+    <h3 class="ojas-form-section__title" id="enquiryStudentHeading">Student Information</h3>
+    <p class="ojas-form-section__hint">Candidate identity and primary contact details.</p>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label ojas-required" for="{{ form.candidate_name.id_for_label }}">
+                Student name
+            </label>
+            {{ form.candidate_name }}
+            {% if form.candidate_name.errors %}
+            <div class="ojas-field-error" id="{{ form.candidate_name.id_for_label }}_error" role="alert">
+                {{ form.candidate_name.errors|striptags }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label ojas-required" for="{{ form.mobile.id_for_label }}">
+                Contact number
+            </label>
+            {{ form.mobile }}
+            <div class="form-text">10-digit Indian mobile starting with 6–9.</div>
+            {% if form.mobile.errors %}
+            <div class="ojas-field-error" id="{{ form.mobile.id_for_label }}_error" role="alert">
+                {{ form.mobile.errors|striptags }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="ojas-form-section" aria-labelledby="enquiryCourseHeading">
+    <h3 class="ojas-form-section__title" id="enquiryCourseHeading">Course Preferences</h3>
+    <p class="ojas-form-section__hint">
+        Select one active course. Multi-course and preferred timings remain pending business approval (B2).
+    </p>
+    <div class="row g-3">
+        <div class="col-12">
+            <label class="form-label ojas-required" for="{{ form.course.id_for_label }}">
+                Interested course
+            </label>
+            {{ form.course }}
+            {% if form.course.errors %}
+            <div class="ojas-field-error" id="{{ form.course.id_for_label }}_error" role="alert">
+                {{ form.course.errors|striptags }}
+            </div>
+            {% elif not form.course.field.queryset.exists %}
+            <div class="ojas-field-error" role="status">
+                No active courses are available. Ask an administrator to activate a course before saving.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="ojas-form-section" aria-labelledby="enquiryInfoHeading">
+    <h3 class="ojas-form-section__title" id="enquiryInfoHeading">Enquiry Information</h3>
+    <p class="ojas-form-section__hint">Source, status, and counsellor assignment.</p>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.source.id_for_label }}">
+                Enquiry source
+            </label>
+            {{ form.source }}
+            {% if form.source.errors %}
+            <div class="ojas-field-error" id="{{ form.source.id_for_label }}_error" role="alert">
+                {{ form.source.errors|striptags }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.status.id_for_label }}">
+                Enquiry status
+            </label>
+            {{ form.status }}
+            {% if form.status.errors %}
+            <div class="ojas-field-error" id="{{ form.status.id_for_label }}_error" role="alert">
+                {{ form.status.errors|striptags }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.assigned_to.id_for_label }}">
+                Assigned counsellor
+            </label>
+            {{ form.assigned_to }}
+            <div class="form-text">Leave blank to assign to yourself on save.</div>
+            {% if form.assigned_to.errors %}
+            <div class="ojas-field-error" id="{{ form.assigned_to.id_for_label }}_error" role="alert">
+                {{ form.assigned_to.errors|striptags }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="ojas-form-section ojas-form-section--last" aria-labelledby="enquiryFollowUpHeading">
+    <h3 class="ojas-form-section__title" id="enquiryFollowUpHeading">Follow-up Information</h3>
+    <p class="ojas-form-section__hint">Optional scheduling and notes for this enquiry.</p>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.next_follow_up_at.id_for_label }}">
+                Next follow-up
+            </label>
+            {{ form.next_follow_up_at }}
+            {% if form.next_follow_up_at.errors %}
+            <div class="ojas-field-error" id="{{ form.next_follow_up_at.id_for_label }}_error" role="alert">
+                {{ form.next_follow_up_at.errors|striptags }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.next_follow_up_action.id_for_label }}">
+                Planned action
+            </label>
+            {{ form.next_follow_up_action }}
+            {% if form.next_follow_up_action.errors %}
+            <div class="ojas-field-error" id="{{ form.next_follow_up_action.id_for_label }}_error" role="alert">
+                {{ form.next_follow_up_action.errors|striptags }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="{{ form.remarks.id_for_label }}">
+                Remarks
+            </label>
+            {{ form.remarks }}
+            {% if form.remarks.errors %}
+            <div class="ojas-field-error" id="{{ form.remarks.id_for_label }}_error" role="alert">
+                {{ form.remarks.errors|striptags }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>

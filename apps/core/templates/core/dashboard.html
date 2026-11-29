@@ -1,84 +1,191 @@
 {% extends "layouts/base.html" %}
 
-{% block title %}Dashboard | OjasIMS{% endblock %}
+{% block title %}{{ page_title }} | OjasIMS{% endblock %}
 
 {% block content %}
+<div class="ojas-content">
+    <header class="ojas-page-header mb-4">
+        <h1 class="ojas-page-title mb-1">Operations Dashboard</h1>
+        <p class="ojas-page-description mb-0">
+            Overview of institute admissions, enquiries and daily operations.
+        </p>
+    </header>
 
-<h4 class="mb-2">Welcome, {{ request.user.get_full_name|default:request.user.username }}</h4>
-<p class="text-muted mb-4">Ojas Institute Management System</p>
+    <section class="ojas-kpi-grid mb-4" aria-label="Operations KPIs">
+        {% for kpi in kpis %}
+        {% if kpi.available and kpi.url %}
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ kpi.tone }}"
+           href="{{ kpi.url }}">
+            <div class="ojas-kpi-card-top">
+                <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ kpi.icon }}"></i></span>
+                <span class="ojas-kpi-title">{{ kpi.title }}</span>
+            </div>
+            <p class="ojas-kpi-value mb-0">{{ kpi.value }}</p>
+            <span class="visually-hidden">Open {{ kpi.title }}</span>
+        </a>
+        {% elif kpi.available %}
+        <div class="ojas-kpi-card ojas-kpi-card--{{ kpi.tone }}">
+            <div class="ojas-kpi-card-top">
+                <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ kpi.icon }}"></i></span>
+                <span class="ojas-kpi-title">{{ kpi.title }}</span>
+            </div>
+            <p class="ojas-kpi-value mb-0">{{ kpi.value }}</p>
+        </div>
+        {% elif kpi.url %}
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--unavailable"
+           href="{{ kpi.url }}"
+           aria-label="{{ kpi.title }} unavailable. Open related page.">
+            <div class="ojas-kpi-card-top">
+                <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ kpi.icon }}"></i></span>
+                <span class="ojas-kpi-title">{{ kpi.title }}</span>
+            </div>
+            <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+            <p class="ojas-kpi-meta mb-0">{{ kpi.unavailable_reason }}</p>
+        </a>
+        {% else %}
+        <div class="ojas-kpi-card ojas-kpi-card--unavailable"
+             aria-label="{{ kpi.title }} unavailable. {{ kpi.unavailable_reason }}">
+            <div class="ojas-kpi-card-top">
+                <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ kpi.icon }}"></i></span>
+                <span class="ojas-kpi-title">{{ kpi.title }}</span>
+            </div>
+            <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+            <p class="ojas-kpi-meta mb-0">{{ kpi.unavailable_reason }}</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </section>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Total Enquiries</h6>
-                <h2 class="fw-bold mb-0">{{ total_enquiries }}</h2>
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-xl-6">
+            <section class="ojas-content-card h-100" aria-labelledby="latest-admissions-heading">
+                <div class="ojas-section-head">
+                    <div>
+                        <h2 class="ojas-section-title mb-1" id="latest-admissions-heading">Latest Admissions</h2>
+                        <p class="ojas-page-description mb-0">Most recent admission records.</p>
+                    </div>
+                    <a href="{{ admission_list_url }}" class="btn btn-sm btn-outline-primary">View all</a>
+                </div>
+                <div class="ojas-empty" role="status">
+                    <p class="mb-1 fw-semibold">Admission records unavailable</p>
+                    <p class="mb-0 small">
+                        The Admissions module has no domain model yet. This table will show the latest
+                        admissions when Admission Management is implemented.
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <section class="ojas-content-card h-100" aria-labelledby="course-enquiries-heading">
+                <div class="ojas-section-head">
+                    <div>
+                        <h2 class="ojas-section-title mb-1" id="course-enquiries-heading">Course-wise Enquiries</h2>
+                        <p class="ojas-page-description mb-0">
+                            Recent enquiries with the recorded course interest.
+                        </p>
+                    </div>
+                    <a href="{{ enquiry_list_url }}" class="btn btn-sm btn-outline-primary">View all</a>
+                </div>
+
+                {% if recent_enquiries %}
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student Name</th>
+                                <th scope="col">Courses</th>
+                                <th scope="col">Preferred Timings</th>
+                                <th scope="col">Contact</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enquiry in recent_enquiries %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-break">{{ enquiry.candidate_name }}</div>
+                                    <div class="small text-muted">{{ enquiry.enquiry_code }}</div>
+                                </td>
+                                <td>{{ enquiry.course.name }}</td>
+                                <td>
+                                    <span class="ojas-status ojas-status--neutral" title="Preferred timings are not stored on the enquiry model yet.">
+                                        Not captured
+                                    </span>
+                                </td>
+                                <td class="text-nowrap">{{ enquiry.mobile }}</td>
+                                <td>
+                                    <div class="ojas-actions">
+                                        <a href="{% url 'enquiry_detail' enquiry.pk %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Open
+                                        </a>
+                                        <a href="{% url 'enquiry_followup_create' enquiry.pk %}"
+                                           class="btn btn-sm btn-outline-success">
+                                            Follow-up
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No enquiries yet. New enquiries will appear here.</p>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+
+    <section class="ojas-content-card mb-4" id="dashboard-enquiry-followups" aria-labelledby="enquiry-followups-heading">
+        <div class="ojas-section-head">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="enquiry-followups-heading">Enquiry Follow-ups Due</h2>
+                <p class="ojas-page-description mb-0">
+                    Open enquiries with a next follow-up due today or earlier.
+                </p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="ojas-status {% if enquiry_follow_ups_count %}ojas-status--danger{% else %}ojas-status--neutral{% endif %}">
+                    {{ enquiry_follow_ups_count }} due
+                </span>
+                <a href="{{ enquiry_list_url }}" class="btn btn-sm btn-outline-primary">View all enquiries</a>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Total Admissions</h6>
-                <h2 class="fw-bold mb-0">{{ total_admissions }}</h2>
-                <small class="text-muted">Module pending</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Today's Collection</h6>
-                <h2 class="fw-bold mb-0">₹{{ todays_collection }}</h2>
-                <small class="text-muted">Module pending</small>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-            <h5 class="fw-semibold mb-0">Overdue Follow-ups</h5>
-            <small class="text-muted">Enquiries with next follow-up due today or earlier</small>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge {% if overdue_follow_ups_count %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
-                {{ overdue_follow_ups_count }} overdue
-            </span>
-            <a href="{% url 'enquiry_list' %}" class="btn btn-sm btn-outline-primary">View all enquiries</a>
-        </div>
-    </div>
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+        {% if enquiry_follow_ups %}
+        <div class="ojas-table-wrap">
+            <table class="table align-middle mb-0">
+                <thead>
                     <tr>
-                        <th>Enquiry ID</th>
-                        <th>Candidate</th>
-                        <th>Course</th>
-                        <th>Status</th>
-                        <th>Due</th>
-                        <th>Assigned</th>
-                        <th></th>
+                        <th scope="col">Enquiry ID</th>
+                        <th scope="col">Candidate</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Due</th>
+                        <th scope="col">Assigned</th>
+                        <th scope="col">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for enquiry in overdue_follow_ups %}
-                    <tr class="table-warning">
+                    {% for enquiry in enquiry_follow_ups %}
+                    <tr>
                         <td class="fw-semibold">
                             <a href="{% url 'enquiry_detail' enquiry.pk %}" class="text-decoration-none">
                                 {{ enquiry.enquiry_code }}
                             </a>
                         </td>
                         <td>
-                            {{ enquiry.candidate_name }}
+                            <div class="text-break">{{ enquiry.candidate_name }}</div>
                             <div class="small text-muted">{{ enquiry.mobile }}</div>
                         </td>
                         <td>{{ enquiry.course.name }}</td>
-                        <td>{{ enquiry.get_status_display }}</td>
+                        <td>
+                            <span class="ojas-status ojas-status--warning">{{ enquiry.get_status_display }}</span>
+                        </td>
                         <td>
                             {{ enquiry.next_follow_up_at|date:"d M Y, H:i" }}
                             {% if enquiry.next_follow_up_action %}
@@ -93,27 +200,63 @@
                             {% endif %}
                         </td>
                         <td class="text-nowrap">
-                            <a href="{% url 'enquiry_detail' enquiry.pk %}" class="btn btn-sm btn-outline-success">
+                            <a href="{% url 'enquiry_followup_create' enquiry.pk %}"
+                               class="btn btn-sm btn-outline-success">
                                 Follow-up
                             </a>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="7" class="text-center text-muted py-4">
-                            No overdue follow-ups. Great work staying current.
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        {% if overdue_follow_ups_count > overdue_follow_ups|length %}
-        <div class="text-muted small mt-3">
-            Showing {{ overdue_follow_ups|length }} of {{ overdue_follow_ups_count }} overdue follow-ups.
+        {% if enquiry_follow_ups_count > enquiry_follow_ups|length %}
+        <p class="text-muted small mt-3 mb-0">
+            Showing {{ enquiry_follow_ups|length }} of {{ enquiry_follow_ups_count }} due follow-ups.
+        </p>
+        {% endif %}
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-0">No overdue follow-ups. Great work staying current.</p>
         </div>
         {% endif %}
+    </section>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <section class="ojas-content-card h-100" aria-labelledby="action-centre-heading">
+                <div class="ojas-section-head">
+                    <div>
+                        <h2 class="ojas-section-title mb-1" id="action-centre-heading">Action Centre</h2>
+                        <p class="ojas-page-description mb-0">Latest admissions grouped by batch.</p>
+                    </div>
+                </div>
+                <div class="ojas-empty" role="status">
+                    <p class="mb-1 fw-semibold">Batch grouping unavailable</p>
+                    <p class="mb-0 small">
+                        Action Centre needs Admission and Batch Management relationships before
+                        latest admissions can be grouped by batch.
+                    </p>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-lg-6">
+            <section class="ojas-content-card h-100" aria-labelledby="finance-heading">
+                <div class="ojas-section-head">
+                    <div>
+                        <h2 class="ojas-section-title mb-1" id="finance-heading">Today’s Collections</h2>
+                        <p class="ojas-page-description mb-0">Batch-wise cash and online collections for today.</p>
+                    </div>
+                </div>
+                <div class="ojas-empty" role="status">
+                    <p class="mb-1 fw-semibold">Finance data unavailable</p>
+                    <p class="mb-0 small">
+                        Payment records, payment modes and batch collection totals are not implemented.
+                        Values will appear after Finance Management is approved and built.
+                    </p>
+                </div>
+            </section>
+        </div>
     </div>
 </div>
-
 {% endblock %}
