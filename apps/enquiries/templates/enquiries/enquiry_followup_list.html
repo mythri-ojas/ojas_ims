@@ -1,0 +1,250 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Enquiry Follow-ups | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Enquiry Follow-ups</h1>
+        <p class="text-secondary mb-0">
+            Review scheduled, overdue, and upcoming follow-ups for open enquiries.
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{{ enquiry_list_url }}" class="btn btn-outline-secondary">Enquiry list</a>
+        <a href="{{ due_url }}" class="btn btn-outline-warning">
+            Due now ({{ due_count }})
+        </a>
+    </div>
+</div>
+
+<section class="ojas-kpi-grid mb-3" aria-label="Follow-up summary">
+    {% for card in summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+       href="{{ card.url }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-icon" aria-hidden="true">
+                <i class="bi {{ card.icon }}"></i>
+            </span>
+            <span class="ojas-kpi-title">{{ card.label }}</span>
+        </div>
+        <p class="ojas-kpi-value mb-1">{{ card.value }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </a>
+    {% endfor %}
+</section>
+<p class="small text-muted mb-4">
+    Summary cards use local calendar dates. The dashboard
+    <span class="fw-semibold">Enquiry Follow-ups</span> KPI uses due-now
+    (scheduled at or before the current time) and matches the
+    <a href="{{ due_url }}">Due now</a> filter. Terminal statuses are excluded.
+    History rows are not counted as outstanding.
+</p>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get"
+              action="{% url 'enquiry_followup_list' %}"
+              class="ojas-enquiry-filters"
+              id="followupFilterForm">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Follow-up records</h2>
+                <div class="ojas-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel" aria-hidden="true"></i>
+                        Apply Filters
+                    </button>
+                    <a href="{% url 'enquiry_followup_list' %}" class="btn btn-light">
+                        Reset Filters
+                    </a>
+                </div>
+            </div>
+
+            {% if filter_form.non_field_errors or filter_form.date_to.errors or filter_form.date_from.errors %}
+            <div class="alert alert-danger" role="alert">
+                {% if filter_form.non_field_errors %}{{ filter_form.non_field_errors }}{% endif %}
+                {% if filter_form.date_from.errors %}{{ filter_form.date_from.errors|striptags }}{% endif %}
+                {% if filter_form.date_to.errors %}{{ filter_form.date_to.errors|striptags }}{% endif %}
+            </div>
+            {% endif %}
+
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.category.id_for_label }}">Follow-up category</label>
+                    {{ filter_form.category }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+                    {{ filter_form.status }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.course.id_for_label }}">Course</label>
+                    {{ filter_form.course }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.assigned_to.id_for_label }}">Assignee</label>
+                    {{ filter_form.assigned_to }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.date_from.id_for_label }}">From date</label>
+                    {{ filter_form.date_from }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.date_to.id_for_label }}">To date</label>
+                    {{ filter_form.date_to }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
+                    {{ filter_form.page_size }}
+                </div>
+            </div>
+            <p class="form-text mb-0 mt-3">
+                Date range filters the scheduled next follow-up time. Unscheduled
+                enquiries ignore the date range. Preferred timing is unavailable (B2).
+            </p>
+        </form>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        {% if enquiries %}
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Enquiry ID</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Contact</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Scheduled</th>
+                        <th scope="col">Previous remarks</th>
+                        <th scope="col">Assignee</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enquiry in enquiries %}
+                    <tr class="{% if enquiry.is_follow_up_overdue %}table-warning{% endif %}">
+                        <td class="fw-semibold text-nowrap">
+                            <a href="{% url 'enquiry_detail' enquiry.pk %}" class="text-decoration-none">
+                                {{ enquiry.enquiry_code }}
+                            </a>
+                        </td>
+                        <td>{{ enquiry.candidate_name }}</td>
+                        <td class="text-nowrap">{{ enquiry.mobile }}</td>
+                        <td>{{ enquiry.course.name }}</td>
+                        <td>
+                            <span class="ojas-status ojas-status--warning">
+                                {{ enquiry.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="text-nowrap">
+                            {% if enquiry.next_follow_up_at %}
+                                <div>{{ enquiry.next_follow_up_at|date:"d M Y" }}</div>
+                                <div class="small text-muted">{{ enquiry.next_follow_up_at|date:"H:i" }}</div>
+                                {% if enquiry.next_follow_up_action %}
+                                <div class="small text-muted">{{ enquiry.get_next_follow_up_action_display }}</div>
+                                {% endif %}
+                                {% if enquiry.is_follow_up_overdue %}
+                                <span class="ojas-status ojas-status--danger">Overdue</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">Not scheduled</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if enquiry.latest_followup_remarks %}
+                            <span class="text-break">{{ enquiry.latest_followup_remarks|truncatechars:80 }}</span>
+                            {% elif enquiry.remarks %}
+                            <span class="text-break text-muted">{{ enquiry.remarks|truncatechars:80 }}</span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if enquiry.assigned_to %}
+                                {{ enquiry.assigned_to.get_full_name|default:enquiry.assigned_to.username }}
+                            {% else %}
+                                <span class="text-muted">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="ojas-actions">
+                                <a href="{% url 'enquiry_detail' enquiry.pk %}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    View
+                                </a>
+                                {% if can_manage_enquiries %}
+                                <a href="{% url 'enquiry_detail' enquiry.pk %}?record_followup=1"
+                                   class="btn btn-sm btn-outline-success">
+                                    Record
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <p class="mb-0 text-secondary small">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ result_count }} enquiries
+            </p>
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav aria-label="Follow-up pagination">
+                <ul class="pagination mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if list_query %}{{ list_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if list_query %}{{ list_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            {% if has_active_filters %}
+                <p class="mb-2 fw-semibold">No matching follow-ups</p>
+                <p class="mb-3 text-secondary">
+                    No open enquiries match the selected search or filters.
+                </p>
+                <a href="{% url 'enquiry_followup_list' %}" class="btn btn-light">Reset Filters</a>
+            {% else %}
+                <p class="mb-2 fw-semibold">No scheduled follow-ups</p>
+                <p class="mb-3 text-secondary">
+                    Open enquiries with a next follow-up date will appear here.
+                </p>
+                <a href="{{ enquiry_list_url }}" class="btn btn-outline-primary">Go to Enquiry list</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

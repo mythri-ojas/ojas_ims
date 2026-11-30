@@ -12,18 +12,23 @@
             Manage prospective students and course enquiries.
         </p>
     </div>
-    {% if can_manage_enquiries %}
-    <button class="btn btn-primary"
-            type="button"
-            id="openNewEnquiryBtn"
-            data-bs-toggle="modal"
-            data-bs-target="#newEnquiryModal"
-            aria-haspopup="dialog"
-            aria-controls="newEnquiryModal">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i>
-        New Enquiry
-    </button>
-    {% endif %}
+    <div class="ojas-actions">
+        <a href="{% url 'enquiry_followup_list' %}" class="btn btn-outline-secondary">
+            Follow-ups
+        </a>
+        {% if can_manage_enquiries %}
+        <button class="btn btn-primary"
+                type="button"
+                id="openNewEnquiryBtn"
+                data-bs-toggle="modal"
+                data-bs-target="#newEnquiryModal"
+                aria-haspopup="dialog"
+                aria-controls="newEnquiryModal">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            New Enquiry
+        </button>
+        {% endif %}
+    </div>
 </div>
 
 <section class="ojas-kpi-grid mb-4" aria-label="Enquiry summary">
@@ -170,7 +175,7 @@
                                     View
                                 </a>
                                 {% if can_manage_enquiries %}
-                                <a href="{% url 'enquiry_detail' enquiry.pk %}"
+                                <a href="{% url 'enquiry_detail' enquiry.pk %}?record_followup=1"
                                    class="btn btn-sm btn-outline-success">
                                     Follow-up
                                 </a>

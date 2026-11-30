@@ -12,6 +12,7 @@ NAV_SECTIONS = {
         "enquiry_detail",
         "enquiry_update",
         "enquiry_followup_create",
+        "enquiry_followup_list",
     },
     "admissions": {"admission_list"},
 }

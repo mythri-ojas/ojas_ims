@@ -191,6 +191,15 @@ class EnquiryFollowUpForm(forms.ModelForm):
         if enquiry is not None and enquiry.status != EnquiryStatus.NEW:
             self.fields["status_after"].initial = enquiry.status
 
+        if self.is_bound:
+            for name, field in self.fields.items():
+                css = field.widget.attrs.get("class", "")
+                if self.errors.get(name):
+                    if "is-invalid" not in css.split():
+                        field.widget.attrs["class"] = f"{css} is-invalid".strip()
+                    field.widget.attrs["aria-invalid"] = "true"
+                    field.widget.attrs["aria-describedby"] = f"id_{name}_error"
+
     def clean_status_after(self):
         status_after = self.cleaned_data["status_after"]
         if (

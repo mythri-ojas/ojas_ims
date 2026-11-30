@@ -313,9 +313,24 @@ Do not add prototype-only fields (email, qualification, multi-course, preferred 
 
 Preferred timing controls are not rendered while B2 is open.
 
+## Enquiry follow-ups (P010)
+
+`enquiry_followup_list.html` and the enhanced detail modal reuse KPI cards, content cards, filters, tables, status chips, and empty states.
+
+| Piece | Behavior |
+| --- | --- |
+| Header | Follow-ups title with links to enquiry list and due-now |
+| Summary | Three clickable cards: Today, Overdue, Upcoming (local-date buckets) |
+| Filters | GET form: search, category, status, course, assignee, next-follow-up date range, page size |
+| Table | Scheduled date/time, remarks preview, assignee, View / Record actions |
+| Modal | Sectioned Record Follow-up dialog with student summary, conversation, next schedule |
+| History | Compact table on detail, newest first |
+
+No new sidebar item. Semantic overdue styling uses `.ojas-status--danger` plus the word “Overdue”.
+
 ## Current UI versus this standard
 
-| Surface | After P009 |
+| Surface | After P010 |
 | --- | --- |
 | `templates/layouts/base.html` | Design stylesheets, skip link, shell, favicon, and `app-shell.js` with logo fallback. |
 | `templates/layouts/auth_base.html` | Auth-only layout with tokens, typography, components, `auth.css`, `auth.js`. |
@@ -328,5 +343,6 @@ Preferred timing controls are not rendered while B2 is open.
 | `core/dashboard.html` | Operations dashboard with six KPIs, enquiry tables, and unavailable states for admissions/batches/finance. |
 | New Enquiry modal | Sectioned create form with design-system validation, course select, and modal helpers. |
 | Enquiry listing | Summary cards, filter toolbar, sortable/paginated table, empty states. |
+| Enquiry follow-ups | Today/Overdue/Upcoming workspace, due-now filter, record modal, history. |
 | Logo files | Original preserved; 256px derivative used in UI; SVG product favicon added. |
 | Prototype | Indigo theme and browser storage. Reference only. |

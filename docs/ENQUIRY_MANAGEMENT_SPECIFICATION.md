@@ -1,7 +1,8 @@
 # Enquiry Management Specification
 
-**Task focus:** OjasIMS-R1-P008 (create modal) and OjasIMS-R1-P009 (listing, search, filters)  
-**Scope of this document:** Existing enquiry architecture, New Enquiry create modal, and the enquiry listing workspace. Follow-up management enhancement remains P010.
+**Task focus:** OjasIMS-R1-P008 (create modal), P009 (listing), and P010 (follow-up workspace)
+
+**Scope of this document:** Enquiry architecture, create modal, listing workspace, and follow-up management.
 
 ## Existing enquiry architecture
 
@@ -9,8 +10,9 @@
 | --- | --- | --- |
 | Model | `apps/enquiries/models.py` | `Enquiry`, `EnquiryFollowUp` |
 | Form | `apps/enquiries/forms.py` | `EnquiryForm`, `EnquiryFollowUpForm` |
-| Views | `apps/enquiries/views.py` | List, create (modal), update, detail, follow-up create |
-| URLs | `apps/enquiries/urls.py` | Named routes under `/enquiries/` |
+| Views | `apps/enquiries/views.py` | List, create (modal), update, detail, follow-up list, follow-up create |
+| Helpers | `listing.py`, `followups.py` | Listing filters; follow-up classification and filters |
+| URLs | `apps/enquiries/urls.py` | Named routes under `/enquiries/` including `follow-ups/` |
 | Create UI | `enquiry_list.html` modal + `includes/enquiry_create_fields.html` | Modal workflow preserved |
 | Edit UI | `enquiry_form.html` | Full-page edit; not redesigned in P008 |
 | Permissions | `common/permissions.py` | View all current roles; manage excludes Finance; Converted/Closed restricted |
@@ -89,7 +91,7 @@ Create defaults to New / Walk-in. Counsellor create choices omit Converted/Close
 
 - Optional `next_follow_up_at` and `next_follow_up_action` may be set at create time on the enquiry row.
 - Creating an enquiry does **not** automatically insert an `EnquiryFollowUp` history row.
-- Full follow-up workflow remains on the detail page (P010).
+- Full follow-up workspace is `/enquiries/follow-ups/` (P010); recording remains on the detail modal.
 
 ## Permissions
 
@@ -181,7 +183,7 @@ View (detail), Follow-up (detail, manage roles), Edit (update, manage roles). P0
 | --- | --- |
 | B2 | Multi-course, preferred timings, email, qualification, and related prototype fields |
 | B16 | Whether the same mobile may have several open enquiries (currently allowed) |
-| P010 | Follow-up management enhancement |
+| — | Closed-enquiry reopening rules; dedicated completion entity; reminder notifications (out of scope) |
 
 ## Acceptance criteria (P008)
 
@@ -203,3 +205,65 @@ View (detail), Follow-up (detail, manage roles), Edit (update, manage roles). P0
 - [x] Empty states and existing actions preserved
 - [x] P008 New Enquiry modal preserved
 - [x] No migrations or model changes
+
+## Follow-up architecture (P010)
+
+Outstanding follow-ups are derived from the enquiry row’s `next_follow_up_at`, not from history rows. Each open enquiry contributes at most one outstanding schedule. Recording a follow-up inserts an `EnquiryFollowUp` history row and atomically updates enquiry status / next schedule via the existing POST workflow.
+
+### Entry points
+
+- Enquiry list header link **Follow-ups** → `enquiry_followup_list`
+- Enquiry list / dashboard **Follow-up** / **Record** actions → `enquiry_detail?record_followup=1` (opens modal)
+- Dashboard KPI **Enquiry Follow-ups** → `enquiry_followup_list?category=due`
+- Detail page **Record Follow-up** modal → `enquiry_followup_create` (POST only)
+
+No new top-level sidebar item. Follow-ups stay under Enquiry navigation.
+
+### Classification definitions
+
+| Category | Definition | Notes |
+| --- | --- | --- |
+| Due now (`due`) | `next_follow_up_at <= now`, exclude Converted/Closed/Not Interested | Same as P007 / C18 KPI |
+| Today | Local calendar date of `next_follow_up_at` equals today | Date bucket; may include future times today |
+| Overdue | Local calendar date before today | Date bucket; not identical to datetime overdue |
+| Upcoming | Local calendar date after today | Nearest first |
+| Unscheduled | Non-terminal with null `next_follow_up_at` | Optional filter |
+| Completed | History rows in `EnquiryFollowUp` | Shown on detail; not counted as outstanding |
+
+Summary cards: Today, Overdue, Upcoming (overall authorized counts). Table count reflects active filters. Due-now is exposed as a separate control matching the dashboard KPI.
+
+### Scheduling and rescheduling
+
+- Staff set next date/time and planned action on the existing follow-up form.
+- Open statuses Contacted / Follow-up / Interested still require a next follow-up timestamp.
+- Rescheduling overwrites `Enquiry.next_follow_up_at` while preserving history rows (no separate reschedule entity).
+- Past dates are not newly restricted.
+
+### Status management
+
+Existing status choices and Converted/Closed role restrictions are unchanged. Conversion still does not create an admission.
+
+### Conversation remarks and history
+
+- Remarks are required on each history row; rendered as escaped text.
+- History on detail is ordered newest first with action, remarks, status after, next schedule, and recorded-by (`created_by` from the authenticated user).
+- Assignee (`assigned_to`) is displayed separately from recorded-by.
+
+### Permissions
+
+View roles can open the follow-up workspace. Finance cannot record follow-ups. Direct POST to `enquiry_followup_create` remains manage-only with CSRF.
+
+### Query optimization
+
+`select_related` on course/assignee/created_by; latest remarks loaded with one ordered history query for the current page. No migrations or indexes in P010.
+
+## Acceptance criteria (P010)
+
+- [x] Follow-up workspace with Today / Overdue / Upcoming cards
+- [x] Due-now filter aligned with dashboard KPI
+- [x] Search, status, course, assignee, date range, category filters
+- [x] Enhanced Record Follow-up modal with student summary sections
+- [x] History presentation and recorded-by preserved
+- [x] P009 listing and P008 create modal preserved
+- [x] No models or migrations changed
+- [x] Automated suite green under `config.settings.test`

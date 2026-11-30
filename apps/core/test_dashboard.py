@@ -147,7 +147,10 @@ class DashboardMetricTests(TestCase):
         html = self.client.get(reverse("dashboard")).content.decode()
         self.assertIn(f'href="{reverse("enquiry_list")}"', html)
         self.assertIn(f'href="{reverse("admission_list")}"', html)
-        self.assertIn('href="#dashboard-enquiry-followups"', html)
+        self.assertIn(
+            f'href="{reverse("enquiry_followup_list")}?category=due"',
+            html,
+        )
         self.assertIn("Ongoing Batches", html)
         self.assertIn("Dues Follow-ups", html)
         # Unavailable batch/dues cards must not invent routes.

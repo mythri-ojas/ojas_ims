@@ -16,7 +16,7 @@ Provide a centralized operations overview for institute staff covering admission
 | 2 | Total Enquiries | Live | `Enquiry.objects.count()` | Enquiry list |
 | 3 | Ongoing Batches | Unavailable | No batch model | None |
 | 4 | New Enquiries | Live | `status = NEW` | Enquiry list `?status=NEW` |
-| 5 | Enquiry Follow-ups | Live | Enquiries with `next_follow_up_at <= now`, excluding Converted, Closed, Not Interested. Counts enquiries, not follow-up history rows. | In-page `#dashboard-enquiry-followups` |
+| 5 | Enquiry Follow-ups | Live | Enquiries with `next_follow_up_at <= now`, excluding Converted, Closed, Not Interested. Counts enquiries, not follow-up history rows. | `/enquiries/follow-ups/?category=due` (same due-now definition as P010) |
 | 6 | Dues Follow-ups | Unavailable | No payment / due model | None |
 
 Unavailable KPIs render an em dash and a short dependency reason. They never show a fabricated `0`.
@@ -27,7 +27,7 @@ Unavailable KPIs render an em dash and a short dependency reason. They never sho
 | --- | --- | --- |
 | Latest Admissions | Unavailable | Needs admission model, course/batch/date/payment status |
 | Course-wise Enquiries | Partial / live | Latest 10 enquiries by `-created_at`, `-id`. One course per enquiry. Preferred timings not stored (B2) → “Not captured”. |
-| Enquiry Follow-ups Due | Live | Same queryset as KPI 5, limited to 10 rows |
+| Enquiry Follow-ups Due | Live | Same queryset as KPI 5, limited to 10 rows. Section “View due follow-ups” opens the P010 due filter. Row Follow-up actions open the enquiry detail modal (`?record_followup=1`), not the POST-only create URL. |
 | Action Centre | Unavailable | Needs admissions grouped by batch |
 | Today’s Collections | Unavailable | Needs finance payments, modes, and batch links |
 

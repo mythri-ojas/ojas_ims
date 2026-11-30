@@ -21,10 +21,10 @@ Status labels:
 | Custom user and roles | Working | `accounts.User`, migration, Django admin. No in-app user screens. |
 | Login and logout | Working | P006 premium responsive login on `auth_base.html` with official branding. Django auth URLs, CSRF, redirects, and POST logout unchanged. No password-reset UI. |
 | Shared layout | Working | P004 shell plus P005 official logo branding in sidebar/offcanvas, compact topbar brand, favicon, and logo fallback. Auth layout is separate from the shell. |
-| Dashboard | Partial | P007 operations dashboard: live enquiry KPIs and follow-up/recent enquiry tables. Admissions, batches, dues, finance, and action-centre sections show unavailable states. Still login-only for access. |
+| Dashboard | Partial | P007 operations dashboard: live enquiry KPIs and follow-up/recent enquiry tables. Enquiry Follow-ups KPI navigates to P010 due filter. Admissions, batches, dues, finance, and action-centre sections show unavailable states. Still login-only for access. |
 | Course master | Partial | Model, admin, seed of Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, C Language. No fee, no staff UI outside admin. |
 | Enquiry list, create, edit, search, pagination | Working | P009 listing workspace with summary cards, search, status/course/date filters, sorting, page-size allowlist, and pagination. P008 New Enquiry modal preserved. Single course per enquiry. |
-| Enquiry follow-up | Working | History model, atomic update of status and next follow-up, tests. |
+| Enquiry follow-up | Working | P010 follow-up workspace (`/enquiries/follow-ups/`) with Today/Overdue/Upcoming cards, due-now filter, search/filters, enhanced record modal, history. Atomic status/schedule update preserved. |
 | Enquiry permissions | Working | View: all current roles. Manage: all except Finance. Converted/Closed: Admin, Manager, Director. Superuser treated as Admin. |
 | Enquiry identifier | Partial | `ENQ-YYYY-####` on save. Not concurrency-safe. |
 | Batches | Stub | Empty models and views. No URLs. |
@@ -51,6 +51,7 @@ Status labels:
 - Open statuses require a next follow-up timestamp.
 - Terminal statuses for overdue detection: Converted, Closed, Not Interested.
 - List filters: name, mobile, code, status, course (including inactive), created_at date range. Sort allowlist. Page sizes 10/20/50 (default 20). Preferred timing filter deferred (B2).
+- Follow-up workspace filters: category (due/today/overdue/upcoming/unscheduled), search, status, course, assignee, next-follow-up date range.
 
 ## Tests
 
@@ -72,6 +73,8 @@ P008A checkpoint commit on `feature_1`: `1df9399` covering P007 and P008.
 
 P009 ran the complete suite on 29 November 2026. Pre-implementation baseline: 81 passed. Post-implementation: 95 discovered, 95 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps/enquiries/listing.py` and `apps/enquiries/tests/test_enquiry_listing.py`. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p009.sqlite3` on `127.0.0.1:8770`, then removed the file and stopped the server. Screenshots: `docs/verification/p009/`. No models, migrations, auth logic, enquiry creation behavior, follow-up workflow, or admission behavior changes.
 
+P010 ran the complete suite on 30 November 2026. Pre-implementation baseline: 95 passed. Post-implementation: 108 discovered, 108 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps/enquiries/followups.py`, `enquiry_followup_list` view/template, and `apps/enquiries/tests/test_enquiry_followups.py`. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p010.sqlite3` on `127.0.0.1:8771`, then removed the file and stopped the server. Screenshots: `docs/verification/p010/`. No models, migrations, auth logic, enquiry creation behavior, or admission behavior changes. Existing follow-up POST workflow preserved; dashboard Follow-up links now open the detail modal instead of the POST-only URL.
+
 ## Git and local files
 
-Branch `feature_1`. P009 changes remain uncommitted until an explicit checkpoint request.
+Branch `feature_1` tracking `origin/feature_1`. P008A: `1df9399`. P009: `2b04fe6` (pushed). P010A checkpoint commit covers the follow-up workspace (P010).

@@ -120,7 +120,7 @@
                                            class="btn btn-sm btn-outline-primary">
                                             Open
                                         </a>
-                                        <a href="{% url 'enquiry_followup_create' enquiry.pk %}"
+                                        <a href="{% url 'enquiry_detail' enquiry.pk %}?record_followup=1"
                                            class="btn btn-sm btn-outline-success">
                                             Follow-up
                                         </a>
@@ -152,7 +152,7 @@
                 <span class="ojas-status {% if enquiry_follow_ups_count %}ojas-status--danger{% else %}ojas-status--neutral{% endif %}">
                     {{ enquiry_follow_ups_count }} due
                 </span>
-                <a href="{{ enquiry_list_url }}" class="btn btn-sm btn-outline-primary">View all enquiries</a>
+                <a href="{{ due_followups_url }}" class="btn btn-sm btn-outline-primary">View due follow-ups</a>
             </div>
         </div>
 
@@ -200,7 +200,7 @@
                             {% endif %}
                         </td>
                         <td class="text-nowrap">
-                            <a href="{% url 'enquiry_followup_create' enquiry.pk %}"
+                            <a href="{% url 'enquiry_detail' enquiry.pk %}?record_followup=1"
                                class="btn btn-sm btn-outline-success">
                                 Follow-up
                             </a>

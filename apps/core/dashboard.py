@@ -29,8 +29,10 @@ def build_dashboard_context():
     )
 
     enquiry_list_url = reverse("enquiry_list")
+    followup_list_url = reverse("enquiry_followup_list")
     admission_list_url = reverse("admission_list")
     new_enquiries_url = f"{enquiry_list_url}?status={EnquiryStatus.NEW}"
+    due_followups_url = f"{followup_list_url}?category=due"
 
     kpis = [
         {
@@ -84,7 +86,7 @@ def build_dashboard_context():
             "tone": "warning",
             "available": True,
             "value": follow_up_count,
-            "url": "#dashboard-enquiry-followups",
+            "url": due_followups_url,
             "unavailable_reason": "",
             "dependency": "",
         },
@@ -115,6 +117,8 @@ def build_dashboard_context():
         "preferred_timings_available": False,
         "admission_list_url": admission_list_url,
         "enquiry_list_url": enquiry_list_url,
+        "followup_list_url": followup_list_url,
+        "due_followups_url": due_followups_url,
         # Approximate query count for documentation and tests:
         # 1 aggregate + 1 follow-up count + 1 follow-up slice + 1 recent list.
         "dashboard_query_budget": 4,
