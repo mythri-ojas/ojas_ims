@@ -289,6 +289,17 @@ a:hover {
     max-width: 48rem;
 }
 
+.ojas-enquiry-filters .form-label {
+    font-family: var(--ojas-font-body);
+    font-weight: 600;
+    color: var(--ojas-text-primary);
+}
+
+.ojas-enquiry-filters .form-control.is-invalid,
+.ojas-enquiry-filters .form-select.is-invalid {
+    border-color: var(--ojas-danger);
+}
+
 .ojas-content-card {
     padding: var(--ojas-space-4);
 }

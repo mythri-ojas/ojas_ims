@@ -1,7 +1,7 @@
 # Enquiry Management Specification
 
-**Task focus:** OjasIMS-R1-P008 — New Enquiry form enhancement  
-**Scope of this document:** Existing enquiry architecture plus the create-modal experience. Listing, search, and follow-up management enhancements remain later tasks (P009 / P010).
+**Task focus:** OjasIMS-R1-P008 (create modal) and OjasIMS-R1-P009 (listing, search, filters)  
+**Scope of this document:** Existing enquiry architecture, New Enquiry create modal, and the enquiry listing workspace. Follow-up management enhancement remains P010.
 
 ## Existing enquiry architecture
 
@@ -108,13 +108,79 @@ Unauthorized direct POSTs to `enquiry_create` return 403.
 3. On success: save with `created_by`; if assignee blank, assign current user; flash success; redirect to list.
 4. On failure: HTTP 400; re-render list with `show_create_modal=True`; values and errors preserved; modal reopens.
 
+## Listing requirements (P009)
+
+Implementation lives in `apps/enquiries/listing.py`, `views._enquiry_list_context`, and `enquiry_list.html`.
+
+### Summary cards
+
+Four overall cards (not filter-scoped):
+
+| Card | Definition | Click-through |
+| --- | --- | --- |
+| Total Enquiries | Count of all enquiry rows | Clear list URL |
+| New Enquiries | Status `NEW` (same meaning as P007) | `?status=NEW` |
+| Interested | Status `INTERESTED` | `?status=INTERESTED` |
+| Follow-up | Status `FOLLOW_UP` | `?status=FOLLOW_UP` |
+
+Follow-up **status** count is not the same as P007 “Enquiry Follow-ups” (due today/overdue). The listing page documents this distinction in the UI.
+
+### Displayed columns
+
+Enquiry ID, student name, contact, course (single FK), enquiry date (`created_at`), status, next follow-up, actions.
+
+Not shown (B2): preferred timings, email, qualification, multi-course lists.
+
+### Searchable fields
+
+Case-insensitive partial match on `candidate_name`, `mobile`, and `enquiry_code`. Alternate contact and email are not searchable until B2.
+
+### Supported filters
+
+| Filter | Behavior |
+| --- | --- |
+| Status | Existing `EnquiryStatus` values; invalid values ignored |
+| Course | All courses including inactive (labeled “inactive”) so historical rows remain findable |
+| From / To date | Inclusive local-date range on `created_at`; invalid range shows an error and skips date filtering |
+| Preferred timing | **Not supported** (B2) |
+
+Independent filters combine with AND. Search fields combine with OR. Apply Filters submits GET. Reset Filters returns to `enquiry_list` with defaults.
+
+### Sorting
+
+Allowlist only: `latest` (default), `oldest`, `name_asc`, `name_desc`. Invalid sort values fall back to `latest`. Secondary key is always `id`.
+
+### Pagination
+
+Default page size 20. Allowlist: 10, 20, 50. Invalid sizes fall back to 20. Invalid/out-of-range pages use Django `Paginator.get_page`. Filter, sort, and page size persist across pages via query string.
+
+### Result count
+
+`Showing X-Y of Z enquiries` uses the filtered queryset count. Summary cards remain overall.
+
+### Empty states
+
+- No enquiries: empty-state panel; New Enquiry only when permitted.
+- No matches: empty-state panel with Reset Filters.
+
+### Actions
+
+View (detail), Follow-up (detail, manage roles), Edit (update, manage roles). P008 New Enquiry modal unchanged.
+
+### Query optimization
+
+`select_related("course", "assigned_to", "created_by")` on the base queryset. No M2M joins. No new indexes in this task. Listing query count is kept low enough for the page (verified in tests).
+
+### Authorization
+
+`can_view_enquiries` for listing. Counts, search, and filters use the same authorized queryset (all roles that can view currently see all enquiries). Finance cannot create or edit.
+
 ## Missing dependencies / pending approvals
 
 | ID | Topic |
 | --- | --- |
 | B2 | Multi-course, preferred timings, email, qualification, and related prototype fields |
 | B16 | Whether the same mobile may have several open enquiries (currently allowed) |
-| P009 | Listing / search / filter presentation enhancement |
 | P010 | Follow-up management enhancement |
 
 ## Acceptance criteria (P008)
@@ -126,3 +192,14 @@ Unauthorized direct POSTs to `enquiry_create` return 403.
 - [x] Authorization unchanged
 - [x] Automated regression suite green under `config.settings.test`
 - [x] Browser checks at key viewports with synthetic data only
+
+## Acceptance criteria (P009)
+
+- [x] Four summary cards with documented overall counts
+- [x] Search, status, course, and created_at date filters
+- [x] Preferred timing filter deferred (B2)
+- [x] Allowlisted sort and page size
+- [x] Server-side pagination with filter persistence
+- [x] Empty states and existing actions preserved
+- [x] P008 New Enquiry modal preserved
+- [x] No migrations or model changes

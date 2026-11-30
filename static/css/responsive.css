@@ -69,6 +69,10 @@ canvas {
         flex-direction: column-reverse;
         align-items: stretch;
     }
+
+    .ojas-enquiry-filters .ojas-actions {
+        width: 100%;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

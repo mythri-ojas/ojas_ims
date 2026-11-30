@@ -23,7 +23,7 @@ Status labels:
 | Shared layout | Working | P004 shell plus P005 official logo branding in sidebar/offcanvas, compact topbar brand, favicon, and logo fallback. Auth layout is separate from the shell. |
 | Dashboard | Partial | P007 operations dashboard: live enquiry KPIs and follow-up/recent enquiry tables. Admissions, batches, dues, finance, and action-centre sections show unavailable states. Still login-only for access. |
 | Course master | Partial | Model, admin, seed of Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, C Language. No fee, no staff UI outside admin. |
-| Enquiry list, create, edit, search, pagination | Working | Views, ModelForms, templates, tests. Single course per enquiry. P008 enhances the New Enquiry modal presentation only. |
+| Enquiry list, create, edit, search, pagination | Working | P009 listing workspace with summary cards, search, status/course/date filters, sorting, page-size allowlist, and pagination. P008 New Enquiry modal preserved. Single course per enquiry. |
 | Enquiry follow-up | Working | History model, atomic update of status and next follow-up, tests. |
 | Enquiry permissions | Working | View: all current roles. Manage: all except Finance. Converted/Closed: Admin, Manager, Director. Superuser treated as Admin. |
 | Enquiry identifier | Partial | `ENQ-YYYY-####` on save. Not concurrency-safe. |
@@ -50,7 +50,7 @@ Status labels:
 - Follow-up actions: Called, WhatsApp, Visit, Email, Other.
 - Open statuses require a next follow-up timestamp.
 - Terminal statuses for overdue detection: Converted, Closed, Not Interested.
-- List filters: name, mobile, code, status, course. Page size 10.
+- List filters: name, mobile, code, status, course (including inactive), created_at date range. Sort allowlist. Page sizes 10/20/50 (default 20). Preferred timing filter deferred (B2).
 
 ## Tests
 
@@ -68,6 +68,10 @@ P007 ran the complete suite on 29 November 2026. Pre-implementation baseline: 61
 
 P008 ran the complete suite on 29 November 2026. Pre-implementation baseline (including uncommitted P007 work): 71 passed. Post-implementation: 81 discovered, 81 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Enhanced New Enquiry modal presentation; added `apps/enquiries/tests/test_enquiry_create_form.py` and `static/js/enquiry-form.js`. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p008.sqlite3` on `127.0.0.1:8769`, then removed the file and stopped the server. Screenshots: `docs/verification/p008/`. No models, migrations, auth logic, enquiry workflow rules, or admission behavior changes.
 
+P008A checkpoint commit on `feature_1`: `1df9399` covering P007 and P008.
+
+P009 ran the complete suite on 29 November 2026. Pre-implementation baseline: 81 passed. Post-implementation: 95 discovered, 95 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps/enquiries/listing.py` and `apps/enquiries/tests/test_enquiry_listing.py`. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p009.sqlite3` on `127.0.0.1:8770`, then removed the file and stopped the server. Screenshots: `docs/verification/p009/`. No models, migrations, auth logic, enquiry creation behavior, follow-up workflow, or admission behavior changes.
+
 ## Git and local files
 
-Branch `feature_1`. P007 and P008 application/doc changes remain uncommitted pending an explicit checkpoint request. Do not discard local work.
+Branch `feature_1`. P009 changes remain uncommitted until an explicit checkpoint request.

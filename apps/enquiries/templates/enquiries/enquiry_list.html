@@ -1,15 +1,15 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}Enquiries | OjasIMS{% endblock %}
+{% block title %}Enquiry Management | OjasIMS{% endblock %}
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h4 class="fw-bold mb-1">Enquiry Management</h4>
-        <p class="text-muted mb-0">
-            Manage student enquiries and follow-ups.
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Enquiry Management</h1>
+        <p class="text-secondary mb-0">
+            Manage prospective students and course enquiries.
         </p>
     </div>
     {% if can_manage_enquiries %}
@@ -26,198 +26,196 @@
     {% endif %}
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4 col-xl-2">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Total Enquiries</small>
-                <h3 class="fw-bold mt-2">{{ stats.total }}</h3>
-                <small class="text-primary">All enquiries</small>
-            </div>
+<section class="ojas-kpi-grid mb-4" aria-label="Enquiry summary">
+    {% for card in summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+       href="{{ card.url }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-icon" aria-hidden="true">
+                <i class="bi {{ card.icon }}"></i>
+            </span>
+            <span class="ojas-kpi-title">{{ card.label }}</span>
         </div>
-    </div>
-    <div class="col-md-4 col-xl-2">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">New Enquiries</small>
-                <h3 class="fw-bold mt-2">{{ stats.new_count }}</h3>
-                <small class="text-info">Awaiting contact</small>
+        <p class="ojas-kpi-value mb-1">{{ card.value }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </a>
+    {% endfor %}
+</section>
+<p class="small text-muted mb-4">
+    Summary cards show overall enquiry counts. The table below reflects the active search and filters.
+    The Follow-up card counts enquiries with status Follow-up, not overdue follow-up schedules.
+</p>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get"
+              action="{% url 'enquiry_list' %}"
+              class="ojas-enquiry-filters"
+              id="enquiryFilterForm">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Enquiry Records</h2>
+                <div class="ojas-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel" aria-hidden="true"></i>
+                        Apply Filters
+                    </button>
+                    <a href="{% url 'enquiry_list' %}" class="btn btn-light">
+                        Reset Filters
+                    </a>
+                </div>
             </div>
-        </div>
-    </div>
-    <div class="col-md-4 col-xl-2">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Follow-ups Due</small>
-                <h3 class="fw-bold mt-2 {% if stats.followups_due %}text-danger{% endif %}">
-                    {{ stats.followups_due }}
-                </h3>
-                <small class="text-danger">Today / Overdue</small>
+
+            {% if filter_form.non_field_errors or filter_form.date_to.errors or filter_form.date_from.errors %}
+            <div class="alert alert-danger" role="alert">
+                {% if filter_form.non_field_errors %}{{ filter_form.non_field_errors }}{% endif %}
+                {% if filter_form.date_from.errors %}{{ filter_form.date_from.errors|striptags }}{% endif %}
+                {% if filter_form.date_to.errors %}{{ filter_form.date_to.errors|striptags }}{% endif %}
             </div>
-        </div>
-    </div>
-    <div class="col-md-4 col-xl-2">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Interested</small>
-                <h3 class="fw-bold mt-2">{{ stats.interested_count }}</h3>
-                <small class="text-success">Potential admissions</small>
+            {% endif %}
+
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+                    {{ filter_form.status }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.course.id_for_label }}">Course</label>
+                    {{ filter_form.course }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.date_from.id_for_label }}">From date</label>
+                    {{ filter_form.date_from }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.date_to.id_for_label }}">To date</label>
+                    {{ filter_form.date_to }}
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.sort.id_for_label }}">Sort</label>
+                    {{ filter_form.sort }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
+                    {{ filter_form.page_size }}
+                </div>
             </div>
-        </div>
-    </div>
-    <div class="col-md-4 col-xl-2">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Converted</small>
-                <h3 class="fw-bold mt-2">{{ stats.converted_count }}</h3>
-                <small class="text-success">Joined students</small>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 col-xl-2">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <small class="text-muted">Conversion Rate</small>
-                <h3 class="fw-bold mt-2">{{ stats.conversion_rate }}%</h3>
-                <small class="text-secondary">Enquiry to admission</small>
-            </div>
-        </div>
+            <p class="form-text mb-0 mt-3">
+                Preferred timing filter is unavailable until enquiry timing fields are approved (B2).
+                Course filter includes inactive courses so historical enquiries remain findable.
+            </p>
+        </form>
     </div>
 </div>
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-white border-0 pt-3">
-        <form method="get" action="{% url 'enquiry_list' %}" class="row g-3 align-items-end">
-            <div class="col-lg-3">
-                <h5 class="fw-semibold mb-0">Enquiry Records</h5>
-            </div>
-            <div class="col-md-3 col-lg-3">
-                <label class="form-label small text-muted mb-1" for="searchEnquiry">Search</label>
-                <input type="text"
-                       class="form-control"
-                       id="searchEnquiry"
-                       name="q"
-                       value="{{ filters.q }}"
-                       placeholder="Name / mobile / ID">
-            </div>
-            <div class="col-md-3 col-lg-2">
-                <label class="form-label small text-muted mb-1" for="statusFilter">Status</label>
-                <select class="form-select" id="statusFilter" name="status">
-                    <option value="">All Status</option>
-                    {% for value, label in status_choices %}
-                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>
-                        {{ label }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-3 col-lg-2">
-                <label class="form-label small text-muted mb-1" for="courseFilter">Course</label>
-                <select class="form-select" id="courseFilter" name="course">
-                    <option value="">All Courses</option>
-                    {% for course in courses %}
-                    <option value="{{ course.id }}" {% if filters.course == course.id|stringformat:"s" %}selected{% endif %}>
-                        {{ course.name }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-12 col-lg-2 d-flex gap-2">
-                <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
-                <a href="{% url 'enquiry_list' %}" class="btn btn-outline-secondary w-100">Clear</a>
-            </div>
-        </form>
-    </div>
+<div class="ojas-content-card card border-0">
     <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
+        {% if enquiries %}
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
                     <tr>
-                        <th>Enquiry ID</th>
-                        <th>Candidate</th>
-                        <th>Mobile</th>
-                        <th>Course</th>
-                        <th>Source</th>
-                        <th>Status</th>
-                        <th>Next Follow-up</th>
-                        <th>Actions</th>
+                        <th scope="col">Enquiry ID</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Contact</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Enquiry date</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Next follow-up</th>
+                        <th scope="col">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for enquiry in enquiries %}
                     <tr class="{% if enquiry.is_follow_up_overdue %}table-warning{% endif %}">
-                        <td class="fw-semibold">
+                        <td class="fw-semibold text-nowrap">
                             <a href="{% url 'enquiry_detail' enquiry.pk %}" class="text-decoration-none">
                                 {{ enquiry.enquiry_code }}
                             </a>
                         </td>
                         <td>{{ enquiry.candidate_name }}</td>
-                        <td>{{ enquiry.mobile }}</td>
+                        <td class="text-nowrap">{{ enquiry.mobile }}</td>
                         <td>{{ enquiry.course.name }}</td>
-                        <td>{{ enquiry.get_source_display }}</td>
+                        <td class="text-nowrap">{{ enquiry.created_at|date:"d M Y" }}</td>
                         <td>
                             {% if enquiry.status == "NEW" %}
-                            <span class="badge text-bg-info">{{ enquiry.get_status_display }}</span>
-                            {% elif enquiry.status == "INTERESTED" %}
-                            <span class="badge text-bg-success">{{ enquiry.get_status_display }}</span>
-                            {% elif enquiry.status == "CONVERTED" %}
-                            <span class="badge text-bg-primary">{{ enquiry.get_status_display }}</span>
-                            {% elif enquiry.status == "NOT_INTERESTED" or enquiry.status == "CLOSED" %}
-                            <span class="badge text-bg-secondary">{{ enquiry.get_status_display }}</span>
+                            <span class="ojas-status ojas-status--info">{{ enquiry.get_status_display }}</span>
+                            {% elif enquiry.status == "INTERESTED" or enquiry.status == "CONVERTED" %}
+                            <span class="ojas-status ojas-status--success">{{ enquiry.get_status_display }}</span>
                             {% elif enquiry.status == "FOLLOW_UP" or enquiry.status == "CONTACTED" %}
-                            <span class="badge text-bg-warning">{{ enquiry.get_status_display }}</span>
+                            <span class="ojas-status ojas-status--warning">{{ enquiry.get_status_display }}</span>
+                            {% elif enquiry.status == "NOT_INTERESTED" or enquiry.status == "CLOSED" %}
+                            <span class="ojas-status ojas-status--neutral">{{ enquiry.get_status_display }}</span>
                             {% else %}
-                            <span class="badge text-bg-secondary">{{ enquiry.get_status_display }}</span>
+                            <span class="ojas-status ojas-status--neutral">{{ enquiry.get_status_display }}</span>
                             {% endif %}
                         </td>
-                        <td>
+                        <td class="text-nowrap">
                             {% if enquiry.next_follow_up_at %}
                                 {{ enquiry.next_follow_up_at|date:"d M Y, H:i" }}
                                 {% if enquiry.is_follow_up_overdue %}
-                                <span class="badge text-bg-danger ms-1">Overdue</span>
+                                <span class="ojas-status ojas-status--danger ms-1">Overdue</span>
                                 {% endif %}
                             {% else %}
                                 <span class="text-muted">—</span>
                             {% endif %}
                         </td>
-                        <td class="text-nowrap">
-                            <a href="{% url 'enquiry_detail' enquiry.pk %}"
-                               class="btn btn-sm btn-outline-secondary">
-                                View
-                            </a>
-                            {% if can_manage_enquiries %}
-                            <a href="{% url 'enquiry_detail' enquiry.pk %}"
-                               class="btn btn-sm btn-outline-success">
-                                Follow-up
-                            </a>
-                            <a href="{% url 'enquiry_update' enquiry.pk %}"
-                               class="btn btn-sm btn-outline-primary">
-                                Edit
-                            </a>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="8" class="text-center text-muted py-4">
-                            {% if filters.q or filters.status or filters.course %}
-                                No enquiries match your filters.
-                            {% else %}
-                                No enquiries yet. Click <strong>New Enquiry</strong> to add one.
-                            {% endif %}
+                        <td>
+                            <div class="ojas-actions">
+                                <a href="{% url 'enquiry_detail' enquiry.pk %}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    View
+                                </a>
+                                {% if can_manage_enquiries %}
+                                <a href="{% url 'enquiry_detail' enquiry.pk %}"
+                                   class="btn btn-sm btn-outline-success">
+                                    Follow-up
+                                </a>
+                                <a href="{% url 'enquiry_update' enquiry.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Edit
+                                </a>
+                                {% endif %}
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            {% if has_active_filters %}
+                <p class="mb-2 fw-semibold">No matching enquiries</p>
+                <p class="mb-3 text-secondary">
+                    No enquiry records match the selected search or filters.
+                </p>
+                <a href="{% url 'enquiry_list' %}" class="btn btn-light">Reset Filters</a>
+            {% else %}
+                <p class="mb-2 fw-semibold">No enquiries yet</p>
+                <p class="mb-3 text-secondary">
+                    There are no enquiry records to display.
+                </p>
+                {% if can_manage_enquiries %}
+                <button class="btn btn-primary"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#newEnquiryModal">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    New Enquiry
+                </button>
+                {% endif %}
+            {% endif %}
+        </div>
+        {% endif %}
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-            <div class="text-muted small">
+            <div class="text-muted small" aria-live="polite">
                 {% if page_obj.paginator.count %}
-                    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
-                    of {{ page_obj.paginator.count }}
-                    enquir{{ page_obj.paginator.count|pluralize:"y,ies" }}.
+                    Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ page_obj.paginator.count }} enquir{{ page_obj.paginator.count|pluralize:"y,ies" }}.
                 {% else %}
                     Showing 0 enquiries.
                 {% endif %}
@@ -229,7 +227,7 @@
                     <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
                         {% if page_obj.has_previous %}
                         <a class="page-link"
-                           href="?q={{ filters.q|urlencode }}&status={{ filters.status|urlencode }}&course={{ filters.course|urlencode }}&page={{ page_obj.previous_page_number }}">
+                           href="?{% if list_query %}{{ list_query }}&{% endif %}page={{ page_obj.previous_page_number }}">
                             Previous
                         </a>
                         {% else %}
@@ -244,7 +242,7 @@
                     <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
                         {% if page_obj.has_next %}
                         <a class="page-link"
-                           href="?q={{ filters.q|urlencode }}&status={{ filters.status|urlencode }}&course={{ filters.course|urlencode }}&page={{ page_obj.next_page_number }}">
+                           href="?{% if list_query %}{{ list_query }}&{% endif %}page={{ page_obj.next_page_number }}">
                             Next
                         </a>
                         {% else %}

@@ -298,9 +298,24 @@ Create stays a Bootstrap modal on `enquiry_list.html`. Field markup lives in `en
 
 Do not add prototype-only fields (email, qualification, multi-course, preferred timings) until B2 is approved. Spec: `docs/ENQUIRY_MANAGEMENT_SPECIFICATION.md`.
 
+## Enquiry listing (P009)
+
+`enquiry_list.html` uses the shell plus shared KPI, content-card, table, status, empty-state, and filter patterns.
+
+| Piece | Behavior |
+| --- | --- |
+| Header | `ojas-page-title` “Enquiry Management” with supporting description and New Enquiry action |
+| Summary | `.ojas-kpi-grid` with four clickable overall cards |
+| Filters | `.ojas-enquiry-filters` GET form: search, status, course, date range, sort, page size |
+| Table | `.ojas-table-wrap` with `.ojas-status` labels and action buttons |
+| Empty | `.ojas-empty` for no records and no matches |
+| Pagination | Previous/next with preserved query string |
+
+Preferred timing controls are not rendered while B2 is open.
+
 ## Current UI versus this standard
 
-| Surface | After P008 |
+| Surface | After P009 |
 | --- | --- |
 | `templates/layouts/base.html` | Design stylesheets, skip link, shell, favicon, and `app-shell.js` with logo fallback. |
 | `templates/layouts/auth_base.html` | Auth-only layout with tokens, typography, components, `auth.css`, `auth.js`. |
@@ -312,5 +327,6 @@ Do not add prototype-only fields (email, qualification, multi-course, preferred 
 | `templates/registration/login.html` | Premium responsive login using auth layout and branding. |
 | `core/dashboard.html` | Operations dashboard with six KPIs, enquiry tables, and unavailable states for admissions/batches/finance. |
 | New Enquiry modal | Sectioned create form with design-system validation, course select, and modal helpers. |
+| Enquiry listing | Summary cards, filter toolbar, sortable/paginated table, empty states. |
 | Logo files | Original preserved; 256px derivative used in UI; SVG product favicon added. |
 | Prototype | Indigo theme and browser storage. Reference only. |
