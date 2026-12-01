@@ -76,6 +76,7 @@ class FacultyMasterCrudTests(TestCase):
         self.java = make_course(name="Java Fac")
         self.inactive_course = Course.objects.create(
             name="Legacy Fac Course",
+            course_code="LF",
             is_active=False,
         )
         self.active = make_faculty(

@@ -49,7 +49,11 @@ class EnquiryCreateFormPresentationTests(TestCase):
 class EnquiryCreatePersistenceTests(TestCase):
     def setUp(self):
         self.course = make_course(name="Python")
-        self.inactive = Course.objects.create(name="Inactive Course", is_active=False)
+        self.inactive = Course.objects.create(
+            name="Inactive Course",
+            course_code="IC",
+            is_active=False,
+        )
         self.counsellor = make_user(
             username="create_persist_counsellor",
             role=User.Role.COUNSELLOR,
@@ -174,7 +178,7 @@ class EnquiryCreateFormFieldTests(TestCase):
         self.assertNotIn("preferred_timings", form.fields)
 
     def test_active_courses_only_in_queryset(self):
-        Course.objects.create(name="Retired Course", is_active=False)
+        Course.objects.create(name="Retired Course", course_code="RC", is_active=False)
         form = EnquiryForm(user=self.counsellor)
         names = list(form.fields["course"].queryset.values_list("name", flat=True))
         self.assertIn("Tally", names)

@@ -2,7 +2,7 @@
 
 OjasIMS-R1-P002. Facts below come from model classes and migration files. No database was queried. No migration was created.
 
-Installed apps with tables of their own: `accounts`, `courses`, `enquiries`, `faculty`, plus Django `admin`, `auth`, `contenttypes`, and `sessions`. `batches`, `admissions`, `finance`, `certificates`, `reports`, `audit`, and `core` have no models and no migrations.
+Installed apps with tables of their own: `accounts`, `courses`, `enquiries`, `faculty`, `batches`, plus Django `admin`, `auth`, `contenttypes`, and `sessions`. `admissions`, `finance`, `certificates`, `reports`, `audit`, and `core` have no models and no migrations.
 
 Primary keys are Django `BigAutoField` ids unless noted. `AUTH_USER_MODEL` is `accounts.User`.
 
@@ -17,6 +17,10 @@ erDiagram
     User ||--o{ Faculty : "updated_by"
     Course ||--o{ Enquiry : course
     Course }o--o{ Faculty : expertise
+    Course ||--o{ Batch : schedules
+    Faculty ||--o{ Batch : teaches
+    User ||--o{ Batch : "created_by"
+    User ||--o{ Batch : "updated_by"
     Enquiry ||--o{ EnquiryFollowUp : follow_ups
     User }o--o{ Group : groups
     User }o--o{ Permission : user_permissions
@@ -35,11 +39,15 @@ Deletion: enquiry foreign keys use `SET_NULL`, so deleting a user keeps the enqu
 
 ### courses.Course
 
-`name` unique, `is_active` default true, `created_at`, `updated_at`. No fee, code, category, duration, or description columns. Migration `0002_seed_default_courses` inserts Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, and C Language. Enquiries use `on_delete=PROTECT`, so a course that has enquiries cannot be deleted. P011 adds staff Course Master UI without schema changes; fee/code/duration remain blocked by B3.
+`name` unique, `course_code` unique 2-letter (P013/C24), `is_active` default true, `created_at`, `updated_at`. No fee, category, duration, or description columns. Migration `0002_seed_default_courses` inserts seeded names; `0003_course_course_code` backfills PY/JA/FS/SE/SP/MS/TA/CL. Enquiries and batches use `on_delete=PROTECT`. Fee/duration/category remain blocked by remaining B3 items.
 
 ### faculty.Faculty
 
 P012 catalogue of trainers (not login users). Fields: `name`, `mobile` (Indian mobile validator), optional `alternate_mobile`, `email`, `qualification`, `experience_years`, optional `faculty_type` (Full-time/Part-time/Visiting), `joining_date`, `address`, `remarks`, `is_active`, timestamps, `created_by`/`updated_by` (`SET_NULL`). M2M `courses` with `related_name="faculties"`. No faculty code, salary, bank, or User OneToOne in R1. Migration `faculty.0001_initial`.
+
+### batches.Batch
+
+P013 training groups. Fields: unique immutable `batch_number`, `course`/`faculty` FKs (`PROTECT`), `start_date`/`end_date`, `start_time`/`end_time`, optional `max_capacity`, `status` (SCHEDULED/ONGOING/COMPLETED/CANCELLED), `remarks`, timestamps, `created_by`/`updated_by`. Migration `batches.0001_initial`.
 
 ### enquiries.Enquiry
 
@@ -105,4 +113,4 @@ Placement if this is later approved:
 - `AuditEvent` in `audit`.
 - Institute legal text in `core`, not on these transactional tables.
 
-Do not generate admission, receipt, or batch numbers until B5, B6, and B7 are decided. Do not copy the prototype’s JavaScript formulas into the database.
+Batch numbers follow C24/B5 (server-side). Do not generate admission or receipt numbers until B6 and B7 are decided. Do not copy the prototype’s JavaScript formulas into the database.

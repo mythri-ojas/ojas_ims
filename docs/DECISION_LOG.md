@@ -29,6 +29,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | C21 | P010 follow-up workspace: outstanding items use `Enquiry.next_follow_up_at` (one per enquiry). Summary cards Today/Overdue/Upcoming use local calendar-date buckets. Dashboard KPI and `category=due` keep the P007 datetime rule (`<= now`). History rows are completed interactions only. Rescheduling overwrites the enquiry schedule and keeps history. No new sidebar item, statuses, models, or migrations. |
 | C22 | P011 Course Master uses existing `Course` fields only (`name`, `is_active`, timestamps). No fee/code/duration/category columns (B3). Sidebar gains a **Courses** link (approved). View/manage roles mirror enquiry view/manage. No permanent delete. Inactive courses stay out of new enquiry selects and remain in historical filters. |
 | C23 | P012 Faculty Master: new `apps.faculty` with `Faculty` model (no faculty code in R1; optional Full-time/Part-time/Visiting type; simple M2M to `Course`; no User login FK; `created_by`/`updated_by` set server-side). View roles match enquiry/course view; manage limited to Admin, Manager, Coordinator, Director. Sidebar **Faculty** link approved. No salary/payment fields (P019). B4 location resolved to `faculty` app; B4 compensation scheme remains open. |
+| C24 | P013 Batch Management: `Batch` in `apps.batches` with FKs to Course/Faculty (`PROTECT`). Narrow B3: required unique `Course.course_code` (2 letters); seed codes PY/JA/FS/SE/SP/MS/TA/CL. B5 numbers `{FacultyLetter}{Code}{DDMMYY}{TimeToken}` immutable; collisions `-02`, `-03`… Statuses SCHEDULED/ONGOING/COMPLETED/CANCELLED with manual transitions; cancel Admin/Manager/Director. Optional `max_capacity`; required start/end date and time. No conflict blocking, training mode, fees, or admissions. Sidebar **Batches**; dashboard Ongoing Batches uses `status=ONGOING`. |
 
 ## Proposed (do not implement until a task approves them)
 
@@ -54,9 +55,9 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | --- | --- | --- |
 | B1 | Centre name spelling and git branch: task says Anantapuramu; README and prototype say Ananthapur. No branch named Anantapuramu exists. Current branch is `feature_1`. | Branding string and branch policy. |
 | B2 | Enquiry shape. Django stores one course. The prototype stores several courses, preferred timings, qualification, and email. | Changing the model is a migration and a screen change. |
-| B3 | Course fees. The prototype hardcodes fees such as Python with AI at 18000. The Django `Course` model has no fee, and seeded names differ from the prototype list. | Do not hardcode fees. Need an approved fee source. |
+| B3 | Course **code** added in C24 for batch numbers. Course **fees**, duration, and category remain open. | Still blocks fee/standard-price features. |
 | B4 | Faculty **location** resolved by C23 (`apps.faculty`). Compensation scheme (fixed amount, percentage, or both) remains open for P019. | Still blocks salary/revenue-share implementation. |
-| B5 | Batch number format. The prototype builds one from faculty initials, course letters, and date-time in the browser. | Do not copy that generator. |
+| B5 | Resolved by C24 for Release 1 batch numbers (server-side, immutable, collision suffixes). Prototype browser formula is not used. | — |
 | B6 | Receipt number. README describes a continuing `MOT` sequence (example style `MOT1464`). Not implemented. Starting number and reset rules are unconfirmed. | Blocks receipt printing. |
 | B7 | Admission number format and whether direct admission without an enquiry is allowed. README says direct admission is planned. | Blocks admission models. |
 | B8 | After any payment, who may change the agreed fee, and what audit record is required. README states the idea without a workflow. | Blocks fee modification. |

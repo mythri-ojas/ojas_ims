@@ -32,3 +32,10 @@ class FacultyType(models.TextChoices):
     FULL_TIME = "FULL_TIME", "Full-time"
     PART_TIME = "PART_TIME", "Part-time"
     VISITING = "VISITING", "Visiting"
+
+
+class BatchStatus(models.TextChoices):
+    SCHEDULED = "SCHEDULED", "Scheduled"
+    ONGOING = "ONGOING", "Ongoing"
+    COMPLETED = "COMPLETED", "Completed"
+    CANCELLED = "CANCELLED", "Cancelled"

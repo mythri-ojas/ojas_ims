@@ -123,6 +123,47 @@ def faculty_permission_flags(user) -> dict:
     }
 
 
+# Batch Management (C24): view matches enquiry/course view; manage mirrors Faculty;
+# cancel is Admin / Manager / Director only.
+BATCH_VIEW_ROLES = ENQUIRY_VIEW_ROLES
+
+BATCH_MANAGE_ROLES = {
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.COORDINATOR,
+    User.Role.DIRECTOR,
+}
+
+BATCH_CANCEL_ROLES = {
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.DIRECTOR,
+}
+
+
+def can_view_batches(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in BATCH_VIEW_ROLES)
+
+
+def can_manage_batches(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in BATCH_MANAGE_ROLES)
+
+
+def can_cancel_batches(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in BATCH_CANCEL_ROLES)
+
+
+def batch_permission_flags(user) -> dict:
+    return {
+        "can_view_batches": can_view_batches(user),
+        "can_manage_batches": can_manage_batches(user),
+        "can_cancel_batches": can_cancel_batches(user),
+    }
+
+
 def role_required(check_func, *, message="You do not have permission for this action."):
     """Decorator: require login + a role check function returning True/False."""
 

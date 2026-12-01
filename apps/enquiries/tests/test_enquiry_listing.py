@@ -39,7 +39,11 @@ class EnquiryListingFilterTests(TestCase):
         self.user = make_user(username="filter_user", role=User.Role.COUNSELLOR)
         self.python = make_course(name="Python Listing")
         self.java = make_course(name="Java Listing")
-        self.inactive = Course.objects.create(name="Legacy Course", is_active=False)
+        self.inactive = Course.objects.create(
+            name="Legacy Course",
+            course_code="LG",
+            is_active=False,
+        )
         self.client.force_login(self.user)
 
         self.alpha = make_enquiry(

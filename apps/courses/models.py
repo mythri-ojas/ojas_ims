@@ -3,6 +3,11 @@ from django.db import models
 
 class Course(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    course_code = models.CharField(
+        max_length=2,
+        unique=True,
+        help_text="Stable two-letter code used in batch numbers (B5).",
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -14,3 +19,8 @@ class Course(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+    def save(self, *args, **kwargs):
+        if self.course_code:
+            self.course_code = self.course_code.strip().upper()
+        super().save(*args, **kwargs)

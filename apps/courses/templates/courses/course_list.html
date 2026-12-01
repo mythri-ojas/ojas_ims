@@ -87,6 +87,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Course name</th>
+                        <th scope="col">Code</th>
                         <th scope="col">Status</th>
                         <th scope="col">Updated</th>
                         <th scope="col">Actions</th>
@@ -96,6 +97,7 @@
                     {% for course in courses %}
                     <tr>
                         <td class="fw-semibold text-break">{{ course.name }}</td>
+                        <td class="text-nowrap"><code>{{ course.course_code }}</code></td>
                         <td>
                             {% if course.is_active %}
                             <span class="ojas-status ojas-status--success">Active</span>
@@ -218,6 +220,17 @@
                         {% if form.name.errors %}
                         <div class="invalid-feedback d-block" id="{{ form.name.id_for_label }}_error">
                             {{ form.name.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.course_code.id_for_label }}">
+                            Course code <span class="text-danger" aria-hidden="true">*</span>
+                        </label>
+                        {{ form.course_code }}
+                        {% if form.course_code.errors %}
+                        <div class="invalid-feedback d-block" id="{{ form.course_code.id_for_label }}_error">
+                            {{ form.course_code.errors|striptags }}
                         </div>
                         {% endif %}
                     </div>

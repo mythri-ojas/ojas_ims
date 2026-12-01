@@ -7,8 +7,9 @@ unavailable until those modules exist. No fabricated KPI values.
 from django.db.models import Count, Q
 from django.urls import reverse
 
+from apps.batches.models import Batch
 from apps.enquiries.models import Enquiry
-from common.choices import EnquiryStatus
+from common.choices import BatchStatus, EnquiryStatus
 
 DASHBOARD_LIST_LIMIT = 10
 
@@ -27,12 +28,15 @@ def build_dashboard_context():
         Enquiry.objects.select_related("course", "assigned_to")
         .order_by("-created_at", "-id")[:DASHBOARD_LIST_LIMIT]
     )
+    ongoing_batches_count = Batch.objects.filter(status=BatchStatus.ONGOING).count()
 
     enquiry_list_url = reverse("enquiry_list")
     followup_list_url = reverse("enquiry_followup_list")
     admission_list_url = reverse("admission_list")
+    batch_list_url = reverse("batch_list")
     new_enquiries_url = f"{enquiry_list_url}?status={EnquiryStatus.NEW}"
     due_followups_url = f"{followup_list_url}?category=due"
+    ongoing_batches_url = f"{batch_list_url}?status=ongoing"
 
     kpis = [
         {
@@ -61,12 +65,12 @@ def build_dashboard_context():
             "key": "ongoing_batches",
             "title": "Ongoing Batches",
             "icon": "bi-calendar3",
-            "tone": "neutral",
-            "available": False,
-            "value": None,
-            "url": None,
-            "unavailable_reason": "Batch Management is not implemented.",
-            "dependency": "Batch Management",
+            "tone": "primary",
+            "available": True,
+            "value": ongoing_batches_count,
+            "url": ongoing_batches_url,
+            "unavailable_reason": "",
+            "dependency": "",
         },
         {
             "key": "new_enquiries",
@@ -120,6 +124,7 @@ def build_dashboard_context():
         "followup_list_url": followup_list_url,
         "due_followups_url": due_followups_url,
         # Approximate query count for documentation and tests:
-        # 1 aggregate + 1 follow-up count + 1 follow-up slice + 1 recent list.
-        "dashboard_query_budget": 4,
+        # 1 aggregate + 1 follow-up count + 1 follow-up slice + 1 recent list
+        # + 1 ongoing batch count.
+        "dashboard_query_budget": 5,
     }

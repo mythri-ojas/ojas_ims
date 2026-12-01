@@ -6,7 +6,7 @@ from .models import Course
 class CourseForm(forms.ModelForm):
     class Meta:
         model = Course
-        fields = ["name", "is_active"]
+        fields = ["name", "course_code", "is_active"]
         widgets = {
             "name": forms.TextInput(
                 attrs={
@@ -14,6 +14,14 @@ class CourseForm(forms.ModelForm):
                     "placeholder": "Enter course name",
                     "autocomplete": "off",
                     "maxlength": "100",
+                }
+            ),
+            "course_code": forms.TextInput(
+                attrs={
+                    "class": "form-control text-uppercase",
+                    "placeholder": "e.g. PY",
+                    "autocomplete": "off",
+                    "maxlength": "2",
                 }
             ),
             "is_active": forms.CheckboxInput(
@@ -24,6 +32,7 @@ class CourseForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["name"].widget.attrs["aria-required"] = "true"
+        self.fields["course_code"].widget.attrs["aria-required"] = "true"
         self.fields["is_active"].required = False
         if self.is_bound:
             for name, field in self.fields.items():
@@ -44,6 +53,17 @@ class CourseForm(forms.ModelForm):
         if qs.exists():
             raise forms.ValidationError("A course with this name already exists.")
         return name
+
+    def clean_course_code(self):
+        code = (self.cleaned_data.get("course_code") or "").strip().upper()
+        if len(code) != 2 or not code.isalpha():
+            raise forms.ValidationError("Enter a two-letter course code (A–Z).")
+        qs = Course.objects.filter(course_code__iexact=code)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError("A course with this code already exists.")
+        return code
 
 
 class CourseListFilterForm(forms.Form):

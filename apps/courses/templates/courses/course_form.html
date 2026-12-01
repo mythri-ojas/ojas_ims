@@ -30,6 +30,18 @@
                 </div>
                 {% endif %}
             </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.course_code.id_for_label }}">
+                    Course code <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                {{ form.course_code }}
+                {% if form.course_code.errors %}
+                <div class="invalid-feedback d-block" id="{{ form.course_code.id_for_label }}_error">
+                    {{ form.course_code.errors|striptags }}
+                </div>
+                {% endif %}
+                <p class="form-text mb-0">Two-letter code used in batch numbers (stable; do not change lightly).</p>
+            </div>
             <div class="form-check mb-4">
                 {{ form.is_active }}
                 <label class="form-check-label" for="{{ form.is_active.id_for_label }}">

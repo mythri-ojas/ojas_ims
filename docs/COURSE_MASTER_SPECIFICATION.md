@@ -27,7 +27,7 @@ Course Master is the authoritative catalogue of institute courses for enquiry se
 | Course name | `name` | CharField(100) | Yes | Unique; trimmed; min length 2; case-insensitive duplicate check in form | Implemented |
 | Active / inactive | `is_active` | Boolean | Default True | Toggle via POST | Implemented |
 | Created / updated | `created_at`, `updated_at` | DateTime | Auto | — | Implemented |
-| Course code | — | — | — | — | Deferred (B3 / batch abbreviation P013) |
+| Course code | `course_code` | CharField(2), unique | Yes | Two letters A–Z; uppercased on save; required for B5 batch numbers (C24) | Implemented (P013) |
 | Category | — | — | — | — | Deferred (approval + migration) |
 | Duration | — | — | — | — | Deferred (approval + migration) |
 | Standard fee | — | — | — | — | Deferred (**B3**) |

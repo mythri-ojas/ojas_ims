@@ -33,7 +33,7 @@ class CourseMasterAccessTests(TestCase):
         self.client.force_login(self.finance)
         create = self.client.post(
             reverse("course_create"),
-            {"name": "Blocked Course", "is_active": "on"},
+            {"name": "Blocked Course", "course_code": "BC", "is_active": "on"},
         )
         self.assertEqual(create.status_code, 403)
         toggle = self.client.post(
@@ -47,8 +47,16 @@ class CourseMasterCrudTests(TestCase):
         self.user = make_user(username="course_manager", role=User.Role.MANAGER)
         self.client.force_login(self.user)
         Course.objects.all().delete()
-        self.active = Course.objects.create(name="Python Master", is_active=True)
-        self.inactive = Course.objects.create(name="Legacy Master", is_active=False)
+        self.active = Course.objects.create(
+            name="Python Master",
+            course_code="PM",
+            is_active=True,
+        )
+        self.inactive = Course.objects.create(
+            name="Legacy Master",
+            course_code="LM",
+            is_active=False,
+        )
 
     def test_summary_cards_and_filters(self):
         response = self.client.get(reverse("course_list"))
@@ -67,15 +75,16 @@ class CourseMasterCrudTests(TestCase):
     def test_create_course_and_duplicate_name_rejected(self):
         created = self.client.post(
             reverse("course_create"),
-            {"name": "  Fullstack Master  ", "is_active": "on"},
+            {"name": "  Fullstack Master  ", "course_code": "fm", "is_active": "on"},
         )
         self.assertEqual(created.status_code, 302)
         course = Course.objects.get(name="Fullstack Master")
         self.assertTrue(course.is_active)
+        self.assertEqual(course.course_code, "FM")
 
         duplicate = self.client.post(
             reverse("course_create"),
-            {"name": "fullstack master", "is_active": "on"},
+            {"name": "fullstack master", "course_code": "FX", "is_active": "on"},
         )
         self.assertEqual(duplicate.status_code, 400)
         self.assertTrue(duplicate.context["show_create_modal"])
@@ -94,7 +103,7 @@ class CourseMasterCrudTests(TestCase):
         )
         response = self.client.post(
             reverse("course_update", kwargs={"pk": self.active.pk}),
-            {"name": "Python Master Updated", "is_active": "on"},
+            {"name": "Python Master Updated", "course_code": "PM", "is_active": "on"},
         )
         self.assertEqual(response.status_code, 302)
         enquiry.refresh_from_db()
@@ -129,7 +138,11 @@ class CourseMasterCrudTests(TestCase):
 
     def test_invalid_page_and_query_budget(self):
         for index in range(12):
-            Course.objects.create(name=f"Bulk Course {index:02d}")
+            letter = chr(ord("A") + index)
+            make_course(
+                name=f"Bulk Course {index:02d}",
+                course_code=f"{letter}{letter}",
+            )
         page = self.client.get(
             reverse("course_list"),
             {"page_size": 10, "page": 99},

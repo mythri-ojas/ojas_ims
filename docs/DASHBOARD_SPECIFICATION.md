@@ -14,7 +14,7 @@ Provide a centralized operations overview for institute staff covering admission
 | --- | --- | --- | --- | --- |
 | 1 | Total Admissions | Unavailable | No admission model | Admissions placeholder page |
 | 2 | Total Enquiries | Live | `Enquiry.objects.count()` | Enquiry list |
-| 3 | Ongoing Batches | Unavailable | No batch model | None |
+| 3 | Ongoing Batches | Live | `Batch.objects.filter(status=ONGOING).count()` | `/batches/?status=ongoing` |
 | 4 | New Enquiries | Live | `status = NEW` | Enquiry list `?status=NEW` |
 | 5 | Enquiry Follow-ups | Live | Enquiries with `next_follow_up_at <= now`, excluding Converted, Closed, Not Interested. Counts enquiries, not follow-up history rows. | `/enquiries/follow-ups/?category=due` (same due-now definition as P010) |
 | 6 | Dues Follow-ups | Unavailable | No payment / due model | None |
@@ -39,8 +39,9 @@ Implemented in `apps/core/dashboard.py` → `build_dashboard_context()`.
 2. One count for due follow-ups.  
 3. One sliced follow-up list with `select_related("course", "assigned_to")`.  
 4. One sliced recent-enquiry list with `select_related`.
+5. One count for ongoing batches (`status=ONGOING`).
 
-Approximate budget: 4 queries. No Redis or Celery.
+Approximate budget: 5 queries. No Redis or Celery.
 
 ## Permissions
 
@@ -49,7 +50,7 @@ Dashboard remains `@login_required` only, matching the pre-P007 behaviour. Enqui
 ## Missing dependencies
 
 - Admission Management (models, payment status, cancellation rules B7–B9)
-- Batch Management (status/date rules B5, B17)
+- Batch Management (implemented P013; capacity enforcement still B17)
 - Finance Management (payments, modes, dues B6, B8, B10)
 - Enquiry preferred timings / multi-course (B2)
 

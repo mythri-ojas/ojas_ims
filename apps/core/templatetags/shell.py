@@ -26,6 +26,15 @@ NAV_SECTIONS = {
         "faculty_update",
         "faculty_toggle_active",
     },
+    "batches": {
+        "batch_list",
+        "batch_create",
+        "batch_update",
+        "batch_eligible_faculty",
+        "batch_mark_ongoing",
+        "batch_mark_completed",
+        "batch_cancel",
+    },
     "admissions": {"admission_list"},
 }
 
@@ -34,6 +43,7 @@ NAV_NAMESPACES = {
     "enquiry": {"enquiry", "enquiries"},
     "courses": {"course", "courses"},
     "faculty": {"faculty"},
+    "batches": {"batch", "batches"},
     "admissions": {"admission", "admissions"},
 }
 

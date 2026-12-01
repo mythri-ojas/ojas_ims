@@ -1,0 +1,222 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Batch Management | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Batch Management</h1>
+        <p class="text-secondary mb-0">
+            Manage institute training batches and faculty allocation.
+        </p>
+    </div>
+    {% if can_manage_batches %}
+    <a class="btn btn-primary" href="{% url 'batch_create' %}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Start New Batch
+    </a>
+    {% endif %}
+</div>
+
+<section class="ojas-kpi-grid mb-4" aria-label="Batch summary">
+    {% for card in summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+       href="{{ card.url }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-icon" aria-hidden="true">
+                <i class="bi {{ card.icon }}"></i>
+            </span>
+            <span class="ojas-kpi-title">{{ card.label }}</span>
+        </div>
+        <p class="ojas-kpi-value mb-1">{{ card.value }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </a>
+    {% endfor %}
+</section>
+<p class="small text-muted mb-4">
+    Summary cards use live batch status counts. Enrolled student counts are unavailable until Admissions (P014).
+    Batch numbers are assigned on create and do not change when schedule details are edited.
+</p>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'batch_list' %}" class="ojas-enquiry-filters" id="batchFilterForm">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Batch records</h2>
+                <div class="ojas-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel" aria-hidden="true"></i>
+                        Apply Filters
+                    </button>
+                    <a href="{% url 'batch_list' %}" class="btn btn-light">Reset Filters</a>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+                    {{ filter_form.status }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.course.id_for_label }}">Course</label>
+                    {{ filter_form.course }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.faculty.id_for_label }}">Faculty</label>
+                    {{ filter_form.faculty }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.start_from.id_for_label }}">Start from</label>
+                    {{ filter_form.start_from }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.start_to.id_for_label }}">Start to</label>
+                    {{ filter_form.start_to }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
+                    {{ filter_form.page_size }}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        {% if batches %}
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Batch number</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Faculty</th>
+                        <th scope="col">Schedule</th>
+                        <th scope="col">Timing</th>
+                        <th scope="col">Capacity</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for batch in batches %}
+                    <tr>
+                        <td class="fw-semibold text-nowrap">{{ batch.batch_number }}</td>
+                        <td class="text-break">{{ batch.course.name }}</td>
+                        <td class="text-break">{{ batch.faculty.name }}</td>
+                        <td class="text-nowrap">
+                            {{ batch.start_date|date:"d M Y" }}
+                            <span class="text-secondary">–</span>
+                            {{ batch.end_date|date:"d M Y" }}
+                        </td>
+                        <td class="text-nowrap">
+                            {{ batch.start_time|time:"h:i A" }}
+                            <span class="text-secondary">–</span>
+                            {{ batch.end_time|time:"h:i A" }}
+                        </td>
+                        <td>
+                            {% if batch.max_capacity %}
+                            {{ batch.max_capacity }}
+                            {% else %}
+                            <span class="text-secondary">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if batch.status == "ONGOING" %}
+                            <span class="ojas-status ojas-status--success">{{ batch.get_status_display }}</span>
+                            {% elif batch.status == "SCHEDULED" %}
+                            <span class="ojas-status ojas-status--info">{{ batch.get_status_display }}</span>
+                            {% elif batch.status == "CANCELLED" %}
+                            <span class="ojas-status ojas-status--danger">{{ batch.get_status_display }}</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--neutral">{{ batch.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="ojas-actions">
+                                {% if can_manage_batches %}
+                                <a href="{% url 'batch_update' batch.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                {% if batch.status == "SCHEDULED" %}
+                                <form method="post" action="{% url 'batch_mark_ongoing' batch.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Start</button>
+                                </form>
+                                {% endif %}
+                                {% if batch.status == "ONGOING" %}
+                                <form method="post" action="{% url 'batch_mark_completed' batch.pk %}" class="d-inline"
+                                      onsubmit="return confirm('Mark batch {{ batch.batch_number|escapejs }} as completed?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Complete</button>
+                                </form>
+                                {% endif %}
+                                {% endif %}
+                                {% if can_cancel_batches %}
+                                    {% if batch.status == "SCHEDULED" or batch.status == "ONGOING" %}
+                                    <form method="post" action="{% url 'batch_cancel' batch.pk %}" class="d-inline"
+                                          onsubmit="return confirm('Cancel batch {{ batch.batch_number|escapejs }}? This cannot be reopened.');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    </form>
+                                    {% endif %}
+                                {% endif %}
+                                {% if not can_manage_batches %}
+                                <span class="text-muted small">View only</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <p class="mb-0 text-secondary small">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ result_count }} batches
+            </p>
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav aria-label="Batch pagination">
+                <ul class="pagination mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if list_query %}{{ list_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if list_query %}{{ list_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            {% if has_active_filters %}
+            <p class="mb-2 fw-semibold">No matching batches</p>
+            <p class="mb-3 text-secondary">No batches match the selected search or filters.</p>
+            <a href="{% url 'batch_list' %}" class="btn btn-light">Reset Filters</a>
+            {% else %}
+            <p class="mb-2 fw-semibold">No batches yet</p>
+            <p class="mb-3 text-secondary">Create the first batch after courses and faculty expertise are ready.</p>
+            {% if can_manage_batches %}
+            <a class="btn btn-primary" href="{% url 'batch_create' %}">Start New Batch</a>
+            {% endif %}
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

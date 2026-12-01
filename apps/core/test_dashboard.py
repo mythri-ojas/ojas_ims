@@ -47,13 +47,13 @@ class DashboardMetricTests(TestCase):
         self.assertEqual(by_key["new_enquiries"]["value"], 0)
         self.assertEqual(by_key["enquiry_follow_ups"]["value"], 0)
         self.assertFalse(by_key["total_admissions"]["available"])
-        self.assertFalse(by_key["ongoing_batches"]["available"])
+        self.assertTrue(by_key["ongoing_batches"]["available"])
+        self.assertEqual(by_key["ongoing_batches"]["value"], 0)
         self.assertFalse(by_key["dues_follow_ups"]["available"])
 
         html = self.client.get(reverse("dashboard")).content.decode()
         self.assertIn("No enquiries yet", html)
         self.assertIn("Admission records unavailable", html)
-        self.assertIn("Batch Management is not implemented", html)
         self.assertIn("Fee and payment records are not modelled yet", html)
         self.assertIn("Finance data unavailable", html)
         self.assertIn("Batch grouping unavailable", html)
@@ -153,8 +153,8 @@ class DashboardMetricTests(TestCase):
         )
         self.assertIn("Ongoing Batches", html)
         self.assertIn("Dues Follow-ups", html)
-        # Unavailable batch/dues cards must not invent routes.
-        self.assertNotIn("/batches/", html)
+        self.assertIn(f'href="{reverse("batch_list")}?status=ongoing"', html)
+        # Unavailable dues card must not invent finance routes.
         self.assertNotIn("/finance/", html)
 
     def test_dashboard_query_budget_stays_bounded(self):
