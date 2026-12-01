@@ -22,6 +22,14 @@
         {% elif name == "course_update" %}
         <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Courses</a></li>
         <li class="breadcrumb-item active" aria-current="page">Edit Course</li>
+        {% elif name == "faculty_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Faculty</li>
+        {% elif name == "faculty_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'faculty_list' %}">Faculty</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add Faculty</li>
+        {% elif name == "faculty_update" %}
+        <li class="breadcrumb-item"><a href="{% url 'faculty_list' %}">Faculty</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Faculty</li>
         {% elif name == "admission_list" %}
         <li class="breadcrumb-item active" aria-current="page">Admissions</li>
         {% else %}

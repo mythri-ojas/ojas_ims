@@ -2,7 +2,7 @@
 
 OjasIMS-R1-P002. Facts below come from model classes and migration files. No database was queried. No migration was created.
 
-Installed apps with tables of their own: `accounts`, `courses`, `enquiries`, plus Django `admin`, `auth`, `contenttypes`, and `sessions`. `batches`, `admissions`, `finance`, `certificates`, `reports`, `audit`, and `core` have no models and no migrations.
+Installed apps with tables of their own: `accounts`, `courses`, `enquiries`, `faculty`, plus Django `admin`, `auth`, `contenttypes`, and `sessions`. `batches`, `admissions`, `finance`, `certificates`, `reports`, `audit`, and `core` have no models and no migrations.
 
 Primary keys are Django `BigAutoField` ids unless noted. `AUTH_USER_MODEL` is `accounts.User`.
 
@@ -13,7 +13,10 @@ erDiagram
     User ||--o{ Enquiry : "created_by"
     User ||--o{ Enquiry : "assigned_to"
     User ||--o{ EnquiryFollowUp : "created_by"
+    User ||--o{ Faculty : "created_by"
+    User ||--o{ Faculty : "updated_by"
     Course ||--o{ Enquiry : course
+    Course }o--o{ Faculty : expertise
     Enquiry ||--o{ EnquiryFollowUp : follow_ups
     User }o--o{ Group : groups
     User }o--o{ Permission : user_permissions
@@ -33,6 +36,10 @@ Deletion: enquiry foreign keys use `SET_NULL`, so deleting a user keeps the enqu
 ### courses.Course
 
 `name` unique, `is_active` default true, `created_at`, `updated_at`. No fee, code, category, duration, or description columns. Migration `0002_seed_default_courses` inserts Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, and C Language. Enquiries use `on_delete=PROTECT`, so a course that has enquiries cannot be deleted. P011 adds staff Course Master UI without schema changes; fee/code/duration remain blocked by B3.
+
+### faculty.Faculty
+
+P012 catalogue of trainers (not login users). Fields: `name`, `mobile` (Indian mobile validator), optional `alternate_mobile`, `email`, `qualification`, `experience_years`, optional `faculty_type` (Full-time/Part-time/Visiting), `joining_date`, `address`, `remarks`, `is_active`, timestamps, `created_by`/`updated_by` (`SET_NULL`). M2M `courses` with `related_name="faculties"`. No faculty code, salary, bank, or User OneToOne in R1. Migration `faculty.0001_initial`.
 
 ### enquiries.Enquiry
 

@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.core",
     "apps.courses",
+    "apps.faculty",
     "apps.batches",
     "apps.enquiries",
     "apps.admissions",

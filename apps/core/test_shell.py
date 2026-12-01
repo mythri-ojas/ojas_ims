@@ -50,6 +50,10 @@ class ShellHelperTests(SimpleTestCase):
         self.assertEqual(nav_current({"request": request}, "courses"), "page")
         self.assertEqual(nav_current({"request": request}, "enquiry"), "")
 
+        request.resolver_match = resolve("/faculty/")
+        self.assertEqual(nav_current({"request": request}, "faculty"), "page")
+        self.assertEqual(nav_current({"request": request}, "courses"), "")
+
         request.resolver_match = resolve("/admissions/")
         self.assertEqual(nav_current({"request": request}, "admissions"), "page")
         self.assertEqual(nav_current({"request": request}, "dashboard"), "")
@@ -59,6 +63,7 @@ class ShellHelperTests(SimpleTestCase):
         self.assertEqual(nav_current({"request": request}, "enquiry"), "")
         self.assertEqual(nav_current({"request": request}, "admissions"), "")
         self.assertEqual(nav_current({"request": request}, "courses"), "")
+        self.assertEqual(nav_current({"request": request}, "faculty"), "")
 
     def test_nav_current_without_a_match_is_empty(self):
         self.assertEqual(nav_current({}, "dashboard"), "")
@@ -196,7 +201,7 @@ class ApplicationShellTests(TestCase):
         for user in (self.user, self.finance):
             self.client.force_login(user)
             html = self.client.get(reverse("dashboard")).content.decode()
-            for section in ("dashboard", "enquiry", "admissions"):
+            for section in ("dashboard", "enquiry", "courses", "faculty", "admissions"):
                 self.assertIn(f'data-nav="{section}"', html)
 
     def test_long_username_is_rendered_in_the_profile_control(self):

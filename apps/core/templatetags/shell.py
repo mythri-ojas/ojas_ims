@@ -20,6 +20,12 @@ NAV_SECTIONS = {
         "course_update",
         "course_toggle_active",
     },
+    "faculty": {
+        "faculty_list",
+        "faculty_create",
+        "faculty_update",
+        "faculty_toggle_active",
+    },
     "admissions": {"admission_list"},
 }
 
@@ -27,6 +33,7 @@ NAV_NAMESPACES = {
     "dashboard": {"core", "dashboard"},
     "enquiry": {"enquiry", "enquiries"},
     "courses": {"course", "courses"},
+    "faculty": {"faculty"},
     "admissions": {"admission", "admissions"},
 }
 

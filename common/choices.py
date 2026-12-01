@@ -26,3 +26,9 @@ class FollowUpAction(models.TextChoices):
     VISIT = "VISIT", "Visit"
     EMAIL = "EMAIL", "Email"
     OTHER = "OTHER", "Other"
+
+
+class FacultyType(models.TextChoices):
+    FULL_TIME = "FULL_TIME", "Full-time"
+    PART_TIME = "PART_TIME", "Part-time"
+    VISITING = "VISITING", "Visiting"

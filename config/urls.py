@@ -36,6 +36,10 @@ urlpatterns = [
         include("apps.courses.urls"),
     ),
     path(
+        "faculty/",
+        include("apps.faculty.urls"),
+    ),
+    path(
         "admissions/",
         include("apps.admissions.urls"),
     ),

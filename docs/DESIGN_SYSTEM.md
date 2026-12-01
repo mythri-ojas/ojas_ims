@@ -345,5 +345,6 @@ No new sidebar item. Semantic overdue styling uses `.ojas-status--danger` plus t
 | Enquiry listing | Summary cards, filter toolbar, sortable/paginated table, empty states. |
 | Enquiry follow-ups | Today/Overdue/Upcoming workspace, due-now filter, record modal, history. |
 | Course Master | Summary cards, name search, active/inactive filter, Add Course modal, edit page. |
+| Faculty Master | Summary cards, search/filters, course expertise checkboxes, Add/Edit Faculty pages, activate/deactivate. |
 | Logo files | Original preserved; 256px derivative used in UI; SVG product favicon added. |
 | Prototype | Indigo theme and browser storage. Reference only. |

@@ -28,7 +28,7 @@ Status labels:
 | Enquiry permissions | Working | View: all current roles. Manage: all except Finance. Converted/Closed: Admin, Manager, Director. Superuser treated as Admin. |
 | Enquiry identifier | Partial | `ENQ-YYYY-####` on save. Not concurrency-safe. |
 | Batches | Stub | Empty models and views. No URLs. |
-| Faculty | Not started | No app and no model. Prototype uses a text faculty name. |
+| Faculty | Partial | P012 Faculty Master: list/search/filters, create/edit, M2M course expertise, activate/deactivate. No faculty code, no User login link, no salary fields. |
 | Admissions | Stub | Placeholder template behind login. No model. |
 | Enquiry conversion to admission | Not started | Status `CONVERTED` does not create an admission. |
 | Fees, payments, dues, receipts | Not started | `finance` is empty. |
@@ -37,7 +37,7 @@ Status labels:
 | Certificates | Stub | Empty app. Not approved to build. |
 | Reports | Stub | Empty app. |
 | Audit | Stub | Empty app. Enquiry writes are not audited. |
-| Automated tests | Partial | Enquiry tests only. Other apps have empty `tests.py`. |
+| Automated tests | Partial | Enquiry, shell/branding/auth/dashboard, course, and faculty master tests. Other stub apps remain light. |
 | Global design system | Working | P003 tokens and fonts load on the shell and the auth layout. P004–P006 apply them to shell, branding, and login. |
 | Official logo in the UI | Working | P005/P006: original preserved; UI uses `mythri-ojas-logo-256.jpg` via branding config. Shell, offcanvas, and login show the logo. Collapsed chrome uses product initials OJ. |
 | Production deploy verified | Not verified | Render config exists. This inspection did not deploy or open the hosted site. |
@@ -79,6 +79,10 @@ P010A checkpoint commit on `feature_1`: `147c5d3`.
 
 P011 ran the complete suite on 30 November 2026. Pre-implementation baseline: 108 passed. Post-implementation: 116 discovered, 116 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added Course Master staff UI on existing `Course` fields; `apps/courses/tests/test_course_master.py`. No models or migrations. Screenshots: `docs/verification/p011/`. Enquiry create/edit/follow-up behavior unchanged aside from consuming newly activated courses.
 
+P011A checkpoint commit on `feature_1`: `5945df0`.
+
+P012 ran the complete suite on 1 December 2026. Pre-implementation baseline: 116 passed. Post-implementation: 127 discovered, 127 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps.faculty` with `Faculty` model + M2M courses, staff UI, and `apps/faculty/tests/test_faculty_master.py`. Migration `faculty.0001_initial` only (no Course/User schema changes). Browser checks used throwaway SQLite `D:/ojas_ims_preview_p012.sqlite3` on `127.0.0.1:8772`, then removed the file and stopped the server. Screenshots: `docs/verification/p012/`.
+
 ## Git and local files
 
-Branch `feature_1` tracking `origin/feature_1` (ahead by P010A). P008A: `1df9399`. P009: `2b04fe6`. P010A: `147c5d3`. P011 changes are local and uncommitted until an explicit checkpoint request.
+Branch `feature_1` tracking `origin/feature_1`. P008A: `1df9399`. P009: `2b04fe6`. P010A: `147c5d3`. P011A: `5945df0`. P012 changes are local and uncommitted until an explicit checkpoint request.

@@ -94,6 +94,35 @@ def course_permission_flags(user) -> dict:
     }
 
 
+# Faculty Master (C23): view matches enquiry/course view; manage is tighter —
+# Admin, Manager, Coordinator, Director only (no Finance write; no front-desk write).
+FACULTY_VIEW_ROLES = ENQUIRY_VIEW_ROLES
+
+FACULTY_MANAGE_ROLES = {
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.COORDINATOR,
+    User.Role.DIRECTOR,
+}
+
+
+def can_view_faculty(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_VIEW_ROLES)
+
+
+def can_manage_faculty(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_MANAGE_ROLES)
+
+
+def faculty_permission_flags(user) -> dict:
+    return {
+        "can_view_faculty": can_view_faculty(user),
+        "can_manage_faculty": can_manage_faculty(user),
+    }
+
+
 def role_required(check_func, *, message="You do not have permission for this action."):
     """Decorator: require login + a role check function returning True/False."""
 

@@ -28,6 +28,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | C20 | P009 listing summary cards are overall counts: Total, New (`NEW`), Interested, and Follow-up **status**. Follow-up status is not equivalent to P007 overdue follow-ups. Date filtering uses inclusive `created_at` local dates. Course filter includes inactive courses for historical rows. Preferred timing filter stays deferred under B2. Default page size is 20 with allowlist 10/20/50. |
 | C21 | P010 follow-up workspace: outstanding items use `Enquiry.next_follow_up_at` (one per enquiry). Summary cards Today/Overdue/Upcoming use local calendar-date buckets. Dashboard KPI and `category=due` keep the P007 datetime rule (`<= now`). History rows are completed interactions only. Rescheduling overwrites the enquiry schedule and keeps history. No new sidebar item, statuses, models, or migrations. |
 | C22 | P011 Course Master uses existing `Course` fields only (`name`, `is_active`, timestamps). No fee/code/duration/category columns (B3). Sidebar gains a **Courses** link (approved). View/manage roles mirror enquiry view/manage. No permanent delete. Inactive courses stay out of new enquiry selects and remain in historical filters. |
+| C23 | P012 Faculty Master: new `apps.faculty` with `Faculty` model (no faculty code in R1; optional Full-time/Part-time/Visiting type; simple M2M to `Course`; no User login FK; `created_by`/`updated_by` set server-side). View roles match enquiry/course view; manage limited to Admin, Manager, Coordinator, Director. Sidebar **Faculty** link approved. No salary/payment fields (P019). B4 location resolved to `faculty` app; B4 compensation scheme remains open. |
 
 ## Proposed (do not implement until a task approves them)
 
@@ -42,7 +43,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | P6 | Replace `Max()` enquiry codes with a concurrency-safe generator before volume increases. Needs a migration plan. |
 | P7 | Correct `README.md` so it matches `build.sh` (migrate does run) and the enquiry module. |
 | P8 | Vendor Bootstrap and Bootstrap Icons later if CDN dependence becomes unacceptable. Not required for the first layout task. |
-| P10 | Create a `faculty` app only after B4 is approved. Do not store faculty as free text on batches. |
+| P10 | Done in P012 as `apps.faculty` (C23). Do not store faculty as free text on batches (P013). |
 | P11 | Keep a future student profile inside `admissions`. Do not add a students app unless one person must own several admissions. |
 | P12 | Put institute legal and receipt identity in `core` when those fields are approved. Keep the logo and tokens in static files. |
 | P13 | Put expenses, payments, receipts, and faculty payout rows in `finance`. Reports read them. |
@@ -54,7 +55,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | B1 | Centre name spelling and git branch: task says Anantapuramu; README and prototype say Ananthapur. No branch named Anantapuramu exists. Current branch is `feature_1`. | Branding string and branch policy. |
 | B2 | Enquiry shape. Django stores one course. The prototype stores several courses, preferred timings, qualification, and email. | Changing the model is a migration and a screen change. |
 | B3 | Course fees. The prototype hardcodes fees such as Python with AI at 18000. The Django `Course` model has no fee, and seeded names differ from the prototype list. | Do not hardcode fees. Need an approved fee source. |
-| B4 | Where faculty lives, and whether salary is a fixed amount, a percentage, or both. | Blocks faculty master, batches, and revenue share. |
+| B4 | Faculty **location** resolved by C23 (`apps.faculty`). Compensation scheme (fixed amount, percentage, or both) remains open for P019. | Still blocks salary/revenue-share implementation. |
 | B5 | Batch number format. The prototype builds one from faculty initials, course letters, and date-time in the browser. | Do not copy that generator. |
 | B6 | Receipt number. README describes a continuing `MOT` sequence (example style `MOT1464`). Not implemented. Starting number and reset rules are unconfirmed. | Blocks receipt printing. |
 | B7 | Admission number format and whether direct admission without an enquiry is allowed. README says direct admission is planned. | Blocks admission models. |
