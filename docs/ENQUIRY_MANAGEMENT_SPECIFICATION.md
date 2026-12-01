@@ -241,7 +241,7 @@ Summary cards: Today, Overdue, Upcoming (overall authorized counts). Table count
 
 ### Status management
 
-Existing status choices and Converted/Closed role restrictions are unchanged. Conversion still does not create an admission.
+Existing status choices and Converted/Closed role restrictions are unchanged. P014 adds **Convert to Admission** (convert roles) which creates an `Admission` and sets status `CONVERTED` atomically; setting Converted alone via follow-up/edit without an admission row remains possible for legacy paths and should be avoided in normal workflow.
 
 ### Conversation remarks and history
 

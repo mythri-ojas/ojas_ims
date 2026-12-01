@@ -347,5 +347,6 @@ No new sidebar item. Semantic overdue styling uses `.ojas-status--danger` plus t
 | Course Master | Summary cards, name search, active/inactive filter, Add Course modal, edit page. |
 | Faculty Master | Summary cards, search/filters, course expertise checkboxes, Add/Edit Faculty pages, activate/deactivate. |
 | Batch Management | Summary cards, filters, Start New Batch form with eligible-faculty select, status actions, immutable batch numbers. |
+| Admission Management | Summary cards, filters, New/Edit/Detail forms, enquiry convert entry, Director cancel, immutable `ADM-YYYY-####`. |
 | Logo files | Original preserved; 256px derivative used in UI; SVG product favicon added. |
 | Prototype | Indigo theme and browser storage. Reference only. |

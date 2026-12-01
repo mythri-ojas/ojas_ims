@@ -46,14 +46,15 @@ class DashboardMetricTests(TestCase):
         self.assertEqual(by_key["total_enquiries"]["value"], 0)
         self.assertEqual(by_key["new_enquiries"]["value"], 0)
         self.assertEqual(by_key["enquiry_follow_ups"]["value"], 0)
-        self.assertFalse(by_key["total_admissions"]["available"])
+        self.assertTrue(by_key["total_admissions"]["available"])
+        self.assertEqual(by_key["total_admissions"]["value"], 0)
         self.assertTrue(by_key["ongoing_batches"]["available"])
         self.assertEqual(by_key["ongoing_batches"]["value"], 0)
         self.assertFalse(by_key["dues_follow_ups"]["available"])
 
         html = self.client.get(reverse("dashboard")).content.decode()
         self.assertIn("No enquiries yet", html)
-        self.assertIn("Admission records unavailable", html)
+        self.assertIn("No admissions yet", html)
         self.assertIn("Fee and payment records are not modelled yet", html)
         self.assertIn("Finance data unavailable", html)
         self.assertIn("Batch grouping unavailable", html)
@@ -168,7 +169,7 @@ class DashboardMetricTests(TestCase):
         )
         with CaptureQueriesContext(connection) as captured:
             build_dashboard_context()
-        self.assertLessEqual(len(captured), 6)
+        self.assertLessEqual(len(captured), 8)
 
 
 class DashboardAuthorizationParityTests(TestCase):

@@ -164,6 +164,46 @@ def batch_permission_flags(user) -> dict:
     }
 
 
+# Admission Management (C25): view matches enquiry view; manage mirrors Faculty/Batch;
+# convert reuses enquiry convert roles; cancel is Director only (B9).
+ADMISSION_VIEW_ROLES = ENQUIRY_VIEW_ROLES
+
+ADMISSION_MANAGE_ROLES = {
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.COORDINATOR,
+    User.Role.DIRECTOR,
+}
+
+ADMISSION_CANCEL_ROLES = {
+    User.Role.DIRECTOR,
+}
+
+
+def can_view_admissions(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in ADMISSION_VIEW_ROLES)
+
+
+def can_manage_admissions(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in ADMISSION_MANAGE_ROLES)
+
+
+def can_cancel_admissions(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in ADMISSION_CANCEL_ROLES)
+
+
+def admission_permission_flags(user) -> dict:
+    return {
+        "can_view_admissions": can_view_admissions(user),
+        "can_manage_admissions": can_manage_admissions(user),
+        "can_cancel_admissions": can_cancel_admissions(user),
+        "can_convert_enquiries": can_convert_enquiries(user),
+    }
+
+
 def role_required(check_func, *, message="You do not have permission for this action."):
     """Decorator: require login + a role check function returning True/False."""
 

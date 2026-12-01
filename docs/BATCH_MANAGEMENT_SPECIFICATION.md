@@ -309,8 +309,9 @@ Reliable blocking needs end time + teaching days + classroom.
 
 - Positive integer when provided.
 - List may show capacity.
-- **Do not** show enrolled counts or enforce seats until P014.
-- Enforcement rules remain under B17 / P014.
+- P014 hard-blocks new ACTIVE admissions when `max_capacity` is set and filled (ACTIVE count only).
+- Batch list UI still has no dedicated enrolled-count column; admission forms show `enrolled/capacity`.
+- Scheduling conflict blocking remains deferred under B17.
 
 ---
 

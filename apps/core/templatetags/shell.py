@@ -35,7 +35,13 @@ NAV_SECTIONS = {
         "batch_mark_completed",
         "batch_cancel",
     },
-    "admissions": {"admission_list"},
+    "admissions": {
+        "admission_list",
+        "admission_create",
+        "admission_detail",
+        "admission_update",
+        "admission_cancel",
+    },
 }
 
 NAV_NAMESPACES = {

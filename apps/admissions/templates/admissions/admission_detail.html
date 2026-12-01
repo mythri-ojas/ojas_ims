@@ -1,0 +1,109 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ admission.admission_number }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ admission.admission_number }}</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.student_name }} · {{ admission.course.name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'admission_list' %}" class="btn btn-outline-secondary">Back to Admissions</a>
+        {% if can_manage_admissions and admission.status == "ACTIVE" %}
+        <a href="{% url 'admission_update' admission.pk %}" class="btn btn-primary">Edit</a>
+        {% endif %}
+        {% if can_cancel_admissions and admission.status == "ACTIVE" %}
+        <form method="post"
+              action="{% url 'admission_cancel' admission.pk %}"
+              class="d-inline"
+              onsubmit="return confirm('Cancel admission {{ admission.admission_number }}?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">Cancel Admission</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Student</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Name</dt>
+                    <dd class="col-sm-8">{{ admission.student_name }}</dd>
+                    <dt class="col-sm-4">Mobile</dt>
+                    <dd class="col-sm-8">{{ admission.mobile }}</dd>
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">{{ admission.email|default:"—" }}</dd>
+                    <dt class="col-sm-4">Qualification</dt>
+                    <dd class="col-sm-8">{{ admission.qualification|default:"—" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Enrolment</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">
+                        {% if admission.status == "ACTIVE" %}
+                        <span class="ojas-status ojas-status--success">Active</span>
+                        {% else %}
+                        <span class="ojas-status ojas-status--neutral">Cancelled</span>
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Admission date</dt>
+                    <dd class="col-sm-7">{{ admission.admission_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-5">Agreed fee</dt>
+                    <dd class="col-sm-7">₹{{ admission.agreed_fee }}</dd>
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }} ({{ admission.course.course_code }})</dd>
+                    <dt class="col-sm-5">Batch</dt>
+                    <dd class="col-sm-7">{{ admission.batch.batch_number }}</dd>
+                    <dt class="col-sm-5">Faculty</dt>
+                    <dd class="col-sm-7">{{ admission.batch.faculty.name }}</dd>
+                    <dt class="col-sm-5">Enquiry</dt>
+                    <dd class="col-sm-7">
+                        {% if admission.enquiry %}
+                        <a href="{% url 'enquiry_detail' admission.enquiry.pk %}">
+                            {{ admission.enquiry.enquiry_code }}
+                        </a>
+                        {% else %}
+                        Direct admission
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if admission.remarks %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-2">Remarks</h2>
+        <p class="mb-0">{{ admission.remarks }}</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-2">Payments</h2>
+        <div class="ojas-empty" role="status">
+            <p class="mb-1 fw-semibold">Payments not modelled yet</p>
+            <p class="mb-0 small">
+                Initial fee collection and receipts will appear after Finance Management is approved.
+            </p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

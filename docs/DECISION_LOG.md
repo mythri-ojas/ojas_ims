@@ -30,6 +30,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | C22 | P011 Course Master uses existing `Course` fields only (`name`, `is_active`, timestamps). No fee/code/duration/category columns (B3). Sidebar gains a **Courses** link (approved). View/manage roles mirror enquiry view/manage. No permanent delete. Inactive courses stay out of new enquiry selects and remain in historical filters. |
 | C23 | P012 Faculty Master: new `apps.faculty` with `Faculty` model (no faculty code in R1; optional Full-time/Part-time/Visiting type; simple M2M to `Course`; no User login FK; `created_by`/`updated_by` set server-side). View roles match enquiry/course view; manage limited to Admin, Manager, Coordinator, Director. Sidebar **Faculty** link approved. No salary/payment fields (P019). B4 location resolved to `faculty` app; B4 compensation scheme remains open. |
 | C24 | P013 Batch Management: `Batch` in `apps.batches` with FKs to Course/Faculty (`PROTECT`). Narrow B3: required unique `Course.course_code` (2 letters); seed codes PY/JA/FS/SE/SP/MS/TA/CL. B5 numbers `{FacultyLetter}{Code}{DDMMYY}{TimeToken}` immutable; collisions `-02`, `-03`… Statuses SCHEDULED/ONGOING/COMPLETED/CANCELLED with manual transitions; cancel Admin/Manager/Director. Optional `max_capacity`; required start/end date and time. No conflict blocking, training mode, fees, or admissions. Sidebar **Batches**; dashboard Ongoing Batches uses `status=ONGOING`. |
+| C25 | P014 Admission Management (narrow): `Admission` in `apps.admissions` with student fields on the row (no separate Student). Numbers `ADM-YYYY-####` immutable server-side. Direct admission allowed; optional enquiry FK with unique link; conversion sets enquiry `CONVERTED` atomically. Batch must be SCHEDULED/ONGOING; course matches batch; hard capacity block when `max_capacity` set. `agreed_fee` Decimal required; no Course standard fee; no Payment/receipt (B6/B8 deferred). Status ACTIVE/CANCELLED; cancel Director only. Manage roles match Faculty/Batch; view matches enquiry view. Dashboard Total Admissions = ACTIVE count; Latest Admissions live. |
 
 ## Proposed (do not implement until a task approves them)
 
@@ -59,9 +60,9 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | B4 | Faculty **location** resolved by C23 (`apps.faculty`). Compensation scheme (fixed amount, percentage, or both) remains open for P019. | Still blocks salary/revenue-share implementation. |
 | B5 | Resolved by C24 for Release 1 batch numbers (server-side, immutable, collision suffixes). Prototype browser formula is not used. | — |
 | B6 | Receipt number. README describes a continuing `MOT` sequence (example style `MOT1464`). Not implemented. Starting number and reset rules are unconfirmed. | Blocks receipt printing. |
-| B7 | Admission number format and whether direct admission without an enquiry is allowed. README says direct admission is planned. | Blocks admission models. |
+| B7 | Number format and direct admission resolved by C25 (`ADM-YYYY-####`; direct allowed). | — |
 | B8 | After any payment, who may change the agreed fee, and what audit record is required. README states the idea without a workflow. | Blocks fee modification. |
-| B9 | Admission cancellation restricted to Director. Stated in the README, not implemented, and not specified as a status model. | Blocks cancellation. |
+| B9 | Resolved by C25: cancel sets status `CANCELLED`; Director only (no hard delete). | — |
 | B10 | What “profit” or contribution includes. Prototype gain is period receipts minus faculty salary payments, and its own README says that is not net profit. | Blocks revenue labels. |
 | B11 | GSTIN, tax rates, and legal lines on receipts. Prototype refuses to invent them. | Blocks tax invoices. |
 | B12 | Whether certificates are in Release 1, and their data. | Empty `certificates` app stays unused. |
@@ -69,7 +70,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | B14 | Resolved by the file now present: `static/images/branding/mythri-ojas-logo.jpg`. P003 did not rename or edit it. | Use this path for the later logo placement task. |
 | B15 | Role names. The model has Finance, Coordinator, and no Faculty role. The review list also names Accountant, Lab Coordinator, and Faculty. Map or extend roles only after a permission matrix is approved. | Blocks new role checks. Current enquiry rules stay as they are. |
 | B16 | Whether the same mobile may have several open enquiries. The database allows it. | Blocks any uniqueness rule on enquiry mobile. |
-| B17 | Batch capacity. Neither the Django models nor the prototype masters define a seat limit. | Blocks capacity enforcement. |
+| B17 | Optional `max_capacity` on Batch (C24). P014 hard-blocks new ACTIVE admissions at capacity. Scheduling conflict rules remain open. | Conflict blocking still open. |
 
 ## Conflicts between prototype and Django
 
@@ -79,7 +80,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | Auth | Session login and roles | Hardcoded display user, no login |
 | Courses | Eight seeded names, no fees | Five courses with demo fees |
 | Enquiry | One course, no email or qualification | Multi-course, timings, qualification, email |
-| Conversion | Status flag only | Creates an admission in the browser |
+| Conversion | Creates `Admission` + sets `CONVERTED` (C25) | Creates an admission in the browser |
 | Payments | None | Cash, online, and split payments |
 | Theme | Early navy/Arial shell | Indigo sidebar and buttons |
 | Brand | Logo file unused | CSS square “brand”, not the company logo |

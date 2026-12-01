@@ -40,6 +40,15 @@
         <li class="breadcrumb-item active" aria-current="page">Edit Batch</li>
         {% elif name == "admission_list" %}
         <li class="breadcrumb-item active" aria-current="page">Admissions</li>
+        {% elif name == "admission_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New Admission</li>
+        {% elif name == "admission_detail" %}
+        <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Details</li>
+        {% elif name == "admission_update" %}
+        <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Admission</li>
         {% else %}
         <li class="breadcrumb-item active" aria-current="page">{{ page_title|default:"OjasIMS" }}</li>
         {% endif %}

@@ -2,7 +2,7 @@
 
 OjasIMS-R1-P002. Facts below come from model classes and migration files. No database was queried. No migration was created.
 
-Installed apps with tables of their own: `accounts`, `courses`, `enquiries`, `faculty`, `batches`, plus Django `admin`, `auth`, `contenttypes`, and `sessions`. `admissions`, `finance`, `certificates`, `reports`, `audit`, and `core` have no models and no migrations.
+Installed apps with tables of their own: `accounts`, `courses`, `enquiries`, `faculty`, `batches`, `admissions`, plus Django `admin`, `auth`, `contenttypes`, and `sessions`. `finance`, `certificates`, `reports`, `audit`, and `core` have no models and no migrations.
 
 Primary keys are Django `BigAutoField` ids unless noted. `AUTH_USER_MODEL` is `accounts.User`.
 
@@ -21,6 +21,11 @@ erDiagram
     Faculty ||--o{ Batch : teaches
     User ||--o{ Batch : "created_by"
     User ||--o{ Batch : "updated_by"
+    Course ||--o{ Admission : for
+    Batch ||--o{ Admission : contains
+    Enquiry |o--o{ Admission : "optional"
+    User ||--o{ Admission : "created_by"
+    User ||--o{ Admission : "updated_by"
     Enquiry ||--o{ EnquiryFollowUp : follow_ups
     User }o--o{ Group : groups
     User }o--o{ Permission : user_permissions
@@ -49,6 +54,10 @@ P012 catalogue of trainers (not login users). Fields: `name`, `mobile` (Indian m
 
 P013 training groups. Fields: unique immutable `batch_number`, `course`/`faculty` FKs (`PROTECT`), `start_date`/`end_date`, `start_time`/`end_time`, optional `max_capacity`, `status` (SCHEDULED/ONGOING/COMPLETED/CANCELLED), `remarks`, timestamps, `created_by`/`updated_by`. Migration `batches.0001_initial`.
 
+### admissions.Admission
+
+P014 enrolments. Fields: unique immutable `admission_number` (`ADM-YYYY-####`), `student_name`, `mobile`, optional `email`/`qualification`, `course`/`batch` FKs (`PROTECT`), optional `enquiry` FK (`PROTECT`, unique when set), `admission_date`, `agreed_fee` (Decimal), `status` (ACTIVE/CANCELLED), `remarks`, timestamps, `created_by`/`updated_by`. No Payment table yet. Migration `admissions.0001_initial`.
+
 ### enquiries.Enquiry
 
 | Column | Constraint |
@@ -76,11 +85,11 @@ Foreign key to enquiry with `CASCADE`. Required remarks. `status_after` required
 | Risk | Observation |
 | --- | --- |
 | Duplicate enquiries | Same mobile and name can be saved many times. Index only. Decision B16. |
-| Duplicate students | No student table. |
-| Duplicate admission or receipt numbers | No admission, payment, or receipt tables. Prototype sequences are not in PostgreSQL. |
+| Duplicate students | No separate Student table; identity fields live on Admission (C25). |
+| Duplicate admission or receipt numbers | Admission numbers unique (C25). Receipts still absent (B6). |
 | Concurrent enquiry codes | Two saves can read the same `Max()` and one insert will hit the unique constraint. There is no retry. |
 | Historical fees | No monetary columns exist, so nothing is preserved yet. Future amounts need `DecimalField`, not float. |
-| Batch capacity | Not modeled. The prototype masters do not define seats either. Decision B17. |
+| Batch capacity | Optional `max_capacity` on Batch; P014 hard-blocks ACTIVE admissions at capacity. Scheduling conflicts still open. |
 | Referential integrity | Course deletion is protected. User deletion nulls enquiry actors. Follow-ups cascade with the enquiry. |
 | Audit | No audit table. `created_by` on enquiry and follow-up is the only actor stamp. |
 
@@ -113,4 +122,4 @@ Placement if this is later approved:
 - `AuditEvent` in `audit`.
 - Institute legal text in `core`, not on these transactional tables.
 
-Batch numbers follow C24/B5 (server-side). Do not generate admission or receipt numbers until B6 and B7 are decided. Do not copy the prototype’s JavaScript formulas into the database.
+Batch numbers follow C24/B5. Admission numbers follow C25/B7. Do not generate receipt numbers until B6 is decided. Do not copy the prototype’s JavaScript formulas into the database.

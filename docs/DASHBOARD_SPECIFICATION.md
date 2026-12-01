@@ -12,7 +12,7 @@ Provide a centralized operations overview for institute staff covering admission
 
 | Order | KPI | Status | Calculation | Navigation |
 | --- | --- | --- | --- | --- |
-| 1 | Total Admissions | Unavailable | No admission model | Admissions placeholder page |
+| 1 | Total Admissions | Live | Count of `Admission` with `status=ACTIVE` | Admissions list `?status=active` |
 | 2 | Total Enquiries | Live | `Enquiry.objects.count()` | Enquiry list |
 | 3 | Ongoing Batches | Live | `Batch.objects.filter(status=ONGOING).count()` | `/batches/?status=ongoing` |
 | 4 | New Enquiries | Live | `status = NEW` | Enquiry list `?status=NEW` |
@@ -25,7 +25,7 @@ Unavailable KPIs render an em dash and a short dependency reason. They never sho
 
 | Section | Status | Data source |
 | --- | --- | --- |
-| Latest Admissions | Unavailable | Needs admission model, course/batch/date/payment status |
+| Latest Admissions | Live (P014) | Active admissions: student, course, batch, date (payments still unavailable) |
 | Course-wise Enquiries | Partial / live | Latest 10 enquiries by `-created_at`, `-id`. One course per enquiry. Preferred timings not stored (B2) → “Not captured”. |
 | Enquiry Follow-ups Due | Live | Same queryset as KPI 5, limited to 10 rows. Section “View due follow-ups” opens the P010 due filter. Row Follow-up actions open the enquiry detail modal (`?record_followup=1`), not the POST-only create URL. |
 | Action Centre | Unavailable | Needs admissions grouped by batch |
@@ -49,7 +49,7 @@ Dashboard remains `@login_required` only, matching the pre-P007 behaviour. Enqui
 
 ## Missing dependencies
 
-- Admission Management (models, payment status, cancellation rules B7–B9)
+- Admission payments / dues (B6, B8); admission records exist (C25)
 - Batch Management (implemented P013; capacity enforcement still B17)
 - Finance Management (payments, modes, dues B6, B8, B10)
 - Enquiry preferred timings / multi-course (B2)
