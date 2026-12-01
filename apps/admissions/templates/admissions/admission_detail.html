@@ -1,4 +1,5 @@
 {% extends "layouts/base.html" %}
+{% load finance_extras %}
 
 {% block title %}{{ admission.admission_number }} | OjasIMS{% endblock %}
 
@@ -16,14 +17,24 @@
         {% if can_manage_admissions and admission.status == "ACTIVE" %}
         <a href="{% url 'admission_update' admission.pk %}" class="btn btn-primary">Edit</a>
         {% endif %}
+        {% if can_collect_payments and admission.status == "ACTIVE" and finance.outstanding > 0 %}
+        <a href="{% url 'collect_payment' admission.pk %}" class="btn btn-primary">Collect Payment</a>
+        {% endif %}
         {% if can_cancel_admissions and admission.status == "ACTIVE" %}
-        <form method="post"
-              action="{% url 'admission_cancel' admission.pk %}"
-              class="d-inline"
-              onsubmit="return confirm('Cancel admission {{ admission.admission_number }}?');">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-outline-danger">Cancel Admission</button>
-        </form>
+            {% if can_cancel_with_finance %}
+            <form method="post"
+                  action="{% url 'admission_cancel' admission.pk %}"
+                  class="d-inline"
+                  onsubmit="return confirm('Cancel admission {{ admission.admission_number }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">Cancel Admission</button>
+            </form>
+            {% else %}
+            <button type="button" class="btn btn-outline-danger" disabled
+                    title="Cancellation blocked while payment history exists.">
+                Cancel Admission
+            </button>
+            {% endif %}
         {% endif %}
     </div>
 </div>
@@ -61,8 +72,6 @@
                     </dd>
                     <dt class="col-sm-5">Admission date</dt>
                     <dd class="col-sm-7">{{ admission.admission_date|date:"d M Y" }}</dd>
-                    <dt class="col-sm-5">Agreed fee</dt>
-                    <dd class="col-sm-7">₹{{ admission.agreed_fee }}</dd>
                     <dt class="col-sm-5">Course</dt>
                     <dd class="col-sm-7">{{ admission.course.name }} ({{ admission.course.course_code }})</dd>
                     <dt class="col-sm-5">Batch</dt>
@@ -85,6 +94,34 @@
     </div>
 </div>
 
+{% if can_view_payment_details %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Fee summary</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Agreed fee</dt>
+            <dd class="col-sm-8">{{ finance.agreed_fee|inr }}</dd>
+            <dt class="col-sm-4">Standard fee at admission</dt>
+            <dd class="col-sm-8">
+                {% if admission.standard_fee_at_admission is not None %}
+                {{ admission.standard_fee_at_admission|inr }}
+                {% else %}
+                Not captured
+                {% endif %}
+            </dd>
+            <dt class="col-sm-4">Total paid</dt>
+            <dd class="col-sm-8">{{ finance.total_paid|inr }}</dd>
+            <dt class="col-sm-4">Outstanding</dt>
+            <dd class="col-sm-8">{{ finance.outstanding|inr }}</dd>
+            <dt class="col-sm-4">Payment status</dt>
+            <dd class="col-sm-8">
+                <span class="ojas-status ojas-status--info">{{ finance.payment_status_label }}</span>
+            </dd>
+        </dl>
+    </div>
+</div>
+{% endif %}
+
 {% if admission.remarks %}
 <div class="ojas-content-card card border-0 mt-4">
     <div class="card-body">
@@ -94,16 +131,58 @@
 </div>
 {% endif %}
 
+{% if can_view_payment_details %}
 <div class="ojas-content-card card border-0 mt-4">
     <div class="card-body">
-        <h2 class="h6 text-uppercase text-secondary mb-2">Payments</h2>
-        <div class="ojas-empty" role="status">
-            <p class="mb-1 fw-semibold">Payments not modelled yet</p>
-            <p class="mb-0 small">
-                Initial fee collection and receipts will appear after Finance Management is approved.
-            </p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 text-uppercase text-secondary mb-0">Payment history</h2>
+            {% if can_collect_payments and admission.status == "ACTIVE" and finance.outstanding > 0 %}
+            <a href="{% url 'collect_payment' admission.pk %}" class="btn btn-sm btn-primary">Collect Payment</a>
+            {% endif %}
         </div>
+        {% if payments %}
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Payment no</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Reference</th>
+                        <th scope="col">Collected by</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td class="text-nowrap fw-semibold">{{ payment.payment_number }}</td>
+                        <td class="text-nowrap">{{ payment.payment_date|date:"d M Y" }}</td>
+                        <td class="text-nowrap">{{ payment.amount|inr }}</td>
+                        <td>{{ payment.get_mode_display }}</td>
+                        <td class="text-break">{{ payment.external_reference|default:"—" }}</td>
+                        <td>
+                            {% if payment.collected_by %}
+                            {{ payment.collected_by.get_full_name|default:payment.collected_by.username }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td>{{ payment.get_status_display }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-1 fw-semibold">No payments recorded</p>
+            <p class="mb-0 small">Use Collect Payment to record the first installment.</p>
+        </div>
+        {% endif %}
     </div>
 </div>
+{% endif %}
 
 {% endblock %}

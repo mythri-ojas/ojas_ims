@@ -234,6 +234,20 @@
                         </div>
                         {% endif %}
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.standard_fee.id_for_label }}">
+                            Standard fee (₹)
+                        </label>
+                        {{ form.standard_fee }}
+                        {% if form.standard_fee.errors %}
+                        <div class="invalid-feedback d-block" id="{{ form.standard_fee.id_for_label }}_error">
+                            {{ form.standard_fee.errors|striptags }}
+                        </div>
+                        {% endif %}
+                        {% if form.standard_fee.help_text %}
+                        <p class="form-text mb-0">{{ form.standard_fee.help_text }}</p>
+                        {% endif %}
+                    </div>
                     <div class="form-check">
                         {{ form.is_active }}
                         <label class="form-check-label" for="{{ form.is_active.id_for_label }}">

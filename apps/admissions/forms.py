@@ -52,7 +52,7 @@ class AdmissionForm(forms.ModelForm):
             "agreed_fee": forms.NumberInput(
                 attrs={
                     "class": "form-control",
-                    "min": "0.01",
+                    "min": "0",
                     "step": "0.01",
                     "inputmode": "decimal",
                 }
@@ -111,6 +111,18 @@ class AdmissionForm(forms.ModelForm):
         for name in ("student_name", "mobile", "batch", "admission_date", "agreed_fee"):
             self.fields[name].widget.attrs["aria-required"] = "true"
 
+        self._fee_locked = False
+        if self.instance.pk:
+            from apps.finance.services import admission_has_financial_history
+
+            if admission_has_financial_history(self.instance):
+                self._fee_locked = True
+                self.fields["agreed_fee"].disabled = True
+                self.fields["agreed_fee"].help_text = (
+                    "Agreed fee is locked after payment. Fee-change approval is not "
+                    "available yet."
+                )
+
         if self.is_bound:
             for name, field in self.fields.items():
                 css = field.widget.attrs.get("class", "")
@@ -157,13 +169,15 @@ class AdmissionForm(forms.ModelForm):
         return remarks
 
     def clean_agreed_fee(self):
+        if getattr(self, "_fee_locked", False):
+            return self.instance.agreed_fee
         value = self.cleaned_data.get("agreed_fee")
         try:
             fee = Decimal(value)
         except (InvalidOperation, TypeError):
             raise forms.ValidationError("Enter a valid agreed fee.")
-        if fee <= 0:
-            raise forms.ValidationError("Agreed fee must be greater than zero.")
+        if fee < 0:
+            raise forms.ValidationError("Agreed fee cannot be negative.")
         return fee.quantize(Decimal("0.01"))
 
     def clean_enquiry(self):
@@ -216,6 +230,8 @@ class AdmissionForm(forms.ModelForm):
         instance = super().save(commit=False)
         batch = self.cleaned_data["batch"]
         instance.course = batch.course
+        if getattr(self, "_fee_locked", False):
+            instance.agreed_fee = self.instance.agreed_fee
         if commit:
             instance.save()
         return instance

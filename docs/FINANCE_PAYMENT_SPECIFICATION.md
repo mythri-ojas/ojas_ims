@@ -1,0 +1,665 @@
+# Finance and Payment Management Specification
+
+**Tasks:** OjasIMS-R1-P015-A (architecture) · OjasIMS-R1-P015-B1 (payment core implementation)
+**Branch:** `feature_1`
+**P014A HEAD:** `27d11b8690af7fd82e7ed908d46cbd5808a0c3bb`
+**Status:** **P015-B1 implemented under C26** (course fee + Payment + Collect Payment). P015-B2 dashboard collections, B8 fee-change UI, reversals/receipts remain deferred.
+
+## P015-B1 implementation notes (C26)
+
+| Area | Delivered |
+| --- | --- |
+| Course fee | Nullable `Course.standard_fee` Decimal(10,2); Admin/Director only; no invented backfill |
+| Snapshot | `Admission.standard_fee_at_admission` set on create when course fee configured; existing rows stay null |
+| Payment | `finance.Payment` PROTECT→Admission; `PAY-YYYY-####` (pads ≥4; continues past 9999); POSTED/REVERSED |
+| Modes | Cash / UPI / Bank Transfer / Card; non-cash reference required |
+| Dates | Default today; future rejected; **backdating not approved** (current date only) |
+| Calculations | `apps/finance/services.py` — net paid (POSTED only), outstanding, Unpaid/Partial/Fully Paid/No Fee Due |
+| Collect UI | `/finance/admissions/<id>/collect/` — Admin/Director/Finance |
+| Safeguards | Lock `agreed_fee` after any payment; block cancel when payment history exists; admin delete disabled |
+| Migrations | `courses.0004_course_standard_fee`, `admissions.0002_…`, `finance.0001_initial` |
+| Concurrency | `select_for_update` + unique payment_number + idempotency_key; SQLite tests ≠ PostgreSQL proof |
+| Out of scope (still) | Initial payment on New Admission; B8 UI; reverse/refund; MOT receipts; dashboard collections (B2) |
+
+### P015-B1A acceptance
+
+| Check | Result |
+| --- | --- |
+| Automated tests | **165 passed** (`config.settings.test`) |
+| Upgrade from P014 | OK; 8 courses preserved |
+| Fee lock / cancel block / no payment delete | Verified in code + tests |
+| PostgreSQL concurrency | **Pending** — not claimed from SQLite |
+| Deferred | Initial admission payment; P015-B2 dashboard; B8; reverse/refund; MOT; backdating |
+
+---
+
+## 1. Business purpose
+
+Record and control fee contracting and cash/online collections against admissions so staff can:
+
+- See catalogue (standard) course fees when approved.
+- Contract an individual `agreed_fee` per admission (already live).
+- Post initial and installment payments against an admission.
+- Compute total paid, outstanding balance, and payment status on the server using `Decimal`.
+- Request and approve agreed-fee changes after payment (B8).
+- Preserve financial history for audit and future receipts (B6 / P016).
+
+Out of scope for P015 (even after approval unless separately authorized): expenses, faculty compensation, GST tax invoices, payment gateways, card/UPI credential storage, profit accounting, certificate fees.
+
+---
+
+## 2. Baseline verification (P015-A)
+
+| Check | Result |
+| --- | --- |
+| Branch | `feature_1` |
+| HEAD | `27d11b8` — `feat(admissions): implement admission management and batch capacity enforcement` |
+| Working tree at Phase A start | Clean; ahead of `origin/feature_1` by 3 |
+| `manage.py check` (`config.settings.test`) | 0 issues |
+| `makemigrations --check --dry-run` | No changes detected |
+| Pytest | **148 collected, 148 passed**, 0 failed, 0 skipped |
+| DB isolation | SQLite `:memory:`, empty host (verified) |
+| Prompt “147” baseline | Superseded by P014A (+1 historical-batch edit test → **148**) |
+| Production | Not contacted |
+
+---
+
+## 3. Existing architecture
+
+### 3.1 Implemented
+
+| Piece | Evidence |
+| --- | --- |
+| `Admission.agreed_fee` | `DecimalField(10,2)`, min `0.01`, required; fee baseline, not amount paid (C25) |
+| Admission ACTIVE/CANCELLED | Director-only cancel; no hard delete |
+| Dashboard Total / Latest Admissions | ACTIVE only; payment panels unavailable |
+| Role `FINANCE` | Exists on `accounts.User`; enquiry/course **view** only today |
+| Money principle | C8 — decimal, server-side, historically preserved once finance exists |
+| Intended home for payments | Empty `apps.finance` (P13) |
+
+### 3.2 Missing / stub
+
+| Piece | Status |
+| --- | --- |
+| `Course.standard_fee` | Absent (B3 remainder) |
+| `finance.Payment` | No model / migrations |
+| `finance.Receipt` | No model; B6 open |
+| Fee change request workflow | B8 open |
+| Payment services / forms / URLs | None |
+| Dashboard collections / dues | Explicit unavailable copy |
+| `audit` financial events | Empty app |
+| Accountant role label | Not present; closest is Finance (B15) |
+
+### 3.3 Prototype reference (not production rules)
+
+`docs/reference/frontend_v2/`: Cash / Online / Multi Payment; due = agreed − successful payments using `Number`; receipt `MOT` + sequence after 1463 in browser; required initial payment on admission create. **Do not copy** `localStorage`, demo fees, Multi Payment as a single opaque mode, or float math.
+
+### 3.4 Deferred / approval-dependent
+
+B3 fee column, B6 receipt start/reset, B8 fee-change actors, B10 profit labels, B11 GST, B15 Accountant mapping, overpayment policy, refund/reversal workflow, cancel-after-payment financial clearance, payment identifier format.
+
+---
+
+## 4. Proposed Release 1 financial architecture (minimum)
+
+Reuse existing apps:
+
+| Concern | Home |
+| --- | --- |
+| Catalogue fee | `courses.Course.standard_fee` (proposed) |
+| Contracted fee | Existing `admissions.Admission.agreed_fee` |
+| Optional catalogue snapshot | Proposed `Admission.standard_fee_at_admission` |
+| Posted money movements | Proposed `finance.Payment` |
+| Fee change governance | Proposed `finance.FeeChangeRequest` |
+| Official receipts | Proposed `finance.Receipt` in **P016** (dependency B6) |
+| Dues follow-ups / daily collections UI | Derive from Payment + Admission; full Action Centre deferred to P020 unless pulled in |
+| Expenses / faculty payout | Stay out (P019 / B4 / B10) |
+
+```text
+Course 1──* Admission 1──* Payment
+                │              │
+                │              └──○ Receipt (P016)
+                └──* FeeChangeRequest
+```
+
+All monetary fields: `Decimal` only. Aggregates (total paid, outstanding, status) are **computed**, never independently editable columns.
+
+---
+
+## 5. Entity relationship (proposed)
+
+```mermaid
+erDiagram
+  Course ||--o{ Admission : enrols
+  Batch ||--o{ Admission : contains
+  Enquiry ||--o| Admission : converts
+  Admission ||--o{ Payment : collects
+  Admission ||--o{ FeeChangeRequest : governs
+  Payment ||--o| Receipt : documents
+  User ||--o{ Payment : collected_by
+  User ||--o{ FeeChangeRequest : requested_by
+  User ||--o{ FeeChangeRequest : reviewed_by
+
+  Course {
+    string name
+    string course_code
+    decimal standard_fee
+  }
+  Admission {
+    string admission_number
+    decimal agreed_fee
+    decimal standard_fee_at_admission
+    string status
+  }
+  Payment {
+    string payment_number
+    decimal amount
+    date payment_date
+    string mode
+    string status
+    string external_reference
+  }
+  FeeChangeRequest {
+    decimal previous_agreed_fee
+    decimal proposed_agreed_fee
+    string status
+  }
+  Receipt {
+    string receipt_number
+  }
+```
+
+---
+
+## 6. B3 — Standard course fee proposal
+
+### 6.1 Field
+
+| Attribute | Proposal |
+| --- | --- |
+| Name | `standard_fee` |
+| Type | `DecimalField(max_digits=10, decimal_places=2)` |
+| Null | **Nullable initially** until business supplies amounts for all active courses (**pending**) |
+| Blank | Allowed while null |
+| Validators | If set: `>= 0.01` (reject zero and negative) |
+| Edit permissions | Same as Course manage (C22): Admin, Manager, Counsellor, Coordinator, Director, Receptionist — **Finance view-only** unless B15 changes this |
+| Default | None — **do not invent** catalogue amounts; **do not auto-assign 0.00** |
+
+### 6.2 Existing course migration strategy
+
+1. Additive migration on `courses.Course` only.
+2. No backfill of fabricated fees.
+3. Optional data migration **only** after business provides an approved fee table.
+4. UI: show “Not set” when null; admission forms must not invent a default agreed fee from a missing catalogue price.
+5. When set, UI may **suggest** agreed fee = standard fee; user may still enter a different agreed fee (discount/premium rules pending).
+
+### 6.3 Admission snapshot (recommended)
+
+| Field | Proposal |
+| --- | --- |
+| `standard_fee_at_admission` | `DecimalField(10,2)`, null/blank | Snapshot of `Course.standard_fee` at create time (null if course fee unset) |
+
+**Rule:** Changing `Course.standard_fee` later must **never** mutate `Admission.agreed_fee` or historical snapshots.
+
+### 6.4 Unrelated B3 fields
+
+Duration, category, description remain **out of scope**.
+
+### 6.5 Pending approvals (B3)
+
+| ID | Question |
+| --- | --- |
+| **P015-B3-1** | Approve adding nullable `Course.standard_fee`? |
+| **P015-B3-2** | Supply fee amounts for existing eight courses, or leave null until set in UI? |
+| **P015-B3-3** | Approve `standard_fee_at_admission` snapshot on Admission? |
+| **P015-B3-4** | May agreed fee exceed standard fee (premium)? Must it be ≤ standard (discount-only)? |
+
+---
+
+## 7. Admission fee architecture
+
+| Concept | Source | Notes |
+| --- | --- | --- |
+| Current standard course fee | `Course.standard_fee` | Catalogue; editable by course managers |
+| Historical standard snapshot | `Admission.standard_fee_at_admission` | Optional; frozen at create |
+| Individual agreed fee | `Admission.agreed_fee` | **Contract**; already required |
+| Discount | Derived display: `standard_fee_at_admission − agreed_fee` when snapshot exists and agreed ≤ standard | Not a stored column unless approved |
+| Total paid | Sum of **POSTED** payments (net of reversals — see §13) | Computed |
+| Outstanding | `agreed_fee − net_paid` | Computed; do not silently clamp negatives |
+| Payment status | UNPAID / PARTIALLY_PAID / FULLY_PAID | Computed |
+
+### 7.1 Agreed fee validation (proposed)
+
+- Keep min `0.01` for new/edited contracts unless zero-fee admissions are separately approved.
+- Do **not** assume agreed ≤ standard without **P015-B3-4**.
+- After any POSTED payment exists, **block** direct `agreed_fee` edits on the admission form; require Fee Change Request (B8).
+- Before first payment, admission manage roles may edit `agreed_fee` on the existing edit endpoint (proposed).
+
+---
+
+## 8. Proposed Payment model (`finance.Payment`)
+
+**Do not create during Phase A.**
+
+| Field | Purpose | Django type | Req | Default | Validation / constraints | Existing | Approval |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | Surrogate PK | BigAutoField | Yes | Auto | — | None | Standard |
+| `payment_number` | Internal unique id | CharField(20), unique, editable=False | Yes | Generated | Immutable after create; unique DB | None | **P015-ID** |
+| `admission` | Owns the debt | FK `admissions.Admission`, `PROTECT`, related_name=`payments` | Yes | — | Must exist; cancel rules §17 | None | Standard |
+| `amount` | Money collected (this row) | DecimalField(10,2) | Yes | — | `>= 0.01`; ≤ outstanding when overpay blocked | None | **P015-OV** |
+| `payment_date` | Business date of receipt of funds | DateField | Yes | — | Not future (proposed); backdate rules **P015-DATE** | None | **P015-DATE** |
+| `mode` | Collection channel | CharField + choices | Yes | — | See §11 | None | **P015-MODE** |
+| `external_reference` | Bank/UPI/card network ref | CharField(64), blank | Cond. | `""` | Required if mode ≠ CASH (proposed) | None | **P015-REF** |
+| `status` | Posting lifecycle | CharField + choices | Yes | `POSTED` | POSTED / REVERSED (proposed) | None | **P015-REV** |
+| `remarks` | Staff note | TextField blank | No | `""` | Max length practical | None | Standard |
+| `collected_by` | Authenticated recorder | FK User `SET_NULL` null | No | request.user | Server-set only | None | Standard |
+| `created_at` | System create time | DateTimeField auto_now_add | Yes | Now | App timezone | None | Standard |
+| `updated_at` | Last mutation (e.g. reverse) | DateTimeField auto_now | Yes | — | — | None | Standard |
+| `reversed_at` | When reversed | DateTimeField null | No | null | Set on reverse only | None | **P015-REV** |
+| `reversed_by` | Who reversed | FK User `SET_NULL` null | No | null | — | None | **P015-REV** |
+| `reversal_reason` | Mandatory on reverse | TextField blank | Cond. | `""` | Required when REVERSED | None | **P015-REV** |
+| `idempotency_key` | Duplicate submit guard | CharField(64) null unique | No | null | Optional client/server token | None | **P015-IDEM** |
+
+**on_delete:** `PROTECT` on Admission — never lose payment history when cleaning admissions.
+**Deletion:** No permanent delete of payment rows in staff UI or services.
+
+### 8.1 Indexes / constraints (proposed)
+
+- Unique `payment_number`.
+- Index `(admission, payment_date)`, `(status, payment_date)`, `(mode, payment_date)`.
+- Optional unique `(admission, external_reference)` where reference non-blank — **pending** (may block legitimate reuse).
+
+---
+
+## 9. Payment identifier proposal
+
+Distinguish three identifiers:
+
+| Kind | Example / style | Owner | Mutable |
+| --- | --- | --- | --- |
+| Admission id | `ADM-YYYY-####` | Admissions (live) | No |
+| Internal payment id | **Proposed** `PAY-YYYY-####` | Finance | No |
+| External txn ref | Bank/UPI string | Payment.external_reference | Correctable under reverse/re-entry rules |
+| Official receipt | **B6** e.g. `MOT1464` | Receipt (P016) | No once issued |
+
+### 9.1 Generation (proposed, not finalized)
+
+- Server-side only, inside `transaction.atomic`.
+- Pattern aligned with enquiry/admission year sequences: `PAY-YYYY-####`.
+- Unique constraint + IntegrityError retry.
+- **Do not claim PostgreSQL concurrency safety from SQLite tests alone.**
+
+**Pending:** **P015-ID** — approve `PAY-YYYY-####` vs another format.
+
+---
+
+## 10. Initial payment workflow
+
+### Scenario A — Payment during admission create
+
+1. Validate admission fields (existing P014 rules).
+2. Optional payment block: amount, date, mode, reference.
+3. Single `transaction.atomic`: create Admission → create Payment(s) → (later) Receipt in P016.
+4. If payment validation fails, **roll back** the entire admission create (no orphan admission without intended payment when user submitted both).
+5. If payment section left empty and **direct admission without payment** is approved (**P015-INIT**), persist admission only — **never** insert amount `0`.
+
+### Scenario B — Payment against existing admission
+
+1. Load ACTIVE admission (policy for CANCELLED: reject new collections — **P015-CAN**).
+2. Recompute outstanding **inside** lock.
+3. Create Payment via shared service.
+
+### Shared service (proposed)
+
+```text
+record_payment(admission, amount, payment_date, mode, external_reference, *, user, idempotency_key=None) -> Payment
+```
+
+Used by admission-create optional path and Collect Payment form. Conversion-from-enquiry create reuses the same helper when initial payment submitted.
+
+---
+
+## 11. Installment payments
+
+- One Admission → many Payment rows.
+- Multiple payments same calendar date allowed.
+- Partial payments allowed until outstanding ≤ 0 under overpay policy.
+- Final settlement = payment that brings net_paid to agreed_fee (status FULLY_PAID).
+- Multiple modes over time allowed (cash then UPI, etc.).
+- **No installment schedule entity** unless separately approved.
+- Duplicate protection: CSRF + optional idempotency key + server re-validation of outstanding.
+
+Prototype “Multi Payment” (cash+online on one form): **recommend** either two Payment rows in one atomic transaction, or defer multi-split UI (**P015-MODE**).
+
+---
+
+## 12. Payment modes (proposed)
+
+| Mode | Label | Counts as | External ref |
+| --- | --- | --- | --- |
+| `CASH` | Cash | Cash collections | Optional |
+| `UPI` | UPI | Online collections | Required (proposed) |
+| `BANK_TRANSFER` | Bank Transfer | Online collections | Required (proposed) |
+| `CARD` | Card | Online collections | Required (proposed) |
+
+**Do not store** card PAN/CVV, bank passwords, or UPI PINs — reference tokens / UTR / RRN only.
+**No payment gateway** in P015.
+
+Dashboard “Today’s Collections”: sum POSTED payments with `payment_date = today`, split cash vs online by mode; batch-wise via `admission.batch`.
+
+---
+
+## 13. Payment date and time
+
+| Concept | Field |
+| --- | --- |
+| Actual payment date | `payment_date` (DateField, business calendar) |
+| Record creation | `created_at` (DateTimeField, `TIME_ZONE`) |
+| Recorder | `collected_by` |
+
+### Proposed rules (need **P015-DATE**)
+
+| Rule | Proposal |
+| --- | --- |
+| Current-date | Allowed |
+| Backdated | Allowed for authorized collect roles (or Admin/Director only — choose) |
+| Future date | **Reject** |
+| Correction of date | Via controlled reverse + re-post, or limited Admin edit — **choose in P015-REV** |
+| Timezone | Use Django `TIME_ZONE` for “today” buckets |
+
+Do not silently introduce restrictions without approval.
+
+---
+
+## 14. Financial calculation rules (centralized)
+
+Proposed module: `apps/finance/services/balances.py` (name illustrative).
+
+```text
+net_paid(admission) = Σ amount for payments where status == POSTED
+                     − Σ amount for payments where status == REVERSED
+  (equivalent: sum POSTED only if reverse flips status and excludes from sum)
+
+outstanding(admission) = agreed_fee − net_paid(admission)
+
+payment_status(admission):
+  if net_paid <= 0: UNPAID
+  elif outstanding > 0: PARTIALLY_PAID
+  elif outstanding == 0: FULLY_PAID
+  else: OVERPAID  # only if policy allows; else prevent
+```
+
+- Use `Decimal` exclusively.
+- Do not store editable `total_paid` / `outstanding` columns.
+- **Zero-fee admissions:** not supported while `agreed_fee` min is `0.01` unless **P015-ZERO** approves.
+- **Cancelled admissions:** retain historical net_paid; new POSTED payments blocked (proposed); outstanding may remain for reporting; refund obligations separate (§17).
+- **Never** silently clamp negative outstanding to zero — surface as data error / overpayment incident.
+
+---
+
+## 15. Overpayment policy (pending **P015-OV**)
+
+**Recommendation:** Block any new POSTED payment whose amount `>` current outstanding (computed under `select_for_update` on the admission row).
+
+| Scenario | Recommended behavior |
+| --- | --- |
+| Simultaneous final-seat-style double pay | First commits; second fails validation inside lock |
+| Fee reduction after payment | Fee change cannot set agreed_fee `< net_paid` without refund/reversal first |
+| Refunds | Separate approved workflow; not automatic overpay credit |
+| Existing inconsistent balances | Repair via reverse + re-post; no silent clamp |
+
+Server-side only; UI hints are not authorization.
+
+---
+
+## 16. B8 — Fee Change Request model (proposed)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `admission` | FK PROTECT | Target |
+| `previous_agreed_fee` | Decimal(10,2) | Snapshot at request |
+| `proposed_agreed_fee` | Decimal(10,2) | `>= 0.01`; must be `>= net_paid` unless refund path approved |
+| `reason` | TextField | Required |
+| `requested_by` | FK User SET_NULL | Server-set |
+| `requested_at` | DateTime auto | |
+| `status` | PENDING / APPROVED / REJECTED / CANCELLED | |
+| `reviewed_by` | FK User SET_NULL | |
+| `reviewed_at` | DateTime null | |
+| `review_remarks` | TextField blank | Required on reject |
+
+### Workflow rules (proposed)
+
+1. Before first POSTED payment: direct edit of `agreed_fee` allowed for admission manage roles.
+2. After any POSTED payment: admission edit form **read-only** for fee; Counsellor (and others per matrix) create FeeChangeRequest.
+3. Only Admin or Director approve/reject (**align with README “Admin/Director”**; confirm vs Manager — **P015-B8**).
+4. On approve (atomic): set `admission.agreed_fee = proposed`; mark request APPROVED; recompute status.
+5. One PENDING request per admission at a time (unique partial constraint).
+6. Stale PENDING: reject/cancel before new request; approving against outdated `previous_agreed_fee` must re-check current fee and net_paid.
+7. Self-approval: **disallow** requested_by == reviewed_by unless Director exception — **P015-B8-SELF**.
+8. Concurrent payment + approval: lock admission; re-validate proposed ≥ net_paid inside transaction.
+9. Admission edit endpoint must not bypass these controls.
+
+Historical payments and future receipts remain unchanged by fee change.
+
+---
+
+## 17. Payment correction and reversal (pending **P015-REV**)
+
+| Need | Proposal |
+| --- | --- |
+| Wrong amount / mode / reference / duplicate | Mark payment `REVERSED` with reason + actor; optionally create correcting POSTED payment |
+| Preserve originals | Never hard-delete; never rewrite amount in place for posted rows (preferred) |
+| Reversal vs refund | Reversal = accounting void of a posting; refund = money returned to student (may need separate Refund model later) |
+| Permissions | Reverse: Admin/Director (and Finance? — pending); Refund authorize: Director only |
+
+No permanent payment deletion.
+
+---
+
+## 18. Admission cancellation after payment (pending **P015-CAN**)
+
+Current P014: Director POST cancel → CANCELLED; payments do not exist yet.
+
+| Situation | Proposal |
+| --- | --- |
+| No payments | Keep current Director cancel |
+| Partial / full payment | Still allow CANCELLED **status** only after acknowledging financial state; **do not** auto-delete or auto-reverse payments |
+| Outstanding dues | Remain visible on cancelled admission for reporting |
+| Refund obligations | Manual / future refund workflow; block cancel until cleared **only if** business requires (**choose**) |
+| Receipts | Preserve (P016); reprints allowed; reversed payments’ receipts marked void |
+
+Do not silently change cancel today; Phase B must implement the approved variant explicitly.
+
+---
+
+## 19. B6 — Receipt integration plan (P016 dependency)
+
+Documented facts only:
+
+- Prototype / README: continuing `MOT` sequence (example `MOT1464`); start number and reset rules **unconfirmed** (B6).
+- OV-001 / OV-002: **not found** as named decisions in current `DECISION_LOG.md` — treat as absent; do not invent.
+- GSTIN / tax lines: B11 open — no fake tax invoice.
+
+### Relationship
+
+- One `Receipt` per eligible POSTED payment (1:1 recommended).
+- `receipt_number` unique, immutable, server-generated after B6 approval.
+- Generate at payment post time **or** lazy on first print — **P015-RCP-TIME**.
+- Reversed payment: retain receipt row, mark void; no reuse of number.
+- Reprint: same number, no new sequence allocation.
+- PDF: later; HTML print acceptable first.
+
+### Release coupling
+
+| Option | Meaning |
+| --- | --- |
+| **A** | P015 posts payments **without** official MOT receipts; P016 adds numbering/print |
+| **B** | P015 + P016 same release so every collection issues MOT |
+
+**Recommendation:** Option A if B6 start number is still unknown; Option B if operations require a printed MOT at collection.
+
+---
+
+## 20. Role-permission matrix (proposed — do not implement in Phase A)
+
+Map “Accountant” → existing **`FINANCE`** role until B15 adds a distinct label (**P015-B15**).
+
+| Action | Director | Admin | Manager | Counsellor | Coordinator | Finance | Receptionist |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| View fee summary / payment history | Y | Y | Y | Y | Y | Y | Y |
+| Record initial / installment payment | Y | Y | Y | ? | ? | Y | ? |
+| Request fee change (after pay) | Y | Y | Y | Y | Y | N | N |
+| Approve / reject fee change | Y | Y | ? | N | N | N | N |
+| Reverse payment | Y | Y | ? | N | N | ? | N |
+| Authorize refund | Y | ? | N | N | N | N | N |
+| View daily collections | Y | Y | Y | Y | Y | Y | Y |
+| Generate / reprint receipt (P016) | Y | Y | Y | ? | ? | Y | ? |
+| Edit Course.standard_fee | per C22 manage | | | | | N | per C22 |
+
+`?` = must be decided in **P015-PERM**. Default recommendation: payment write = Admin, Manager, Director, Finance, Coordinator; Counsellor/Receptionist view-only for money write unless approved.
+
+Server `role_required` on every endpoint; hidden buttons are not authorization.
+
+---
+
+## 21. Proposed UI specifications (design system only — no files in Phase A)
+
+Tokens: Midnight Navy `#071B36`, Ocean Teal `#167D83`, Plus Jakarta Sans headings, Inter body, Bootstrap 5.3, ₹ formatting.
+
+| Surface | Content |
+| --- | --- |
+| Admission detail — fee summary | Agreed fee, standard (snapshot/current), net paid, outstanding, status badge |
+| New Admission — optional initial payment | Amount, date, mode, reference; summary due preview (server recompute on submit) |
+| Collect Payment | Dedicated form or modal from detail; CSRF POST |
+| Payment history | Table: number, date, mode, amount, ref, status, collector |
+| Status indicators | Unpaid / Partial / Paid badges (teal/navy/neutral — avoid indigo prototype) |
+| Fee change request | Form: current fee, proposed, reason |
+| Fee change approval | Queue list + approve/reject with remarks |
+| Reversal confirm | POST confirm with mandatory reason |
+
+Responsive: verify 320 / 375 / 390 / 768 / 1024 / 1440 / 1920 in Phase B.
+
+---
+
+## 22. Dashboard integration plan
+
+| Metric | Rule |
+| --- | --- |
+| Admission payment status (Latest Admissions) | Computed status per admission |
+| Total agreed fees | Sum `agreed_fee` for ACTIVE (reporting scope pending) |
+| Total collections | Sum POSTED `amount` in period |
+| Outstanding | Sum positive outstanding for ACTIVE |
+| Today’s collections | POSTED where `payment_date` = local today |
+| Batch-wise cash / online | Group by `admission.batch`, split by mode |
+
+**Never** count agreed fees as collections. **Never** label collections − expenses as profit (B10). Unrelated Action Centre items stay for P020.
+
+---
+
+## 23. Transaction and concurrency strategy
+
+| Operation | Strategy |
+| --- | --- |
+| Payment create | `atomic`; `select_for_update` admission; re-read outstanding; insert payment |
+| Concurrent payments | Lock order: **Admission row first**, then payment insert |
+| Duplicate submit | Idempotency key unique + UI disable; CSRF |
+| Admission + initial payment | One atomic block |
+| Fee approval | Lock admission; validate pending request; update fee |
+| Reversal | Lock admission + payment row; set REVERSED |
+| Cancel admission | Lock admission; enforce P015-CAN rules; do not cascade-delete payments |
+
+SQLite tests do not prove PostgreSQL race outcomes. Document remaining risk until Neon/staging concurrency tests exist.
+
+---
+
+## 24. Migration strategy (proposed — no files in Phase A)
+
+| Migration | Contents |
+| --- | --- |
+| `courses.0004_…` | Add nullable `standard_fee` |
+| `admissions.0002_…` | Optional `standard_fee_at_admission`; possibly no change to `agreed_fee` |
+| `finance.0001_…` | `Payment` (+ indexes/constraints) |
+| `finance.0002_…` | `FeeChangeRequest` (if B8 in same Phase B) |
+| Receipts | `finance.000x` in P016 after B6 |
+
+Forward-only additive; no rewrite of applied migrations; preserve Course/Faculty/Batch/Enquiry/Admission rows; no production connection during tests; rollback = reverse migrations only on empty/non-prod with care for money rows.
+
+Backfill: course fees only from approved list; payments none (new).
+
+---
+
+## 25. Security and audit
+
+- `@login_required` + explicit finance permission helpers (new), not login-only.
+- CSRF on all POSTs.
+- Amounts, modes, admission ids validated server-side; ignore tampered hidden fields.
+- `payment_number` / receipt numbers not client-supplied.
+- Fee approval cannot be forged via admission edit.
+- Do not log full mobile, full payment payloads, or external refs in verbose logs.
+- No financial records in `localStorage` / `sessionStorage`.
+- Prefer writing financial events into `audit` when that app is specified; until then retain `collected_by` / fee-request actors on rows.
+
+---
+
+## 26. Testing strategy (Phase B)
+
+Automated (`config.settings.test`): course fee validation; agreed fee lock after payment; initial + installment payments; modes/refs; Decimal outstanding/status; overpay; duplicate/idempotency; fee request approve/reject; unauthorized fee edit; reversal; cancel-after-payment; Finance role matrix; dashboard totals; migration upgrade from P014A; historical preservation.
+
+Concurrency: document SQLite limits; optional PostgreSQL job later.
+
+Browser: all seven viewports for list/detail/collect/fee-change/validation/dashboard; keyboard; no horizontal page scroll; throwaway DB only.
+
+Preserve full 148+ regression suite; do not weaken tests.
+
+---
+
+## 27. Pending business approvals (checklist)
+
+| ID | Topic |
+| --- | --- |
+| P015-B3-1..4 | Standard fee field, backfill, snapshot, agreed vs standard rule |
+| P015-ID | Internal payment number format |
+| P015-INIT | Allow admission without initial payment? |
+| P015-MODE | Final mode list; Multi Payment = two rows? |
+| P015-REF | External ref mandatory for non-cash? |
+| P015-DATE | Backdate who / future reject / date correction |
+| P015-OV | Block overpayment? |
+| P015-ZERO | Zero-fee admissions? |
+| P015-B8 / SELF | Approvers; self-approval |
+| P015-REV | Reverse vs in-place edit; refund model |
+| P015-CAN | Cancel rules when money exists |
+| P015-RCP-TIME | Receipt at post vs print; P015↔P016 coupling |
+| P015-PERM / B15 | Write roles; Accountant = Finance? |
+| B6 | MOT start number and reset |
+| B10 / B11 | Profit labels / GST — stay open |
+
+Existing open IDs B3 (fee remainder), B6, B8, B10, B11, B15 remain until resolved.
+
+---
+
+## 28. Acceptance criteria (for a future approved Phase B)
+
+- [ ] Approved subset of pending IDs closed in DECISION_LOG as Confirmed
+- [ ] Additive migrations only; P014 data intact
+- [ ] Payments use Decimal; outstanding/status computed
+- [ ] Server permissions on all finance endpoints
+- [ ] No fabricated dues; no localStorage money
+- [ ] Receipt MOT not invented if B6 still open
+- [ ] Full regression green under `config.settings.test`
+- [ ] Responsive checks documented
+
+---
+
+## 29. Phase B implementation plan (after explicit approval)
+
+Suggested slices (stop between slices if required):
+
+1. **B3-narrow-fee:** `Course.standard_fee` (+ optional admission snapshot) + Course UI.
+2. **Payment core:** model, number generator, `record_payment`, Collect Payment UI, admission fee summary, history.
+3. **Admission create optional initial payment** (if P015-INIT/Atomic approved).
+4. **Dashboard collections / dues KPIs** replacing unavailable panels.
+5. **B8 FeeChangeRequest** UI + locks on agreed_fee.
+6. **Reversal** (if P015-REV approved).
+7. **P016 Receipts** only after B6.
+
+Do **not** start Phase B until the user approves scope and pending decisions.

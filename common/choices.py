@@ -44,3 +44,22 @@ class BatchStatus(models.TextChoices):
 class AdmissionStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Active"
     CANCELLED = "CANCELLED", "Cancelled"
+
+
+class PaymentMode(models.TextChoices):
+    CASH = "CASH", "Cash"
+    UPI = "UPI", "UPI"
+    BANK_TRANSFER = "BANK_TRANSFER", "Bank Transfer"
+    CARD = "CARD", "Card"
+
+
+class PaymentStatus(models.TextChoices):
+    POSTED = "POSTED", "Posted"
+    REVERSED = "REVERSED", "Reversed"
+
+
+class AdmissionPaymentStatus(models.TextChoices):
+    UNPAID = "UNPAID", "Unpaid"
+    PARTIALLY_PAID = "PARTIALLY_PAID", "Partially Paid"
+    FULLY_PAID = "FULLY_PAID", "Fully Paid"
+    NO_FEE_DUE = "NO_FEE_DUE", "No Fee Due"

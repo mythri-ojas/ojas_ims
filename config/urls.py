@@ -47,4 +47,8 @@ urlpatterns = [
         "admissions/",
         include("apps.admissions.urls"),
     ),
+    path(
+        "finance/",
+        include("apps.finance.urls"),
+    ),
 ]

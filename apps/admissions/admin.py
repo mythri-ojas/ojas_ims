@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from apps.finance.services import admission_has_financial_history
+
 from .models import Admission
 
 
@@ -24,6 +26,7 @@ class AdmissionAdmin(admin.ModelAdmin):
     )
     readonly_fields = (
         "admission_number",
+        "standard_fee_at_admission",
         "created_at",
         "updated_at",
         "created_by",
@@ -31,3 +34,13 @@ class AdmissionAdmin(admin.ModelAdmin):
     )
     ordering = ("-admission_date", "-id")
     autocomplete_fields = ("course", "batch", "enquiry")
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly = list(super().get_readonly_fields(request, obj))
+        if obj and admission_has_financial_history(obj):
+            readonly.append("agreed_fee")
+            readonly.append("status")
+        return readonly
+
+    def has_delete_permission(self, request, obj=None):
+        return False

@@ -30,7 +30,7 @@ Course Master is the authoritative catalogue of institute courses for enquiry se
 | Course code | `course_code` | CharField(2), unique | Yes | Two letters A–Z; uppercased on save; required for B5 batch numbers (C24) | Implemented (P013) |
 | Category | — | — | — | — | Deferred (approval + migration) |
 | Duration | — | — | — | — | Deferred (approval + migration) |
-| Standard fee | — | — | — | — | Deferred (**B3**) |
+| Standard fee | `standard_fee` | Decimal(10,2), null | No | ≥ 0 when set; Admin/Director only (C26) | Implemented (P015-B1) |
 | Description | — | — | — | — | Deferred |
 | Created-by / updated-by | — | — | — | — | Deferred; audit app empty |
 

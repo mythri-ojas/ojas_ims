@@ -44,7 +44,7 @@ Deletion: enquiry foreign keys use `SET_NULL`, so deleting a user keeps the enqu
 
 ### courses.Course
 
-`name` unique, `course_code` unique 2-letter (P013/C24), `is_active` default true, `created_at`, `updated_at`. No fee, category, duration, or description columns. Migration `0002_seed_default_courses` inserts seeded names; `0003_course_course_code` backfills PY/JA/FS/SE/SP/MS/TA/CL. Enquiries and batches use `on_delete=PROTECT`. Fee/duration/category remain blocked by remaining B3 items.
+`name` unique, `course_code` unique 2-letter (P013/C24), nullable `standard_fee` Decimal(10,2) (P015-B1/C26), `is_active` default true, `created_at`, `updated_at`. Migration `0002_seed_default_courses` inserts seeded names; `0003_course_course_code` backfills PY/JA/FS/SE/SP/MS/TA/CL; `0004_course_standard_fee` adds fee (null, no invented backfill). Enquiries and batches use `on_delete=PROTECT`. Duration/category remain open (B3 remainder).
 
 ### faculty.Faculty
 
@@ -56,7 +56,11 @@ P013 training groups. Fields: unique immutable `batch_number`, `course`/`faculty
 
 ### admissions.Admission
 
-P014 enrolments. Fields: unique immutable `admission_number` (`ADM-YYYY-####`), `student_name`, `mobile`, optional `email`/`qualification`, `course`/`batch` FKs (`PROTECT`), optional `enquiry` FK (`PROTECT`, unique when set), `admission_date`, `agreed_fee` (Decimal), `status` (ACTIVE/CANCELLED), `remarks`, timestamps, `created_by`/`updated_by`. No Payment table yet. Migration `admissions.0001_initial`.
+P014 enrolments + P015-B1 snapshot. Fields: unique immutable `admission_number` (`ADM-YYYY-####`), `student_name`, `mobile`, optional `email`/`qualification`, `course`/`batch` FKs (`PROTECT`), optional `enquiry` FK (`PROTECT`, unique when set), `admission_date`, `agreed_fee` (Decimal ≥ 0), nullable `standard_fee_at_admission`, `status` (ACTIVE/CANCELLED), `remarks`, timestamps, `created_by`/`updated_by`. Migrations `admissions.0001_initial`, `0002_admission_standard_fee_at_admission_and_more`.
+
+### finance.Payment
+
+P015-B1 collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, timestamps. No staff delete. Migration `finance.0001_initial`. FeeChangeRequest and Receipt remain deferred.
 
 ### enquiries.Enquiry
 
@@ -88,7 +92,7 @@ Foreign key to enquiry with `CASCADE`. Required remarks. `status_after` required
 | Duplicate students | No separate Student table; identity fields live on Admission (C25). |
 | Duplicate admission or receipt numbers | Admission numbers unique (C25). Receipts still absent (B6). |
 | Concurrent enquiry codes | Two saves can read the same `Max()` and one insert will hit the unique constraint. There is no retry. |
-| Historical fees | No monetary columns exist, so nothing is preserved yet. Future amounts need `DecimalField`, not float. |
+| Historical fees | `Admission.agreed_fee` exists (C25). Course catalogue fee and Payment rows still absent; P015-A pending. Future amounts need `DecimalField`, not float. |
 | Batch capacity | Optional `max_capacity` on Batch; P014 hard-blocks ACTIVE admissions at capacity. Scheduling conflicts still open. |
 | Referential integrity | Course deletion is protected. User deletion nulls enquiry actors. Follow-ups cascade with the enquiry. |
 | Audit | No audit table. `created_by` on enquiry and follow-up is the only actor stamp. |

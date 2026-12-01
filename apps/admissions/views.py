@@ -19,6 +19,13 @@ from common.permissions import (
     role_required,
 )
 
+from apps.finance.services import (
+    annotate_financials,
+    admission_financial_summary,
+    financial_summary_from_annotation,
+)
+from common.money import format_inr
+
 from .forms import AdmissionForm
 from .listing import (
     DEFAULT_PAGE_SIZE,
@@ -35,17 +42,25 @@ from .services import cancel_admission, convert_enquiry_to_admission, save_new_a
 
 def _admission_list_context(request):
     filter_form, filters = parse_admission_filters(request)
-    queryset = apply_admission_filters(
-        Admission.objects.select_related("course", "batch", "batch__faculty", "enquiry"),
-        filters,
-    )
+    queryset = annotate_financials(
+        apply_admission_filters(
+            Admission.objects.select_related(
+                "course", "batch", "batch__faculty", "enquiry"
+            ),
+            filters,
+        )
+    ).order_by("-admission_date", "-id")
     page_size = filters.get("page_size") or DEFAULT_PAGE_SIZE
     page_obj = paginate_queryset(request, queryset, per_page=page_size)
+    admissions = list(page_obj.object_list)
+    for admission in admissions:
+        admission.finance = financial_summary_from_annotation(admission)
     stats = admission_summary_stats()
     list_url = reverse("admission_list")
     context = {
         "page_title": "Admission Management",
-        "admissions": page_obj.object_list,
+        "admissions": admissions,
+        "format_inr": format_inr,
         "page_obj": page_obj,
         "filter_form": filter_form,
         "filters": filters,
@@ -203,9 +218,22 @@ def admission_detail(request, pk):
         ),
         pk=pk,
     )
+    summary = admission_financial_summary(admission)
+    payments = (
+        admission.payments.select_related("collected_by")
+        .order_by("-payment_date", "-id")
+    )
     context = {
         "page_title": admission.admission_number,
         "admission": admission,
+        "finance": summary,
+        "payments": payments,
+        "format_inr": format_inr,
+        "can_cancel_with_finance": (
+            can_cancel_admissions(request.user)
+            and admission.status == AdmissionStatus.ACTIVE
+            and not admission.payments.exists()
+        ),
     }
     context.update(admission_permission_flags(request.user))
     return render(request, "admissions/admission_detail.html", context)
@@ -230,15 +258,23 @@ def admission_update(request, pk):
     original_status = admission.status
     original_enquiry_id = admission.enquiry_id
 
+    original_agreed_fee = admission.agreed_fee
+    original_snapshot = admission.standard_fee_at_admission
+
     if request.method == "POST":
         form = AdmissionForm(request.POST, instance=admission, user=request.user)
         if form.is_valid():
+            from apps.finance.services import admission_has_financial_history
+
             with transaction.atomic():
                 updated = form.save(commit=False)
                 updated.admission_number = original_number
                 updated.status = original_status
                 updated.enquiry_id = original_enquiry_id
                 updated.course = updated.batch.course
+                updated.standard_fee_at_admission = original_snapshot
+                if admission_has_financial_history(admission):
+                    updated.agreed_fee = original_agreed_fee
                 updated.updated_by = request.user
                 updated.save()
             messages.success(request, f"Admission “{original_number}” updated.")

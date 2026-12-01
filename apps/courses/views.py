@@ -88,7 +88,11 @@ def course_list(request):
     return render(
         request,
         "courses/course_list.html",
-        _course_list_context(request, CourseForm(), show_create_modal=False),
+        _course_list_context(
+            request,
+            CourseForm(user=request.user),
+            show_create_modal=False,
+        ),
     )
 
 
@@ -100,13 +104,13 @@ def course_list(request):
 @require_http_methods(["GET", "POST"])
 def course_create(request):
     if request.method == "POST":
-        form = CourseForm(request.POST)
+        form = CourseForm(request.POST, user=request.user)
         if form.is_valid():
             course = form.save()
             messages.success(request, f"Course “{course.name}” created.")
             return redirect("course_list")
     else:
-        form = CourseForm()
+        form = CourseForm(user=request.user)
 
     return render(
         request,
@@ -129,13 +133,13 @@ def course_create(request):
 def course_update(request, pk):
     course = get_object_or_404(Course, pk=pk)
     if request.method == "POST":
-        form = CourseForm(request.POST, instance=course)
+        form = CourseForm(request.POST, instance=course, user=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, f"Course “{course.name}” updated.")
             return redirect("course_list")
     else:
-        form = CourseForm(instance=course)
+        form = CourseForm(instance=course, user=request.user)
 
     context = {
         "page_title": "Edit Course",

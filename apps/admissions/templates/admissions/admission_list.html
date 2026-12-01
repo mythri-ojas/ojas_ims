@@ -1,4 +1,5 @@
 {% extends "layouts/base.html" %}
+{% load finance_extras %}
 
 {% block title %}Admission Management | OjasIMS{% endblock %}
 
@@ -35,7 +36,7 @@
     {% endfor %}
 </section>
 <p class="small text-muted mb-4">
-    Active admissions count towards batch enrolment. Payments and dues are unavailable until Finance is approved.
+    Active admissions count towards batch enrolment. Paid and outstanding amounts use posted payments only.
     Admission numbers are assigned on create and do not change when details are edited.
 </p>
 
@@ -103,6 +104,9 @@
                         <th scope="col">Batch</th>
                         <th scope="col">Date</th>
                         <th scope="col">Agreed fee</th>
+                        <th scope="col">Paid</th>
+                        <th scope="col">Outstanding</th>
+                        <th scope="col">Payment</th>
                         <th scope="col">Status</th>
                         <th scope="col">Actions</th>
                     </tr>
@@ -118,7 +122,10 @@
                         <td>{{ admission.course.name }}</td>
                         <td class="text-nowrap">{{ admission.batch.batch_number }}</td>
                         <td class="text-nowrap">{{ admission.admission_date|date:"d M Y" }}</td>
-                        <td class="text-nowrap">₹{{ admission.agreed_fee }}</td>
+                        <td class="text-nowrap">{{ admission.finance.agreed_fee|inr }}</td>
+                        <td class="text-nowrap">{{ admission.finance.total_paid|inr }}</td>
+                        <td class="text-nowrap">{{ admission.finance.outstanding|inr }}</td>
+                        <td class="text-nowrap">{{ admission.finance.payment_status_label }}</td>
                         <td>
                             {% if admission.status == "ACTIVE" %}
                             <span class="ojas-status ojas-status--success">Active</span>

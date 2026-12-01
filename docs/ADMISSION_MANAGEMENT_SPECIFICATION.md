@@ -449,3 +449,7 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 8. Cancel after payment: keep CANCELLED status; refunds/reversals undefined — must not auto-delete payments.  
 9. Accountant/Finance write roles and audit events still open (B15 / audit app).  
 10. Multi-admission student identity (see §22).
+
+**P015-A (1 December 2026):** Full architecture proposal recorded in `docs/FINANCE_PAYMENT_SPECIFICATION.md`.
+
+**P015-B1 (1 December 2026 / C26):** Collect Payment against existing admissions; fee summary and payment history on detail/list; `standard_fee_at_admission` snapshot on create; temporary lock of `agreed_fee` after payment; cancel blocked when payment history exists. Initial payment on New Admission, B8 fee-change UI, reversals, and MOT receipts remain out of scope.

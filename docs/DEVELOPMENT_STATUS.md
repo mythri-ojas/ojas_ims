@@ -29,9 +29,9 @@ Status labels:
 | Enquiry identifier | Partial | `ENQ-YYYY-####` on save. Not concurrency-safe. |
 | Batches | Partial | P013 Batch Management: create/edit, B5 numbers, course/faculty FKs, status lifecycle, list/filters, dashboard Ongoing KPI. No admissions or conflict blocking. |
 | Faculty | Partial | P012 Faculty Master: list/search/filters, create/edit, M2M course expertise, activate/deactivate. No faculty code, no User login link, no salary fields. |
-| Admissions | Partial | P014: list/create/edit/detail, `ADM-YYYY-####`, batch eligibility + capacity hard block, Director cancel. No payments/receipts (B6). |
+| Admissions | Partial | P014 CRUD + P015-B1 fee summary/payment status on list/detail. Cancel blocked when payment history exists (until P015-B3). |
 | Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles). |
-| Fees, payments, dues, receipts | Not started | `finance` is empty. |
+| Fees, payments, dues, receipts | Partial | P015-B1: `Course.standard_fee`, `Payment` (`PAY-YYYY-####`), Collect Payment, history, outstanding. No receipts (B6), no fee-change UI (B8), no dashboard collections yet (P015-B2). |
 | Expenses and faculty salary | Not started | Prototype only. |
 | Revenue dashboard | Not started | Prototype only. |
 | Certificates | Stub | Empty app. Not approved to build. |
@@ -88,6 +88,14 @@ P012A checkpoint commit on `feature_1`: `ef66115`.
 P013 ran the complete suite on 1 December 2026. Pre-implementation baseline: 127 passed. Post-implementation: 138 discovered, 138 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `Course.course_code`, `Batch` model, B5 numbering, batch staff UI, dashboard Ongoing Batches KPI, and `apps/batches/tests/test_batch_management.py`. Migrations `courses.0003_course_course_code`, `batches.0001_initial`. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p013.sqlite3` on `127.0.0.1:8773`, then removed the file and stopped the server. Screenshots: `docs/verification/p013/`.
 
 P014 ran the complete suite on 1 December 2026. Pre-implementation baseline: 138 passed. Post-implementation (implementation): 147 discovered, 147 passed. P014A acceptance added historical-batch edit coverage: **148 discovered, 148 passed**, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `Admission` model, B7 numbering, staff UI, enquiry conversion, Director cancel, capacity hard-block (ACTIVE only), dashboard Total/Latest Admissions, and `apps/admissions/tests/test_admission_management.py`. Migration `admissions.0001_initial`. Isolated upgrade from P013 (`batches.0001`) applied cleanly; 8 courses preserved. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p014a.sqlite3` on `127.0.0.1:8775`, then removed. Screenshots: `docs/verification/p014/`. Payments/receipts deferred (B6). PostgreSQL concurrent seat/number allocation not verified (SQLite only).
+
+P014A checkpoint commit on `feature_1`: `27d11b8`.
+
+P015-A (1 December 2026): architecture and approval proposal only. Re-verified `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` (OK). Full suite: **148 passed**, 0 failed, 0 skipped; SQLite `:memory:`, no host. Spec: `docs/FINANCE_PAYMENT_SPECIFICATION.md`.
+
+P015-B1 (1 December 2026): standard course fee + payment core under C26. Migrations `courses.0004_course_standard_fee`, `admissions.0002_admission_standard_fee_at_admission_and_more`, `finance.0001_initial`. Collect Payment UI; financial services; temporary fee-edit and cancel safeguards. Full suite: **165 discovered, 165 passed**, 0 failed, 0 skipped (`config.settings.test`). Isolated upgrade from P014 (`admissions.0001`) applied cleanly; 8 courses preserved. Browser checks: throwaway `D:/ojas_ims_preview_p015b1.sqlite3` on `127.0.0.1:8776`; screenshots `docs/verification/p015-b1/`. PostgreSQL concurrency not verified. P015-B2 not started.
+
+P015-B1A acceptance (1 December 2026): Re-verified checks/makemigrations, upgrade path (8 courses intact), and full suite **165 passed**. Safeguards confirmed (fee lock, cancel block, payment admin no-delete, collect roles, overpay/idempotency). `git diff --check` clean. Local checkpoint authorized; not pushed.
 
 P013A acceptance (1 December 2026): `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` OK. Fresh isolated upgrade path applied `courses.0003` seed backfill (PY/JA/FS/SE/SP/MS/TA/CL) then `batches.0001_initial` with relationships preserved. Full suite: **138 passed**, 0 failed, 0 skipped. SQLite collision retries and IntegrityError retry path covered; PostgreSQL concurrent-create uniqueness remains a remaining verification requirement (not claimed from SQLite alone). Browser checks used throwaway SQLite `D:/ojas_ims_preview_p013a.sqlite3` on `127.0.0.1:8774`. Viewports: 320, 375, 390, 768, 1024, 1440, 1920 including list, Start New Batch, Edit Batch, faculty load, validation 400, dashboard Ongoing Batches KPI, admissions placeholder. Screenshots: `docs/verification/p013/`. P012A remained a separate commit (`ef66115`).
 

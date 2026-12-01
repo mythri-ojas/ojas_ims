@@ -1,0 +1,279 @@
+"""Payment numbering, balance calculations, and atomic collection."""
+
+from __future__ import annotations
+
+import re
+from decimal import Decimal, InvalidOperation
+
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.db.models import Max, Sum
+from django.utils import timezone
+
+from common.choices import (
+    AdmissionPaymentStatus,
+    AdmissionStatus,
+    PaymentMode,
+    PaymentStatus,
+)
+
+from .models import Payment
+
+ZERO = Decimal("0.00")
+CENT = Decimal("0.01")
+NON_CASH_MODES = {
+    PaymentMode.UPI,
+    PaymentMode.BANK_TRANSFER,
+    PaymentMode.CARD,
+}
+REFERENCE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._/\-]{0,63}$")
+
+
+def quantize_money(value) -> Decimal:
+    try:
+        amount = Decimal(value)
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValidationError("Enter a valid amount.") from exc
+    return amount.quantize(CENT)
+
+
+def allocate_payment_number(*, when=None) -> str:
+    """Next PAY-YYYY-####(+) for the application-local calendar year.
+
+    Four digits is the minimum padding. Sequences above 9999 continue without
+    wrapping (e.g. PAY-2026-10000). Numbers are never reused.
+    """
+    day = when or timezone.localdate()
+    year = day.year
+    prefix = f"PAY-{year}-"
+    latest = (
+        Payment.objects.filter(payment_number__startswith=prefix)
+        .aggregate(Max("payment_number"))
+        .get("payment_number__max")
+    )
+    next_number = 1
+    if latest:
+        try:
+            next_number = int(latest.rsplit("-", 1)[-1]) + 1
+        except ValueError:
+            next_number = (
+                Payment.objects.filter(payment_number__startswith=prefix).count() + 1
+            )
+    width = 4 if next_number <= 9999 else len(str(next_number))
+    return f"{prefix}{next_number:0{width}d}"
+
+
+def normalize_external_reference(value: str) -> str:
+    return " ".join((value or "").strip().split())
+
+
+def posted_payments_qs(admission):
+    return Payment.objects.filter(
+        admission_id=admission.pk,
+        status=PaymentStatus.POSTED,
+    )
+
+
+def net_paid(admission) -> Decimal:
+    total = posted_payments_qs(admission).aggregate(total=Sum("amount")).get("total")
+    return quantize_money(total or ZERO)
+
+
+def outstanding_balance(admission, *, paid: Decimal | None = None) -> Decimal:
+    paid_amount = net_paid(admission) if paid is None else quantize_money(paid)
+    return quantize_money(admission.agreed_fee) - paid_amount
+
+
+def payment_status_for(admission, *, paid: Decimal | None = None, outstanding: Decimal | None = None):
+    agreed = quantize_money(admission.agreed_fee)
+    paid_amount = net_paid(admission) if paid is None else quantize_money(paid)
+    due = (
+        outstanding_balance(admission, paid=paid_amount)
+        if outstanding is None
+        else quantize_money(outstanding)
+    )
+    if agreed == ZERO:
+        return AdmissionPaymentStatus.NO_FEE_DUE
+    if paid_amount <= ZERO:
+        return AdmissionPaymentStatus.UNPAID
+    if due > ZERO:
+        return AdmissionPaymentStatus.PARTIALLY_PAID
+    if due == ZERO:
+        return AdmissionPaymentStatus.FULLY_PAID
+    # Negative outstanding is an inconsistency — surface, do not clamp.
+    raise ValidationError(
+        f"Inconsistent balance for {admission.admission_number}: "
+        f"net paid {paid_amount} exceeds agreed fee {agreed}."
+    )
+
+
+def admission_financial_summary(admission) -> dict:
+    paid = net_paid(admission)
+    outstanding = outstanding_balance(admission, paid=paid)
+    status = payment_status_for(admission, paid=paid, outstanding=outstanding)
+    return {
+        "agreed_fee": quantize_money(admission.agreed_fee),
+        "total_paid": paid,
+        "outstanding": outstanding,
+        "payment_status": status,
+        "payment_status_label": AdmissionPaymentStatus(status).label,
+        "has_posted_payments": posted_payments_qs(admission).exists(),
+    }
+
+
+def admission_has_financial_history(admission) -> bool:
+    return Payment.objects.filter(admission_id=admission.pk).exists()
+
+
+def annotate_financials(queryset):
+    """Annotate total_paid from POSTED payments to avoid N+1 on list views."""
+    from django.db.models import DecimalField, Q, Value
+    from django.db.models.functions import Coalesce
+
+    return queryset.annotate(
+        annotated_total_paid=Coalesce(
+            Sum(
+                "payments__amount",
+                filter=Q(payments__status=PaymentStatus.POSTED),
+            ),
+            Value(ZERO),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+    )
+
+
+def financial_summary_from_annotation(admission) -> dict:
+    paid = quantize_money(getattr(admission, "annotated_total_paid", None) or ZERO)
+    outstanding = quantize_money(admission.agreed_fee) - paid
+    status = payment_status_for(admission, paid=paid, outstanding=outstanding)
+    return {
+        "agreed_fee": quantize_money(admission.agreed_fee),
+        "total_paid": paid,
+        "outstanding": outstanding,
+        "payment_status": status,
+        "payment_status_label": AdmissionPaymentStatus(status).label,
+    }
+
+
+def validate_payment_inputs(
+    *,
+    admission,
+    amount,
+    mode,
+    external_reference,
+    payment_date,
+    outstanding: Decimal,
+) -> tuple[Decimal, str, str]:
+    if admission.status != AdmissionStatus.ACTIVE:
+        raise ValidationError("Payments cannot be recorded against cancelled admissions.")
+
+    money = quantize_money(amount)
+    if money <= ZERO:
+        raise ValidationError({"amount": "Payment amount must be greater than zero."})
+    if money > outstanding:
+        raise ValidationError(
+            {
+                "amount": (
+                    f"Amount exceeds outstanding balance of ₹{outstanding}."
+                )
+            }
+        )
+
+    if mode not in PaymentMode.values:
+        raise ValidationError({"mode": "Select a valid payment mode."})
+
+    reference = normalize_external_reference(external_reference)
+    if mode in NON_CASH_MODES and not reference:
+        raise ValidationError(
+            {"external_reference": "Transaction reference is required for non-cash payments."}
+        )
+    if reference and not REFERENCE_PATTERN.fullmatch(reference):
+        raise ValidationError(
+            {
+                "external_reference": (
+                    "Use letters, numbers, spaces, or . _ / - only (max 64 characters)."
+                )
+            }
+        )
+
+    today = timezone.localdate()
+    if payment_date is None:
+        payment_date = today
+    if payment_date > today:
+        raise ValidationError({"payment_date": "Payment date cannot be in the future."})
+    # Backdated payments are not approved for P015-B1 — current date only.
+    if payment_date != today:
+        raise ValidationError(
+            {
+                "payment_date": (
+                    "Only today's date is allowed until backdated payment rules are approved."
+                )
+            }
+        )
+
+    return money, mode, reference
+
+
+def record_payment(
+    *,
+    admission,
+    amount,
+    mode,
+    payment_date=None,
+    external_reference="",
+    remarks="",
+    user=None,
+    idempotency_key=None,
+) -> Payment:
+    """Atomically lock admission, validate outstanding, allocate number, persist."""
+    key = (idempotency_key or "").strip() or None
+    if key:
+        existing = Payment.objects.filter(idempotency_key=key).first()
+        if existing:
+            return existing
+
+    last_error = None
+    for _ in range(1, 100):
+        try:
+            with transaction.atomic():
+                locked = (
+                    type(admission)
+                    .objects.select_for_update()
+                    .select_related("course", "batch")
+                    .get(pk=admission.pk)
+                )
+                if key:
+                    existing = Payment.objects.filter(idempotency_key=key).first()
+                    if existing:
+                        return existing
+
+                paid = net_paid(locked)
+                outstanding = outstanding_balance(locked, paid=paid)
+                money, clean_mode, reference = validate_payment_inputs(
+                    admission=locked,
+                    amount=amount,
+                    mode=mode,
+                    external_reference=external_reference,
+                    payment_date=payment_date,
+                    outstanding=outstanding,
+                )
+                payment = Payment(
+                    payment_number=allocate_payment_number(),
+                    admission=locked,
+                    amount=money,
+                    payment_date=payment_date or timezone.localdate(),
+                    mode=clean_mode,
+                    external_reference=reference,
+                    status=PaymentStatus.POSTED,
+                    remarks=(remarks or "").strip(),
+                    collected_by=user,
+                    idempotency_key=key,
+                )
+                payment.save()
+                return payment
+        except IntegrityError as exc:
+            last_error = exc
+            continue
+    raise ValidationError(
+        f"Could not save payment with a unique identifier ({last_error})."
+    )

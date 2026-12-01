@@ -42,6 +42,22 @@
                 {% endif %}
                 <p class="form-text mb-0">Two-letter code used in batch numbers (stable; do not change lightly).</p>
             </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.standard_fee.id_for_label }}">
+                    Standard fee (₹)
+                </label>
+                {{ form.standard_fee }}
+                {% if form.standard_fee.errors %}
+                <div class="invalid-feedback d-block" id="{{ form.standard_fee.id_for_label }}_error">
+                    {{ form.standard_fee.errors|striptags }}
+                </div>
+                {% endif %}
+                {% if form.standard_fee.help_text %}
+                <p class="form-text mb-0">{{ form.standard_fee.help_text }}</p>
+                {% else %}
+                <p class="form-text mb-0">Leave blank if the catalogue fee is not configured. Admin/Director only.</p>
+                {% endif %}
+            </div>
             <div class="form-check mb-4">
                 {{ form.is_active }}
                 <label class="form-check-label" for="{{ form.is_active.id_for_label }}">

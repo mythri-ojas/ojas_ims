@@ -84,6 +84,12 @@ def save_new_admission(admission: Admission) -> Admission:
     if admission.course_id != admission.batch.course_id:
         raise ValidationError({"course": "Course must match the selected batch course."})
 
+    # Snapshot catalogue fee at create only; never invent or backfill later.
+    if admission.standard_fee_at_admission is None and admission.course_id:
+        course = admission.course
+        if course.standard_fee is not None:
+            admission.standard_fee_at_admission = course.standard_fee
+
     last_error = None
     for _ in range(1, 100):
         admission.admission_number = allocate_admission_number(
@@ -160,6 +166,14 @@ def convert_enquiry_to_admission(
 def cancel_admission(admission: Admission, *, user) -> Admission:
     if admission.status == AdmissionStatus.CANCELLED:
         raise ValidationError("Admission is already cancelled.")
+    # P015-B1 safeguard until cancellation/reversal workflow (P015-B3) lands.
+    from apps.finance.services import admission_has_financial_history
+
+    if admission_has_financial_history(admission):
+        raise ValidationError(
+            "Admissions with payment history cannot be cancelled until the "
+            "financial cancellation workflow is approved."
+        )
     admission.status = AdmissionStatus.CANCELLED
     admission.updated_by = user
     admission.save(update_fields=["status", "updated_at", "updated_by"])

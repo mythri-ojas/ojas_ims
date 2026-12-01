@@ -31,6 +31,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | C23 | P012 Faculty Master: new `apps.faculty` with `Faculty` model (no faculty code in R1; optional Full-time/Part-time/Visiting type; simple M2M to `Course`; no User login FK; `created_by`/`updated_by` set server-side). View roles match enquiry/course view; manage limited to Admin, Manager, Coordinator, Director. Sidebar **Faculty** link approved. No salary/payment fields (P019). B4 location resolved to `faculty` app; B4 compensation scheme remains open. |
 | C24 | P013 Batch Management: `Batch` in `apps.batches` with FKs to Course/Faculty (`PROTECT`). Narrow B3: required unique `Course.course_code` (2 letters); seed codes PY/JA/FS/SE/SP/MS/TA/CL. B5 numbers `{FacultyLetter}{Code}{DDMMYY}{TimeToken}` immutable; collisions `-02`, `-03`… Statuses SCHEDULED/ONGOING/COMPLETED/CANCELLED with manual transitions; cancel Admin/Manager/Director. Optional `max_capacity`; required start/end date and time. No conflict blocking, training mode, fees, or admissions. Sidebar **Batches**; dashboard Ongoing Batches uses `status=ONGOING`. |
 | C25 | P014 Admission Management (narrow): `Admission` in `apps.admissions` with student fields on the row (no separate Student). Numbers `ADM-YYYY-####` immutable server-side. Direct admission allowed; optional enquiry FK with unique link; conversion sets enquiry `CONVERTED` atomically. Batch must be SCHEDULED/ONGOING; course matches batch; hard capacity block when `max_capacity` set. `agreed_fee` Decimal required; no Course standard fee; no Payment/receipt (B6/B8 deferred). Status ACTIVE/CANCELLED; cancel Director only. Manage roles match Faculty/Batch; view matches enquiry view. Dashboard Total Admissions = ACTIVE count; Latest Admissions live. |
+| C26 | P015-B1 payment core: nullable `Course.standard_fee` (Decimal 10,2; Admin/Director only; no invented backfill). `Admission.standard_fee_at_admission` snapshot on create only (null preserved for existing rows). `finance.Payment` with `PAY-YYYY-####` (min 4-digit padding; continues past 9999), PROTECT to Admission, modes Cash/UPI/Bank Transfer/Card, non-cash reference required, POSTED default, REVERSED status reserved (no reverse UI). Collect Payment for Admin/Director/Finance (Accountant = existing `FINANCE`). Outstanding blocks overpay; payment date = today only until backdating approved. Temporary safeguards: lock `agreed_fee` after any payment; block cancel when payment history exists. Receipts/MOT (B6), fee-change UI (B8), initial payment on admission create, and dashboard collections deferred. |
 
 ## Proposed (do not implement until a task approves them)
 
@@ -49,6 +50,11 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | P11 | Keep a future student profile inside `admissions`. Do not add a students app unless one person must own several admissions. |
 | P12 | Put institute legal and receipt identity in `core` when those fields are approved. Keep the logo and tokens in static files. |
 | P13 | Put expenses, payments, receipts, and faculty payout rows in `finance`. Reports read them. |
+| P14 | Done in P015-B1 as C26 for course fee, snapshot, Payment model, and outstanding calculations. MOT receipts remain deferred (B6/P016). |
+| P15 | Done in P015-B1 as C26: internal `PAY-YYYY-####`. |
+| P16 | Fee-change request/approval UI still deferred (B8 / P015-B3). Temporary agreed-fee lock after payment is live under C26. |
+| P17 | Done in P015-B1 as C26: overpayment rejected under admission lock. |
+| P18 | Done in P015-B1 as C26 for payment collection: Accountant duties use existing `FINANCE`. Broader B15 role renaming remains open. |
 
 ## Pending business decisions
 
@@ -56,19 +62,19 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | --- | --- | --- |
 | B1 | Centre name spelling and git branch: task says Anantapuramu; README and prototype say Ananthapur. No branch named Anantapuramu exists. Current branch is `feature_1`. | Branding string and branch policy. |
 | B2 | Enquiry shape. Django stores one course. The prototype stores several courses, preferred timings, qualification, and email. | Changing the model is a migration and a screen change. |
-| B3 | Course **code** added in C24 for batch numbers. Course **fees**, duration, and category remain open. | Still blocks fee/standard-price features. |
+| B3 | Course **code** (C24) and nullable **standard_fee** (C26) added. Duration and category remain open. Agreed-vs-standard discount/premium limits not set. | Duration/category and fee-policy limits still open. |
 | B4 | Faculty **location** resolved by C23 (`apps.faculty`). Compensation scheme (fixed amount, percentage, or both) remains open for P019. | Still blocks salary/revenue-share implementation. |
 | B5 | Resolved by C24 for Release 1 batch numbers (server-side, immutable, collision suffixes). Prototype browser formula is not used. | — |
-| B6 | Receipt number. README describes a continuing `MOT` sequence (example style `MOT1464`). Not implemented. Starting number and reset rules are unconfirmed. | Blocks receipt printing. |
+| B6 | Receipt number. README describes a continuing `MOT` sequence (example style `MOT1464`). Not implemented. Starting number and reset rules are unconfirmed. OV-001/OV-002 labels are not present in this log. P015-A keeps receipts in P016. | Blocks receipt printing; may couple P015+P016 if MOT required at collection. |
 | B7 | Number format and direct admission resolved by C25 (`ADM-YYYY-####`; direct allowed). | — |
-| B8 | After any payment, who may change the agreed fee, and what audit record is required. README states the idea without a workflow. | Blocks fee modification. |
+| B8 | After any payment, who may change the agreed fee, and what audit record is required. P015-B1 locks direct edits until the FeeChangeRequest workflow (P015-B3) is approved. | Blocks authorized fee modification after payment. |
 | B9 | Resolved by C25: cancel sets status `CANCELLED`; Director only (no hard delete). | — |
 | B10 | What “profit” or contribution includes. Prototype gain is period receipts minus faculty salary payments, and its own README says that is not net profit. | Blocks revenue labels. |
 | B11 | GSTIN, tax rates, and legal lines on receipts. Prototype refuses to invent them. | Blocks tax invoices. |
 | B12 | Whether certificates are in Release 1, and their data. | Empty `certificates` app stays unused. |
 | B13 | Whether the operations dashboard and the revenue dashboard are two pages, matching the prototype, or one page. | Blocks dashboard IA. |
 | B14 | Resolved by the file now present: `static/images/branding/mythri-ojas-logo.jpg`. P003 did not rename or edit it. | Use this path for the later logo placement task. |
-| B15 | Role names. The model has Finance, Coordinator, and no Faculty role. The review list also names Accountant, Lab Coordinator, and Faculty. Map or extend roles only after a permission matrix is approved. | Blocks new role checks. Current enquiry rules stay as they are. |
+| B15 | Role names. Accountant payment collection uses existing `FINANCE` (C26). Lab Coordinator and Faculty labels, and any rename of Finance→Accountant, remain open. | Still blocks role rename / new role choices. |
 | B16 | Whether the same mobile may have several open enquiries. The database allows it. | Blocks any uniqueness rule on enquiry mobile. |
 | B17 | Optional `max_capacity` on Batch (C24). P014 hard-blocks new ACTIVE admissions at capacity. Scheduling conflict rules remain open. | Conflict blocking still open. |
 

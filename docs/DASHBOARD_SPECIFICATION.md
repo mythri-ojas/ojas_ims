@@ -51,8 +51,12 @@ Dashboard remains `@login_required` only, matching the pre-P007 behaviour. Enqui
 
 - Admission payments / dues (B6, B8); admission records exist (C25)
 - Batch Management (implemented P013; capacity enforcement still B17)
-- Finance Management (payments, modes, dues B6, B8, B10)
+- Finance Management (payments, modes, dues B6, B8, B10) — P015-A proposal only in `docs/FINANCE_PAYMENT_SPECIFICATION.md`
 - Enquiry preferred timings / multi-course (B2)
+
+### Proposed finance KPIs (P015-A — not implemented)
+
+When approved: Total Dues / today’s collections from POSTED `finance.Payment` rows; Latest Admissions payment status computed from agreed_fee − net paid; batch-wise cash vs online by mode. Do not count agreed fees as collections. Profit labels remain blocked by B10.
 
 ## Acceptance criteria
 

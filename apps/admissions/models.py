@@ -38,7 +38,14 @@ class Admission(models.Model):
     agreed_fee = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        validators=[MinValueValidator(Decimal("0.01"))],
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+    standard_fee_at_admission = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Snapshot of Course.standard_fee at create time; null if unknown.",
     )
     status = models.CharField(
         max_length=20,
@@ -92,5 +99,5 @@ class Admission(models.Model):
             raise ValidationError(
                 {"course": "Course must match the selected batch course."}
             )
-        if self.agreed_fee is not None and self.agreed_fee <= 0:
-            raise ValidationError({"agreed_fee": "Agreed fee must be greater than zero."})
+        if self.agreed_fee is not None and self.agreed_fee < 0:
+            raise ValidationError({"agreed_fee": "Agreed fee cannot be negative."})

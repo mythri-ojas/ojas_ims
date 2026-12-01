@@ -87,10 +87,23 @@ def can_manage_courses(user) -> bool:
     return bool(role and role in COURSE_MANAGE_ROLES)
 
 
+# P015-B1: standard fee edits are Admin/Director only (Accountant/Finance excluded).
+COURSE_FEE_MANAGE_ROLES = {
+    User.Role.ADMIN,
+    User.Role.DIRECTOR,
+}
+
+
+def can_manage_course_fees(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in COURSE_FEE_MANAGE_ROLES)
+
+
 def course_permission_flags(user) -> dict:
     return {
         "can_view_courses": can_view_courses(user),
         "can_manage_courses": can_manage_courses(user),
+        "can_manage_course_fees": can_manage_course_fees(user),
     }
 
 
@@ -201,7 +214,31 @@ def admission_permission_flags(user) -> dict:
         "can_manage_admissions": can_manage_admissions(user),
         "can_cancel_admissions": can_cancel_admissions(user),
         "can_convert_enquiries": can_convert_enquiries(user),
+        "can_collect_payments": can_collect_payments(user),
+        "can_view_payment_details": can_view_payment_details(user),
     }
+
+
+# P015-B1 finance: Accountant maps to existing FINANCE role (C26).
+# Payment collection is Admin/Director/Finance only.
+PAYMENT_COLLECT_ROLES = {
+    User.Role.ADMIN,
+    User.Role.DIRECTOR,
+    User.Role.FINANCE,
+}
+
+# Financial summary/history visible to admission viewers (includes Finance).
+PAYMENT_VIEW_ROLES = ADMISSION_VIEW_ROLES
+
+
+def can_collect_payments(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in PAYMENT_COLLECT_ROLES)
+
+
+def can_view_payment_details(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in PAYMENT_VIEW_ROLES)
 
 
 def role_required(check_func, *, message="You do not have permission for this action."):

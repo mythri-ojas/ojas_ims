@@ -1,4 +1,8 @@
+from decimal import Decimal, InvalidOperation
+
 from django import forms
+
+from common.permissions import can_manage_course_fees
 
 from .models import Course
 
@@ -6,7 +10,7 @@ from .models import Course
 class CourseForm(forms.ModelForm):
     class Meta:
         model = Course
-        fields = ["name", "course_code", "is_active"]
+        fields = ["name", "course_code", "standard_fee", "is_active"]
         widgets = {
             "name": forms.TextInput(
                 attrs={
@@ -24,16 +28,33 @@ class CourseForm(forms.ModelForm):
                     "maxlength": "2",
                 }
             ),
+            "standard_fee": forms.NumberInput(
+                attrs={
+                    "class": "form-control",
+                    "min": "0",
+                    "step": "0.01",
+                    "inputmode": "decimal",
+                    "placeholder": "Leave blank if not configured",
+                }
+            ),
             "is_active": forms.CheckboxInput(
                 attrs={"class": "form-check-input"},
             ),
         }
 
     def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
         self.fields["name"].widget.attrs["aria-required"] = "true"
         self.fields["course_code"].widget.attrs["aria-required"] = "true"
         self.fields["is_active"].required = False
+        self.fields["standard_fee"].required = False
+        self._can_edit_fee = can_manage_course_fees(self.user) if self.user else False
+        if not self._can_edit_fee:
+            self.fields["standard_fee"].disabled = True
+            self.fields["standard_fee"].help_text = (
+                "Only Admin or Director may set or change the standard course fee."
+            )
         if self.is_bound:
             for name, field in self.fields.items():
                 css = field.widget.attrs.get("class", "")
@@ -64,6 +85,31 @@ class CourseForm(forms.ModelForm):
         if qs.exists():
             raise forms.ValidationError("A course with this code already exists.")
         return code
+
+    def clean_standard_fee(self):
+        if not self._can_edit_fee:
+            return self.instance.standard_fee if self.instance.pk else None
+        value = self.cleaned_data.get("standard_fee")
+        if value in (None, ""):
+            return None
+        try:
+            fee = Decimal(value)
+        except (InvalidOperation, TypeError):
+            raise forms.ValidationError("Enter a valid standard fee.")
+        if fee < 0:
+            raise forms.ValidationError("Standard fee cannot be negative.")
+        return fee.quantize(Decimal("0.01"))
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if not self._can_edit_fee:
+            if self.instance.pk:
+                instance.standard_fee = self.instance.standard_fee
+            else:
+                instance.standard_fee = None
+        if commit:
+            instance.save()
+        return instance
 
 
 class CourseListFilterForm(forms.Form):
