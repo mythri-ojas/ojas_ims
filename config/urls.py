@@ -32,6 +32,10 @@ urlpatterns = [
         include("apps.enquiries.urls"),
     ),
     path(
+        "courses/",
+        include("apps.courses.urls"),
+    ),
+    path(
         "admissions/",
         include("apps.admissions.urls"),
     ),

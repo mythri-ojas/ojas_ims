@@ -71,6 +71,29 @@ def enquiry_permission_flags(user) -> dict:
     }
 
 
+# Course Master reuses the enquiry view/manage role sets (C22). Finance can
+# view the catalogue but cannot create, edit, or activate/deactivate courses.
+COURSE_VIEW_ROLES = ENQUIRY_VIEW_ROLES
+COURSE_MANAGE_ROLES = ENQUIRY_MANAGE_ROLES
+
+
+def can_view_courses(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in COURSE_VIEW_ROLES)
+
+
+def can_manage_courses(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in COURSE_MANAGE_ROLES)
+
+
+def course_permission_flags(user) -> dict:
+    return {
+        "can_view_courses": can_view_courses(user),
+        "can_manage_courses": can_manage_courses(user),
+    }
+
+
 def role_required(check_func, *, message="You do not have permission for this action."):
     """Decorator: require login + a role check function returning True/False."""
 

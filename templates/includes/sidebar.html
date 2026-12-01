@@ -1,6 +1,7 @@
 {% load branding shell %}
 {% nav_current "dashboard" as dashboard_current %}
 {% nav_current "enquiry" as enquiry_current %}
+{% nav_current "courses" as courses_current %}
 {% nav_current "admissions" as admissions_current %}
 {% get_branding as branding %}
 <aside id="appSidebar" class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-labelledby="appBrandName">
@@ -33,6 +34,16 @@
                        {% if enquiry_current %}aria-current="{{ enquiry_current }}"{% endif %}>
                         <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
                         <span class="sidebar-label">Enquiry</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'course_list' %}"
+                       class="sidebar-link{% if courses_current %} is-active{% endif %}"
+                       data-nav="courses"
+                       data-sidebar-tooltip="Courses"
+                       {% if courses_current %}aria-current="{{ courses_current }}"{% endif %}>
+                        <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+                        <span class="sidebar-label">Courses</span>
                     </a>
                 </li>
                 <li>

@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Edit Course | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Edit Course</h1>
+        <p class="text-secondary mb-0">Update course name and availability.</p>
+    </div>
+    <a href="{% url 'course_list' %}" class="btn btn-outline-secondary">Back to Course Master</a>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.name.id_for_label }}">
+                    Course name <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <div class="invalid-feedback d-block" id="{{ form.name.id_for_label }}_error">
+                    {{ form.name.errors|striptags }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="form-check mb-4">
+                {{ form.is_active }}
+                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                    Active (available for new enquiries)
+                </label>
+            </div>
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-primary">Save Course</button>
+                <a href="{% url 'course_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+        <p class="form-text mt-3 mb-0">
+            Renaming a course updates the label for related enquiries. Deactivating hides it from
+            new enquiry selection without changing historical records.
+        </p>
+    </div>
+</div>
+
+{% endblock %}

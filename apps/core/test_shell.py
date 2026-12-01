@@ -46,6 +46,10 @@ class ShellHelperTests(SimpleTestCase):
         request.resolver_match = resolve("/enquiries/8/follow-ups/new/")
         self.assertEqual(nav_current({"request": request}, "enquiry"), "page")
 
+        request.resolver_match = resolve("/courses/")
+        self.assertEqual(nav_current({"request": request}, "courses"), "page")
+        self.assertEqual(nav_current({"request": request}, "enquiry"), "")
+
         request.resolver_match = resolve("/admissions/")
         self.assertEqual(nav_current({"request": request}, "admissions"), "page")
         self.assertEqual(nav_current({"request": request}, "dashboard"), "")
@@ -54,6 +58,7 @@ class ShellHelperTests(SimpleTestCase):
         self.assertEqual(nav_current({"request": request}, "dashboard"), "")
         self.assertEqual(nav_current({"request": request}, "enquiry"), "")
         self.assertEqual(nav_current({"request": request}, "admissions"), "")
+        self.assertEqual(nav_current({"request": request}, "courses"), "")
 
     def test_nav_current_without_a_match_is_empty(self):
         self.assertEqual(nav_current({}, "dashboard"), "")

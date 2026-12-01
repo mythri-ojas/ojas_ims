@@ -32,7 +32,7 @@ Deletion: enquiry foreign keys use `SET_NULL`, so deleting a user keeps the enqu
 
 ### courses.Course
 
-`name` unique, `is_active` default true, `created_at`, `updated_at`. No fee column. Migration `0002_seed_default_courses` inserts Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, and C Language. Enquiries use `on_delete=PROTECT`, so a course that has enquiries cannot be deleted.
+`name` unique, `is_active` default true, `created_at`, `updated_at`. No fee, code, category, duration, or description columns. Migration `0002_seed_default_courses` inserts Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, and C Language. Enquiries use `on_delete=PROTECT`, so a course that has enquiries cannot be deleted. P011 adds staff Course Master UI without schema changes; fee/code/duration remain blocked by B3.
 
 ### enquiries.Enquiry
 

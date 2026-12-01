@@ -344,5 +344,6 @@ No new sidebar item. Semantic overdue styling uses `.ojas-status--danger` plus t
 | New Enquiry modal | Sectioned create form with design-system validation, course select, and modal helpers. |
 | Enquiry listing | Summary cards, filter toolbar, sortable/paginated table, empty states. |
 | Enquiry follow-ups | Today/Overdue/Upcoming workspace, due-now filter, record modal, history. |
+| Course Master | Summary cards, name search, active/inactive filter, Add Course modal, edit page. |
 | Logo files | Original preserved; 256px derivative used in UI; SVG product favicon added. |
 | Prototype | Indigo theme and browser storage. Reference only. |

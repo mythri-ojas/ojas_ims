@@ -22,7 +22,7 @@ Status labels:
 | Login and logout | Working | P006 premium responsive login on `auth_base.html` with official branding. Django auth URLs, CSRF, redirects, and POST logout unchanged. No password-reset UI. |
 | Shared layout | Working | P004 shell plus P005 official logo branding in sidebar/offcanvas, compact topbar brand, favicon, and logo fallback. Auth layout is separate from the shell. |
 | Dashboard | Partial | P007 operations dashboard: live enquiry KPIs and follow-up/recent enquiry tables. Enquiry Follow-ups KPI navigates to P010 due filter. Admissions, batches, dues, finance, and action-centre sections show unavailable states. Still login-only for access. |
-| Course master | Partial | Model, admin, seed of Python, Java, Fullstack, Spoken English, Spanish, MS Office, Tally, C Language. No fee, no staff UI outside admin. |
+| Course master | Partial | P011 staff UI: list, search, active/inactive filter, create, edit, activate/deactivate. Model still name + `is_active` only (no fee/code/duration — B3). Admin and seed retained. |
 | Enquiry list, create, edit, search, pagination | Working | P009 listing workspace with summary cards, search, status/course/date filters, sorting, page-size allowlist, and pagination. P008 New Enquiry modal preserved. Single course per enquiry. |
 | Enquiry follow-up | Working | P010 follow-up workspace (`/enquiries/follow-ups/`) with Today/Overdue/Upcoming cards, due-now filter, search/filters, enhanced record modal, history. Atomic status/schedule update preserved. |
 | Enquiry permissions | Working | View: all current roles. Manage: all except Finance. Converted/Closed: Admin, Manager, Director. Superuser treated as Admin. |
@@ -75,6 +75,10 @@ P009 ran the complete suite on 29 November 2026. Pre-implementation baseline: 81
 
 P010 ran the complete suite on 30 November 2026. Pre-implementation baseline: 95 passed. Post-implementation: 108 discovered, 108 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added `apps/enquiries/followups.py`, `enquiry_followup_list` view/template, and `apps/enquiries/tests/test_enquiry_followups.py`. Browser checks used throwaway SQLite `D:/ojas_ims_preview_p010.sqlite3` on `127.0.0.1:8771`, then removed the file and stopped the server. Screenshots: `docs/verification/p010/`. No models, migrations, auth logic, enquiry creation behavior, or admission behavior changes. Existing follow-up POST workflow preserved; dashboard Follow-up links now open the detail modal instead of the POST-only URL.
 
+P010A checkpoint commit on `feature_1`: `147c5d3`.
+
+P011 ran the complete suite on 30 November 2026. Pre-implementation baseline: 108 passed. Post-implementation: 116 discovered, 116 passed, 0 failed, 0 skipped (`config.settings.test`, SQLite `:memory:`, no host). Added Course Master staff UI on existing `Course` fields; `apps/courses/tests/test_course_master.py`. No models or migrations. Screenshots: `docs/verification/p011/`. Enquiry create/edit/follow-up behavior unchanged aside from consuming newly activated courses.
+
 ## Git and local files
 
-Branch `feature_1` tracking `origin/feature_1`. P008A: `1df9399`. P009: `2b04fe6` (pushed). P010A checkpoint commit covers the follow-up workspace (P010).
+Branch `feature_1` tracking `origin/feature_1` (ahead by P010A). P008A: `1df9399`. P009: `2b04fe6`. P010A: `147c5d3`. P011 changes are local and uncommitted until an explicit checkpoint request.

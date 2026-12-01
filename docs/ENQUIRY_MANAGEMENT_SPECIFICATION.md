@@ -16,7 +16,7 @@
 | Create UI | `enquiry_list.html` modal + `includes/enquiry_create_fields.html` | Modal workflow preserved |
 | Edit UI | `enquiry_form.html` | Full-page edit; not redesigned in P008 |
 | Permissions | `common/permissions.py` | View all current roles; manage excludes Finance; Converted/Closed restricted |
-| Courses | `apps/courses.Course` | Active courses only in the create form queryset |
+| Courses | `apps/courses.Course` + P011 Course Master | Active courses only in create/edit form querysets; list filters include inactive |
 | Tests | `apps/enquiries/tests/` | Models, validators, forms, views, create-form presentation |
 
 Create remains a normal Django POST to `enquiry_create` with CSRF. There is no AJAX persistence and no browser storage of enquiry records.

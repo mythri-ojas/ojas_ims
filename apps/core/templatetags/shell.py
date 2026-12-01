@@ -14,12 +14,19 @@ NAV_SECTIONS = {
         "enquiry_followup_create",
         "enquiry_followup_list",
     },
+    "courses": {
+        "course_list",
+        "course_create",
+        "course_update",
+        "course_toggle_active",
+    },
     "admissions": {"admission_list"},
 }
 
 NAV_NAMESPACES = {
     "dashboard": {"core", "dashboard"},
     "enquiry": {"enquiry", "enquiries"},
+    "courses": {"course", "courses"},
     "admissions": {"admission", "admissions"},
 }
 
