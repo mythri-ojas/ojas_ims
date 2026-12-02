@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted** (auto-issue + A5/PDF + automatic VOID on reverse). Temporary ISSUED reverse guard removed. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted**. **P017-A** architecture (C33) + **P017-B1 Fee Dues outstanding workspace COMPLETE** (C34; `/finance/fee-dues/`). Schedules/follow-ups/dashboard dues KPIs remain B2–B4. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT.
 
 ## P015-B1 implementation notes (C26)
 

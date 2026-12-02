@@ -49,6 +49,8 @@
         {% elif name == "admission_update" %}
         <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
         <li class="breadcrumb-item active" aria-current="page">Edit Admission</li>
+        {% elif name == "fee_dues_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Fee Dues</li>
         {% else %}
         <li class="breadcrumb-item active" aria-current="page">{{ page_title|default:"OjasIMS" }}</li>
         {% endif %}

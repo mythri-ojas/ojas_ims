@@ -4,7 +4,9 @@ from decimal import Decimal
 from django import forms
 from django.utils import timezone
 
-from common.choices import FeeChangeRequestStatus, PaymentMode
+from apps.batches.models import Batch
+from apps.courses.models import Course
+from common.choices import AdmissionPaymentStatus, FeeChangeRequestStatus, PaymentMode
 
 from .services import normalize_external_reference, quantize_money
 
@@ -430,3 +432,195 @@ class FeeChangeListFilterForm(forms.Form):
 
     def clean_q(self):
         return (self.cleaned_data.get("q") or "").strip()
+
+
+class FeeDuesFilterForm(forms.Form):
+    """GET filters for the Fee Dues outstanding workspace (P017-B1)."""
+
+    q = forms.CharField(required=False, max_length=100)
+    course = forms.ModelChoiceField(
+        required=False,
+        queryset=Course.objects.none(),
+        empty_label="All courses",
+    )
+    batch = forms.ModelChoiceField(
+        required=False,
+        queryset=Batch.objects.none(),
+        empty_label="All batches",
+    )
+    payment_status = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "All payment statuses"),
+            (AdmissionPaymentStatus.UNPAID, "Unpaid"),
+            (AdmissionPaymentStatus.PARTIALLY_PAID, "Partially Paid"),
+        ],
+    )
+    date_from = forms.DateField(
+        required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    date_to = forms.DateField(
+        required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    sort = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("outstanding_desc", "Outstanding (high to low)"),
+            ("outstanding_asc", "Outstanding (low to high)"),
+            ("student", "Student name"),
+            ("admission_latest", "Latest admission"),
+            ("admission_oldest", "Oldest admission"),
+        ],
+    )
+    page_size = forms.TypedChoiceField(
+        required=False,
+        choices=[("10", "10"), ("20", "20"), ("50", "50")],
+        coerce=int,
+        empty_value=20,
+    )
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("auto_id", "id_fee_dues_%s")
+        super().__init__(*args, **kwargs)
+        # Include inactive courses/batches so historical outstanding remains filterable.
+        self.fields["course"].queryset = Course.objects.order_by("name", "id")
+        self.fields["batch"].queryset = Batch.objects.select_related("course").order_by(
+            "-start_date", "-id"
+        )
+        self.fields["course"].label_from_instance = (
+            lambda c: c.name if c.is_active else f"{c.name} (inactive)"
+        )
+        self.fields["batch"].label_from_instance = (
+            lambda b: f"{b.batch_number} — {b.course.name}"
+        )
+        self.fields["q"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "placeholder": "Admission, student, mobile, email, or batch",
+                "autocomplete": "off",
+            }
+        )
+        for name in ("course", "batch", "payment_status", "sort", "page_size"):
+            self.fields[name].widget.attrs["class"] = "form-select"
+        for name in ("date_from", "date_to"):
+            self.fields[name].widget.attrs["class"] = "form-control"
+        self.fields["page_size"].initial = 20
+        self.fields["sort"].initial = "outstanding_desc"
+
+    def clean_q(self):
+        return (self.cleaned_data.get("q") or "").strip()
+
+    def clean_page_size(self):
+        page_size = self.cleaned_data.get("page_size") or 20
+        if page_size not in (10, 20, 50):
+            return 20
+        return page_size
+
+    def clean_sort(self):
+        sort = self.cleaned_data.get("sort") or "outstanding_desc"
+        allowed = {
+            "outstanding_desc",
+            "outstanding_asc",
+            "student",
+            "admission_latest",
+            "admission_oldest",
+        }
+        if sort not in allowed:
+            return "outstanding_desc"
+        return sort
+
+
+class FeeDuesFilterForm(forms.Form):
+    """GET filters for the Fee Dues outstanding workspace (P017-B1)."""
+
+    q = forms.CharField(required=False, max_length=100)
+    course = forms.ModelChoiceField(
+        required=False,
+        queryset=Course.objects.none(),
+        empty_label="All courses",
+    )
+    batch = forms.ModelChoiceField(
+        required=False,
+        queryset=Batch.objects.none(),
+        empty_label="All batches",
+    )
+    payment_status = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "All payment statuses"),
+            (AdmissionPaymentStatus.UNPAID, "Unpaid"),
+            (AdmissionPaymentStatus.PARTIALLY_PAID, "Partially Paid"),
+        ],
+    )
+    date_from = forms.DateField(
+        required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    date_to = forms.DateField(
+        required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    sort = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("outstanding_desc", "Outstanding (high to low)"),
+            ("outstanding_asc", "Outstanding (low to high)"),
+            ("student", "Student name"),
+            ("admission_latest", "Latest admission"),
+            ("admission_oldest", "Oldest admission"),
+        ],
+    )
+    page_size = forms.TypedChoiceField(
+        required=False,
+        choices=[("10", "10"), ("20", "20"), ("50", "50")],
+        coerce=int,
+        empty_value=20,
+    )
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("auto_id", "id_fee_dues_%s")
+        super().__init__(*args, **kwargs)
+        # Include inactive courses/batches so historical outstanding remains filterable.
+        self.fields["course"].queryset = Course.objects.order_by("name", "id")
+        self.fields["batch"].queryset = Batch.objects.select_related("course").order_by(
+            "-start_date", "-id"
+        )
+        self.fields["course"].label_from_instance = (
+            lambda c: c.name if c.is_active else f"{c.name} (inactive)"
+        )
+        self.fields["batch"].label_from_instance = (
+            lambda b: f"{b.batch_number} — {b.course.name}"
+        )
+        self.fields["q"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "placeholder": "Admission, student, mobile, email, or batch",
+                "autocomplete": "off",
+            }
+        )
+        for name in ("course", "batch", "payment_status", "sort", "page_size"):
+            self.fields[name].widget.attrs["class"] = "form-select"
+        for name in ("date_from", "date_to"):
+            self.fields[name].widget.attrs["class"] = "form-control"
+        self.fields["page_size"].initial = 20
+        self.fields["sort"].initial = "outstanding_desc"
+
+    def clean_q(self):
+        return (self.cleaned_data.get("q") or "").strip()
+
+    def clean_page_size(self):
+        page_size = self.cleaned_data.get("page_size") or 20
+        if page_size not in (10, 20, 50):
+            return 20
+        return page_size
+
+    def clean_sort(self):
+        sort = self.cleaned_data.get("sort") or "outstanding_desc"
+        allowed = {
+            "outstanding_desc",
+            "outstanding_asc",
+            "student",
+            "admission_latest",
+            "admission_oldest",
+        }
+        if sort not in allowed:
+            return "outstanding_desc"
+        return sort

@@ -20,9 +20,9 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 12 | Enquiry-to-admission conversion | 6, 11 | Today, Converted is only an enquiry status. |
 | 13 | Initial fee collection | 11 | Done in P015-B1/B2 (C26/C27). |
 | 14 | Admission listing and details | 11 | Done in P014 (+ finance panels in P015). |
-| 15 | Outstanding dues | 13 | Derived net paid / outstanding live (P015). Dues follow-ups UI deferred. |
+| 15 | Outstanding dues | 13 | Derived net paid / outstanding live (P015). **P017-B1** Fee Dues listing live. Schedules/follow-ups/dashboard KPIs remain B2–B4. |
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
-| 17 | Receipt generation and printing | 13 | **P016-B3/B3A COMPLETE** (A5/PDF/print accepted @ `3148db6`). Next after explicit approval: B4 void. |
+| 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | No model. |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |
@@ -38,4 +38,4 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 ## Suggested next task
 
-**P017 Fee Dues and Follow-ups** — only after explicit approval. P016 receipt development is accepted under B4A; live MOT still gated by external register + ENABLED. Do **not** invent due-date/installment/follow-up business rules without DECISION_LOG approval.
+**P017-B1 / B1A Outstanding Fee Management — ACCEPTED.** Spec: `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C33 + **C34**). Next: **P017-B2** installment schedule models only after explicit approval. Do **not** start B2 until asked. Live MOT remains gated.

@@ -7,6 +7,7 @@ from .views import (
     fee_change_request_detail,
     fee_change_request_list,
     fee_change_request_reject,
+    fee_dues_list,
     receipt_detail,
     receipt_pdf,
     receipt_print,
@@ -14,6 +15,11 @@ from .views import (
 )
 
 urlpatterns = [
+    path(
+        "fee-dues/",
+        fee_dues_list,
+        name="fee_dues_list",
+    ),
     path(
         "admissions/<int:admission_pk>/collect/",
         collect_payment,

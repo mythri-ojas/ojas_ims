@@ -161,9 +161,14 @@ label,
 }
 
 .ojas-money,
-.ojas-col-money {
+.ojas-col-money,
+.tabular-nums {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
+}
+
+.ojas-money,
+.ojas-col-money {
     font-weight: 600;
     letter-spacing: 0;
 }

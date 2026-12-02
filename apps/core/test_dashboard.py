@@ -155,8 +155,14 @@ class DashboardMetricTests(TestCase):
         self.assertIn("Ongoing Batches", html)
         self.assertIn("Dues Follow-ups", html)
         self.assertIn(f'href="{reverse("batch_list")}?status=ongoing"', html)
-        # Unavailable dues card must not invent finance routes.
-        self.assertNotIn("/finance/", html)
+        # P017-B1 Fee Dues sidebar is live; dashboard Dues Follow-ups KPI stays unavailable.
+        self.assertIn(f'href="{reverse("fee_dues_list")}"', html)
+        self.assertIn('data-nav="fee_dues"', html)
+        self.assertIn("ojas-kpi-card--unavailable", html)
+        self.assertNotIn(
+            f'href="{reverse("fee_dues_list")}" class="ojas-kpi-card',
+            html,
+        )
 
     def test_dashboard_query_budget_stays_bounded(self):
         make_enquiry(

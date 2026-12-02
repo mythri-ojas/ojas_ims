@@ -223,6 +223,7 @@ def admission_permission_flags(user) -> dict:
         "can_reverse_payments": can_reverse_payments(user),
         "can_view_receipts": can_view_receipts(user),
         "can_print_receipts": can_print_receipts(user),
+        "can_view_fee_dues": can_view_fee_dues(user),
     }
 
 
@@ -312,6 +313,18 @@ def can_print_receipts(user) -> bool:
 def can_view_receipts(user) -> bool:
     """View receipt detail when the user can already see payment details."""
     return can_view_payment_details(user)
+
+
+# P017-B1: Fee Dues outstanding workspace visibility.
+# Matches payment-detail / admission-view roles (not collection authority).
+# Future fee follow-up performers (D-P017-14) do not expand collect rights.
+FEE_DUES_VIEW_ROLES = PAYMENT_VIEW_ROLES
+
+
+def can_view_fee_dues(user) -> bool:
+    """View the Fee Dues outstanding workspace and summary cards."""
+    role = get_user_role(user)
+    return bool(role and role in FEE_DUES_VIEW_ROLES)
 
 
 def role_required(check_func, *, message="You do not have permission for this action."):

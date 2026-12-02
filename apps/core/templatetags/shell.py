@@ -42,6 +42,9 @@ NAV_SECTIONS = {
         "admission_update",
         "admission_cancel",
     },
+    "fee_dues": {
+        "fee_dues_list",
+    },
 }
 
 NAV_NAMESPACES = {
@@ -68,6 +71,13 @@ def nav_current(context, section):
     if namespace and namespace in NAV_NAMESPACES.get(section, ()):
         return "page"
     return ""
+
+
+@register.simple_tag
+def user_can_view_fee_dues(user):
+    from common.permissions import can_view_fee_dues
+
+    return can_view_fee_dues(user)
 
 
 @register.filter

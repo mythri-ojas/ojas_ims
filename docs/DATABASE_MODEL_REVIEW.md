@@ -66,6 +66,10 @@ P015-B1/B2/B2F/B4 collections. Fields: unique immutable `payment_number` (`PAY-Y
 
 P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID. `ReceiptSequence` key `MOT`, prefix `MOT`, `next_number` starts **20270**, never reset. `Receipt` OneToOne `Payment` (`PROTECT`), unique `receipt_number` (`MOT`+integer, unbounded width), status ISSUED/VOID, issuance actor/timestamp, immutable financial/identity snapshots, void metadata (`voided_by`/`voided_at`/`void_reason`). Migration `finance.0005_receipt_mot_numbering` (seeds sequence; no historical receipt backfill). **No new B2/B3/B4 schema.** Contact address/phone/email/website frozen by `receipt-v1` branding config (gap documented in C32 — not Receipt columns). App `save()` freezes issued face; controlled `_allow_official_void_transition` for ISSUED→VOID only via `void_official_receipt`; VOID terminal; admin no add/delete. Auto-issue via `record_payment` when cutover active (default off). Reverse locks admission→payment→receipt; sequence untouched.
 
+**P017-B1:** No new models or migrations. Outstanding listing reuses `Admission` + annotated POSTED `Payment` totals.
+
+**P017 proposed for B2/B3 (not created):** `FeeSchedule` + `FeeInstallment` + optional `PaymentAllocation` + `FeeFollowUp` + `FeeFollowUpInteraction` in `apps.finance` — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C34).
+
 ### finance.FeeChangeRequest
 
 P015-B3 / C29 post-payment agreed-fee change audit. Fields: `admission` FK (`PROTECT`), `original_agreed_fee` / `proposed_agreed_fee` Decimal(10,2) ≥ 0, required `reason`, `status` (PENDING/APPROVED/REJECTED), `requested_by` (`PROTECT`), `requested_at`, nullable `reviewed_by` (`PROTECT`), `reviewed_at`, `review_remarks`. Partial unique one PENDING per admission; non-negative fee check. Terminal rows immutable via model `save()`. Migration `finance.0003_fee_change_request`. Django admin add/delete disabled; fields readonly.

@@ -102,7 +102,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - External MOT collision not verified from app data alone — production cutover gate.
 - Do not enable live issuance in production before external register clearance + ENABLED; `RECEIPT_VOID_INTEGRATION_READY` default True after B4A does **not** alone enable live MOT.
 - FreeSans fonts: GNU FreeFont 20120503 with in-repo GPL COPYING (`static/fonts/pdf/`).
-- P016-B3A presentation checkpoint **`3148db6`**; P016-B4/B4A VOID+reverse accepted on `feature_1` (local checkpoint; not pushed).
+- P016-B3A presentation checkpoint **`3148db6`**; P016-B4/B4A VOID+reverse accepted on `feature_1` @ **`bb39a73`** (not pushed).
+- **P017-A / C34:** Fee dues/follow-up architecture decisions approved. **P017-B1:** `can_view_fee_dues` (payment-view / admission-view roles) gates `/finance/fee-dues/` and sidebar visibility; Collect Payment remains Admin/Director/Finance only — Manager/Counsellor may view dues but cannot collect. Future schedule/follow-up permissions must use server-side helpers; must not expand collect/reverse/print via follow-up rights (**D-P017-10/14**). Spec: `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`.
 
 ## Frontend reference
 

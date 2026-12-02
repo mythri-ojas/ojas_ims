@@ -62,6 +62,10 @@ class ShellHelperTests(SimpleTestCase):
         self.assertEqual(nav_current({"request": request}, "admissions"), "page")
         self.assertEqual(nav_current({"request": request}, "dashboard"), "")
 
+        request.resolver_match = resolve("/finance/fee-dues/")
+        self.assertEqual(nav_current({"request": request}, "fee_dues"), "page")
+        self.assertEqual(nav_current({"request": request}, "admissions"), "")
+
         request.resolver_match = resolve("/admin/")
         self.assertEqual(nav_current({"request": request}, "dashboard"), "")
         self.assertEqual(nav_current({"request": request}, "enquiry"), "")
@@ -69,6 +73,7 @@ class ShellHelperTests(SimpleTestCase):
         self.assertEqual(nav_current({"request": request}, "courses"), "")
         self.assertEqual(nav_current({"request": request}, "faculty"), "")
         self.assertEqual(nav_current({"request": request}, "batches"), "")
+        self.assertEqual(nav_current({"request": request}, "fee_dues"), "")
 
     def test_nav_current_without_a_match_is_empty(self):
         self.assertEqual(nav_current({}, "dashboard"), "")
@@ -134,6 +139,8 @@ class ApplicationShellTests(TestCase):
         self.assertIn('href="/"', html)
         self.assertIn(f'href="{reverse("enquiry_list")}"', html)
         self.assertIn(f'href="{reverse("admission_list")}"', html)
+        self.assertIn(f'href="{reverse("fee_dues_list")}"', html)
+        self.assertIn('data-nav="fee_dues"', html)
         self.assertIn("js/app-shell.js", html)
         self.assertIn("ojasims.ui.sidebarCollapsed", html)
         self.assertRegex(

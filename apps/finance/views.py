@@ -19,10 +19,24 @@ from common.permissions import (
     can_request_fee_change,
     can_reverse_payments,
     can_view_fee_change_requests,
+    can_view_fee_dues,
     can_view_receipts,
     role_required,
 )
 
+from .fee_dues import (
+    PAGE_SIZE_CHOICES,
+    SORT_CHOICES,
+    aggregate_pending_summary,
+    apply_fee_dues_filters,
+    apply_fee_dues_sort,
+    cancelled_with_outstanding_queryset,
+    filters_querystring,
+    has_active_filters,
+    integrity_exception_queryset,
+    parse_fee_dues_filters,
+    pending_fee_base_queryset,
+)
 from .forms import (
     CollectPaymentForm,
     FeeChangeListFilterForm,
@@ -44,12 +58,99 @@ from .services import (
     assess_fee_change_staleness,
     create_fee_change_request,
     fee_change_request_counts,
+    financial_summary_from_annotation,
     pending_fee_change_for,
     quantize_money,
     record_payment,
     reject_fee_change_request,
     reverse_payment,
 )
+
+
+@login_required
+@role_required(
+    can_view_fee_dues,
+    message="You do not have permission to view fee dues.",
+)
+@require_GET
+def fee_dues_list(request):
+    """Outstanding Fee Dues workspace (P017-B1). Read-only listing + filters."""
+    filter_form, filters = parse_fee_dues_filters(request)
+    overall_qs = pending_fee_base_queryset()
+    overall_summary = aggregate_pending_summary(overall_qs)
+
+    filtered_qs = apply_fee_dues_sort(
+        apply_fee_dues_filters(overall_qs, filters),
+        filters,
+    )
+    filtered_summary = aggregate_pending_summary(filtered_qs)
+
+    page_size = filters.get("page_size") or 20
+    page_obj = paginate_queryset(request, filtered_qs, per_page=page_size)
+    admissions = list(page_obj.object_list)
+    for admission in admissions:
+        admission.finance = financial_summary_from_annotation(admission)
+
+    integrity_count = integrity_exception_queryset().count()
+    cancelled_outstanding_count = cancelled_with_outstanding_queryset().count()
+    list_url = reverse("fee_dues_list")
+    list_query = filters_querystring(filters)
+    filters_active = has_active_filters(filters)
+
+    context = {
+        "page_title": "Fee Dues",
+        "admissions": admissions,
+        "page_obj": page_obj,
+        "filter_form": filter_form,
+        "filters": filters,
+        "list_query": list_query,
+        "has_active_filters": filters_active,
+        "result_count": page_obj.paginator.count,
+        "page_size_choices": PAGE_SIZE_CHOICES,
+        "sort_choices": SORT_CHOICES,
+        "format_inr": format_inr,
+        "overall_summary": overall_summary,
+        "filtered_summary": filtered_summary,
+        "summary_cards": [
+            {
+                "key": "agreed",
+                "label": "Total Agreed Fees",
+                "value": format_inr(overall_summary["total_agreed"]),
+                "hint": "Pending-fee admissions",
+                "icon": "bi-cash-stack",
+                "tone": "primary",
+            },
+            {
+                "key": "paid",
+                "label": "Total Valid Paid",
+                "value": format_inr(overall_summary["total_paid"]),
+                "hint": "POSTED payments only",
+                "icon": "bi-check2-circle",
+                "tone": "success",
+            },
+            {
+                "key": "outstanding",
+                "label": "Total Outstanding",
+                "value": format_inr(overall_summary["total_outstanding"]),
+                "hint": "Agreed minus valid paid",
+                "icon": "bi-exclamation-circle",
+                "tone": "warning",
+            },
+            {
+                "key": "pending",
+                "label": "Pending Fee Admissions",
+                "value": overall_summary["pending_count"],
+                "hint": "Distinct admissions with dues",
+                "icon": "bi-people",
+                "tone": "info",
+            },
+        ],
+        "integrity_count": integrity_count,
+        "cancelled_outstanding_count": cancelled_outstanding_count,
+        "list_url": list_url,
+    }
+    context.update(admission_permission_flags(request.user))
+    return render(request, "finance/fee_dues_list.html", context)
 
 
 def _get_receipt_for_user(pk: int) -> Receipt:

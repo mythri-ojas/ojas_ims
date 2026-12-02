@@ -470,6 +470,10 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 
 **P016-B4 / B4A (2 December 2026):** Payment history shows Issued/VOID labels and void metadata for reversed receipt-bearing payments. Director reverse UI warns that the associated MOT receipt will become VOID. Automatic VOID is performed inside `reverse_payment` (no manual VOID control). Accepted under P016-B4A.
 
+**P017-A (2 December 2026):** Architecture for admission fee schedules, overdue classification, and fee follow-ups — documentation only. Future admission-detail sections specified in `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`. No template changes in P017-A.
+
+**P017-B1 (2 December 2026):** Fee Dues outstanding listing links to existing admission detail and collect payment. Admission detail financial figures remain the authoritative reconciliation target (agreed / POSTED paid / outstanding / derived payment status). No installment or follow-up sections added to admission detail.
+
 **P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
 
 **P015-B2F (2 December 2026 / C28):** `Payment.batch_at_payment` captures enrolment batch at post time. Batch transfer no longer moves historical collection attribution. Payment history shows payment-time batch vs current enrolment batch; null = unknown historical.
