@@ -285,12 +285,14 @@
                     <div>
                         <h2 class="ojas-section-title mb-1" id="finance-heading">Today’s Collections</h2>
                         <p class="ojas-page-description mb-0">
-                            Posted payments by payment date (local). Agreed fees are not counted as collections.
+                            Valid posted payments by payment date (local). Agreed fees and fee approvals are not collections.
+                            Reversal adjustments are accounting corrections, not refunds.
                         </p>
                     </div>
                 </div>
                 {% if finance_section_available and finance_summary %}
-                <div class="row g-3 mb-3" aria-label="Today collection summary">
+                <p class="small text-uppercase text-secondary mb-2">Valid recorded collections (POSTED)</p>
+                <div class="row g-3 mb-3" aria-label="Today valid collection summary">
                     <div class="col-4">
                         <p class="small text-muted mb-1">Total</p>
                         <p class="fw-semibold mb-0">{{ finance_summary.total|inr }}</p>
@@ -304,6 +306,64 @@
                         <p class="fw-semibold mb-0">{{ finance_summary.online|inr }}</p>
                     </div>
                 </div>
+                {% if net_recorded %}
+                <p class="small text-uppercase text-secondary mb-2">Gross / adjustments / net (reporting)</p>
+                <div class="row g-3 mb-3" aria-label="Today gross reversal and net activity">
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Gross recorded</p>
+                        <p class="fw-semibold mb-0">{{ net_recorded.gross.total|inr }}</p>
+                        <p class="small text-muted mb-0">Cash {{ net_recorded.gross.cash|inr }} · Online {{ net_recorded.gross.online|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Reversal adjustments</p>
+                        <p class="fw-semibold mb-0">{{ net_recorded.adjustments.total|inr }}</p>
+                        <p class="small text-muted mb-0">Cash {{ net_recorded.adjustments.cash|inr }} · Online {{ net_recorded.adjustments.online|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Net recorded</p>
+                        <p class="fw-semibold mb-0">{{ net_recorded.total|inr }}</p>
+                        <p class="small text-muted mb-0">Cash {{ net_recorded.cash|inr }} · Online {{ net_recorded.online|inr }}</p>
+                    </div>
+                </div>
+                {% if batch_reversal_adjustments or unallocated_reversal_adjustments.payment_count %}
+                <div class="ojas-table-wrap mb-3">
+                    <table class="table align-middle mb-0">
+                        <caption class="caption-top small text-muted">Today’s reversal adjustments by payment-time batch</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Batch</th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Cash</th>
+                                <th scope="col">Online</th>
+                                <th scope="col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in batch_reversal_adjustments %}
+                            <tr>
+                                <td class="text-nowrap">{{ row.batch_number }}</td>
+                                <td>{{ row.course_name }}</td>
+                                <td class="text-nowrap">{{ row.cash|inr }}</td>
+                                <td class="text-nowrap">{{ row.online|inr }}</td>
+                                <td class="text-nowrap">{{ row.total|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if unallocated_reversal_adjustments.payment_count %}
+                            <tr>
+                                <td colspan="2">
+                                    Unallocated Historical Reversal Adjustments
+                                    <span class="small text-muted d-block">No verified payment-time batch</span>
+                                </td>
+                                <td class="text-nowrap">{{ unallocated_reversal_adjustments.cash|inr }}</td>
+                                <td class="text-nowrap">{{ unallocated_reversal_adjustments.online|inr }}</td>
+                                <td class="text-nowrap">{{ unallocated_reversal_adjustments.total|inr }}</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                {% endif %}
                 {% if batch_collections or unallocated_collections.payment_count %}
                 <div class="ojas-table-wrap">
                     <table class="table align-middle mb-0">

@@ -294,7 +294,12 @@ def admission_detail(request, pk):
     )
     summary = admission_financial_summary(admission)
     payments = (
-        admission.payments.select_related("collected_by", "batch_at_payment", "batch_at_payment__course")
+        admission.payments.select_related(
+            "collected_by",
+            "reversed_by",
+            "batch_at_payment",
+            "batch_at_payment__course",
+        )
         .order_by("-payment_date", "-id")
     )
     from apps.finance.models import FeeChangeRequest

@@ -220,6 +220,7 @@ def admission_permission_flags(user) -> dict:
         "can_request_fee_change": can_request_fee_change(user),
         "can_approve_fee_change": can_approve_fee_change(user),
         "can_view_fee_change_requests": can_view_fee_change_requests(user),
+        "can_reverse_payments": can_reverse_payments(user),
     }
 
 
@@ -279,6 +280,17 @@ def can_approve_fee_change(user) -> bool:
 def can_view_fee_change_requests(user) -> bool:
     """Requesters see own history; approvers see the workspace."""
     return can_request_fee_change(user) or can_approve_fee_change(user)
+
+
+# P015-B4: payment reversal is Director-only (Admin/Finance collect but cannot reverse).
+PAYMENT_REVERSE_ROLES = {
+    User.Role.DIRECTOR,
+}
+
+
+def can_reverse_payments(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in PAYMENT_REVERSE_ROLES)
 
 
 def role_required(check_func, *, message="You do not have permission for this action."):

@@ -16,8 +16,11 @@ from apps.finance.services import (
     collections_reconcile_with_unallocated,
     financial_summary_from_annotation,
     todays_batch_collections,
+    todays_batch_reversal_adjustments,
     todays_collection_summary,
+    todays_net_recorded_activity,
     todays_unallocated_collections,
+    todays_unallocated_reversal_adjustments,
 )
 from common.choices import AdmissionStatus, BatchStatus, EnquiryStatus
 from common.permissions import can_view_dashboard_finance
@@ -61,6 +64,10 @@ def build_dashboard_context(user=None):
     batch_collections = []
     unallocated_collections = None
     collections_reconcile = True
+    net_recorded = None
+    batch_reversal_adjustments = []
+    unallocated_reversal_adjustments = None
+    reversal_adjustments_reconcile = True
     if show_finance:
         finance_summary = todays_collection_summary()
         batch_collections = todays_batch_collections()
@@ -71,6 +78,15 @@ def build_dashboard_context(user=None):
             unallocated=unallocated_collections,
         )
         finance_summary["reconciles_with_batches"] = collections_reconcile
+        # Gross / adjustments / net are reporting layers — distinct from valid POSTED.
+        net_recorded = todays_net_recorded_activity()
+        batch_reversal_adjustments = todays_batch_reversal_adjustments()
+        unallocated_reversal_adjustments = todays_unallocated_reversal_adjustments()
+        reversal_adjustments_reconcile = collections_reconcile_with_unallocated(
+            summary=net_recorded["adjustments"],
+            batch_rows=batch_reversal_adjustments,
+            unallocated=unallocated_reversal_adjustments,
+        )
 
     enquiry_list_url = reverse("enquiry_list")
     followup_list_url = reverse("enquiry_followup_list")
@@ -150,10 +166,9 @@ def build_dashboard_context(user=None):
         },
     ]
 
-    # Query budget: enquiry aggregate, follow-up count, follow-up slice,
-    # recent enquiries, ongoing batches, active admissions, latest admissions,
-    # optional today collection aggregate + batch group.
-    query_budget = 9 if show_finance else 7
+    # Query budget: base enquiry/admission queries + optional finance aggregates
+    # (valid POSTED, gross, reversals, batch groups).
+    query_budget = 14 if show_finance else 7
 
     return {
         "page_title": "Operations Dashboard",
@@ -174,6 +189,10 @@ def build_dashboard_context(user=None):
         "batch_collections": batch_collections,
         "unallocated_collections": unallocated_collections,
         "collections_reconcile": collections_reconcile,
+        "net_recorded": net_recorded,
+        "batch_reversal_adjustments": batch_reversal_adjustments,
+        "unallocated_reversal_adjustments": unallocated_reversal_adjustments,
+        "reversal_adjustments_reconcile": reversal_adjustments_reconcile,
         "preferred_timings_available": False,
         "admission_list_url": admission_list_url,
         "enquiry_list_url": enquiry_list_url,

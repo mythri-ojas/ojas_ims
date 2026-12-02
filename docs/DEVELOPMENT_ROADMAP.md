@@ -18,12 +18,12 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 10 | Student registration | 7 | P002 recommends keeping students inside `admissions` unless a shared person record is approved. |
 | 11 | Direct admission | 9, 10 | Empty admissions app. |
 | 12 | Enquiry-to-admission conversion | 6, 11 | Today, Converted is only an enquiry status. |
-| 13 | Initial fee collection | 11 | No finance models. |
-| 14 | Admission listing and details | 11 | Placeholder page exists. |
-| 15 | Outstanding dues | 13 | Derived from agreed fee and payments. |
-| 16 | Subsequent payments | 13, 15 | Append-only payments. |
-| 17 | Receipt generation and printing | 13 | Number format and legal text are not approved. |
-| 18 | Fee modification approval | 13 | README states a rule; workflow is not specified in code. |
+| 13 | Initial fee collection | 11 | Done in P015-B1/B2 (C26/C27). |
+| 14 | Admission listing and details | 11 | Done in P014 (+ finance panels in P015). |
+| 15 | Outstanding dues | 13 | Derived net paid / outstanding live (P015). Dues follow-ups UI deferred. |
+| 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
+| 17 | Receipt generation and printing | 13 | **P016 / B6** — not started; MOT rules unconfirmed. |
+| 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | No model. |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
@@ -38,14 +38,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 ## Suggested next task
 
-**Responsive application layout and branding shell** (roadmap items 2 and 3 together, because the logo and tokens belong in the shell).
+**P016 official receipts (roadmap item 17)** — only after explicit approval and B6 decisions (MOT start number / reset, void policy for reversed payments, OV-001/OV-002 still absent from `DECISION_LOG.md`).
 
-That task should:
-
-- Add the design tokens and the existing logo to the shared layout and login page.
-- Replace the stacked mobile sidebar with an accessible offcanvas.
-- Leave enquiry, course, and admission behavior unchanged.
-- Add or adjust tests only where markup contracts are already tested.
-- Stop before course fees, faculty, batches, or admissions.
-
-Do not start numbering, payments, or conversion until the pending decisions in `DECISION_LOG.md` are answered.
+Do not start receipt numbering or PDFs until those decisions are confirmed. P015 finance implementation is accepted under P015-B4A; production hardening (PostgreSQL concurrency, B19/P021, UAT) remains open.

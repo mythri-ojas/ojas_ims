@@ -326,6 +326,9 @@ class BatchAtPaymentDashboardTests(TestCase):
             mode=PaymentMode.CASH,
             status=PaymentStatus.REVERSED,
             collected_by=self.finance,
+            reversed_by=self.finance,
+            reversed_at=timezone.now(),
+            reversal_reason="Historical unallocated reversed sample",
         )
         summary = todays_collection_summary()
         rows = todays_batch_collections()

@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1/B2 accepted; P015-B2F payment-time batch snapshot implemented (C28)**. B8, reversals/refunds, MOT receipts remain deferred.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. Refunds and MOT receipts remain deferred (B6 / P016). Implementation complete for R1 finance scope; not production-ready.
 
 ## P015-B1 implementation notes (C26)
 
@@ -279,14 +279,14 @@ Duration, category, description remain **out of scope**.
 | `payment_date` | Business date of receipt of funds | DateField | Yes | — | Not future (proposed); backdate rules **P015-DATE** | None | **P015-DATE** |
 | `mode` | Collection channel | CharField + choices | Yes | — | See §11 | None | **P015-MODE** |
 | `external_reference` | Bank/UPI/card network ref | CharField(64), blank | Cond. | `""` | Required if mode ≠ CASH (proposed) | None | **P015-REF** |
-| `status` | Posting lifecycle | CharField + choices | Yes | `POSTED` | POSTED / REVERSED (proposed) | None | **P015-REV** |
+| `status` | Posting lifecycle | CharField + choices | Yes | `POSTED` | POSTED / REVERSED | Live | **C30** |
 | `remarks` | Staff note | TextField blank | No | `""` | Max length practical | None | Standard |
 | `collected_by` | Authenticated recorder | FK User `SET_NULL` null | No | request.user | Server-set only | None | Standard |
 | `created_at` | System create time | DateTimeField auto_now_add | Yes | Now | App timezone | None | Standard |
 | `updated_at` | Last mutation (e.g. reverse) | DateTimeField auto_now | Yes | — | — | None | Standard |
-| `reversed_at` | When reversed | DateTimeField null | No | null | Set on reverse only | None | **P015-REV** |
-| `reversed_by` | Who reversed | FK User `SET_NULL` null | No | null | — | None | **P015-REV** |
-| `reversal_reason` | Mandatory on reverse | TextField blank | Cond. | `""` | Required when REVERSED | None | **P015-REV** |
+| `reversed_at` | When reversed | DateTimeField null | No | null | Set on reverse only | Live | **C30** |
+| `reversed_by` | Who reversed | FK User `PROTECT` null | No | null | Required when REVERSED | Live | **C30** |
+| `reversal_reason` | Mandatory on reverse | TextField blank | Cond. | `""` | Required when REVERSED | Live | **C30** |
 | `idempotency_key` | Duplicate submit guard | CharField(64) null unique | No | null | Optional client/server token | None | **P015-IDEM** |
 
 **on_delete:** `PROTECT` on Admission — never lose payment history when cleaning admissions.
@@ -374,7 +374,7 @@ Prototype “Multi Payment” (cash+online on one form): **recommend** either tw
 **Do not store** card PAN/CVV, bank passwords, or UPI PINs — reference tokens / UTR / RRN only.
 **No payment gateway** in P015.
 
-Dashboard “Today’s Collections”: sum POSTED payments with `payment_date = today`, split cash vs online by mode; batch-wise via `admission.batch`.
+Dashboard “Today’s Collections”: valid POSTED totals by `payment_date = today` (cash/online; batch-wise via `batch_at_payment`). Separately: gross recorded, reversal adjustments (by `reversed_at` local day), and net recorded activity (C30).
 
 ---
 
@@ -393,7 +393,7 @@ Dashboard “Today’s Collections”: sum POSTED payments with `payment_date = 
 | Current-date | Allowed |
 | Backdated | Allowed for authorized collect roles (or Admin/Director only — choose) |
 | Future date | **Reject** |
-| Correction of date | Via controlled reverse + re-post, or limited Admin edit — **choose in P015-REV** |
+| Correction of date | Via controlled reverse + separate `record_payment` (C30); no Admin amount/date rewrite |
 | Timezone | Use Django `TIME_ZONE` for “today” buckets |
 
 Do not silently introduce restrictions without approval.
@@ -406,7 +406,7 @@ Proposed module: `apps/finance/services/balances.py` (name illustrative).
 
 ```text
 net_paid(admission) = Σ amount for payments where status == POSTED
-                     − Σ amount for payments where status == REVERSED
+                     (REVERSED rows are excluded entirely; do not subtract again)
   (equivalent: sum POSTED only if reverse flips status and excludes from sum)
 
 outstanding(admission) = agreed_fee − net_paid(admission)
@@ -474,16 +474,24 @@ Historical payments, `batch_at_payment`, and dashboard collections are unchanged
 
 ---
 
-## 17. Payment correction and reversal (pending **P015-REV**)
+## 17. Payment correction and reversal (implemented — P015-B4 / C30)
 
-| Need | Proposal |
+| Need | Live rule |
 | --- | --- |
-| Wrong amount / mode / reference / duplicate | Mark payment `REVERSED` with reason + actor; optionally create correcting POSTED payment |
-| Preserve originals | Never hard-delete; never rewrite amount in place for posted rows (preferred) |
-| Reversal vs refund | Reversal = accounting void of a posting; refund = money returned to student (may need separate Refund model later) |
-| Permissions | Reverse: Admin/Director (and Finance? — pending); Refund authorize: Director only |
+| Wrong amount / mode / reference / duplicate | Director marks payment `REVERSED` with mandatory reason; optional replacement via separate `record_payment` |
+| Preserve originals | Never hard-delete; amount/identifier/date/mode/ref/remarks/`batch_at_payment` frozen |
+| Reversal vs refund | Reversal = accounting correction; **not** a refund (refund deferred) |
+| Permissions | Reverse: **Director only**. Admin/Finance collect but cannot reverse |
 
-No permanent payment deletion.
+Fields: `reversed_by` (PROTECT), `reversed_at`, `reversal_reason`. Constraint `finance_payment_reversal_metadata_consistent`. Migration `finance.0004_payment_reversal_metadata`.
+
+Reporting (same local day, distinct from valid POSTED collections):
+
+- **Gross recorded collections** — sum by original `payment_date` (includes later-reversed)
+- **Reversal adjustments** — sum of REVERSED amounts by actual `reversed_at` local date (payment-time batch / unallocated)
+- **Net recorded activity** — gross − adjustments (may be negative; not clamped)
+
+No permanent payment deletion. No REVERSED→POSTED restore.
 
 ---
 
@@ -520,6 +528,15 @@ Documented facts only:
 - Reprint: same number, no new sequence allocation.
 - PDF: later; HTML print acceptable first.
 
+### P015-B4 readiness notes for P016 (do not implement here)
+
+- Original payment identity (`payment_number`) must remain traceable after reverse.
+- Reversed payments must be distinguishable on any future receipt surface.
+- Receipt numbers must never be reused because of reversal.
+- Receipt cancellation / void handling requires an approved B6/P016 policy.
+- Historical receipts must not silently rewrite amounts or dates when a payment is reversed.
+- Actual refunds remain a separate financial workflow (not C30 reversal).
+
 ### Release coupling
 
 | Option | Meaning |
@@ -541,7 +558,7 @@ Map “Accountant” → existing **`FINANCE`** role until B15 adds a distinct l
 | Record initial / installment payment | Y | Y | Y | ? | ? | Y | ? |
 | Request fee change (after pay) | Y | Y | Y | Y | Y | N | N |
 | Approve / reject fee change | Y | Y | ? | N | N | N | N |
-| Reverse payment | Y | Y | ? | N | N | ? | N |
+| Reverse payment | Y (C30) | N | N | N | N | N | N |
 | Authorize refund | Y | ? | N | N | N | N | N |
 | View daily collections | Y | Y | Y | Y | Y | Y | Y |
 | Generate / reprint receipt (P016) | Y | Y | Y | ? | ? | Y | ? |
@@ -578,7 +595,10 @@ Responsive: verify 320 / 375 / 390 / 768 / 1024 / 1440 / 1920 in Phase B.
 | --- | --- |
 | Admission payment status (Latest Admissions) | Computed status per admission |
 | Total agreed fees | Sum `agreed_fee` for ACTIVE (reporting scope pending) |
-| Total collections | Sum POSTED `amount` in period |
+| Valid collections | Sum POSTED `amount` in period (unchanged C27) |
+| Gross recorded | Sum original amounts by `payment_date` (includes later-reversed) |
+| Reversal adjustments | Sum REVERSED amounts by `reversed_at` local day |
+| Net recorded activity | Gross − adjustments (may be negative) |
 | Outstanding | Sum positive outstanding for ACTIVE |
 | Today’s collections | POSTED where `payment_date` = local today |
 | Batch-wise cash / online | Group by `admission.batch`, split by mode |
@@ -657,7 +677,7 @@ Preserve full 148+ regression suite; do not weaken tests.
 | P015-OV | Block overpayment? |
 | P015-ZERO | Zero-fee admissions? |
 | P015-B8 / SELF | Approvers; self-approval |
-| P015-REV | Reverse vs in-place edit; refund model |
+| P015-REV | Reverse path delivered as P015-B4/C30; refund model still open |
 | P015-CAN | Cancel rules when money exists |
 | P015-RCP-TIME | Receipt at post vs print; P015↔P016 coupling |
 | P015-PERM / B15 | Write roles; Accountant = Finance? |
@@ -690,7 +710,7 @@ Suggested slices (stop between slices if required):
 3. **Admission create optional initial payment** (if P015-INIT/Atomic approved).
 4. **Dashboard collections / dues KPIs** replacing unavailable panels.
 5. **B8 FeeChangeRequest** — implemented in P015-B3 / C29 (locks remain; approval path live).
-6. **Reversal** (if P015-REV approved).
+6. **Reversal** — implemented P015-B4 / C30 (awaiting B4A).
 7. **P016 Receipts** only after B6.
 
 Do **not** start Phase B until the user approves scope and pending decisions.

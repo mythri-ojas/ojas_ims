@@ -55,6 +55,15 @@ class Payment(models.Model):
         unique=True,
         help_text="Durable duplicate-submission token for Collect Payment.",
     )
+    reversed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payments_reversed",
+    )
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reversal_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -68,6 +77,26 @@ class Payment(models.Model):
             models.Index(fields=["status", "payment_date"]),
             models.Index(fields=["mode", "payment_date"]),
             models.Index(fields=["batch_at_payment", "payment_date"]),
+            models.Index(fields=["status", "reversed_at"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status=PaymentStatus.POSTED)
+                        & models.Q(reversed_by__isnull=True)
+                        & models.Q(reversed_at__isnull=True)
+                        & models.Q(reversal_reason="")
+                    )
+                    | (
+                        models.Q(status=PaymentStatus.REVERSED)
+                        & models.Q(reversed_by__isnull=False)
+                        & models.Q(reversed_at__isnull=False)
+                        & ~models.Q(reversal_reason="")
+                    )
+                ),
+                name="finance_payment_reversal_metadata_consistent",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -77,11 +106,30 @@ class Payment(models.Model):
         if self.pk:
             previous = Payment.objects.filter(pk=self.pk).first()
             if previous:
+                # Freeze original financial facts (application paths; not DB triggers).
                 if previous.payment_number:
                     self.payment_number = previous.payment_number
-                # Freeze payment-time batch after first persist (DB-level still allows
-                # raw SQL / migrations; application paths must not rewrite).
+                self.admission_id = previous.admission_id
                 self.batch_at_payment_id = previous.batch_at_payment_id
+                self.amount = previous.amount
+                self.payment_date = previous.payment_date
+                self.mode = previous.mode
+                self.external_reference = previous.external_reference
+                self.remarks = previous.remarks
+                self.collected_by_id = previous.collected_by_id
+                self.idempotency_key = previous.idempotency_key
+                if previous.status == PaymentStatus.REVERSED:
+                    # Terminal reversal: status and metadata immutable.
+                    self.status = previous.status
+                    self.reversed_by_id = previous.reversed_by_id
+                    self.reversed_at = previous.reversed_at
+                    self.reversal_reason = previous.reversal_reason
+                elif self.status != PaymentStatus.REVERSED:
+                    # Ordinary updates cannot flip status or attach reversal metadata.
+                    self.status = previous.status
+                    self.reversed_by = None
+                    self.reversed_at = None
+                    self.reversal_reason = ""
         super().save(*args, **kwargs)
 
 

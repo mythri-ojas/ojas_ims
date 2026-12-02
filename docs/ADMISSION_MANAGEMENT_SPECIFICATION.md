@@ -456,7 +456,9 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 
 **P015-B2 (1 December 2026 / C27):** Optional initial payment on New Admission and enquiry conversion for Admin/Director only (`can_offer_initial_payment`). Reuses `record_payment` inside `create_admission_with_optional_payment` (atomic with enquiry CONVERTED). Fee section shows standard fee from Course Master, agreed fee, and remaining preview (server remains authoritative). No MOT receipts; payment numbers remain internal. B8/reversals/refunds still out of scope.
 
-**P015-B3 (2 December 2026 / C29):** Fee-change request history and pending banner on admission detail; Counsellor “Request Fee Change” when payment history exists and no pending request; Admin/Director workspace under `/finance/fee-change-requests/`. Reversals and MOT receipts still out of scope.
+**P015-B3 (2 December 2026 / C29):** Fee-change request history and pending banner on admission detail; Counsellor “Request Fee Change” when payment history exists and no pending request; Admin/Director workspace under `/finance/fee-change-requests/`. MOT receipts still out of scope.
+
+**P015-B4 (2 December 2026 / C30):** Director Reverse action on payment history; reversed rows remain listed with reason/actor/timestamp; valid paid/outstanding use POSTED only. Cancel remains blocked while any payment history exists (including fully reversed). Fee-edit lock also remains after all payments are reversed.
 
 **P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
 

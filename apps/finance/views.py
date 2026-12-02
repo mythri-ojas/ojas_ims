@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.admissions.models import Admission
-from common.choices import AdmissionStatus, FeeChangeRequestStatus
+from common.choices import AdmissionStatus, FeeChangeRequestStatus, PaymentStatus
 from common.money import format_inr
 from common.pagination import paginate_queryset
 from common.permissions import (
@@ -15,6 +15,7 @@ from common.permissions import (
     can_approve_fee_change,
     can_collect_payments,
     can_request_fee_change,
+    can_reverse_payments,
     can_view_fee_change_requests,
     role_required,
 )
@@ -24,8 +25,9 @@ from .forms import (
     FeeChangeListFilterForm,
     FeeChangeRequestForm,
     FeeChangeReviewForm,
+    ReversePaymentForm,
 )
-from .models import FeeChangeRequest
+from .models import FeeChangeRequest, Payment
 from .services import (
     admission_financial_summary,
     admission_has_financial_history,
@@ -34,9 +36,89 @@ from .services import (
     create_fee_change_request,
     fee_change_request_counts,
     pending_fee_change_for,
+    quantize_money,
     record_payment,
     reject_fee_change_request,
+    reverse_payment,
 )
+
+
+@login_required
+@role_required(
+    can_reverse_payments,
+    message="You do not have permission to reverse payments.",
+)
+@require_http_methods(["GET", "POST"])
+def reverse_payment_view(request, pk):
+    payment = get_object_or_404(
+        Payment.objects.select_related(
+            "admission",
+            "admission__course",
+            "admission__batch",
+            "batch_at_payment",
+            "collected_by",
+            "reversed_by",
+        ),
+        pk=pk,
+    )
+    admission = payment.admission
+    if payment.status != PaymentStatus.POSTED:
+        messages.error(request, "Only posted payments can be reversed.")
+        return redirect("admission_detail", pk=admission.pk)
+
+    summary = admission_financial_summary(admission)
+    projected_paid = quantize_money(summary["total_paid"] - payment.amount)
+    projected_outstanding = quantize_money(summary["agreed_fee"] - projected_paid)
+
+    if request.method == "POST":
+        form = ReversePaymentForm(request.POST)
+        if form.is_valid():
+            try:
+                reverse_payment(
+                    payment=payment,
+                    user=request.user,
+                    reason=form.cleaned_data["reversal_reason"],
+                )
+            except ValidationError as exc:
+                if getattr(exc, "message_dict", None):
+                    for field, msgs in exc.message_dict.items():
+                        form.add_error(
+                            field if field in form.fields else None,
+                            msgs[0] if msgs else "Invalid reversal.",
+                        )
+                else:
+                    form.add_error(
+                        None,
+                        exc.messages[0] if getattr(exc, "messages", None) else exc,
+                    )
+            else:
+                messages.success(
+                    request,
+                    f"Payment {payment.payment_number} reversed for "
+                    f"{admission.admission_number}. This is an accounting correction, "
+                    f"not a refund.",
+                )
+                return redirect("admission_detail", pk=admission.pk)
+    else:
+        form = ReversePaymentForm()
+
+    context = {
+        "page_title": f"Reverse Payment — {payment.payment_number}",
+        "payment": payment,
+        "admission": admission,
+        "form": form,
+        "summary": summary,
+        "projected_paid": projected_paid,
+        "projected_outstanding": projected_outstanding,
+        "format_inr": format_inr,
+    }
+    context.update(admission_permission_flags(request.user))
+    return render(
+        request,
+        "finance/reverse_payment.html",
+        context,
+        status=400 if request.method == "POST" and form.errors else 200,
+    )
 
 
 @login_required

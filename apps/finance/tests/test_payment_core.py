@@ -261,7 +261,12 @@ class PaymentCoreTests(TestCase):
             user=self.finance,
             idempotency_key="rev-1",
         )
-        Payment.objects.filter(pk=payment.pk).update(status=PaymentStatus.REVERSED)
+        Payment.objects.filter(pk=payment.pk).update(
+            status=PaymentStatus.REVERSED,
+            reversed_by=self.admin,
+            reversed_at=timezone.now(),
+            reversal_reason="Test exclusion from net paid",
+        )
         self.assertEqual(net_paid(self.admission), Decimal("0.00"))
         self.assertEqual(
             payment_status_for(self.admission),

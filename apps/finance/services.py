@@ -18,7 +18,11 @@ from common.choices import (
     PaymentMode,
     PaymentStatus,
 )
-from common.permissions import can_approve_fee_change, can_request_fee_change
+from common.permissions import (
+    can_approve_fee_change,
+    can_request_fee_change,
+    can_reverse_payments,
+)
 
 from .models import FeeChangeRequest, Payment
 
@@ -412,6 +416,166 @@ def collections_reconcile_with_unallocated(
         and attributed_online + unallocated["online"] == summary["online"]
         and attributed_total + unallocated["total"] == summary["total"]
     )
+
+
+def _local_day_bounds(day):
+    """Inclusive start / exclusive end for a local calendar day in aware datetimes."""
+    from datetime import datetime, time as dtime, timedelta
+
+    start = timezone.make_aware(datetime.combine(day, dtime.min))
+    end = start + timedelta(days=1)
+    return start, end
+
+
+def todays_gross_recorded_collections(*, on_date=None) -> dict:
+    """Gross recorded amounts by original payment_date (includes later-reversed)."""
+    day = on_date or timezone.localdate()
+    data = _mode_aggregates(Payment.objects.filter(payment_date=day))
+    data["payment_date"] = day
+    data["label"] = "Gross recorded collections"
+    return data
+
+
+def todays_reversals_qs(*, on_date=None):
+    """REVERSED payments whose actual reversed_at falls on the local calendar day."""
+    day = on_date or timezone.localdate()
+    start, end = _local_day_bounds(day)
+    return Payment.objects.filter(
+        status=PaymentStatus.REVERSED,
+        reversed_at__gte=start,
+        reversed_at__lt=end,
+    )
+
+
+def todays_reversal_adjustments(*, on_date=None) -> dict:
+    """Accounting corrections by reversal timestamp (not outgoing refunds)."""
+    day = on_date or timezone.localdate()
+    data = _mode_aggregates(todays_reversals_qs(on_date=day))
+    data["payment_date"] = day
+    data["label"] = "Reversal adjustments"
+    return data
+
+
+def todays_net_recorded_activity(*, on_date=None) -> dict:
+    """Gross recorded collections minus same-day reversal adjustments (may be negative)."""
+    day = on_date or timezone.localdate()
+    gross = todays_gross_recorded_collections(on_date=day)
+    adjustments = todays_reversal_adjustments(on_date=day)
+    cash = quantize_money(gross["cash"] - adjustments["cash"])
+    online = quantize_money(gross["online"] - adjustments["online"])
+    total = quantize_money(gross["total"] - adjustments["total"])
+    return {
+        "payment_date": day,
+        "label": "Net recorded financial activity",
+        "cash": cash,
+        "online": online,
+        "total": total,
+        "gross": gross,
+        "adjustments": adjustments,
+        "reconciles": cash + online == total,
+        "payment_count": gross["payment_count"],
+        "reversal_count": adjustments["payment_count"],
+    }
+
+
+def todays_batch_reversal_adjustments(*, on_date=None) -> list[dict]:
+    """Reversal adjustments grouped by original payment-time batch (never current batch)."""
+    day = on_date or timezone.localdate()
+    rows = (
+        todays_reversals_qs(on_date=day)
+        .filter(batch_at_payment__isnull=False)
+        .values(
+            "batch_at_payment_id",
+            "batch_at_payment__batch_number",
+            "batch_at_payment__course__name",
+        )
+        .annotate(
+            cash=Coalesce(
+                Sum("amount", filter=Q(mode=PaymentMode.CASH)),
+                Value(ZERO),
+                output_field=DecimalField(),
+            ),
+            online=Coalesce(
+                Sum("amount", filter=Q(mode__in=list(ONLINE_MODES))),
+                Value(ZERO),
+                output_field=DecimalField(),
+            ),
+            total=Coalesce(Sum("amount"), Value(ZERO), output_field=DecimalField()),
+        )
+        .order_by("batch_at_payment__batch_number", "batch_at_payment_id")
+    )
+    result = []
+    for row in rows:
+        cash = quantize_money(row["cash"] or ZERO)
+        online = quantize_money(row["online"] or ZERO)
+        total = quantize_money(row["total"] or ZERO)
+        result.append(
+            {
+                "batch_id": row["batch_at_payment_id"],
+                "batch_number": row["batch_at_payment__batch_number"],
+                "course_name": row["batch_at_payment__course__name"],
+                "cash": cash,
+                "online": online,
+                "total": total,
+                "reconciles": cash + online == total,
+                "unallocated": False,
+            }
+        )
+    return result
+
+
+def todays_unallocated_reversal_adjustments(*, on_date=None) -> dict:
+    qs = todays_reversals_qs(on_date=on_date).filter(batch_at_payment__isnull=True)
+    data = _mode_aggregates(qs)
+    data["label"] = "Unallocated Historical Reversal Adjustments"
+    return data
+
+
+def reverse_payment(*, payment, user, reason: str) -> Payment:
+    """Director-only full reversal: POSTED → REVERSED with immutable originals."""
+    if not can_reverse_payments(user):
+        raise ValidationError("You do not have permission to reverse payments.")
+
+    clean_reason = (reason or "").strip()
+    if not clean_reason:
+        raise ValidationError({"reversal_reason": "A reversal reason is required."})
+    if len(clean_reason) > 2000:
+        raise ValidationError(
+            {"reversal_reason": "Reversal reason must be 2000 characters or fewer."}
+        )
+
+    with transaction.atomic():
+        # Admission-first locking (consistent with record_payment / fee approval).
+        # Lock only the admission row — avoid FOR UPDATE on nullable outer joins (PostgreSQL).
+        admission = (
+            type(payment.admission)
+            .objects.select_for_update(of=("self",))
+            .get(pk=payment.admission_id)
+        )
+        locked = Payment.objects.select_for_update(of=("self",)).get(pk=payment.pk)
+        if locked.admission_id != admission.pk:
+            raise ValidationError("Payment does not belong to the expected admission.")
+        if locked.status != PaymentStatus.POSTED:
+            raise ValidationError("Only posted payments can be reversed.")
+        if locked.reversed_at or locked.reversed_by_id or locked.reversal_reason:
+            raise ValidationError("Payment already has reversal metadata.")
+
+        locked.status = PaymentStatus.REVERSED
+        locked.reversed_by = user
+        locked.reversed_at = timezone.now()
+        locked.reversal_reason = clean_reason
+        locked.save(
+            update_fields=[
+                "status",
+                "reversed_by",
+                "reversed_at",
+                "reversal_reason",
+                "updated_at",
+            ]
+        )
+        # Touch admission lock; balances are derived from POSTED payments.
+        _ = admission.pk
+        return locked
 
 
 # ---------------------------------------------------------------------------

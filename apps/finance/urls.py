@@ -7,6 +7,7 @@ from .views import (
     fee_change_request_detail,
     fee_change_request_list,
     fee_change_request_reject,
+    reverse_payment_view,
 )
 
 urlpatterns = [
@@ -14,6 +15,11 @@ urlpatterns = [
         "admissions/<int:admission_pk>/collect/",
         collect_payment,
         name="collect_payment",
+    ),
+    path(
+        "payments/<int:pk>/reverse/",
+        reverse_payment_view,
+        name="reverse_payment",
     ),
     path(
         "fee-change-requests/",

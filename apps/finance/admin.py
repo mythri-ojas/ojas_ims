@@ -14,6 +14,8 @@ class PaymentAdmin(admin.ModelAdmin):
         "mode",
         "status",
         "collected_by",
+        "reversed_by",
+        "reversed_at",
         "created_at",
     )
     list_filter = ("status", "mode", "payment_date")
@@ -23,6 +25,7 @@ class PaymentAdmin(admin.ModelAdmin):
         "admission__admission_number",
         "admission__student_name",
         "batch_at_payment__batch_number",
+        "reversal_reason",
     )
     readonly_fields = (
         "payment_number",
@@ -36,6 +39,9 @@ class PaymentAdmin(admin.ModelAdmin):
         "remarks",
         "collected_by",
         "idempotency_key",
+        "reversed_by",
+        "reversed_at",
+        "reversal_reason",
         "created_at",
         "updated_at",
     )

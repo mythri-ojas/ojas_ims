@@ -366,6 +366,50 @@ class FeeChangeReviewForm(forms.Form):
         return remarks
 
 
+class ReversePaymentForm(forms.Form):
+    reversal_reason = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 4,
+                "id": "id_reversal_reason",
+            }
+        ),
+    )
+    confirm_erroneous_entry = forms.BooleanField(
+        required=True,
+        widget=forms.CheckboxInput(
+            attrs={
+                "class": "form-check-input",
+                "id": "id_confirm_erroneous_entry",
+            }
+        ),
+        label=(
+            "I confirm this reverses an erroneous payment entry and is not an "
+            "actual refund to the student."
+        ),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["reversal_reason"].widget.attrs["aria-required"] = "true"
+        self.fields["confirm_erroneous_entry"].widget.attrs["aria-required"] = "true"
+        if self.is_bound:
+            for name, field in self.fields.items():
+                css = field.widget.attrs.get("class", "")
+                if self.errors.get(name):
+                    if "is-invalid" not in css.split():
+                        field.widget.attrs["class"] = f"{css} is-invalid".strip()
+                    field.widget.attrs["aria-invalid"] = "true"
+
+    def clean_reversal_reason(self):
+        reason = (self.cleaned_data.get("reversal_reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A reversal reason is required.")
+        return reason
+
+
 class FeeChangeListFilterForm(forms.Form):
     q = forms.CharField(
         required=False,

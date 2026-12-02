@@ -158,6 +158,7 @@
             Payment numbers are internal identifiers, not MOT receipt numbers.
             Payment batch is the batch at collection time; current enrolment batch is
             {{ admission.batch.batch_number }}.
+            Reversed rows remain in history; valid paid uses POSTED payments only.
         </p>
         {% if payments %}
         <div class="ojas-table-wrap">
@@ -172,11 +173,15 @@
                         <th scope="col">Reference</th>
                         <th scope="col">Collected by</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Reversal</th>
+                        {% if can_reverse_payments %}
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        {% endif %}
                     </tr>
                 </thead>
                 <tbody>
                     {% for payment in payments %}
-                    <tr>
+                    <tr {% if payment.status == "REVERSED" %}class="table-secondary"{% endif %}>
                         <td class="text-nowrap fw-semibold">{{ payment.payment_number }}</td>
                         <td class="text-nowrap">{{ payment.payment_date|date:"d M Y" }}</td>
                         <td class="text-nowrap">{{ payment.amount|inr }}</td>
@@ -201,7 +206,39 @@
                             —
                             {% endif %}
                         </td>
-                        <td>{{ payment.get_status_display }}</td>
+                        <td>
+                            {% if payment.status == "REVERSED" %}
+                            <span class="ojas-status ojas-status--danger">Reversed</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--success">Posted</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if payment.status == "REVERSED" %}
+                            <span class="small d-block">{{ payment.reversal_reason }}</span>
+                            <span class="small text-muted">
+                                {% if payment.reversed_by %}
+                                {{ payment.reversed_by.get_full_name|default:payment.reversed_by.username }}
+                                {% endif %}
+                                {% if payment.reversed_at %}
+                                · {{ payment.reversed_at|date:"d M Y H:i" }}
+                                {% endif %}
+                            </span>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        {% if can_reverse_payments %}
+                        <td class="text-nowrap">
+                            {% if payment.status == "POSTED" %}
+                            <a href="{% url 'reverse_payment' payment.pk %}" class="btn btn-sm btn-outline-danger">
+                                Reverse
+                            </a>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        {% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>

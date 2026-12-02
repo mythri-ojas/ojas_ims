@@ -60,7 +60,7 @@ P014 enrolments + P015-B1 snapshot. Fields: unique immutable `admission_number` 
 
 ### finance.Payment
 
-P015-B1/B2/B2F collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), nullable `batch_at_payment` FK to Batch (`PROTECT`, C28), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, timestamps. No staff delete. Migrations `finance.0001_initial`, `0002_payment_batch_at_payment`. Dashboard batch-wise uses `batch_at_payment`; NULL = unallocated historical. Application `save()` freezes snapshot after insert; DB-level immutability deferred to **P021 / B19**. Receipt remains deferred (B6).
+P015-B1/B2/B2F/B4 collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), nullable `batch_at_payment` FK to Batch (`PROTECT`, C28), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, `reversed_by` (`PROTECT` null), `reversed_at`, `reversal_reason`, timestamps. No staff delete. Migrations `finance.0001_initial`, `0002_payment_batch_at_payment`, `0004_payment_reversal_metadata`. Constraint ties REVERSED rows to actor/timestamp/reason and POSTED rows to empty reversal metadata. Application `save()` freezes original facts and terminal reversal metadata; DB-level immutability deferred to **P021 / B19**. Receipt remains deferred (B6).
 
 ### finance.FeeChangeRequest
 

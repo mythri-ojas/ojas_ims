@@ -76,6 +76,16 @@ Enquiry view is allowed for every current role. Enquiry create and edit exclude 
 
 Server-side `@role_required` on every fee-change endpoint; CSRF on approve/reject POST. Direct agreed-fee POST after payment history remains blocked on admission edit and Django admin readonly. Remaining limitation: privileged raw SQL / `QuerySet.update` can still rewrite financial rows (same class as B19).
 
+### P015-B4 payment reversal matrix (C30)
+
+| Action | Director | Admin | Manager | Finance | Counsellor |
+| --- | --- | --- | --- | --- | --- |
+| Reverse POSTED payment | Yes | No | No | No | No |
+| View reversal history (with payment view) | Yes | Yes | Yes | Yes | Yes |
+| Restore REVERSED → POSTED | No | No | No | No | No |
+
+`reverse_payment` enforces Director role and CSRF-protected POST UI. Original payment facts and completed reversal metadata are frozen in `Payment.save`; admin remains add/delete disabled and readonly. Locking uses `select_for_update(of=("self",))` on admission then payment to avoid PostgreSQL `FOR UPDATE` on nullable outer joins. B19/P021 still applies to raw SQL / `QuerySet.update`. Always run pytest with `DJANGO_SETTINGS_MODULE=config.settings.test` so a shell `config.settings.local` override cannot point automated tests at Neon.
+
 ## Frontend reference
 
 The prototype has no authentication. Its README states that data stays in one browser and must not include real student or financial records. The bundled rows look like demonstrations. No secret key or connection string was found in `docs/reference/frontend_v2/`.

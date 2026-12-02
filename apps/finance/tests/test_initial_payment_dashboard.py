@@ -443,7 +443,12 @@ class DashboardCollectionsTests(TestCase):
             user=self.finance,
             idempotency_key="col-rev",
         )
-        Payment.objects.filter(pk=reversed_pay.pk).update(status=PaymentStatus.REVERSED)
+        Payment.objects.filter(pk=reversed_pay.pk).update(
+            status=PaymentStatus.REVERSED,
+            reversed_by=self.finance,
+            reversed_at=timezone.now(),
+            reversal_reason="Test exclusion from valid collections",
+        )
 
         summary = todays_collection_summary()
         self.assertEqual(summary["cash"], Decimal("1000.00"))
