@@ -166,6 +166,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Payment no</th>
+                        <th scope="col">Official receipt</th>
                         <th scope="col">Date</th>
                         <th scope="col">Amount</th>
                         <th scope="col">Mode</th>
@@ -183,6 +184,13 @@
                     {% for payment in payments %}
                     <tr {% if payment.status == "REVERSED" %}class="table-secondary"{% endif %}>
                         <td class="text-nowrap fw-semibold">{{ payment.payment_number }}</td>
+                        <td class="text-nowrap">
+                            {% if payment.official_receipt %}
+                            <span class="fw-semibold">{{ payment.official_receipt.receipt_number }}</span>
+                            {% else %}
+                            <span class="text-muted">No official receipt</span>
+                            {% endif %}
+                        </td>
                         <td class="text-nowrap">{{ payment.payment_date|date:"d M Y" }}</td>
                         <td class="text-nowrap">{{ payment.amount|inr }}</td>
                         <td>{{ payment.get_mode_display }}</td>

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, DecimalField, Max, Q, Sum, Value
@@ -234,11 +235,18 @@ def record_payment(
     user=None,
     idempotency_key=None,
 ) -> Payment:
-    """Atomically lock admission, validate outstanding, allocate number, persist."""
+    """Atomically lock admission, validate outstanding, allocate number, persist.
+
+    When receipt issuance is active (cutover controls), creates one official MOT
+    receipt in the same transaction for newly created payments only.
+    Idempotent retries return the existing payment without allocating a new MOT
+    (and without backfilling receipts onto historical payments).
+    """
     key = (idempotency_key or "").strip() or None
     if key:
         existing = Payment.objects.filter(idempotency_key=key).first()
         if existing:
+            # Historical / already-committed payment — never retrospective MOT.
             return existing
 
     last_error = None
@@ -247,9 +255,13 @@ def record_payment(
             with transaction.atomic():
                 locked = (
                     type(admission)
-                    .objects.select_for_update()
-                    .select_related("course", "batch")
+                    .objects.select_for_update(of=("self",))
                     .get(pk=admission.pk)
+                )
+                locked = (
+                    type(admission)
+                    .objects.select_related("course", "batch")
+                    .get(pk=locked.pk)
                 )
                 if key:
                     existing = Payment.objects.filter(idempotency_key=key).first()
@@ -287,6 +299,22 @@ def record_payment(
                     idempotency_key=key,
                 )
                 payment.save()
+                if receipt_issuance_is_active():
+                    try:
+                        create_official_receipt(
+                            payment=payment,
+                            user=user,
+                            admission_already_locked=True,
+                        )
+                    except ValidationError:
+                        raise
+                    except Exception as exc:
+                        raise ValidationError(
+                            "Payment could not be recorded because official receipt "
+                            "issuance failed. No payment was saved. If money was "
+                            "already received outside the system, reconcile manually "
+                            "before retrying."
+                        ) from exc
                 return payment
         except IntegrityError as exc:
             last_error = exc
@@ -561,6 +589,17 @@ def reverse_payment(*, payment, user, reason: str) -> Payment:
             raise ValidationError("Only posted payments can be reversed.")
         if locked.reversed_at or locked.reversed_by_id or locked.reversal_reason:
             raise ValidationError("Payment already has reversal metadata.")
+        # P016-B2 temporary safety: block reverse while ISSUED official receipt exists
+        # until automatic VOID (P016-B4) is implemented.
+        if Receipt.objects.filter(
+            payment_id=locked.pk,
+            status=ReceiptStatus.ISSUED,
+        ).exists():
+            raise ValidationError(
+                "This payment has an official ISSUED receipt. Reversal is temporarily "
+                "blocked until automatic receipt voiding (P016-B4) is available. "
+                "Payments without official receipts can still be reversed."
+            )
 
         locked.status = PaymentStatus.REVERSED
         locked.reversed_by = user
@@ -875,7 +914,7 @@ def reject_fee_change_request(
 
 
 # ---------------------------------------------------------------------------
-# P016-B1 — Official MOT receipt foundation (no auto-issue from record_payment)
+# P016 — Official MOT receipt foundation + B2 cutover / issuance controls
 # ---------------------------------------------------------------------------
 
 MOT_SEQUENCE_KEY = "MOT"
@@ -884,6 +923,53 @@ MOT_INITIAL_NEXT = 20270
 MOT_NUMBER_PATTERN = re.compile(r"^MOT([1-9]\d*)$")
 RECEIPT_TEMPLATE_VERSION = "receipt-v1"
 UNKNOWN_BATCH_LABEL = ""
+
+
+def receipt_issuance_is_active() -> bool:
+    """Return True only when cutover controls permit MOT allocation.
+
+    - Disabled by default (`RECEIPT_ISSUANCE_ENABLED=False`).
+    - Live path: ENABLED + EXTERNAL_REGISTER_VERIFIED + VOID_INTEGRATION_READY.
+    - Synthetic/test path: ENABLED + RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED
+      (does **not** mark external verification complete).
+    - ENABLED alone without live or synthetic clearance → inactive (gate).
+    """
+    if not getattr(settings, "RECEIPT_ISSUANCE_ENABLED", False):
+        return False
+    external_ok = getattr(settings, "RECEIPT_EXTERNAL_REGISTER_VERIFIED", False)
+    void_ok = getattr(settings, "RECEIPT_VOID_INTEGRATION_READY", False)
+    if external_ok and void_ok:
+        return True
+    if getattr(settings, "RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED", False):
+        return True
+    return False
+
+
+def payment_official_receipt(payment) -> Receipt | None:
+    """Return the OneToOne official receipt if present, else None."""
+    if payment is None or not getattr(payment, "pk", None):
+        return None
+    try:
+        return payment.official_receipt
+    except Receipt.DoesNotExist:
+        return None
+
+
+def receipt_live_activation_blocked_reason() -> str | None:
+    """Explain why live MOT issuance cannot be activated (None if live-ready)."""
+    if not getattr(settings, "RECEIPT_ISSUANCE_ENABLED", False):
+        return "Receipt issuance is disabled (RECEIPT_ISSUANCE_ENABLED=False)."
+    if not getattr(settings, "RECEIPT_EXTERNAL_REGISTER_VERIFIED", False):
+        return (
+            "External receipt register verification is pending. Confirm MOT20270 "
+            "and higher numbers are clear before live activation."
+        )
+    if not getattr(settings, "RECEIPT_VOID_INTEGRATION_READY", False):
+        return (
+            "Automatic receipt VOID on payment reversal (P016-B4) is not ready. "
+            "Do not enable live issuance until void integration is accepted."
+        )
+    return None
 
 
 def format_mot_receipt_number(sequence_value: int) -> str:
@@ -1051,28 +1137,36 @@ def build_issuance_snapshot_for_payment(payment: Payment) -> dict:
     }
 
 
-def create_official_receipt(*, payment, user) -> Receipt:
+def create_official_receipt(
+    *,
+    payment,
+    user,
+    admission_already_locked: bool = False,
+) -> Receipt:
     """Allocate MOT + persist Receipt in one atomic transaction.
 
-    Foundational service for P016-B1 tests and future P016-B2 integration.
-    Does **not** hook into record_payment. Not an HTTP endpoint.
     Lock order: admission → payment → sequence → receipt insert.
+    When called from ``record_payment``, pass ``admission_already_locked=True``.
+    Not an HTTP endpoint. Receipt row is the durable issuance audit record
+    (audit app has no event model yet).
     """
     if user is None or not getattr(user, "is_authenticated", False):
         raise ValidationError("An authenticated issuer is required.")
     if payment is None or not getattr(payment, "pk", None):
         raise ValidationError("A valid payment is required.")
 
-    with transaction.atomic():
-        admission = (
-            type(payment.admission)
-            .objects.select_for_update(of=("self",))
-            .get(pk=payment.admission_id)
-        )
+    def _issue() -> Receipt:
+        if admission_already_locked:
+            admission = type(payment.admission).objects.get(pk=payment.admission_id)
+        else:
+            admission = (
+                type(payment.admission)
+                .objects.select_for_update(of=("self",))
+                .get(pk=payment.admission_id)
+            )
         locked_payment = Payment.objects.select_for_update(of=("self",)).get(
             pk=payment.pk
         )
-        # Load relations after row lock (avoid FOR UPDATE on nullable outer joins).
         locked_payment = (
             Payment.objects.select_related(
                 "admission",
@@ -1136,3 +1230,9 @@ def create_official_receipt(*, payment, user) -> Receipt:
                 "Could not create official receipt due to a uniqueness conflict."
             ) from exc
         return receipt
+
+    if admission_already_locked:
+        # Participate in caller's open transaction (record_payment).
+        return _issue()
+    with transaction.atomic():
+        return _issue()

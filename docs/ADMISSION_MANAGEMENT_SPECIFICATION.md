@@ -462,7 +462,9 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 
 **P016-A (2 December 2026):** Official MOT receipt architecture only — see `docs/PAYMENT_RECEIPT_SPECIFICATION.md`.
 
-**P016-B1 (2 December 2026 / C31):** `finance.Receipt` + MOT sequence starting MOT20270. No admission UI yet; no auto-issue on Collect Payment (P016-B2).
+**P016-B1 (2 December 2026 / C31):** `finance.Receipt` + MOT sequence starting MOT20270.
+
+**P016-B2 / B2A (2 December 2026):** When receipt cutover is active, Collect Payment / initial payment / conversion issue MOT in the same TX as `record_payment`. Payment history shows official receipt or “No official receipt”. Reverse blocked while ISSUED receipt exists (until B4). Default issuance off. Accepted under P016-B2A; PDF/print still out of scope.
 
 **P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
 

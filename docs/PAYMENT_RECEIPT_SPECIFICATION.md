@@ -1,23 +1,24 @@
 # Official Payment Receipt Specification (P016-A)
 
-**Status:** P016-A architecture + **P016-B1/B1A accepted** foundation (`finance.Receipt`, `ReceiptSequence`, MOT allocator). Auto-issue / void / UI / PDF **not** implemented.  
-**Confirmed numbering (C31):** `MOT` + integer; first **MOT20270**; never reset; no OV-002.  
-**External collision verification:** **Pending** (paper/register cutover not available in-repo). Local B1A checkpoint allowed without live issuance.  
-**Related open:** **B11**, contact/signatory, PDF library, external cutover, P016-B2 issuance hook.
+**Status:** P016-A architecture + **P016-B1/B1A** foundation + **P016-B2/B2A** cutover-gated auto-issue in `record_payment`. Void / A5 print / PDF **not** implemented.
+**Confirmed numbering (C31):** `MOT` + integer; first **MOT20270**; never reset; no OV-002.
+**External collision verification:** **Pending**. Synthetic issuance for tests only.
+**Related open:** **B11**, contact/signatory, PDF library, external cutover, P016-B4 void.
 
-### P016-B2 integration readiness (assessment only)
+### P016-B2 implementation (cutover-gated)
 
-| Topic | Recommendation |
+| Topic | Actual |
 | --- | --- |
-| Hook point | End of successful `record_payment` atomic block, after `payment.save()`, same TX |
-| Initial / conversion | Same path — both call `record_payment` / shared create helper |
-| Snapshot | Reuse `build_issuance_snapshot_for_payment` after POSTED insert |
-| Lock order | Admission → Payment → ReceiptSequence → Receipt (matches `create_official_receipt`) |
-| Idempotency | Payment `idempotency_key` return path must return existing receipt if any; OneToOne prevents doubles |
-| Failure | Receipt failure rolls back payment (Option A) — preferred for R1 consistency |
-| Cutover | Feature flag / setting: issue only when `payment.created_at` ≥ go-live **and** external MOT register confirmed |
-| Pre-B4 safety | **Do not** ship B2 to production without B4 void-on-reverse (or temporary block reverse when receipt ISSUED) — avoid REVERSED payment with live ISSUED receipt |
-| Test mode | Keep isolated DB; never enable live MOT until cutover gate |
+| Hook point | `record_payment` after `payment.save()`, same TX when `receipt_issuance_is_active()` |
+| Initial / conversion | Via `create_admission_with_optional_payment` → `record_payment` |
+| Snapshot | `build_issuance_snapshot_for_payment` |
+| Lock order | Admission → Payment → ReceiptSequence → Receipt |
+| Idempotency | Existing payment key returns same Payment; no new MOT; no historical backfill |
+| Failure | Receipt failure rolls back payment (and admission create when in that TX) |
+| Cutover | Settings: ENABLED + (live: EXTERNAL_VERIFIED + VOID_READY) or SYNTHETIC_ALLOWED |
+| Pre-B4 safety | Temporary reverse block when ISSUED receipt exists |
+| Audit | Receipt row is durable issuance record |
+| Live MOT | Still forbidden until external register + B4 |
 
 ---
 
@@ -512,15 +513,29 @@ Additive only under `finance`:
 
 ## 19. Implementation roadmap
 
-| Stage | Scope | Mandatory approvals before start |
+| Stage | Scope | Status |
 | --- | --- | --- |
-| **P016-B1** | `Receipt` + sequence model, allocator, constraints, admin freeze, unit tests for numbering | **B6** start/reset; Option A vs B numbering; OneToOne issuance rule |
-| **P016-B2** | Issuance integration with `record_payment` / initial payment; eligibility; no PDF required | Issuance Option A/B/C; legacy policy |
-| **P016-B3** | HTML/print design; optional PDF package approval; amount in words | Contact/legal lines; B11 stance (fee receipt not tax invoice); A4/A5 |
-| **P016-B4** | Void on reverse; reprint/COPY; history UI | Void actor/reason rules |
-| **P016-B4A** | Acceptance, regression, local Git checkpoint | All prior stage gates green |
+| **P016-B1 / B1A** | `Receipt` + sequence, MOT20270 allocator, admin freeze | **Accepted** |
+| **P016-B2 / B2A** | Cutover-gated auto-issue in `record_payment`; reverse guard; history MOT column | **Accepted** (live cutover still gated) |
+| **P016-B3** | A5 HTML/print; PDF if approved; amount in words; detail view | **Not started** — wait for explicit approval |
+| **P016-B4** | Automatic VOID on reverse; reprint/COPY | **Not started** |
 
-**Dependencies:** B1→B2→B3 can partially overlap design docs, but numbering+B6 blocks B1; void policy blocks B4; PDF package approval blocks PDF half of B3.
+### P016-B3 readiness (assessment only)
+
+| Asset / rule | Ready? |
+| --- | --- |
+| Receipt model + immutable snapshots | Yes (B1/B2) |
+| Official logo (`mythri-ojas-logo.jpg` / 256) | Yes |
+| Design tokens / typography | Yes |
+| Company display name | Yes (Mythri Ojas Technologies Private Limited) |
+| Print roles (Director/Admin/Finance) | Helper reserved; routes not built |
+| A5 paper decision (C31) | Confirmed |
+| Amount-in-words / INR formatting | Spec’d; not implemented |
+| Registered office / branch / phone / email / GSTIN / CIN / PAN / signature | **Missing — do not invent (B11 / contact decisions)** |
+| PDF library choice for Render | **Pending approval** |
+| VOID watermark | Depends on B4 |
+
+Do not create templates, PDF dependencies, or print routes until P016-B3 is explicitly approved.
 
 ---
 
@@ -552,3 +567,5 @@ Until these are Confirmed in `DECISION_LOG.md`, **do not start P016-B1**.
 | Version | Date | Notes |
 | --- | --- | --- |
 | P016-A | 2 December 2026 | Architecture only; recommendations PROPOSED |
+| P016-B1A | 2 December 2026 | Foundation + MOT numbering accepted |
+| P016-B2A | 2 December 2026 | Auto-issue acceptance; external register still pending; B3 not started |

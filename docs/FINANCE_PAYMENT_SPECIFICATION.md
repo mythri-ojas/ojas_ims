@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1** model/sequence (`MOT20270` next); auto-issue/UI/PDF/void deferred. External MOT register verification **pending**. Refunds deferred. Not production-ready.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A** model/sequence + **P016-B2A** auto-issue inside `record_payment` when cutover active (default off). Temporary reverse guard if ISSUED receipt. PDF/print/void deferred. External MOT register **pending**. Refunds deferred. Not production-ready.
 
 ## P015-B1 implementation notes (C26)
 
@@ -515,15 +515,19 @@ Do not silently change cancel today; Phase B must implement the approved variant
 
 Authoritative detail: **`docs/PAYMENT_RECEIPT_SPECIFICATION.md`**.
 
-**Live (P016-B1):**
+**Live (P016-B1 / B2):**
 
-- `ReceiptSequence` MOT next=**20270**; `Receipt` OneToOne Payment; `create_official_receipt` (tests/foundation only).
+- `ReceiptSequence` MOT next=**20270**; `Receipt` OneToOne Payment; `create_official_receipt`.
 - Format `MOT`+integer (no fixed width); never reset; OV-002 not used.
-- `record_payment` / reverse **unchanged** (no auto-issue / auto-void yet).
-- Print/download roles: Director, Admin, Finance (`can_print_receipts`) — no UI yet.
+- **B2:** When `receipt_issuance_is_active()`, `record_payment` issues MOT in the same TX (admission→payment→sequence→receipt). Default **disabled**. Live needs ENABLED + EXTERNAL_REGISTER_VERIFIED + VOID_INTEGRATION_READY. Synthetic tests may use SYNTHETIC_ALLOWED without claiming external verification.
+- Idempotent payment retries never allocate a second MOT and never backfill historical payments.
+- Temporary reverse block if ISSUED receipt exists (until B4 void).
+- Payment history shows MOT or “No official receipt”; confirmations include MOT when issued.
+- Receipt row is the durable issuance audit (audit app still empty).
+- Print/download roles reserved — no print/PDF UI yet.
 - External paper/register collision verification **pending** before live cutover.
 
-**Still deferred:** P016-B2 auto-issue on new payments; B3 A5 HTML/PDF; B4 void-on-reverse; B11 tax lines; legacy backfill (forbidden by C31).
+**Still deferred:** B3 A5 HTML/PDF/print; B4 void-on-reverse; B11 tax lines; legacy backfill (forbidden by C31).
 
 ---
 

@@ -224,13 +224,26 @@ def admission_create(request):
                 )
             else:
                 if payment:
-                    messages.success(
-                        request,
-                        f"Admission “{admission.admission_number}” created for "
-                        f"{admission.student_name}. Initial payment "
-                        f"{payment.payment_number} recorded "
-                        f"({format_inr(payment.amount)}).",
-                    )
+                    from apps.finance.services import payment_official_receipt
+
+                    receipt = payment_official_receipt(payment)
+                    if receipt is not None:
+                        messages.success(
+                            request,
+                            f"Admission “{admission.admission_number}” created for "
+                            f"{admission.student_name}. Initial payment "
+                            f"{payment.payment_number} recorded "
+                            f"({format_inr(payment.amount)}). "
+                            f"Official receipt {receipt.receipt_number}.",
+                        )
+                    else:
+                        messages.success(
+                            request,
+                            f"Admission “{admission.admission_number}” created for "
+                            f"{admission.student_name}. Initial payment "
+                            f"{payment.payment_number} recorded "
+                            f"({format_inr(payment.amount)}).",
+                        )
                 else:
                     messages.success(
                         request,
@@ -299,6 +312,7 @@ def admission_detail(request, pk):
             "reversed_by",
             "batch_at_payment",
             "batch_at_payment__course",
+            "official_receipt",
         )
         .order_by("-payment_date", "-id")
     )

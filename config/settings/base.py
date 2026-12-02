@@ -121,3 +121,30 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
+
+# ---------------------------------------------------------------------------
+# P016-B2 — Official MOT receipt issuance cutover (disabled by default)
+# ---------------------------------------------------------------------------
+# Ordinary users cannot toggle these via forms. Set only via environment /
+# deployment configuration after operational approval.
+#
+# Live activation requires ALL of:
+#   RECEIPT_ISSUANCE_ENABLED=True
+#   RECEIPT_EXTERNAL_REGISTER_VERIFIED=True  (org confirmed MOT20270+ cutover)
+#   RECEIPT_VOID_INTEGRATION_READY=True      (P016-B4 accepted)
+#
+# Isolated synthetic tests may set RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED=True
+# with ENABLED=True without claiming external verification is complete.
+RECEIPT_ISSUANCE_ENABLED = env.bool("RECEIPT_ISSUANCE_ENABLED", default=False)
+RECEIPT_EXTERNAL_REGISTER_VERIFIED = env.bool(
+    "RECEIPT_EXTERNAL_REGISTER_VERIFIED",
+    default=False,
+)
+RECEIPT_VOID_INTEGRATION_READY = env.bool(
+    "RECEIPT_VOID_INTEGRATION_READY",
+    default=False,
+)
+RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED = env.bool(
+    "RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED",
+    default=False,
+)

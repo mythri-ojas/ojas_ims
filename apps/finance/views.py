@@ -174,11 +174,25 @@ def collect_payment(request, admission_pk):
                         exc.messages[0] if getattr(exc, "messages", None) else exc,
                     )
             else:
-                messages.success(
-                    request,
-                    f"Payment {payment.payment_number} recorded for "
-                    f"{admission.admission_number} ({format_inr(payment.amount)}).",
-                )
+                from apps.finance.services import payment_official_receipt
+
+                receipt = payment_official_receipt(payment)
+                summary_after = admission_financial_summary(admission)
+                if receipt is not None:
+                    messages.success(
+                        request,
+                        f"Payment {payment.payment_number} recorded for "
+                        f"{admission.admission_number} ({format_inr(payment.amount)}). "
+                        f"Official receipt {receipt.receipt_number}. "
+                        f"Total paid {format_inr(summary_after['total_paid'])}; "
+                        f"outstanding {format_inr(summary_after['outstanding'])}.",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"Payment {payment.payment_number} recorded for "
+                        f"{admission.admission_number} ({format_inr(payment.amount)}).",
+                    )
                 return redirect("admission_detail", pk=admission.pk)
     else:
         form = CollectPaymentForm(outstanding=summary["outstanding"])
