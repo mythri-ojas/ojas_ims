@@ -140,6 +140,9 @@
             <a href="{% url 'collect_payment' admission.pk %}" class="btn btn-sm btn-primary">Collect Payment</a>
             {% endif %}
         </div>
+        <p class="small text-muted mb-3">
+            Payment numbers are internal identifiers, not MOT receipt numbers.
+        </p>
         {% if payments %}
         <div class="ojas-table-wrap">
             <table class="table table-hover align-middle mb-0">

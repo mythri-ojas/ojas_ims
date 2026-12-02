@@ -32,6 +32,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | C24 | P013 Batch Management: `Batch` in `apps.batches` with FKs to Course/Faculty (`PROTECT`). Narrow B3: required unique `Course.course_code` (2 letters); seed codes PY/JA/FS/SE/SP/MS/TA/CL. B5 numbers `{FacultyLetter}{Code}{DDMMYY}{TimeToken}` immutable; collisions `-02`, `-03`… Statuses SCHEDULED/ONGOING/COMPLETED/CANCELLED with manual transitions; cancel Admin/Manager/Director. Optional `max_capacity`; required start/end date and time. No conflict blocking, training mode, fees, or admissions. Sidebar **Batches**; dashboard Ongoing Batches uses `status=ONGOING`. |
 | C25 | P014 Admission Management (narrow): `Admission` in `apps.admissions` with student fields on the row (no separate Student). Numbers `ADM-YYYY-####` immutable server-side. Direct admission allowed; optional enquiry FK with unique link; conversion sets enquiry `CONVERTED` atomically. Batch must be SCHEDULED/ONGOING; course matches batch; hard capacity block when `max_capacity` set. `agreed_fee` Decimal required; no Course standard fee; no Payment/receipt (B6/B8 deferred). Status ACTIVE/CANCELLED; cancel Director only. Manage roles match Faculty/Batch; view matches enquiry view. Dashboard Total Admissions = ACTIVE count; Latest Admissions live. |
 | C26 | P015-B1 payment core: nullable `Course.standard_fee` (Decimal 10,2; Admin/Director only; no invented backfill). `Admission.standard_fee_at_admission` snapshot on create only (null preserved for existing rows). `finance.Payment` with `PAY-YYYY-####` (min 4-digit padding; continues past 9999), PROTECT to Admission, modes Cash/UPI/Bank Transfer/Card, non-cash reference required, POSTED default, REVERSED status reserved (no reverse UI). Collect Payment for Admin/Director/Finance (Accountant = existing `FINANCE`). Outstanding blocks overpay; payment date = today only until backdating approved. Temporary safeguards: lock `agreed_fee` after any payment; block cancel when payment history exists. Receipts/MOT (B6), fee-change UI (B8), initial payment on admission create, and dashboard collections deferred. |
+| C27 | P015-B2 initial payment + dashboard collections: optional initial payment on New Admission / conversion only when user has both admission-manage and payment-collect (Admin/Director). Reuses `record_payment`; no zero-value payments; atomic create+payment+enquiry conversion. Dashboard Today’s Collections (cash = Cash; online = UPI+Bank+Card; total = cash+online) from POSTED rows filtered by `payment_date` (local today). Latest Admissions shows derived payment status for payment-view roles. Batch-wise totals group by current `admission.batch` (historical batch transfer limitation accepted without a payment-time batch snapshot migration). No B8/reversal/refund/MOT. |
 
 ## Proposed (do not implement until a task approves them)
 
@@ -77,6 +78,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | B15 | Role names. Accountant payment collection uses existing `FINANCE` (C26). Lab Coordinator and Faculty labels, and any rename of Finance→Accountant, remain open. | Still blocks role rename / new role choices. |
 | B16 | Whether the same mobile may have several open enquiries. The database allows it. | Blocks any uniqueness rule on enquiry mobile. |
 | B17 | Optional `max_capacity` on Batch (C24). P014 hard-blocks new ACTIVE admissions at capacity. Scheduling conflict rules remain open. | Conflict blocking still open. |
+| B18 | **P015-B2F — Historical Collection Attribution.** Payments do not store `batch_at_payment`. Admission edit can reassign batch after payment; dashboard batch-wise collections then follow the current batch. Pending approval for payment-time batch snapshot + migration/backfill. Production-readiness dependency for immutable batch-wise reporting and future faculty compensation. Do not implement until a separate task is approved. | Blocks immutable historical batch collection reports. |
 
 ## Conflicts between prototype and Django
 
@@ -87,7 +89,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | Courses | Eight seeded names, no fees | Five courses with demo fees |
 | Enquiry | One course, no email or qualification | Multi-course, timings, qualification, email |
 | Conversion | Creates `Admission` + sets `CONVERTED` (C25) | Creates an admission in the browser |
-| Payments | None | Cash, online, and split payments |
+| Payments | `finance.Payment` + Collect Payment + optional initial payment (C26/C27) | Cash, online, and split payments |
 | Theme | Early navy/Arial shell | Indigo sidebar and buttons |
 | Brand | Logo file unused | CSS square “brand”, not the company logo |
 

@@ -12,6 +12,12 @@ from common.choices import AdmissionStatus, BatchStatus, EnquiryStatus
 
 from .models import Admission
 
+# Lock order for create+payment (document for P015-B2):
+# 1) Validate batch capacity without holding long locks (assert_batch_eligible).
+# 2) Insert admission (number allocation retry).
+# 3) select_for_update(admission) inside record_payment.
+# Do not lock Batch after locking Admission in the same flow.
+
 ELIGIBLE_BATCH_STATUSES = {BatchStatus.SCHEDULED, BatchStatus.ONGOING}
 
 
@@ -161,6 +167,62 @@ def convert_enquiry_to_admission(
             ]
         )
     return admission
+
+
+def create_admission_with_optional_payment(
+    *,
+    admission: Admission | None = None,
+    enquiry: Enquiry | None = None,
+    batch=None,
+    agreed_fee=None,
+    admission_date=None,
+    student_name="",
+    mobile="",
+    email="",
+    qualification="",
+    remarks="",
+    user=None,
+    initial_payment: dict | None = None,
+) -> tuple[Admission, object | None]:
+    """Create (or convert) an admission and optionally record the first payment.
+
+    Outer atomic wraps admission + enquiry conversion + payment so a failed
+    payment rolls back the admission and any enquiry CONVERTED update.
+    """
+    from apps.finance.services import record_payment
+
+    with transaction.atomic():
+        if enquiry is not None:
+            created = convert_enquiry_to_admission(
+                enquiry=enquiry,
+                batch=batch,
+                agreed_fee=agreed_fee,
+                admission_date=admission_date,
+                student_name=student_name,
+                mobile=mobile,
+                email=email,
+                qualification=qualification,
+                remarks=remarks,
+                user=user,
+            )
+        else:
+            if admission is None:
+                raise ValidationError("Admission instance is required for direct create.")
+            created = save_new_admission(admission)
+
+        payment = None
+        if initial_payment:
+            payment = record_payment(
+                admission=created,
+                amount=initial_payment["amount"],
+                mode=initial_payment["mode"],
+                payment_date=initial_payment.get("payment_date"),
+                external_reference=initial_payment.get("external_reference") or "",
+                remarks=initial_payment.get("remarks") or "",
+                user=user,
+                idempotency_key=initial_payment.get("idempotency_key"),
+            )
+        return created, payment
 
 
 def cancel_admission(admission: Admission, *, user) -> Admission:

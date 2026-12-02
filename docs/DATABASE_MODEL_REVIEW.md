@@ -60,7 +60,7 @@ P014 enrolments + P015-B1 snapshot. Fields: unique immutable `admission_number` 
 
 ### finance.Payment
 
-P015-B1 collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, timestamps. No staff delete. Migration `finance.0001_initial`. FeeChangeRequest and Receipt remain deferred.
+P015-B1/B2 collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, timestamps. No staff delete. Migration `finance.0001_initial` (no B2 schema change). Dashboard batch-wise totals join through `admission.batch` (current batch only). **Pending B18 / P015-B2F:** payment-time batch snapshot not approved; do not treat historical batch-wise totals as immutable. FeeChangeRequest and Receipt remain deferred.
 
 ### enquiries.Enquiry
 
@@ -92,7 +92,7 @@ Foreign key to enquiry with `CASCADE`. Required remarks. `status_after` required
 | Duplicate students | No separate Student table; identity fields live on Admission (C25). |
 | Duplicate admission or receipt numbers | Admission numbers unique (C25). Receipts still absent (B6). |
 | Concurrent enquiry codes | Two saves can read the same `Max()` and one insert will hit the unique constraint. There is no retry. |
-| Historical fees | `Admission.agreed_fee` exists (C25). Course catalogue fee and Payment rows still absent; P015-A pending. Future amounts need `DecimalField`, not float. |
+| Historical fees | `Admission.agreed_fee` + `standard_fee_at_admission` (C25/C26). `finance.Payment` live (C26/C27). Amounts are `DecimalField`. |
 | Batch capacity | Optional `max_capacity` on Batch; P014 hard-blocks ACTIVE admissions at capacity. Scheduling conflicts still open. |
 | Referential integrity | Course deletion is protected. User deletion nulls enquiry actors. Follow-ups cascade with the enquiry. |
 | Audit | No audit table. `created_by` on enquiry and follow-up is the only actor stamp. |

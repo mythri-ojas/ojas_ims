@@ -21,7 +21,7 @@ Status labels:
 | Custom user and roles | Working | `accounts.User`, migration, Django admin. No in-app user screens. |
 | Login and logout | Working | P006 premium responsive login on `auth_base.html` with official branding. Django auth URLs, CSRF, redirects, and POST logout unchanged. No password-reset UI. |
 | Shared layout | Working | P004 shell plus P005 official logo branding in sidebar/offcanvas, compact topbar brand, favicon, and logo fallback. Auth layout is separate from the shell. |
-| Dashboard | Partial | P007 operations dashboard: live enquiry KPIs and follow-up/recent enquiry tables. Enquiry Follow-ups KPI navigates to P010 due filter. Ongoing Batches KPI live (P013). Total Admissions + Latest Admissions live (P014 ACTIVE). Dues, finance, and action-centre remain unavailable. Still login-only for access. |
+| Dashboard | Partial | P007 KPIs + P013/P014 admissions/batches. P015-B2: Latest Admissions payment status + Today’s Collections (total/cash/online + batch-wise) for payment-view roles. Dues follow-ups and action-centre remain unavailable. Still login-only for access. |
 | Course master | Partial | P011 UI plus P013 `course_code` (2-letter, unique) for batch numbers. Still no fee/duration/category (B3 remainder). |
 | Enquiry list, create, edit, search, pagination | Working | P009 listing workspace with summary cards, search, status/course/date filters, sorting, page-size allowlist, and pagination. P008 New Enquiry modal preserved. Single course per enquiry. |
 | Enquiry follow-up | Working | P010 follow-up workspace (`/enquiries/follow-ups/`) with Today/Overdue/Upcoming cards, due-now filter, search/filters, enhanced record modal, history. Atomic status/schedule update preserved. |
@@ -29,9 +29,9 @@ Status labels:
 | Enquiry identifier | Partial | `ENQ-YYYY-####` on save. Not concurrency-safe. |
 | Batches | Partial | P013 Batch Management: create/edit, B5 numbers, course/faculty FKs, status lifecycle, list/filters, dashboard Ongoing KPI. No admissions or conflict blocking. |
 | Faculty | Partial | P012 Faculty Master: list/search/filters, create/edit, M2M course expertise, activate/deactivate. No faculty code, no User login link, no salary fields. |
-| Admissions | Partial | P014 CRUD + P015-B1 fee summary/payment status on list/detail. Cancel blocked when payment history exists (until P015-B3). |
-| Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles). |
-| Fees, payments, dues, receipts | Partial | P015-B1: `Course.standard_fee`, `Payment` (`PAY-YYYY-####`), Collect Payment, history, outstanding. No receipts (B6), no fee-change UI (B8), no dashboard collections yet (P015-B2). |
+| Admissions | Partial | P014 CRUD + P015-B1 fee summary + P015-B2 optional initial payment (Admin/Director). Cancel blocked when payment history exists (until P015-B3). |
+| Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles); optional initial payment when authorized (C27). |
+| Fees, payments, dues, receipts | Partial | P015-B1/B2: `Course.standard_fee`, `Payment`, Collect Payment, optional initial payment, dashboard collections. No receipts (B6), no fee-change UI (B8), no reversals. |
 | Expenses and faculty salary | Not started | Prototype only. |
 | Revenue dashboard | Not started | Prototype only. |
 | Certificates | Stub | Empty app. Not approved to build. |
@@ -96,6 +96,10 @@ P015-A (1 December 2026): architecture and approval proposal only. Re-verified `
 P015-B1 (1 December 2026): standard course fee + payment core under C26. Migrations `courses.0004_course_standard_fee`, `admissions.0002_admission_standard_fee_at_admission_and_more`, `finance.0001_initial`. Collect Payment UI; financial services; temporary fee-edit and cancel safeguards. Full suite: **165 discovered, 165 passed**, 0 failed, 0 skipped (`config.settings.test`). Isolated upgrade from P014 (`admissions.0001`) applied cleanly; 8 courses preserved. Browser checks: throwaway `D:/ojas_ims_preview_p015b1.sqlite3` on `127.0.0.1:8776`; screenshots `docs/verification/p015-b1/`. PostgreSQL concurrency not verified. P015-B2 not started.
 
 P015-B1A acceptance (1 December 2026): Re-verified checks/makemigrations, upgrade path (8 courses intact), and full suite **165 passed**. Safeguards confirmed (fee lock, cancel block, payment admin no-delete, collect roles, overpay/idempotency). `git diff --check` clean. Local checkpoint authorized; not pushed.
+
+P015-B2 (1 December 2026): optional initial payment on admission create/convert; dashboard today’s collections + Latest Admissions payment status (C27). No new models/migrations. Full suite: **182 discovered, 182 passed**, 0 failed, 0 skipped (`config.settings.test`). Screenshots: `docs/verification/p015-b2/`. PostgreSQL concurrency not verified. P015-B3 not started.
+
+P015-B2A acceptance (2 December 2026): Re-verified `manage.py check`, `makemigrations --check --dry-run`, fresh migrate (8 courses preserved; last finance migration still `0001_initial`). Full suite **182 passed**, 0 failed, 0 skipped. Safeguards confirmed (fee lock, cancel block, payment admin no-delete, initial-payment dual permission, dashboard finance gate, collection reconciliation). Historical batch attribution recorded as **B18 / proposed P015-B2F** (not implemented). `git diff --check` clean. Local checkpoint authorized; not pushed.
 
 P013A acceptance (1 December 2026): `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` OK. Fresh isolated upgrade path applied `courses.0003` seed backfill (PY/JA/FS/SE/SP/MS/TA/CL) then `batches.0001_initial` with relationships preserved. Full suite: **138 passed**, 0 failed, 0 skipped. SQLite collision retries and IntegrityError retry path covered; PostgreSQL concurrent-create uniqueness remains a remaining verification requirement (not claimed from SQLite alone). Browser checks used throwaway SQLite `D:/ojas_ims_preview_p013a.sqlite3` on `127.0.0.1:8774`. Viewports: 320, 375, 390, 768, 1024, 1440, 1920 including list, Start New Batch, Edit Batch, faculty load, validation 400, dashboard Ongoing Batches KPI, admissions placeholder. Screenshots: `docs/verification/p013/`. P012A remained a separate commit (`ef66115`).
 

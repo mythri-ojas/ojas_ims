@@ -55,10 +55,10 @@ class DashboardMetricTests(TestCase):
         html = self.client.get(reverse("dashboard")).content.decode()
         self.assertIn("No enquiries yet", html)
         self.assertIn("No admissions yet", html)
-        self.assertIn("Fee and payment records are not modelled yet", html)
-        self.assertIn("Finance data unavailable", html)
+        self.assertIn("Dues follow-up workspace is not implemented yet", html)
+        self.assertIn("No posted payments recorded", html)
         self.assertIn("Batch grouping unavailable", html)
-        self.assertNotIn("₹0", html)
+        self.assertIn("₹0.00", html)
         self.assertNotIn("Module pending", html)
 
     def test_enquiry_counts_and_new_status_are_accurate(self):
@@ -168,8 +168,8 @@ class DashboardMetricTests(TestCase):
             next_follow_up_at=timezone.now() - timedelta(days=1),
         )
         with CaptureQueriesContext(connection) as captured:
-            build_dashboard_context()
-        self.assertLessEqual(len(captured), 8)
+            context = build_dashboard_context(user=self.user)
+        self.assertLessEqual(len(captured), context["dashboard_query_budget"] + 2)
 
 
 class DashboardAuthorizationParityTests(TestCase):
@@ -188,3 +188,6 @@ class DashboardAuthorizationParityTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Finance Visible")
         self.assertContains(response, "Total Enquiries")
+        self.assertContains(response, "Today’s Collections")
+        self.assertContains(response, "₹0.00")
+        self.assertContains(response, "No posted payments recorded")

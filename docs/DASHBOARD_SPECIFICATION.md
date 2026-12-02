@@ -54,15 +54,16 @@ Dashboard remains `@login_required` only, matching the pre-P007 behaviour. Enqui
 - Finance Management (payments, modes, dues B6, B8, B10) — P015-A proposal only in `docs/FINANCE_PAYMENT_SPECIFICATION.md`
 - Enquiry preferred timings / multi-course (B2)
 
-### Proposed finance KPIs (P015-A — not implemented)
+### Finance collections (P015-B2 / C27 — implemented)
 
-When approved: Total Dues / today’s collections from POSTED `finance.Payment` rows; Latest Admissions payment status computed from agreed_fee − net paid; batch-wise cash vs online by mode. Do not count agreed fees as collections. Profit labels remain blocked by B10.
+Today’s Collections (payment-view roles): total / cash / online from POSTED `finance.Payment` where `payment_date` = local today. Cash = Cash mode; online = UPI + Bank Transfer + Card; total = cash + online. Batch-wise table groups by current `admission.batch` (no payment-time batch snapshot — **B18 / P015-B2F pending**; historical totals are not immutable after admission batch transfer). Latest Admissions shows derived payment status for the same viewers. Dues Follow-ups KPI remains unavailable. Do not count agreed fees as collections. Profit labels remain blocked by B10. P015-B2A acceptance: collections reconcile in automated tests; REVERSED excluded.
 
 ## Acceptance criteria
 
 - Six KPI cards in the required order with live or unavailable states.
 - No fake statistics or invented payment/batch values.
-- Latest Admissions and finance/action sections explain missing modules.
+- Latest Admissions shows live rows; payment status for authorized viewers (C27).
+- Today’s Collections shows live totals or empty/unauthorized states; action centre still unavailable.
 - Course-wise enquiry table uses real enquiry rows and existing actions.
 - Responsive layout without page-level horizontal scroll.
 - Automated tests cover counts, ordering, empty/unavailable states, and access.

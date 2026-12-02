@@ -216,6 +216,7 @@ def admission_permission_flags(user) -> dict:
         "can_convert_enquiries": can_convert_enquiries(user),
         "can_collect_payments": can_collect_payments(user),
         "can_view_payment_details": can_view_payment_details(user),
+        "can_offer_initial_payment": can_offer_initial_payment(user),
     }
 
 
@@ -239,6 +240,16 @@ def can_collect_payments(user) -> bool:
 def can_view_payment_details(user) -> bool:
     role = get_user_role(user)
     return bool(role and role in PAYMENT_VIEW_ROLES)
+
+
+def can_offer_initial_payment(user) -> bool:
+    """Initial payment on create requires both admission manage and collect."""
+    return can_manage_admissions(user) and can_collect_payments(user)
+
+
+def can_view_dashboard_finance(user) -> bool:
+    """Today's collections and payment status on the operations dashboard."""
+    return can_view_payment_details(user)
 
 
 def role_required(check_func, *, message="You do not have permission for this action."):

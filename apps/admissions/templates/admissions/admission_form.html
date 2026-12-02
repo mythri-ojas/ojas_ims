@@ -13,7 +13,8 @@
             {% if is_edit %}
             Update student or batch details. The admission number stays unchanged.
             {% else %}
-            Enrol a student on a scheduled or ongoing batch. Payments are recorded later.
+            Enrol a student on a scheduled or ongoing batch.
+            {% if can_offer_initial_payment %}Optional initial payment is available.{% endif %}
             {% endif %}
         </p>
     </div>
@@ -152,8 +153,72 @@
                 </div>
             </div>
 
+            {% if not is_edit and can_offer_initial_payment and payment_form %}
+            <h2 class="h6 text-uppercase text-secondary mb-3">Fee and initial payment</h2>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="id_standard_fee_display">Standard course fee</label>
+                    <input id="id_standard_fee_display" class="form-control" type="text" value="Not set" readonly>
+                    <p class="form-text mb-0">From Course Master for the selected batch. Blank courses show “Not set”.</p>
+                </div>
+                <div class="col-md-8">
+                    <p class="small text-muted mb-2" id="feePreview" aria-live="polite">
+                        Agreed fee and remaining balance update when you enter amounts.
+                    </p>
+                </div>
+            </div>
+            <div class="form-check mb-3">
+                {{ payment_form.collect_initial_payment }}
+                <label class="form-check-label" for="{{ payment_form.collect_initial_payment.id_for_label }}">
+                    Collect initial payment now
+                </label>
+            </div>
+            {{ payment_form.idempotency_key }}
+            <div id="initialPaymentFields" class="row g-3 mb-4" hidden>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ payment_form.amount.id_for_label }}">
+                        Initial payment amount (₹)
+                    </label>
+                    {{ payment_form.amount }}
+                    {% if payment_form.amount.errors %}
+                    <div class="invalid-feedback d-block" role="alert">{{ payment_form.amount.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ payment_form.mode.id_for_label }}">Payment mode</label>
+                    {{ payment_form.mode }}
+                    {% if payment_form.mode.errors %}
+                    <div class="invalid-feedback d-block" role="alert">{{ payment_form.mode.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ payment_form.external_reference.id_for_label }}">
+                        Transaction reference
+                    </label>
+                    {{ payment_form.external_reference }}
+                    {% if payment_form.external_reference.errors %}
+                    <div class="invalid-feedback d-block" role="alert">{{ payment_form.external_reference.errors|striptags }}</div>
+                    {% endif %}
+                    <p class="form-text mb-0">Required for UPI, bank transfer, and card.</p>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ payment_form.remarks.id_for_label }}">Payment remarks</label>
+                    {{ payment_form.remarks }}
+                    {% if payment_form.remarks.errors %}
+                    <div class="invalid-feedback d-block" role="alert">{{ payment_form.remarks.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-12">
+                    <p class="small text-muted mb-0" id="initialPaymentPreview" aria-live="polite"></p>
+                </div>
+            </div>
+            {% if payment_form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ payment_form.non_field_errors }}</div>
+            {% endif %}
+            {% endif %}
+
             <div class="d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" id="admissionSubmit">
                     {% if is_edit %}Save Admission{% else %}Create Admission{% endif %}
                 </button>
                 <a href="{% url 'admission_list' %}" class="btn btn-light">Cancel</a>
@@ -161,5 +226,65 @@
         </form>
     </div>
 </div>
+
+{% if not is_edit and can_offer_initial_payment and payment_form %}
+{{ batch_standard_fees|json_script:"batch-standard-fees" }}
+<script>
+(function () {
+  const fees = JSON.parse(document.getElementById("batch-standard-fees").textContent);
+  const batch = document.getElementById("id_admission_batch");
+  const feeDisplay = document.getElementById("id_standard_fee_display");
+  const agreed = document.getElementById("id_agreed_fee");
+  const collect = document.getElementById("id_collect_initial_payment");
+  const fields = document.getElementById("initialPaymentFields");
+  const amount = document.getElementById("id_initial_amount");
+  const preview = document.getElementById("initialPaymentPreview");
+  const feePreview = document.getElementById("feePreview");
+  const form = document.getElementById("admissionForm");
+  const submitBtn = document.getElementById("admissionSubmit");
+
+  function refreshStandardFee() {
+    if (!batch || !feeDisplay) return;
+    const raw = fees[String(batch.value)] || "";
+    feeDisplay.value = raw === "" || raw === null ? "Not set" : ("₹" + Number(raw).toFixed(2));
+  }
+  function refreshPreview() {
+    const agreedVal = Number(agreed && agreed.value ? agreed.value : 0);
+    const payVal = collect && collect.checked ? Number(amount && amount.value ? amount.value : 0) : 0;
+    const remaining = Math.max(0, (Number.isFinite(agreedVal) ? agreedVal : 0) - (Number.isFinite(payVal) ? payVal : 0));
+    if (feePreview) {
+      feePreview.textContent = "Agreed fee: ₹" + (Number.isFinite(agreedVal) ? agreedVal.toFixed(2) : "0.00")
+        + " · Remaining after initial payment: ₹" + remaining.toFixed(2);
+    }
+    if (preview) {
+      preview.textContent = collect && collect.checked
+        ? ("Initial payment: ₹" + (Number.isFinite(payVal) ? payVal.toFixed(2) : "0.00")
+          + " · Remaining due: ₹" + remaining.toFixed(2))
+        : "";
+    }
+  }
+  function toggleFields() {
+    if (!fields || !collect) return;
+    fields.hidden = !collect.checked;
+    refreshPreview();
+  }
+  if (batch) batch.addEventListener("change", refreshStandardFee);
+  if (agreed) agreed.addEventListener("input", refreshPreview);
+  if (amount) amount.addEventListener("input", refreshPreview);
+  if (collect) collect.addEventListener("change", toggleFields);
+  if (form && submitBtn) {
+    let submitted = false;
+    form.addEventListener("submit", function (evt) {
+      if (submitted) { evt.preventDefault(); return; }
+      if (typeof form.checkValidity === "function" && !form.checkValidity()) return;
+      submitted = true;
+      submitBtn.disabled = true;
+    });
+  }
+  refreshStandardFee();
+  toggleFields();
+})();
+</script>
+{% endif %}
 
 {% endblock %}

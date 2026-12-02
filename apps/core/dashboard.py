@@ -1,7 +1,8 @@
 """Operations dashboard data assembly.
 
-Enquiry and batch metrics use live queries. Admission totals and latest
-rows are live from P014. Finance/dues stay unavailable until modelled.
+Enquiry, batch, and admission metrics use live queries. Finance collections
+and Latest Admissions payment status use P015-B2 payment services when the
+viewer is authorized.
 """
 
 from django.db.models import Count, Q
@@ -10,12 +11,19 @@ from django.urls import reverse
 from apps.admissions.models import Admission
 from apps.batches.models import Batch
 from apps.enquiries.models import Enquiry
+from apps.finance.services import (
+    annotate_financials,
+    financial_summary_from_annotation,
+    todays_batch_collections,
+    todays_collection_summary,
+)
 from common.choices import AdmissionStatus, BatchStatus, EnquiryStatus
+from common.permissions import can_view_dashboard_finance
 
 DASHBOARD_LIST_LIMIT = 10
 
 
-def build_dashboard_context():
+def build_dashboard_context(user=None):
     """Return template context for the operations dashboard."""
     enquiry_stats = Enquiry.objects.aggregate(
         total_enquiries=Count("id"),
@@ -33,11 +41,25 @@ def build_dashboard_context():
     active_admissions_count = Admission.objects.filter(
         status=AdmissionStatus.ACTIVE
     ).count()
-    latest_admissions = list(
+
+    show_finance = bool(user and can_view_dashboard_finance(user))
+    latest_qs = (
         Admission.objects.filter(status=AdmissionStatus.ACTIVE)
         .select_related("course", "batch")
-        .order_by("-admission_date", "-id")[:DASHBOARD_LIST_LIMIT]
+        .order_by("-admission_date", "-id")
     )
+    if show_finance:
+        latest_qs = annotate_financials(latest_qs)
+    latest_admissions = list(latest_qs[:DASHBOARD_LIST_LIMIT])
+    if show_finance:
+        for admission in latest_admissions:
+            admission.finance = financial_summary_from_annotation(admission)
+
+    finance_summary = None
+    batch_collections = []
+    if show_finance:
+        finance_summary = todays_collection_summary()
+        batch_collections = todays_batch_collections()
 
     enquiry_list_url = reverse("enquiry_list")
     followup_list_url = reverse("enquiry_followup_list")
@@ -112,10 +134,15 @@ def build_dashboard_context():
             "available": False,
             "value": None,
             "url": None,
-            "unavailable_reason": "Fee and payment records are not modelled yet.",
-            "dependency": "Finance Management",
+            "unavailable_reason": "Dues follow-up workspace is not implemented yet.",
+            "dependency": "Finance dues follow-ups",
         },
     ]
+
+    # Query budget: enquiry aggregate, follow-up count, follow-up slice,
+    # recent enquiries, ongoing batches, active admissions, latest admissions,
+    # optional today collection aggregate + batch group.
+    query_budget = 9 if show_finance else 7
 
     return {
         "page_title": "Operations Dashboard",
@@ -128,15 +155,16 @@ def build_dashboard_context():
         "latest_admissions": latest_admissions,
         "latest_admissions_available": True,
         "latest_admissions_limit": DASHBOARD_LIST_LIMIT,
+        "show_admission_payment_status": show_finance,
         "action_centre_available": False,
-        "finance_section_available": False,
+        "finance_section_available": show_finance,
+        "finance_section_unauthorized": bool(user) and not show_finance,
+        "finance_summary": finance_summary,
+        "batch_collections": batch_collections,
         "preferred_timings_available": False,
         "admission_list_url": admission_list_url,
         "enquiry_list_url": enquiry_list_url,
         "followup_list_url": followup_list_url,
         "due_followups_url": due_followups_url,
-        # Approximate query count: enquiry aggregate + follow-up count + follow-up
-        # slice + recent enquiries + ongoing batches + active admissions count +
-        # latest admissions slice.
-        "dashboard_query_budget": 7,
+        "dashboard_query_budget": query_budget,
     }

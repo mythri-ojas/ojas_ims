@@ -1,5 +1,5 @@
 import uuid
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from django import forms
 from django.utils import timezone
@@ -7,6 +7,146 @@ from django.utils import timezone
 from common.choices import PaymentMode
 
 from .services import normalize_external_reference, quantize_money
+
+
+class InitialPaymentForm(forms.Form):
+    """Optional first payment on New Admission / conversion (authorized users only)."""
+
+    collect_initial_payment = forms.BooleanField(
+        required=False,
+        widget=forms.CheckboxInput(
+            attrs={"class": "form-check-input", "id": "id_collect_initial_payment"}
+        ),
+    )
+    amount = forms.DecimalField(
+        required=False,
+        min_value=Decimal("0.01"),
+        max_digits=10,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "min": "0.01",
+                "step": "0.01",
+                "inputmode": "decimal",
+                "id": "id_initial_amount",
+            }
+        ),
+    )
+    mode = forms.ChoiceField(
+        required=False,
+        choices=PaymentMode.choices,
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_initial_mode"}),
+    )
+    external_reference = forms.CharField(
+        required=False,
+        max_length=64,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "off",
+                "placeholder": "UPI/UTR/RRN reference",
+                "id": "id_initial_external_reference",
+            }
+        ),
+    )
+    remarks = forms.CharField(
+        required=False,
+        max_length=1000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 2, "id": "id_initial_payment_remarks"}
+        ),
+    )
+    idempotency_key = forms.CharField(
+        required=False,
+        max_length=64,
+        widget=forms.HiddenInput(attrs={"id": "id_initial_idempotency_key"}),
+    )
+
+    def __init__(self, *args, agreed_fee=None, **kwargs):
+        self.agreed_fee = agreed_fee
+        super().__init__(*args, **kwargs)
+        if not self.is_bound:
+            self.fields["idempotency_key"].initial = uuid.uuid4().hex
+        if self.is_bound:
+            for name, field in self.fields.items():
+                if name in ("idempotency_key", "collect_initial_payment"):
+                    continue
+                css = field.widget.attrs.get("class", "")
+                if self.errors.get(name):
+                    if "is-invalid" not in css.split():
+                        field.widget.attrs["class"] = f"{css} is-invalid".strip()
+                    field.widget.attrs["aria-invalid"] = "true"
+
+    def clean_external_reference(self):
+        return normalize_external_reference(self.cleaned_data.get("external_reference"))
+
+    def clean_remarks(self):
+        return (self.cleaned_data.get("remarks") or "").strip()
+
+    def clean_idempotency_key(self):
+        return (self.cleaned_data.get("idempotency_key") or "").strip()
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("collect_initial_payment"):
+            cleaned["amount"] = None
+            cleaned["mode"] = ""
+            cleaned["external_reference"] = ""
+            cleaned["remarks"] = ""
+            cleaned["idempotency_key"] = cleaned.get("idempotency_key") or ""
+            return cleaned
+
+        key = cleaned.get("idempotency_key") or ""
+        if not key:
+            self.add_error(
+                "idempotency_key",
+                "Missing submission token. Reload and try again.",
+            )
+
+        amount = cleaned.get("amount")
+        mode = cleaned.get("mode")
+        reference = cleaned.get("external_reference") or ""
+        if amount is None:
+            self.add_error("amount", "Enter the initial payment amount.")
+        else:
+            try:
+                amount = quantize_money(amount)
+            except Exception:
+                self.add_error("amount", "Enter a valid payment amount.")
+                amount = None
+            else:
+                if amount <= 0:
+                    self.add_error("amount", "Payment amount must be greater than zero.")
+                elif self.agreed_fee is not None and amount > quantize_money(self.agreed_fee):
+                    self.add_error(
+                        "amount",
+                        f"Amount exceeds agreed fee of ₹{quantize_money(self.agreed_fee)}.",
+                    )
+                else:
+                    cleaned["amount"] = amount
+
+        if not mode:
+            self.add_error("mode", "Select a payment mode.")
+        elif mode != PaymentMode.CASH and not reference:
+            self.add_error(
+                "external_reference",
+                "Transaction reference is required for non-cash payments.",
+            )
+        return cleaned
+
+    def payment_payload(self):
+        """Return kwargs for record_payment, or None when not collecting."""
+        if not self.cleaned_data.get("collect_initial_payment"):
+            return None
+        return {
+            "amount": self.cleaned_data["amount"],
+            "mode": self.cleaned_data["mode"],
+            "payment_date": timezone.localdate(),
+            "external_reference": self.cleaned_data.get("external_reference") or "",
+            "remarks": self.cleaned_data.get("remarks") or "",
+            "idempotency_key": self.cleaned_data["idempotency_key"],
+        }
 
 
 class CollectPaymentForm(forms.Form):

@@ -1,9 +1,9 @@
 # Finance and Payment Management Specification
 
-**Tasks:** OjasIMS-R1-P015-A (architecture) · OjasIMS-R1-P015-B1 (payment core implementation)
+**Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · **P015-B2A**
 **Branch:** `feature_1`
-**P014A HEAD:** `27d11b8690af7fd82e7ed908d46cbd5808a0c3bb`
-**Status:** **P015-B1 implemented under C26** (course fee + Payment + Collect Payment). P015-B2 dashboard collections, B8 fee-change UI, reversals/receipts remain deferred.
+**P015-B1A HEAD:** `e03c481`
+**Status:** **P015-B1 + P015-B2 accepted under C26/C27 (P015-B2A)**. Historical batch attribution (P015-B2F), B8, reversals/refunds, MOT receipts remain deferred.
 
 ## P015-B1 implementation notes (C26)
 
@@ -19,17 +19,42 @@
 | Safeguards | Lock `agreed_fee` after any payment; block cancel when payment history exists; admin delete disabled |
 | Migrations | `courses.0004_course_standard_fee`, `admissions.0002_…`, `finance.0001_initial` |
 | Concurrency | `select_for_update` + unique payment_number + idempotency_key; SQLite tests ≠ PostgreSQL proof |
-| Out of scope (still) | Initial payment on New Admission; B8 UI; reverse/refund; MOT receipts; dashboard collections (B2) |
 
-### P015-B1A acceptance
+## P015-B2 implementation notes (C27)
+
+| Area | Delivered |
+| --- | --- |
+| Initial payment | Optional on New Admission / enquiry conversion via `InitialPaymentForm` + `create_admission_with_optional_payment` |
+| Reuse | Same `record_payment` service; no second payment model; no zero-value payment rows |
+| Permissions | Offer/process only when **manage admissions ∩ collect payments** (Admin/Director). Manager create without payment; Finance Collect Payment only |
+| Atomicity | Outer `transaction.atomic`: admission (+ enquiry CONVERTED) then payment; failure rolls all back |
+| Lock order | Capacity check → insert admission → `select_for_update(admission)` inside `record_payment` (do not lock Batch after Admission) |
+| Dashboard | Today’s total/cash/online from POSTED `payment_date=local today`; batch-wise by current `admission.batch`; Latest Admissions payment status via annotations |
+| View finance | `can_view_dashboard_finance` = payment-view roles (same as admission view) |
+| Limitation | Batch-wise collections follow **current** admission batch (no payment-time batch snapshot; no new migration). **Unresolved production-readiness dependency → proposed P015-B2F.** |
+| Out of scope (still) | B8 UI; reverse/refund; MOT receipts; dues follow-ups; backdating; P015-B2F snapshot |
+
+### Historical collection attribution (P015-B2F — not implemented)
+
+| Topic | Finding |
+| --- | --- |
+| Current behavior | `Payment` has no batch FK/snapshot. Dashboard batch-wise totals join `payment → admission.batch`. |
+| Batch transfer | Admission edit may change `batch` when the target is SCHEDULED/ONGOING and capacity allows. No finance lock blocks batch transfer after payment. |
+| Report impact | After a transfer, historical POSTED amounts move with the admission to the new batch on Today’s/period batch-wise views. |
+| Faculty compensation | Future salary/revenue-share keyed by batch collections would be wrong if transfers reattribute prior payments. |
+| Recommended design | Add nullable `Payment.batch_at_payment` (PROTECT) set only in `record_payment` from `admission.batch` at post time; reports use snapshot, not live admission batch. |
+| Migration / backfill | Additive migration; backfill existing rows from `admission.batch_id` with documented “best-effort as-of migration” caveat (cannot recover pre-transfer history). |
+| Checkpoint rule | Do **not** claim batch-wise historical reporting is immutable until B2F is approved and shipped. |
+
+### Acceptance baselines
 
 | Check | Result |
 | --- | --- |
-| Automated tests | **165 passed** (`config.settings.test`) |
-| Upgrade from P014 | OK; 8 courses preserved |
-| Fee lock / cancel block / no payment delete | Verified in code + tests |
+| P015-B1A | **165 passed** |
+| P015-B2 / B2A | **182 passed**, 0 failed, 0 skipped (`config.settings.test`); 17 new tests in `test_initial_payment_dashboard.py` |
+| Migrations | None added in B2 |
 | PostgreSQL concurrency | **Pending** — not claimed from SQLite |
-| Deferred | Initial admission payment; P015-B2 dashboard; B8; reverse/refund; MOT; backdating |
+| Safeguards | Fee lock, cancel-with-history block, payment admin no-delete/no-add, backdating blocked — verified |
 
 ---
 

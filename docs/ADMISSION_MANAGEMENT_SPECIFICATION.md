@@ -453,3 +453,7 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 **P015-A (1 December 2026):** Full architecture proposal recorded in `docs/FINANCE_PAYMENT_SPECIFICATION.md`.
 
 **P015-B1 (1 December 2026 / C26):** Collect Payment against existing admissions; fee summary and payment history on detail/list; `standard_fee_at_admission` snapshot on create; temporary lock of `agreed_fee` after payment; cancel blocked when payment history exists. Initial payment on New Admission, B8 fee-change UI, reversals, and MOT receipts remain out of scope.
+
+**P015-B2 (1 December 2026 / C27):** Optional initial payment on New Admission and enquiry conversion for Admin/Director only (`can_offer_initial_payment`). Reuses `record_payment` inside `create_admission_with_optional_payment` (atomic with enquiry CONVERTED). Fee section shows standard fee from Course Master, agreed fee, and remaining preview (server remains authoritative). No MOT receipts; payment numbers remain internal. B8/reversals/refunds still out of scope.
+
+**P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only); that reattributes dashboard batch-wise collections — tracked as **B18 / proposed P015-B2F**, not changed in this checkpoint.

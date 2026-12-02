@@ -7,7 +7,8 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Max, Sum
+from django.db.models import Count, DecimalField, Max, Q, Sum, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from common.choices import (
@@ -277,3 +278,97 @@ def record_payment(
     raise ValidationError(
         f"Could not save payment with a unique identifier ({last_error})."
     )
+
+
+ONLINE_MODES = {
+    PaymentMode.UPI,
+    PaymentMode.BANK_TRANSFER,
+    PaymentMode.CARD,
+}
+
+
+def todays_posted_payments(*, on_date=None):
+    day = on_date or timezone.localdate()
+    return Payment.objects.filter(
+        status=PaymentStatus.POSTED,
+        payment_date=day,
+    )
+
+
+def todays_collection_summary(*, on_date=None) -> dict:
+    """Cash / online / total for POSTED payments on the local payment_date."""
+    qs = todays_posted_payments(on_date=on_date)
+    aggregates = qs.aggregate(
+        total=Coalesce(Sum("amount"), Value(ZERO), output_field=DecimalField()),
+        cash=Coalesce(
+            Sum("amount", filter=Q(mode=PaymentMode.CASH)),
+            Value(ZERO),
+            output_field=DecimalField(),
+        ),
+        online=Coalesce(
+            Sum("amount", filter=Q(mode__in=list(ONLINE_MODES))),
+            Value(ZERO),
+            output_field=DecimalField(),
+        ),
+        payment_count=Count("id"),
+    )
+    total = quantize_money(aggregates["total"] or ZERO)
+    cash = quantize_money(aggregates["cash"] or ZERO)
+    online = quantize_money(aggregates["online"] or ZERO)
+    return {
+        "payment_date": on_date or timezone.localdate(),
+        "total": total,
+        "cash": cash,
+        "online": online,
+        "payment_count": aggregates["payment_count"] or 0,
+        "reconciles": cash + online == total,
+    }
+
+
+def todays_batch_collections(*, on_date=None) -> list[dict]:
+    """Group today's POSTED payments by the admission's current batch.
+
+    Limitation: if an admission later moves to another batch, historical
+    collections follow the current admission.batch (no payment-time batch
+    snapshot in R1). Documented; no new migration without approval.
+    """
+    day = on_date or timezone.localdate()
+    rows = (
+        todays_posted_payments(on_date=day)
+        .values(
+            "admission__batch_id",
+            "admission__batch__batch_number",
+            "admission__batch__course__name",
+        )
+        .annotate(
+            cash=Coalesce(
+                Sum("amount", filter=Q(mode=PaymentMode.CASH)),
+                Value(ZERO),
+                output_field=DecimalField(),
+            ),
+            online=Coalesce(
+                Sum("amount", filter=Q(mode__in=list(ONLINE_MODES))),
+                Value(ZERO),
+                output_field=DecimalField(),
+            ),
+            total=Coalesce(Sum("amount"), Value(ZERO), output_field=DecimalField()),
+        )
+        .order_by("admission__batch__batch_number", "admission__batch_id")
+    )
+    result = []
+    for row in rows:
+        cash = quantize_money(row["cash"] or ZERO)
+        online = quantize_money(row["online"] or ZERO)
+        total = quantize_money(row["total"] or ZERO)
+        result.append(
+            {
+                "batch_id": row["admission__batch_id"],
+                "batch_number": row["admission__batch__batch_number"],
+                "course_name": row["admission__batch__course__name"],
+                "cash": cash,
+                "online": online,
+                "total": total,
+                "reconciles": cash + online == total,
+            }
+        )
+    return result

@@ -15,10 +15,12 @@ from common.permissions import (
     can_cancel_admissions,
     can_convert_enquiries,
     can_manage_admissions,
+    can_offer_initial_payment,
     can_view_admissions,
     role_required,
 )
 
+from apps.finance.forms import InitialPaymentForm
 from apps.finance.services import (
     annotate_financials,
     admission_financial_summary,
@@ -37,7 +39,11 @@ from .listing import (
     parse_admission_filters,
 )
 from .models import Admission
-from .services import cancel_admission, convert_enquiry_to_admission, save_new_admission
+from .services import (
+    cancel_admission,
+    create_admission_with_optional_payment,
+    save_new_admission,
+)
 
 
 def _admission_list_context(request):
@@ -143,17 +149,49 @@ def admission_create(request):
     if enquiry_id.isdigit():
         enquiry = Enquiry.objects.filter(pk=int(enquiry_id)).select_related("course").first()
 
+    offer_initial = can_offer_initial_payment(request.user)
+    payment_form = None
+
     if request.method == "POST":
         form = AdmissionForm(request.POST, user=request.user)
+        # Reject manipulated payment fields when the user may not collect.
+        if not offer_initial and any(
+            key in request.POST
+            for key in (
+                "collect_initial_payment",
+                "amount",
+                "mode",
+                "external_reference",
+                "idempotency_key",
+            )
+        ):
+            # Only treat as tamper when collect checkbox is asserted.
+            if request.POST.get("collect_initial_payment"):
+                raise PermissionDenied(
+                    "You do not have permission to collect an initial payment."
+                )
+
+        agreed_for_payment = None
         if form.is_valid():
+            agreed_for_payment = form.cleaned_data.get("agreed_fee")
+        if offer_initial:
+            payment_form = InitialPaymentForm(
+                request.POST,
+                agreed_fee=agreed_for_payment,
+            )
+        forms_ok = form.is_valid() and (payment_form is None or payment_form.is_valid())
+        if forms_ok:
             linked = form.cleaned_data.get("enquiry")
+            initial_payment = (
+                payment_form.payment_payload() if payment_form is not None else None
+            )
             try:
                 if linked:
                     if not can_convert_enquiries(request.user):
                         raise PermissionDenied(
                             "You do not have permission to convert enquiries."
                         )
-                    admission = convert_enquiry_to_admission(
+                    admission, payment = create_admission_with_optional_payment(
                         enquiry=linked,
                         batch=form.cleaned_data["batch"],
                         agreed_fee=form.cleaned_data["agreed_fee"],
@@ -164,43 +202,76 @@ def admission_create(request):
                         qualification=form.cleaned_data.get("qualification") or "",
                         remarks=form.cleaned_data.get("remarks") or "",
                         user=request.user,
+                        initial_payment=initial_payment,
                     )
                 else:
                     admission = form.save(commit=False)
                     admission.status = AdmissionStatus.ACTIVE
                     admission.created_by = request.user
                     admission.updated_by = request.user
-                    admission = save_new_admission(admission)
+                    admission, payment = create_admission_with_optional_payment(
+                        admission=admission,
+                        user=request.user,
+                        initial_payment=initial_payment,
+                    )
             except ValidationError as exc:
                 form.add_error(
                     None,
                     exc.messages[0] if getattr(exc, "messages", None) else exc,
                 )
             else:
-                messages.success(
-                    request,
-                    f"Admission “{admission.admission_number}” created for {admission.student_name}.",
-                )
+                if payment:
+                    messages.success(
+                        request,
+                        f"Admission “{admission.admission_number}” created for "
+                        f"{admission.student_name}. Initial payment "
+                        f"{payment.payment_number} recorded "
+                        f"({format_inr(payment.amount)}).",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"Admission “{admission.admission_number}” created for "
+                        f"{admission.student_name}.",
+                    )
                 return redirect("admission_detail", pk=admission.pk)
+        elif offer_initial and payment_form is None:
+            payment_form = InitialPaymentForm(request.POST)
     else:
         initial = {"admission_date": timezone.localdate()}
         if enquiry:
             initial.update(_prefill_from_enquiry(enquiry))
         form = AdmissionForm(initial=initial, user=request.user)
+        if offer_initial:
+            payment_form = InitialPaymentForm()
+
+    batch_standard_fees = {}
+    if offer_initial and hasattr(form, "fields") and "batch" in form.fields:
+        for batch in form.fields["batch"].queryset.select_related("course"):
+            fee = batch.course.standard_fee
+            batch_standard_fees[str(batch.pk)] = (
+                str(fee) if fee is not None else ""
+            )
 
     context = {
         "page_title": "New Admission",
         "form": form,
+        "payment_form": payment_form,
         "is_edit": False,
         "admission": None,
         "enquiry_context": enquiry,
+        "format_inr": format_inr,
+        "batch_standard_fees": batch_standard_fees,
     }
     context.update(admission_permission_flags(request.user))
+    status = 400 if request.method == "POST" and (
+        form.errors or (payment_form and payment_form.errors)
+    ) else 200
     return render(
         request,
         "admissions/admission_form.html",
         context,
-        status=400 if request.method == "POST" else 200,
+        status=status,
     )
 
 
