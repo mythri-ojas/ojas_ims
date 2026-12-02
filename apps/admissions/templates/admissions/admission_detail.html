@@ -188,6 +188,11 @@
                             {% if payment.official_receipt %}
                             <div class="d-flex flex-wrap align-items-center gap-2">
                                 <span class="fw-semibold">{{ payment.official_receipt.receipt_number }}</span>
+                                {% if payment.official_receipt.status == "VOID" %}
+                                <span class="ojas-status ojas-status--danger">VOID</span>
+                                {% else %}
+                                <span class="ojas-status ojas-status--success">Issued</span>
+                                {% endif %}
                                 {% if can_view_receipts %}
                                 <a class="btn btn-sm btn-outline-primary py-0 px-2"
                                    href="{% url 'receipt_detail' payment.official_receipt.pk %}">
@@ -206,6 +211,17 @@
                                 </a>
                                 {% endif %}
                             </div>
+                            {% if payment.official_receipt.status == "VOID" and payment.status == "REVERSED" %}
+                            <span class="small text-muted d-block mt-1">
+                                Voided
+                                {% if payment.official_receipt.voided_by %}
+                                by {{ payment.official_receipt.voided_by.get_full_name|default:payment.official_receipt.voided_by.username }}
+                                {% endif %}
+                                {% if payment.official_receipt.voided_at %}
+                                · {{ payment.official_receipt.voided_at|date:"d M Y H:i" }}
+                                {% endif %}
+                            </span>
+                            {% endif %}
                             {% else %}
                             <span class="text-muted">No official receipt</span>
                             {% endif %}

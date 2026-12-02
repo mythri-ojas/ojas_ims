@@ -317,6 +317,8 @@ def admission_detail(request, pk):
             "batch_at_payment",
             "batch_at_payment__course",
             "official_receipt",
+            "official_receipt__voided_by",
+            "official_receipt__issued_by",
         )
         .order_by("-payment_date", "-id")
     )

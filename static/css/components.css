@@ -537,10 +537,23 @@ a:hover {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ojas-danger) 25%, transparent);
 }
 
+/* Keep wide data tables scrolling inside the card, not the page (mobile). */
+.ojas-content-card.card {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.ojas-content-card.card > .card-body {
+    min-width: 0;
+    max-width: 100%;
+}
+
 .ojas-table-wrap {
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
 }
 
 .ojas-empty {

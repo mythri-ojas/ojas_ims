@@ -1,10 +1,10 @@
 # Official Payment Receipt Specification (P016-A)
 
-**Status:** P016-A–B2A + **P016-B3** A5 HTML/print + ReportLab PDF (Student Copy). Automatic VOID on reverse **not** implemented (B4). Live MOT cutover still gated.
+**Status:** **P016 development ACCEPTED (B1–B4A)**. Automatic ISSUED→VOID inside Director payment reversal. Live MOT cutover still gated.
 **Confirmed numbering (C31):** `MOT` + integer; first **MOT20270**; never reset; no OV-002.
 **External collision verification:** **Pending**. Synthetic issuance for tests only.
 **PDF:** `reportlab==5.1.3` + embeddable FreeSans TTFs under `static/fonts/pdf/`.
-**Related open:** Statutory registered-office/CIN verification before production; external cutover; P016-B4 void.
+**Related open:** Statutory registered-office/CIN verification; external cutover; PostgreSQL concurrency; UAT/deploy.
 
 ### P016-B2 implementation (cutover-gated)
 
@@ -519,7 +519,8 @@ Additive only under `finance`:
 | **P016-B1 / B1A** | `Receipt` + sequence, MOT20270 allocator, admin freeze | **Accepted** |
 | **P016-B2 / B2A** | Cutover-gated auto-issue in `record_payment`; reverse guard; history MOT column | **Accepted** (live cutover still gated) |
 | **P016-B3 / B3A** | A5 HTML/print; ReportLab PDF; amount in words; detail/print/download | **COMPLETE / ACCEPTED** (`3148db6`) |
-| **P016-B4** | Automatic VOID on reverse | **Not started** |
+| **P016-B4** | Automatic VOID on reverse | **COMPLETE** |
+| **P016-B4A** | Acceptance checkpoint | **ACCEPTED** |
 
 ### P016-B3 implementation (actual)
 
@@ -533,10 +534,32 @@ Additive only under `finance`:
 | Historical branding gap | Address/phone/email/website are **not** Receipt columns; reprints of `receipt-v1` use frozen v1 config. Future contact changes require a new template version. Sufficient for R1 approved face; not full issuance-time asset archival. |
 | Money helpers | `common.money.format_inr` (Indian grouping) + `amount_in_words` |
 | Reprint | Same MOT; Student Copy · Authorized copy (no first-delivery tracking) |
-| VOID face | HTML watermark + PDF watermark; auto-VOID workflow still B4 |
+| VOID face | HTML watermark + PDF watermark; auto-VOID via B4 |
 | Schema | No new migration |
 
-**Remaining before production use:** external MOT register clearance; P016-B4 VOID; statutory registered-office/CIN verification where required; PostgreSQL concurrency.
+### P016-B4 implementation (actual)
+
+| Topic | Actual |
+| --- | --- |
+| Service | `void_official_receipt` (internal; requires `authorized_reversal_context=True`) |
+| Integration | Inside `reverse_payment` after payment marked REVERSED, same `transaction.atomic()` |
+| Lock order | Admission → Payment → Receipt (no `ReceiptSequence` lock) |
+| Immutability | `Receipt.save` allows ISSUED→VOID only when `_allow_official_void_transition` is set; snapshots frozen |
+| Metadata | Same actor/reason/timestamp for payment reversal and receipt VOID |
+| Sequence | Never increments, decrements, resets, or reuses MOT numbers |
+| Guard replaced | P016-B2 temporary ISSUED reverse block removed |
+| UI | Reverse form shows MOT + VOID warning + financial preview; payment history shows VOID |
+| PDF | `MOT####-VOID.pdf`; evidence under `docs/verification/p016-b4/` |
+| Schema | **No migration** — reuse existing void_* fields |
+| Activation | Issuance remains disabled by default; `RECEIPT_VOID_INTEGRATION_READY` default **True** after B4A (does not enable live MOT alone) |
+
+**Transaction rule:** Never commit REVERSED+ISSUED or POSTED+VOID for receipt-bearing payments. Inconsistent states block reversal.
+
+**Lock order (reversal):** Admission → Payment → Receipt (no ReceiptSequence lock).
+
+**Operational limitation:** Previously downloaded ISSUED PDFs / printed paper copies cannot be remotely recalled; OjasIMS remains the authoritative current status.
+
+**Remaining before production use:** external MOT register clearance; ENABLED + EXTERNAL_VERIFIED for live cutover; statutory registered-office/CIN verification; PostgreSQL concurrency; UAT/deploy.
 
 ---
 

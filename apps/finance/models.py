@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 
@@ -377,41 +378,71 @@ class Receipt(models.Model):
         return f"{self.receipt_number} ({self.status})"
 
     def save(self, *args, **kwargs):
-        if self.pk:
-            previous = Receipt.objects.filter(pk=self.pk).first()
-            if previous:
-                # Freeze identity, association, issuance, and financial face.
-                self.receipt_number = previous.receipt_number
-                self.payment_id = previous.payment_id
-                self.issued_at = previous.issued_at
-                self.issued_by_id = previous.issued_by_id
-                self.template_version = previous.template_version
-                self.student_name_snapshot = previous.student_name_snapshot
-                self.admission_number_snapshot = previous.admission_number_snapshot
-                self.course_name_snapshot = previous.course_name_snapshot
-                self.batch_number_snapshot = previous.batch_number_snapshot
-                self.standard_fee_snapshot = previous.standard_fee_snapshot
-                self.agreed_fee_snapshot = previous.agreed_fee_snapshot
-                self.previous_valid_paid_snapshot = previous.previous_valid_paid_snapshot
-                self.payment_amount_snapshot = previous.payment_amount_snapshot
-                self.total_valid_paid_snapshot = previous.total_valid_paid_snapshot
-                self.outstanding_snapshot = previous.outstanding_snapshot
-                self.payment_mode_snapshot = previous.payment_mode_snapshot
-                self.external_reference_snapshot = previous.external_reference_snapshot
-                self.payment_date_snapshot = previous.payment_date_snapshot
-                self.payment_number_snapshot = previous.payment_number_snapshot
-                self.company_name_snapshot = previous.company_name_snapshot
-                self.centre_name_snapshot = previous.centre_name_snapshot
-                if previous.status == ReceiptStatus.VOID:
-                    # Terminal VOID: status and void metadata immutable.
-                    self.status = previous.status
-                    self.voided_by_id = previous.voided_by_id
-                    self.voided_at = previous.voided_at
-                    self.void_reason = previous.void_reason
-                else:
-                    # ISSUED: ordinary saves cannot void or attach void metadata (P016-B4).
-                    self.status = ReceiptStatus.ISSUED
-                    self.voided_by = None
-                    self.voided_at = None
-                    self.void_reason = ""
-        super().save(*args, **kwargs)
+        # Controlled ISSUED→VOID only via void_official_receipt (sets this flag).
+        allow_void_transition = bool(
+            getattr(self, "_allow_official_void_transition", False)
+        )
+        try:
+            if self.pk:
+                previous = Receipt.objects.filter(pk=self.pk).first()
+                if previous:
+                    # Freeze identity, association, issuance, and financial face.
+                    self.receipt_number = previous.receipt_number
+                    self.payment_id = previous.payment_id
+                    self.issued_at = previous.issued_at
+                    self.issued_by_id = previous.issued_by_id
+                    self.template_version = previous.template_version
+                    self.student_name_snapshot = previous.student_name_snapshot
+                    self.admission_number_snapshot = previous.admission_number_snapshot
+                    self.course_name_snapshot = previous.course_name_snapshot
+                    self.batch_number_snapshot = previous.batch_number_snapshot
+                    self.standard_fee_snapshot = previous.standard_fee_snapshot
+                    self.agreed_fee_snapshot = previous.agreed_fee_snapshot
+                    self.previous_valid_paid_snapshot = (
+                        previous.previous_valid_paid_snapshot
+                    )
+                    self.payment_amount_snapshot = previous.payment_amount_snapshot
+                    self.total_valid_paid_snapshot = previous.total_valid_paid_snapshot
+                    self.outstanding_snapshot = previous.outstanding_snapshot
+                    self.payment_mode_snapshot = previous.payment_mode_snapshot
+                    self.external_reference_snapshot = (
+                        previous.external_reference_snapshot
+                    )
+                    self.payment_date_snapshot = previous.payment_date_snapshot
+                    self.payment_number_snapshot = previous.payment_number_snapshot
+                    self.company_name_snapshot = previous.company_name_snapshot
+                    self.centre_name_snapshot = previous.centre_name_snapshot
+                    if previous.status == ReceiptStatus.VOID:
+                        # Terminal VOID: status and void metadata immutable.
+                        self.status = previous.status
+                        self.voided_by_id = previous.voided_by_id
+                        self.voided_at = previous.voided_at
+                        self.void_reason = previous.void_reason
+                    elif allow_void_transition:
+                        # Authorized lifecycle: ISSUED → VOID with complete metadata.
+                        if previous.status != ReceiptStatus.ISSUED:
+                            raise ValidationError(
+                                "Only ISSUED receipts can transition to VOID."
+                            )
+                        if self.status != ReceiptStatus.VOID:
+                            raise ValidationError(
+                                "Authorized void transition requires VOID status."
+                            )
+                        if (
+                            not self.voided_by_id
+                            or not self.voided_at
+                            or not (self.void_reason or "").strip()
+                        ):
+                            raise ValidationError(
+                                "VOID requires voided_by, voided_at, and void_reason."
+                            )
+                    else:
+                        # ISSUED: ordinary saves cannot void or attach void metadata.
+                        self.status = ReceiptStatus.ISSUED
+                        self.voided_by = None
+                        self.voided_at = None
+                        self.void_reason = ""
+            super().save(*args, **kwargs)
+        finally:
+            if hasattr(self, "_allow_official_void_transition"):
+                self._allow_official_void_transition = False

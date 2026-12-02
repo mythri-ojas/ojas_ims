@@ -202,13 +202,13 @@ class ReceiptNumberingFoundationTests(TestCase):
         pay = self._pay("100.00", key="rcp-voidseq")
         receipt = create_official_receipt(payment=pay, user=self.admin)
         after_issue = ReceiptSequence.objects.get(key="MOT").next_number
-        # Simulate future void metadata write path (B4) without restore.
-        Receipt.objects.filter(pk=receipt.pk).update(
-            status=ReceiptStatus.VOID,
-            voided_at=timezone.now(),
-            voided_by=self.director,
-            void_reason="Test void metadata",
+        reverse_payment(
+            payment=pay,
+            user=self.director,
+            reason="Test void metadata",
         )
+        receipt.refresh_from_db()
+        self.assertEqual(receipt.status, ReceiptStatus.VOID)
         self.assertEqual(ReceiptSequence.objects.get(key="MOT").next_number, after_issue)
 
     def test_admin_protection(self):

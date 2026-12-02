@@ -466,7 +466,9 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 
 **P016-B2 / B2A (2 December 2026):** When receipt cutover is active, Collect Payment / initial payment / conversion issue MOT in the same TX as `record_payment`. Payment history shows official receipt or “No official receipt”. Reverse blocked while ISSUED receipt exists (until B4). Default issuance off. Accepted under P016-B2A.
 
-**P016-B3 / B3A (2 December 2026):** Payment history links View / Print / PDF for authorized roles when an official receipt exists. Receipt detail + A5 print stylesheet + ReportLab PDF download. Confirmation messages include receipt detail URL. No automatic VOID. Accepted under P016-B3A (`3148db6`).
+**P016-B3 / B3A (2 December 2026):** Payment history links View / Print / PDF for authorized roles when an official receipt exists. Receipt detail + A5 print stylesheet + ReportLab PDF download. Confirmation messages include receipt detail URL. Accepted under P016-B3A (`3148db6`).
+
+**P016-B4 / B4A (2 December 2026):** Payment history shows Issued/VOID labels and void metadata for reversed receipt-bearing payments. Director reverse UI warns that the associated MOT receipt will become VOID. Automatic VOID is performed inside `reverse_payment` (no manual VOID control). Accepted under P016-B4A.
 
 **P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
 

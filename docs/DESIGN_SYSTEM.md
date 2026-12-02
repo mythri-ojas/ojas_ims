@@ -200,7 +200,8 @@ Financial figures use `font-variant-numeric: tabular-nums` and Indian grouping, 
 - Pagination using the existing `common.pagination` helper (10 rows).
 - Modals for short create and follow-up flows; full pages for long forms.
 - Empty state with an explanation and the next action. Error alerts from Django messages.
-- Printable receipts (P016-B3): A5 portrait Student Copy; white paper; original logo; navy/teal accents; `static/css/receipt.css` + ReportLab PDF. Approved contact block (C32). No GSTIN/CIN/PAN/signature. Not a GST tax invoice.
+- Printable receipts (P016-B3/B4): A5 portrait Student Copy; white paper; original logo; navy/teal accents; `static/css/receipt.css` + ReportLab PDF. Approved contact block (C32). VOID watermark + banner on voided receipts. No GSTIN/CIN/PAN/signature. Not a GST tax invoice.
+- Payment reverse (P016-B4/B4A): warning alert when an ISSUED MOT exists; financial preview uses existing `ojas-content-card` / status tokens; Bootstrap `col-lg-6` stacks below tablet. Wide payment-history tables scroll inside the card; `.app-content` uses `overflow-x: clip` to prevent page-level horizontal scroll.
 
 ## Responsive requirements
 

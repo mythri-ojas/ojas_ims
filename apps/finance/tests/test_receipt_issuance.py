@@ -76,6 +76,18 @@ class ReceiptIssuanceIntegrationTests(TestCase):
         self.assertIsNone(payment_official_receipt(pay))
         self.assertEqual(ReceiptSequence.objects.get(key="MOT").next_number, before)
 
+    def test_void_ready_alone_does_not_enable_live_issuance(self):
+        """P016-B4A: VOID readiness is not a cutover by itself."""
+        with override_settings(
+            RECEIPT_ISSUANCE_ENABLED=False,
+            RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED=False,
+            RECEIPT_EXTERNAL_REGISTER_VERIFIED=False,
+            RECEIPT_VOID_INTEGRATION_READY=True,
+        ):
+            self.assertFalse(receipt_issuance_is_active())
+            reason = receipt_live_activation_blocked_reason()
+            self.assertIn("RECEIPT_ISSUANCE_ENABLED=False", reason or "")
+
     def test_external_gate_blocks_live_without_clearance(self):
         with override_settings(
             RECEIPT_ISSUANCE_ENABLED=True,
@@ -369,7 +381,8 @@ class ReceiptIssuanceIntegrationTests(TestCase):
         self.assertEqual(r2.batch_number_snapshot, batch_b.batch_number)
 
     @_enable_synthetic()
-    def test_scenario_j_reversal_guard(self):
+    def test_scenario_j_reversal_auto_voids_issued_receipt(self):
+        """P016-B4: temporary ISSUED reverse guard replaced by atomic VOID."""
         adm = make_admission(
             course=self.course,
             agreed_fee="15000.00",
@@ -383,20 +396,20 @@ class ReceiptIssuanceIntegrationTests(TestCase):
             user=self.admin,
             idempotency_key="iss-j1",
         )
-        self.assertIsNotNone(payment_official_receipt(with_receipt))
-        with self.assertRaises(ValidationError) as ctx:
-            reverse_payment(
-                payment=with_receipt,
-                user=self.director,
-                reason="Should be blocked",
-            )
-        self.assertIn("ISSUED receipt", str(ctx.exception))
-        with_receipt.refresh_from_db()
-        self.assertEqual(with_receipt.status, PaymentStatus.POSTED)
-        self.assertEqual(
-            payment_official_receipt(with_receipt).status,
-            ReceiptStatus.ISSUED,
+        receipt = payment_official_receipt(with_receipt)
+        self.assertIsNotNone(receipt)
+        self.assertEqual(receipt.status, ReceiptStatus.ISSUED)
+        reverse_payment(
+            payment=with_receipt,
+            user=self.director,
+            reason="Authorized reverse voids receipt",
         )
+        with_receipt.refresh_from_db()
+        receipt.refresh_from_db()
+        self.assertEqual(with_receipt.status, PaymentStatus.REVERSED)
+        self.assertEqual(receipt.status, ReceiptStatus.VOID)
+        self.assertEqual(receipt.void_reason, "Authorized reverse voids receipt")
+        self.assertEqual(receipt.voided_by_id, self.director.pk)
 
         with override_settings(RECEIPT_ISSUANCE_ENABLED=False):
             no_receipt = record_payment(
@@ -413,6 +426,7 @@ class ReceiptIssuanceIntegrationTests(TestCase):
         )
         no_receipt.refresh_from_db()
         self.assertEqual(no_receipt.status, PaymentStatus.REVERSED)
+        self.assertIsNone(payment_official_receipt(no_receipt))
 
     @_enable_synthetic()
     def test_scenario_conversion_with_receipt(self):

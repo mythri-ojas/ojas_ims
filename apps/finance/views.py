@@ -143,6 +143,7 @@ def reverse_payment_view(request, pk):
             "batch_at_payment",
             "collected_by",
             "reversed_by",
+            "official_receipt",
         ),
         pk=pk,
     )
@@ -151,6 +152,9 @@ def reverse_payment_view(request, pk):
         messages.error(request, "Only posted payments can be reversed.")
         return redirect("admission_detail", pk=admission.pk)
 
+    from apps.finance.services import payment_official_receipt
+
+    associated_receipt = payment_official_receipt(payment)
     summary = admission_financial_summary(admission)
     projected_paid = quantize_money(summary["total_paid"] - payment.amount)
     projected_outstanding = quantize_money(summary["agreed_fee"] - projected_paid)
@@ -177,12 +181,27 @@ def reverse_payment_view(request, pk):
                         exc.messages[0] if getattr(exc, "messages", None) else exc,
                     )
             else:
-                messages.success(
-                    request,
-                    f"Payment {payment.payment_number} reversed for "
-                    f"{admission.admission_number}. This is an accounting correction, "
-                    f"not a refund.",
-                )
+                payment.refresh_from_db()
+                summary_after = admission_financial_summary(admission)
+                voided = payment_official_receipt(payment)
+                if voided is not None:
+                    messages.success(
+                        request,
+                        f"Payment {payment.payment_number} reversed. Official receipt "
+                        f"{voided.receipt_number} marked VOID. Valid paid is now "
+                        f"{format_inr(summary_after['total_paid'])}; outstanding "
+                        f"{format_inr(summary_after['outstanding'])}. "
+                        f"This corrects the recorded payment; it does not refund money.",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"Payment {payment.payment_number} reversed for "
+                        f"{admission.admission_number}. Valid paid is now "
+                        f"{format_inr(summary_after['total_paid'])}; outstanding "
+                        f"{format_inr(summary_after['outstanding'])}. "
+                        f"This is an accounting correction, not a refund.",
+                    )
                 return redirect("admission_detail", pk=admission.pk)
     else:
         form = ReversePaymentForm()
@@ -195,6 +214,8 @@ def reverse_payment_view(request, pk):
         "summary": summary,
         "projected_paid": projected_paid,
         "projected_outstanding": projected_outstanding,
+        "associated_receipt": associated_receipt,
+        "projected_receipt_status": "VOID" if associated_receipt else None,
         "format_inr": format_inr,
     }
     context.update(admission_permission_flags(request.user))

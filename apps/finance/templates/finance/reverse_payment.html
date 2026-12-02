@@ -16,9 +16,17 @@
 </div>
 
 <div class="alert alert-warning" role="alert">
-    Reversal is an accounting correction for an erroneous entry. It is
-    <strong>not</strong> an actual refund. Refunds require a separate approved workflow.
+    This operation corrects the recorded payment. It does
+    <strong>not</strong> automatically refund money. Refunds require a separate approved workflow.
 </div>
+
+{% if associated_receipt %}
+<div class="alert alert-danger" role="alert">
+    Reversing this payment will automatically mark its official receipt
+    <strong>{{ associated_receipt.receipt_number }}</strong> as VOID.
+    The original payment and receipt records will be preserved.
+</div>
+{% endif %}
 
 <div class="row g-4">
     <div class="col-lg-6">
@@ -52,6 +60,13 @@
                     <dd class="col-sm-7">{{ payment.payment_date|date:"d M Y" }}</dd>
                     <dt class="col-sm-5">Status</dt>
                     <dd class="col-sm-7">{{ payment.get_status_display }}</dd>
+                    {% if associated_receipt %}
+                    <dt class="col-sm-5">Official receipt</dt>
+                    <dd class="col-sm-7">
+                        <span class="fw-semibold">{{ associated_receipt.receipt_number }}</span>
+                        <span class="ojas-status ojas-status--success ms-1">Issued</span>
+                    </dd>
+                    {% endif %}
                 </dl>
             </div>
         </div>
@@ -59,18 +74,29 @@
     <div class="col-lg-6">
         <div class="ojas-content-card card border-0 h-100">
             <div class="card-body">
-                <h2 class="h6 text-uppercase text-secondary mb-3">Financial impact</h2>
+                <h2 class="h6 text-uppercase text-secondary mb-3">Financial impact (preview)</h2>
+                <p class="small text-secondary mb-3">
+                    Preview values are informational. Authoritative balances are recalculated on the server.
+                </p>
                 <dl class="row mb-0">
                     <dt class="col-sm-6">Agreed fee</dt>
                     <dd class="col-sm-6">{{ summary.agreed_fee|inr }}</dd>
                     <dt class="col-sm-6">Current valid paid</dt>
                     <dd class="col-sm-6">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-6">Amount being reversed</dt>
+                    <dd class="col-sm-6">{{ payment.amount|inr }}</dd>
                     <dt class="col-sm-6">Current outstanding</dt>
                     <dd class="col-sm-6">{{ summary.outstanding|inr }}</dd>
-                    <dt class="col-sm-6">Projected valid paid</dt>
+                    <dt class="col-sm-6">Expected valid paid</dt>
                     <dd class="col-sm-6 fw-semibold">{{ projected_paid|inr }}</dd>
-                    <dt class="col-sm-6">Projected outstanding</dt>
+                    <dt class="col-sm-6">Expected outstanding</dt>
                     <dd class="col-sm-6 fw-semibold">{{ projected_outstanding|inr }}</dd>
+                    {% if projected_receipt_status %}
+                    <dt class="col-sm-6">Receipt after reversal</dt>
+                    <dd class="col-sm-6 fw-semibold">
+                        <span class="ojas-status ojas-status--danger">{{ projected_receipt_status }}</span>
+                    </dd>
+                    {% endif %}
                 </dl>
             </div>
         </div>
@@ -81,7 +107,7 @@
     <div class="card-body">
         <h2 class="h6 text-uppercase text-secondary mb-3">Reversal details</h2>
         <form method="post" novalidate
-              onsubmit="return confirm('Reverse {{ payment.payment_number }}? Original amount and identifiers will be preserved. This is not a refund.');">
+              onsubmit="return confirm('{% if associated_receipt %}Reverse {{ payment.payment_number }} and mark receipt {{ associated_receipt.receipt_number }} VOID? Original records are preserved. This is not a refund.{% else %}Reverse {{ payment.payment_number }}? Original amount and identifiers will be preserved. This is not a refund.{% endif %}');">
             {% csrf_token %}
             {% if form.non_field_errors %}
             <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>

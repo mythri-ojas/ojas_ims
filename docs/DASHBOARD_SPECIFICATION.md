@@ -61,7 +61,7 @@ Today’s Collections (payment-view roles):
 - **Valid recorded collections (POSTED)** — total / cash / online from POSTED rows where `payment_date` = local today (C27 meaning unchanged). Batch-wise by `batch_at_payment` (C28); null snapshot = Unallocated Historical Collections.
 - **Gross / adjustments / net (C30)** — gross recorded by `payment_date` (includes later-reversed); reversal adjustments by actual `reversed_at` local day (mode + payment-time batch / unallocated); net = gross − adjustments (may be negative). Adjustments are accounting corrections, not refunds or expenses.
 
-Latest Admissions payment status uses valid POSTED net paid. Dues Follow-ups unavailable. Do not count agreed fees, fee approvals, reverse adjustments, or MOT receipt rows as new collections (P016 receipts are documentation of Payment, not a second cash event). Profit labels blocked by B10.
+Latest Admissions payment status uses valid POSTED net paid. Dues Follow-ups unavailable. Do not count agreed fees, fee approvals, reverse adjustments, or MOT receipt rows as new collections (P016 receipts are documentation of Payment, not a second cash event). **P016-B4:** Receipt VOID does not create a second financial adjustment; only the payment reversal adjustment is counted. Profit labels blocked by B10.
 
 ## Acceptance criteria
 

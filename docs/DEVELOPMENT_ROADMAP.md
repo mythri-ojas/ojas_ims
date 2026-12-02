@@ -38,6 +38,4 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 ## Suggested next task
 
-**P016-B4 automatic VOID on payment reverse** — after P016-B3A. Print/download already available for Director/Admin/Finance. Live MOT cutover still requires external register + B4.
-
-Do **not** start B3 automatically. Do **not** enable live MOT until external register clearance **and** P016-B4 void readiness.
+**P017 Fee Dues and Follow-ups** — only after explicit approval. P016 receipt development is accepted under B4A; live MOT still gated by external register + ENABLED. Do **not** invent due-date/installment/follow-up business rules without DECISION_LOG approval.

@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B2A** auto-issue + **P016-B3/B3A** A5 HTML/print + ReportLab PDF accepted (`3148db6`). Temporary reverse guard if ISSUED receipt (auto-VOID = B4). External MOT register **pending**. Refunds deferred. Not production-ready.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted** (auto-issue + A5/PDF + automatic VOID on reverse). Temporary ISSUED reverse guard removed. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT.
 
 ## P015-B1 implementation notes (C26)
 
@@ -521,13 +521,13 @@ Authoritative detail: **`docs/PAYMENT_RECEIPT_SPECIFICATION.md`**.
 - Format `MOT`+integer (no fixed width); never reset; OV-002 not used.
 - **B2:** When `receipt_issuance_is_active()`, `record_payment` issues MOT in the same TX (admission→payment→sequence→receipt). Default **disabled**. Live needs ENABLED + EXTERNAL_REGISTER_VERIFIED + VOID_INTEGRATION_READY. Synthetic tests may use SYNTHETIC_ALLOWED without claiming external verification.
 - Idempotent payment retries never allocate a second MOT and never backfill historical payments.
-- Temporary reverse block if ISSUED receipt exists (until B4 void).
-- Payment history shows MOT or “No official receipt”; confirmations include MOT when issued.
-- Receipt row is the durable issuance audit (audit app still empty).
-- Print/download roles reserved — no print/PDF UI yet.
+- **P016-B4:** `reverse_payment` voids associated ISSUED receipt atomically (`void_official_receipt`). Historical payments without receipts retain prior reverse behavior.
+- Payment history shows MOT + Issued/VOID; confirmations include MOT when issued; reverse confirmation includes VOID when applicable.
+- Receipt row is the durable issuance/VOID audit (audit app still empty; structured logs for reverse/void).
+- Print/download: Director/Admin/Finance (B3).
 - External paper/register collision verification **pending** before live cutover.
 
-**Still deferred:** B3 A5 HTML/PDF/print; B4 void-on-reverse; B11 tax lines; legacy backfill (forbidden by C31).
+**Still deferred:** Live cutover; B11 tax lines; legacy backfill (forbidden by C31); refunds.
 
 ---
 

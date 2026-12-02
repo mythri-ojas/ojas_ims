@@ -131,10 +131,11 @@ LOGOUT_REDIRECT_URL = "login"
 # Live activation requires ALL of:
 #   RECEIPT_ISSUANCE_ENABLED=True
 #   RECEIPT_EXTERNAL_REGISTER_VERIFIED=True  (org confirmed MOT20270+ cutover)
-#   RECEIPT_VOID_INTEGRATION_READY=True      (P016-B4 accepted)
+#   RECEIPT_VOID_INTEGRATION_READY=True      (P016-B4A functional VOID readiness)
 #
 # Isolated synthetic tests may set RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED=True
 # with ENABLED=True without claiming external verification is complete.
+# Live issuance still requires ENABLED + EXTERNAL_REGISTER_VERIFIED + VOID ready.
 RECEIPT_ISSUANCE_ENABLED = env.bool("RECEIPT_ISSUANCE_ENABLED", default=False)
 RECEIPT_EXTERNAL_REGISTER_VERIFIED = env.bool(
     "RECEIPT_EXTERNAL_REGISTER_VERIFIED",
@@ -142,7 +143,7 @@ RECEIPT_EXTERNAL_REGISTER_VERIFIED = env.bool(
 )
 RECEIPT_VOID_INTEGRATION_READY = env.bool(
     "RECEIPT_VOID_INTEGRATION_READY",
-    default=False,
+    default=True,
 )
 RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED = env.bool(
     "RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED",

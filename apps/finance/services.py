@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from decimal import Decimal, InvalidOperation
 
@@ -37,6 +38,7 @@ NON_CASH_MODES = {
     PaymentMode.CARD,
 }
 REFERENCE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._/\-]{0,63}$")
+logger = logging.getLogger(__name__)
 
 
 def quantize_money(value) -> Decimal:
@@ -561,8 +563,90 @@ def todays_unallocated_reversal_adjustments(*, on_date=None) -> dict:
     return data
 
 
+def void_official_receipt(
+    *,
+    receipt: Receipt,
+    payment: Payment,
+    user,
+    reason: str,
+    voided_at=None,
+    authorized_reversal_context: bool = False,
+) -> Receipt:
+    """Internal ISSUED→VOID transition for official receipts (P016-B4).
+
+    Not a public VOID endpoint. Must run inside ``reverse_payment`` after the
+    associated payment is marked REVERSED, with locks already held.
+
+    Preserves MOT number and all financial/identity snapshots. Does not touch
+    ReceiptSequence.
+    """
+    if not authorized_reversal_context:
+        raise ValidationError(
+            "Official receipts may only be voided through authorized payment reversal."
+        )
+    if user is None or not getattr(user, "is_authenticated", False):
+        raise ValidationError("An authenticated actor is required to void a receipt.")
+    if receipt is None or not getattr(receipt, "pk", None):
+        raise ValidationError("A valid receipt is required.")
+    if payment is None or not getattr(payment, "pk", None):
+        raise ValidationError("A valid payment is required.")
+    if receipt.payment_id != payment.pk:
+        raise ValidationError("Receipt does not belong to the expected payment.")
+    if payment.status != PaymentStatus.REVERSED:
+        raise ValidationError(
+            "Receipt VOID requires the associated payment to be REVERSED."
+        )
+
+    clean_reason = (reason or "").strip()
+    if not clean_reason:
+        raise ValidationError("A VOID reason is required.")
+    if len(clean_reason) > 2000:
+        raise ValidationError("VOID reason must be 2000 characters or fewer.")
+
+    if receipt.status == ReceiptStatus.VOID:
+        raise ValidationError("This receipt is already VOID.")
+    if receipt.status != ReceiptStatus.ISSUED:
+        raise ValidationError(
+            f"Cannot void receipt in status {receipt.status}; expected ISSUED."
+        )
+    if receipt.voided_at or receipt.voided_by_id or (receipt.void_reason or "").strip():
+        raise ValidationError(
+            "Inconsistent receipt state: ISSUED receipt already has VOID metadata."
+        )
+
+    when = voided_at or timezone.now()
+    receipt.status = ReceiptStatus.VOID
+    receipt.voided_by = user
+    receipt.voided_at = when
+    receipt.void_reason = clean_reason
+    receipt._allow_official_void_transition = True
+    receipt.save(
+        update_fields=[
+            "status",
+            "voided_by",
+            "voided_at",
+            "void_reason",
+            "updated_at",
+        ]
+    )
+    logger.info(
+        "receipt_void receipt=%s payment=%s admission=%s actor_id=%s "
+        "from=ISSUED to=VOID",
+        receipt.receipt_number,
+        payment.payment_number,
+        getattr(payment, "admission_id", None),
+        getattr(user, "pk", None),
+    )
+    return receipt
+
+
 def reverse_payment(*, payment, user, reason: str) -> Payment:
-    """Director-only full reversal: POSTED → REVERSED with immutable originals."""
+    """Director-only full reversal: POSTED → REVERSED with immutable originals.
+
+    When an official ISSUED receipt exists, voids it atomically in the same
+    transaction (P016-B4). Lock order: admission → payment → receipt.
+    ReceiptSequence is never locked or mutated during reversal.
+    """
     if not can_reverse_payments(user):
         raise ValidationError("You do not have permission to reverse payments.")
 
@@ -589,21 +673,42 @@ def reverse_payment(*, payment, user, reason: str) -> Payment:
             raise ValidationError("Only posted payments can be reversed.")
         if locked.reversed_at or locked.reversed_by_id or locked.reversal_reason:
             raise ValidationError("Payment already has reversal metadata.")
-        # P016-B2 temporary safety: block reverse while ISSUED official receipt exists
-        # until automatic VOID (P016-B4) is implemented.
-        if Receipt.objects.filter(
-            payment_id=locked.pk,
-            status=ReceiptStatus.ISSUED,
-        ).exists():
-            raise ValidationError(
-                "This payment has an official ISSUED receipt. Reversal is temporarily "
-                "blocked until automatic receipt voiding (P016-B4) is available. "
-                "Payments without official receipts can still be reversed."
-            )
 
+        associated_receipt = None
+        try:
+            associated_receipt = Receipt.objects.select_for_update(of=("self",)).get(
+                payment_id=locked.pk
+            )
+        except Receipt.DoesNotExist:
+            associated_receipt = None
+
+        if associated_receipt is not None:
+            if associated_receipt.status == ReceiptStatus.VOID:
+                raise ValidationError(
+                    "Inconsistent financial state: payment is POSTED but its official "
+                    f"receipt {associated_receipt.receipt_number} is already VOID. "
+                    "Reversal is blocked until this inconsistency is investigated."
+                )
+            if associated_receipt.status != ReceiptStatus.ISSUED:
+                raise ValidationError(
+                    "Inconsistent financial state: associated receipt "
+                    f"{associated_receipt.receipt_number} has unexpected status "
+                    f"{associated_receipt.status}. Reversal is blocked."
+                )
+            if (
+                associated_receipt.voided_at
+                or associated_receipt.voided_by_id
+                or (associated_receipt.void_reason or "").strip()
+            ):
+                raise ValidationError(
+                    "Inconsistent financial state: ISSUED receipt already has VOID "
+                    "metadata. Reversal is blocked."
+                )
+
+        operation_at = timezone.now()
         locked.status = PaymentStatus.REVERSED
         locked.reversed_by = user
-        locked.reversed_at = timezone.now()
+        locked.reversed_at = operation_at
         locked.reversal_reason = clean_reason
         locked.save(
             update_fields=[
@@ -613,6 +718,25 @@ def reverse_payment(*, payment, user, reason: str) -> Payment:
                 "reversal_reason",
                 "updated_at",
             ]
+        )
+
+        if associated_receipt is not None:
+            void_official_receipt(
+                receipt=associated_receipt,
+                payment=locked,
+                user=user,
+                reason=clean_reason,
+                voided_at=operation_at,
+                authorized_reversal_context=True,
+            )
+
+        logger.info(
+            "payment_reversal payment=%s admission=%s actor_id=%s "
+            "receipt=%s from=POSTED to=REVERSED",
+            locked.payment_number,
+            admission.pk,
+            getattr(user, "pk", None),
+            associated_receipt.receipt_number if associated_receipt else None,
         )
         # Touch admission lock; balances are derived from POSTED payments.
         _ = admission.pk
@@ -966,8 +1090,8 @@ def receipt_live_activation_blocked_reason() -> str | None:
         )
     if not getattr(settings, "RECEIPT_VOID_INTEGRATION_READY", False):
         return (
-            "Automatic receipt VOID on payment reversal (P016-B4) is not ready. "
-            "Do not enable live issuance until void integration is accepted."
+            "Automatic receipt VOID on payment reversal is not marked ready "
+            "(RECEIPT_VOID_INTEGRATION_READY=False). Do not enable live issuance."
         )
     return None
 
