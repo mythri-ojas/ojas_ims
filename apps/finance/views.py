@@ -1,21 +1,42 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.admissions.models import Admission
-from common.choices import AdmissionStatus
+from common.choices import AdmissionStatus, FeeChangeRequestStatus
 from common.money import format_inr
+from common.pagination import paginate_queryset
 from common.permissions import (
     admission_permission_flags,
+    can_approve_fee_change,
     can_collect_payments,
+    can_request_fee_change,
+    can_view_fee_change_requests,
     role_required,
 )
 
-from .forms import CollectPaymentForm
-from .services import admission_financial_summary, record_payment
+from .forms import (
+    CollectPaymentForm,
+    FeeChangeListFilterForm,
+    FeeChangeRequestForm,
+    FeeChangeReviewForm,
+)
+from .models import FeeChangeRequest
+from .services import (
+    admission_financial_summary,
+    admission_has_financial_history,
+    approve_fee_change_request,
+    assess_fee_change_staleness,
+    create_fee_change_request,
+    fee_change_request_counts,
+    pending_fee_change_for,
+    record_payment,
+    reject_fee_change_request,
+)
 
 
 @login_required
@@ -94,3 +115,260 @@ def collect_payment(request, admission_pk):
         context,
         status=400 if request.method == "POST" and form.errors else 200,
     )
+
+
+def _fee_change_queryset_for(user):
+    qs = FeeChangeRequest.objects.select_related(
+        "admission",
+        "admission__course",
+        "admission__batch",
+        "requested_by",
+        "reviewed_by",
+    )
+    if can_approve_fee_change(user):
+        return qs
+    # Counsellors see their own request history only.
+    return qs.filter(requested_by=user)
+
+
+@login_required
+@role_required(
+    can_view_fee_change_requests,
+    message="You do not have permission to view fee-change requests.",
+)
+@require_http_methods(["GET"])
+def fee_change_request_list(request):
+    filter_form = FeeChangeListFilterForm(request.GET or None)
+    queryset = _fee_change_queryset_for(request.user)
+    if filter_form.is_valid():
+        q = filter_form.cleaned_data.get("q") or ""
+        status = filter_form.cleaned_data.get("status") or ""
+        if q:
+            queryset = queryset.filter(
+                Q(admission__admission_number__icontains=q)
+                | Q(admission__student_name__icontains=q)
+            )
+        if status:
+            queryset = queryset.filter(status=status)
+    queryset = queryset.order_by("-requested_at", "-id")
+    page_obj = paginate_queryset(request, queryset, per_page=20)
+    counts = fee_change_request_counts()
+    if not can_approve_fee_change(request.user):
+        own = FeeChangeRequest.objects.filter(requested_by=request.user)
+        counts = {
+            "pending": own.filter(status=FeeChangeRequestStatus.PENDING).count(),
+            "approved": own.filter(status=FeeChangeRequestStatus.APPROVED).count(),
+            "rejected": own.filter(status=FeeChangeRequestStatus.REJECTED).count(),
+        }
+
+    context = {
+        "page_title": "Fee-change Requests",
+        "page_obj": page_obj,
+        "requests": page_obj.object_list,
+        "filter_form": filter_form,
+        "counts": counts,
+        "result_count": page_obj.paginator.count,
+        "format_inr": format_inr,
+        "is_approver": can_approve_fee_change(request.user),
+    }
+    context.update(admission_permission_flags(request.user))
+    return render(request, "finance/fee_change_request_list.html", context)
+
+
+@login_required
+@role_required(
+    can_request_fee_change,
+    message="You do not have permission to request a fee change.",
+)
+@require_http_methods(["GET", "POST"])
+def fee_change_request_create(request, admission_pk):
+    admission = get_object_or_404(
+        Admission.objects.select_related("course", "batch"),
+        pk=admission_pk,
+    )
+    if admission.status != AdmissionStatus.ACTIVE:
+        messages.error(request, "Fee changes are not allowed for cancelled admissions.")
+        return redirect("admission_detail", pk=admission.pk)
+    if not admission_has_financial_history(admission):
+        messages.info(
+            request,
+            "Before the first payment, edit the agreed fee on the admission form.",
+        )
+        return redirect("admission_detail", pk=admission.pk)
+
+    pending = pending_fee_change_for(admission)
+    if pending:
+        messages.info(
+            request,
+            "A pending fee-change request already exists for this admission.",
+        )
+        return redirect("fee_change_request_detail", pk=pending.pk)
+
+    summary = admission_financial_summary(admission)
+    if request.method == "POST":
+        form = FeeChangeRequestForm(
+            request.POST,
+            current_fee=summary["agreed_fee"],
+            total_paid=summary["total_paid"],
+        )
+        if form.is_valid():
+            try:
+                created = create_fee_change_request(
+                    admission=admission,
+                    proposed_agreed_fee=form.cleaned_data["proposed_agreed_fee"],
+                    reason=form.cleaned_data["reason"],
+                    user=request.user,
+                )
+            except ValidationError as exc:
+                if getattr(exc, "message_dict", None):
+                    for field, msgs in exc.message_dict.items():
+                        form.add_error(
+                            field if field in form.fields else None,
+                            msgs[0] if msgs else "Invalid request.",
+                        )
+                else:
+                    form.add_error(
+                        None,
+                        exc.messages[0] if getattr(exc, "messages", None) else exc,
+                    )
+            else:
+                messages.success(
+                    request,
+                    f"Fee-change request submitted for {admission.admission_number}.",
+                )
+                return redirect("fee_change_request_detail", pk=created.pk)
+    else:
+        form = FeeChangeRequestForm(
+            current_fee=summary["agreed_fee"],
+            total_paid=summary["total_paid"],
+        )
+
+    context = {
+        "page_title": f"Request Fee Change — {admission.admission_number}",
+        "admission": admission,
+        "form": form,
+        "summary": summary,
+        "format_inr": format_inr,
+    }
+    context.update(admission_permission_flags(request.user))
+    return render(
+        request,
+        "finance/fee_change_request_form.html",
+        context,
+        status=400 if request.method == "POST" and form.errors else 200,
+    )
+
+
+def _user_may_view_fee_change(user, request_obj: FeeChangeRequest) -> bool:
+    if can_approve_fee_change(user):
+        return True
+    return (
+        can_request_fee_change(user)
+        and request_obj.requested_by_id == user.pk
+    )
+
+
+@login_required
+@role_required(
+    can_view_fee_change_requests,
+    message="You do not have permission to view fee-change requests.",
+)
+@require_http_methods(["GET"])
+def fee_change_request_detail(request, pk):
+    request_obj = get_object_or_404(
+        FeeChangeRequest.objects.select_related(
+            "admission",
+            "admission__course",
+            "admission__batch",
+            "requested_by",
+            "reviewed_by",
+        ),
+        pk=pk,
+    )
+    if not _user_may_view_fee_change(request.user, request_obj):
+        messages.error(request, "You do not have permission to view this request.")
+        return redirect("fee_change_request_list")
+
+    admission = request_obj.admission
+    summary = admission_financial_summary(admission)
+    staleness = assess_fee_change_staleness(request_obj, admission)
+    approve_form = FeeChangeReviewForm(require_remarks=False)
+    reject_form = FeeChangeReviewForm(require_remarks=True)
+
+    context = {
+        "page_title": f"Fee-change Request #{request_obj.pk}",
+        "fee_request": request_obj,
+        "admission": admission,
+        "summary": summary,
+        "staleness": staleness,
+        "approve_form": approve_form,
+        "reject_form": reject_form,
+        "format_inr": format_inr,
+        "is_approver": can_approve_fee_change(request.user),
+        "can_act": (
+            can_approve_fee_change(request.user)
+            and request_obj.status == FeeChangeRequestStatus.PENDING
+            and request_obj.requested_by_id != request.user.pk
+        ),
+    }
+    context.update(admission_permission_flags(request.user))
+    return render(request, "finance/fee_change_request_detail.html", context)
+
+
+@login_required
+@role_required(
+    can_approve_fee_change,
+    message="You do not have permission to approve fee changes.",
+)
+@require_POST
+def fee_change_request_approve(request, pk):
+    request_obj = get_object_or_404(FeeChangeRequest, pk=pk)
+    form = FeeChangeReviewForm(request.POST, require_remarks=False)
+    if not form.is_valid():
+        messages.error(request, "Could not approve: check the review remarks.")
+        return redirect("fee_change_request_detail", pk=pk)
+    try:
+        approve_fee_change_request(
+            request_obj=request_obj,
+            reviewer=request.user,
+            review_remarks=form.cleaned_data.get("review_remarks") or "",
+        )
+    except ValidationError as exc:
+        messages.error(
+            request,
+            exc.messages[0] if getattr(exc, "messages", None) else str(exc),
+        )
+        return redirect("fee_change_request_detail", pk=pk)
+    messages.success(
+        request,
+        f"Fee-change request #{pk} approved. Agreed fee updated.",
+    )
+    return redirect("fee_change_request_detail", pk=pk)
+
+
+@login_required
+@role_required(
+    can_approve_fee_change,
+    message="You do not have permission to reject fee changes.",
+)
+@require_POST
+def fee_change_request_reject(request, pk):
+    request_obj = get_object_or_404(FeeChangeRequest, pk=pk)
+    form = FeeChangeReviewForm(request.POST, require_remarks=True)
+    if not form.is_valid():
+        messages.error(request, "A rejection reason is required.")
+        return redirect("fee_change_request_detail", pk=pk)
+    try:
+        reject_fee_change_request(
+            request_obj=request_obj,
+            reviewer=request.user,
+            review_remarks=form.cleaned_data["review_remarks"],
+        )
+    except ValidationError as exc:
+        messages.error(
+            request,
+            exc.messages[0] if getattr(exc, "messages", None) else str(exc),
+        )
+        return redirect("fee_change_request_detail", pk=pk)
+    messages.success(request, f"Fee-change request #{pk} rejected.")
+    return redirect("fee_change_request_detail", pk=pk)

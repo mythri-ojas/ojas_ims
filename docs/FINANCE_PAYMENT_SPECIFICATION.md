@@ -125,7 +125,7 @@ Out of scope for P015 (even after approval unless separately authorized): expens
 
 ### 3.4 Deferred / approval-dependent
 
-B3 fee column, B6 receipt start/reset, B8 fee-change actors, B10 profit labels, B11 GST, B15 Accountant mapping, overpayment policy, refund/reversal workflow, cancel-after-payment financial clearance, payment identifier format.
+B3 fee column remainder, B6 receipt start/reset, B8 fee-change actors (resolved C29), B10 profit labels, B11 GST, B15 Accountant mapping, overpayment policy, refund/reversal workflow, cancel-after-payment financial clearance, payment identifier format.
 
 ---
 
@@ -441,34 +441,36 @@ Server-side only; UI hints are not authorization.
 
 ---
 
-## 16. B8 — Fee Change Request model (proposed)
+## 16. B8 — Fee Change Request model (implemented — P015-B3 / C29)
 
 | Field | Type | Notes |
 | --- | --- | --- |
 | `admission` | FK PROTECT | Target |
-| `previous_agreed_fee` | Decimal(10,2) | Snapshot at request |
-| `proposed_agreed_fee` | Decimal(10,2) | `>= 0.01`; must be `>= net_paid` unless refund path approved |
+| `original_agreed_fee` | Decimal(10,2) | Snapshot from locked admission at request |
+| `proposed_agreed_fee` | Decimal(10,2) | `>= 0`; must be `>= net_paid`; must differ from current |
 | `reason` | TextField | Required |
-| `requested_by` | FK User SET_NULL | Server-set |
+| `requested_by` | FK User PROTECT | Server-set; Counsellor only |
 | `requested_at` | DateTime auto | |
-| `status` | PENDING / APPROVED / REJECTED / CANCELLED | |
-| `reviewed_by` | FK User SET_NULL | |
+| `status` | PENDING / APPROVED / REJECTED | Terminal once approved/rejected |
+| `reviewed_by` | FK User PROTECT null | Admin/Director |
 | `reviewed_at` | DateTime null | |
 | `review_remarks` | TextField blank | Required on reject |
 
-### Workflow rules (proposed)
+Migration: `finance.0003_fee_change_request`. Constraints: non-negative fees; one PENDING per admission (partial unique).
 
-1. Before first POSTED payment: direct edit of `agreed_fee` allowed for admission manage roles.
-2. After any POSTED payment: admission edit form **read-only** for fee; Counsellor (and others per matrix) create FeeChangeRequest.
-3. Only Admin or Director approve/reject (**align with README “Admin/Director”**; confirm vs Manager — **P015-B8**).
-4. On approve (atomic): set `admission.agreed_fee = proposed`; mark request APPROVED; recompute status.
-5. One PENDING request per admission at a time (unique partial constraint).
-6. Stale PENDING: reject/cancel before new request; approving against outdated `previous_agreed_fee` must re-check current fee and net_paid.
-7. Self-approval: **disallow** requested_by == reviewed_by unless Director exception — **P015-B8-SELF**.
+### Workflow rules (live)
+
+1. Before payment history: direct edit of `agreed_fee` allowed for admission manage roles (unchanged).
+2. After any payment history: admission edit form locks fee; Counsellor creates FeeChangeRequest.
+3. Only Admin or Director approve/reject (Manager/Finance excluded).
+4. On approve (atomic, admission-first lock): revalidate original fee + net paid; `apply_agreed_fee_from_approval`; mark APPROVED; derived payment status updates.
+5. One PENDING request per admission at a time.
+6. Stale PENDING: approval blocked; reviewer may reject; proposed fee is not rewritten.
+7. Self-approval/self-review disallowed.
 8. Concurrent payment + approval: lock admission; re-validate proposed ≥ net_paid inside transaction.
-9. Admission edit endpoint must not bypass these controls.
+9. Admission edit, Django admin readonly after payments, and no client bypass flag.
 
-Historical payments and future receipts remain unchanged by fee change.
+Historical payments, `batch_at_payment`, and dashboard collections are unchanged by fee approval (not a collection event).
 
 ---
 
@@ -687,7 +689,7 @@ Suggested slices (stop between slices if required):
 2. **Payment core:** model, number generator, `record_payment`, Collect Payment UI, admission fee summary, history.
 3. **Admission create optional initial payment** (if P015-INIT/Atomic approved).
 4. **Dashboard collections / dues KPIs** replacing unavailable panels.
-5. **B8 FeeChangeRequest** UI + locks on agreed_fee.
+5. **B8 FeeChangeRequest** — implemented in P015-B3 / C29 (locks remain; approval path live).
 6. **Reversal** (if P015-REV approved).
 7. **P016 Receipts** only after B6.
 

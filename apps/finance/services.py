@@ -14,11 +14,13 @@ from django.utils import timezone
 from common.choices import (
     AdmissionPaymentStatus,
     AdmissionStatus,
+    FeeChangeRequestStatus,
     PaymentMode,
     PaymentStatus,
 )
+from common.permissions import can_approve_fee_change, can_request_fee_change
 
-from .models import Payment
+from .models import FeeChangeRequest, Payment
 
 ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
@@ -410,3 +412,297 @@ def collections_reconcile_with_unallocated(
         and attributed_online + unallocated["online"] == summary["online"]
         and attributed_total + unallocated["total"] == summary["total"]
     )
+
+
+# ---------------------------------------------------------------------------
+# P015-B3 / B8 — Fee change request & approval
+# ---------------------------------------------------------------------------
+
+
+def pending_fee_change_for(admission) -> FeeChangeRequest | None:
+    return (
+        FeeChangeRequest.objects.filter(
+            admission_id=admission.pk,
+            status=FeeChangeRequestStatus.PENDING,
+        )
+        .order_by("-requested_at", "-id")
+        .first()
+    )
+
+
+def fee_change_request_counts() -> dict:
+    """Workspace summary counts from live FeeChangeRequest rows."""
+    data = FeeChangeRequest.objects.aggregate(
+        pending=Count("id", filter=Q(status=FeeChangeRequestStatus.PENDING)),
+        approved=Count("id", filter=Q(status=FeeChangeRequestStatus.APPROVED)),
+        rejected=Count("id", filter=Q(status=FeeChangeRequestStatus.REJECTED)),
+    )
+    return {
+        "pending": data["pending"] or 0,
+        "approved": data["approved"] or 0,
+        "rejected": data["rejected"] or 0,
+    }
+
+
+def validate_proposed_agreed_fee(
+    *,
+    admission,
+    proposed_fee,
+    paid: Decimal | None = None,
+) -> Decimal:
+    """Server-side fee proposal rules (request + approval revalidation)."""
+    if admission.status != AdmissionStatus.ACTIVE:
+        raise ValidationError("Fee changes are not allowed for cancelled admissions.")
+
+    proposed = quantize_money(proposed_fee)
+    if proposed < ZERO:
+        raise ValidationError({"proposed_agreed_fee": "Proposed fee cannot be negative."})
+
+    current = quantize_money(admission.agreed_fee)
+    if proposed == current:
+        raise ValidationError(
+            {"proposed_agreed_fee": "Proposed fee must differ from the current agreed fee."}
+        )
+
+    paid_amount = net_paid(admission) if paid is None else quantize_money(paid)
+    if proposed < paid_amount:
+        raise ValidationError(
+            {
+                "proposed_agreed_fee": (
+                    f"Proposed fee cannot be below net collected amount of ₹{paid_amount}."
+                )
+            }
+        )
+    return proposed
+
+
+def assess_fee_change_staleness(request_obj: FeeChangeRequest, admission) -> dict:
+    """Describe whether a PENDING request is still financially/approvable."""
+    paid = net_paid(admission)
+    current_fee = quantize_money(admission.agreed_fee)
+    original = quantize_money(request_obj.original_agreed_fee)
+    proposed = quantize_money(request_obj.proposed_agreed_fee)
+    reasons = []
+    if request_obj.status != FeeChangeRequestStatus.PENDING:
+        reasons.append("This request is no longer pending.")
+    if admission.status != AdmissionStatus.ACTIVE:
+        reasons.append("Admission is cancelled.")
+    if current_fee != original:
+        reasons.append(
+            f"Agreed fee changed since request (was ₹{original}, now ₹{current_fee})."
+        )
+    if proposed < paid:
+        reasons.append(
+            f"Proposed fee ₹{proposed} is below current net collected ₹{paid}."
+        )
+    return {
+        "is_stale": bool(reasons),
+        "reasons": reasons,
+        "current_agreed_fee": current_fee,
+        "original_agreed_fee": original,
+        "proposed_agreed_fee": proposed,
+        "total_paid": paid,
+        "outstanding": current_fee - paid,
+        "proposed_outstanding": proposed - paid,
+    }
+
+
+def apply_agreed_fee_from_approval(*, admission, new_fee, user=None) -> None:
+    """Sole authorized write path for post-payment agreed_fee changes.
+
+    Callers must already hold an admission-row lock inside transaction.atomic.
+    Does not accept a client-controlled bypass flag.
+    """
+    admission.agreed_fee = quantize_money(new_fee)
+    update_fields = ["agreed_fee", "updated_at"]
+    if user is not None and hasattr(admission, "updated_by_id"):
+        admission.updated_by = user
+        update_fields.append("updated_by")
+    admission.save(update_fields=update_fields)
+
+
+def create_fee_change_request(
+    *,
+    admission,
+    proposed_agreed_fee,
+    reason,
+    user,
+) -> FeeChangeRequest:
+    """Counsellor creates a PENDING request; does not mutate Admission.agreed_fee."""
+    if not can_request_fee_change(user):
+        raise ValidationError("You do not have permission to request a fee change.")
+
+    clean_reason = (reason or "").strip()
+    if not clean_reason:
+        raise ValidationError({"reason": "A request reason is required."})
+    if len(clean_reason) > 2000:
+        raise ValidationError({"reason": "Reason must be 2000 characters or fewer."})
+
+    with transaction.atomic():
+        locked = (
+            type(admission)
+            .objects.select_for_update()
+            .select_related("course", "batch")
+            .get(pk=admission.pk)
+        )
+        if locked.status != AdmissionStatus.ACTIVE:
+            raise ValidationError("Fee changes are not allowed for cancelled admissions.")
+        if not admission_has_financial_history(locked):
+            raise ValidationError(
+                "Fee-change requests apply after payment history exists. "
+                "Edit the agreed fee on the admission form before the first payment."
+            )
+        if pending_fee_change_for(locked):
+            raise ValidationError(
+                "A pending fee-change request already exists for this admission."
+            )
+
+        original = quantize_money(locked.agreed_fee)
+        paid = net_paid(locked)
+        proposed = validate_proposed_agreed_fee(
+            admission=locked,
+            proposed_fee=proposed_agreed_fee,
+            paid=paid,
+        )
+        request_obj = FeeChangeRequest(
+            admission=locked,
+            original_agreed_fee=original,
+            proposed_agreed_fee=proposed,
+            reason=clean_reason,
+            status=FeeChangeRequestStatus.PENDING,
+            requested_by=user,
+        )
+        try:
+            request_obj.save()
+        except IntegrityError as exc:
+            raise ValidationError(
+                "A pending fee-change request already exists for this admission."
+            ) from exc
+        return request_obj
+
+
+def approve_fee_change_request(
+    *,
+    request_obj: FeeChangeRequest,
+    reviewer,
+    review_remarks: str = "",
+) -> FeeChangeRequest:
+    """Atomic approval: revalidate, update agreed_fee, mark APPROVED."""
+    if not can_approve_fee_change(reviewer):
+        raise ValidationError("You do not have permission to approve fee changes.")
+
+    remarks = (review_remarks or "").strip()
+    if len(remarks) > 2000:
+        raise ValidationError({"review_remarks": "Remarks must be 2000 characters or fewer."})
+
+    with transaction.atomic():
+        # Admission-first locking order (consistent with record_payment).
+        admission = (
+            type(request_obj.admission)
+            .objects.select_for_update()
+            .select_related("course", "batch")
+            .get(pk=request_obj.admission_id)
+        )
+        locked_request = (
+            FeeChangeRequest.objects.select_for_update()
+            .select_related("requested_by")
+            .get(pk=request_obj.pk)
+        )
+
+        if locked_request.status != FeeChangeRequestStatus.PENDING:
+            raise ValidationError("Only pending fee-change requests can be approved.")
+
+        if locked_request.requested_by_id == reviewer.pk:
+            raise ValidationError("You cannot approve a fee-change request you submitted.")
+
+        if admission.status != AdmissionStatus.ACTIVE:
+            raise ValidationError(
+                "Cannot approve: admission is cancelled. Reject the request instead."
+            )
+
+        current_fee = quantize_money(admission.agreed_fee)
+        original = quantize_money(locked_request.original_agreed_fee)
+        if current_fee != original:
+            raise ValidationError(
+                "Cannot approve: agreed fee changed since this request was submitted. "
+                "Reject the stale request and ask for a new one."
+            )
+
+        paid = net_paid(admission)
+        proposed = validate_proposed_agreed_fee(
+            admission=admission,
+            proposed_fee=locked_request.proposed_agreed_fee,
+            paid=paid,
+        )
+
+        apply_agreed_fee_from_approval(
+            admission=admission,
+            new_fee=proposed,
+            user=reviewer,
+        )
+
+        locked_request.status = FeeChangeRequestStatus.APPROVED
+        locked_request.reviewed_by = reviewer
+        locked_request.reviewed_at = timezone.now()
+        locked_request.review_remarks = remarks
+        locked_request.save(
+            update_fields=[
+                "status",
+                "reviewed_by",
+                "reviewed_at",
+                "review_remarks",
+            ]
+        )
+        # Derived payment status must remain consistent after fee revision.
+        payment_status_for(admission, paid=paid)
+        return locked_request
+
+
+def reject_fee_change_request(
+    *,
+    request_obj: FeeChangeRequest,
+    reviewer,
+    review_remarks: str,
+) -> FeeChangeRequest:
+    """Reject PENDING request without changing Admission.agreed_fee or payments."""
+    if not can_approve_fee_change(reviewer):
+        raise ValidationError("You do not have permission to reject fee changes.")
+
+    remarks = (review_remarks or "").strip()
+    if not remarks:
+        raise ValidationError({"review_remarks": "A rejection reason is required."})
+    if len(remarks) > 2000:
+        raise ValidationError({"review_remarks": "Remarks must be 2000 characters or fewer."})
+
+    with transaction.atomic():
+        admission = (
+            type(request_obj.admission)
+            .objects.select_for_update()
+            .get(pk=request_obj.admission_id)
+        )
+        locked_request = FeeChangeRequest.objects.select_for_update().get(
+            pk=request_obj.pk
+        )
+        if locked_request.status != FeeChangeRequestStatus.PENDING:
+            raise ValidationError("Only pending fee-change requests can be rejected.")
+
+        # Self-rejection of one's own request is not an approval bypass; still
+        # disallow self-review for consistency with no-self-approval.
+        if locked_request.requested_by_id == reviewer.pk:
+            raise ValidationError("You cannot review a fee-change request you submitted.")
+
+        locked_request.status = FeeChangeRequestStatus.REJECTED
+        locked_request.reviewed_by = reviewer
+        locked_request.reviewed_at = timezone.now()
+        locked_request.review_remarks = remarks
+        locked_request.save(
+            update_fields=[
+                "status",
+                "reviewed_by",
+                "reviewed_at",
+                "review_remarks",
+            ]
+        )
+        # Touch admission lock only; fee and payments unchanged.
+        _ = admission.pk
+        return locked_request

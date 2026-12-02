@@ -60,7 +60,11 @@ P014 enrolments + P015-B1 snapshot. Fields: unique immutable `admission_number` 
 
 ### finance.Payment
 
-P015-B1/B2/B2F collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), nullable `batch_at_payment` FK to Batch (`PROTECT`, C28), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, timestamps. No staff delete. Migrations `finance.0001_initial`, `0002_payment_batch_at_payment`. Dashboard batch-wise uses `batch_at_payment`; NULL = unallocated historical. Application `save()` freezes snapshot after insert; DB-level immutability deferred to **P021 / B19**. FeeChangeRequest and Receipt remain deferred.
+P015-B1/B2/B2F collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), nullable `batch_at_payment` FK to Batch (`PROTECT`, C28), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, timestamps. No staff delete. Migrations `finance.0001_initial`, `0002_payment_batch_at_payment`. Dashboard batch-wise uses `batch_at_payment`; NULL = unallocated historical. Application `save()` freezes snapshot after insert; DB-level immutability deferred to **P021 / B19**. Receipt remains deferred (B6).
+
+### finance.FeeChangeRequest
+
+P015-B3 / C29 post-payment agreed-fee change audit. Fields: `admission` FK (`PROTECT`), `original_agreed_fee` / `proposed_agreed_fee` Decimal(10,2) ≥ 0, required `reason`, `status` (PENDING/APPROVED/REJECTED), `requested_by` (`PROTECT`), `requested_at`, nullable `reviewed_by` (`PROTECT`), `reviewed_at`, `review_remarks`. Partial unique one PENDING per admission; non-negative fee check. Terminal rows immutable via model `save()`. Migration `finance.0003_fee_change_request`. Django admin add/delete disabled; fields readonly.
 
 ### enquiries.Enquiry
 
@@ -92,7 +96,7 @@ Foreign key to enquiry with `CASCADE`. Required remarks. `status_after` required
 | Duplicate students | No separate Student table; identity fields live on Admission (C25). |
 | Duplicate admission or receipt numbers | Admission numbers unique (C25). Receipts still absent (B6). |
 | Concurrent enquiry codes | Two saves can read the same `Max()` and one insert will hit the unique constraint. There is no retry. |
-| Historical fees | `Admission.agreed_fee` + `standard_fee_at_admission` (C25/C26). `finance.Payment` live (C26/C27). Amounts are `DecimalField`. |
+| Historical fees | `Admission.agreed_fee` + `standard_fee_at_admission` (C25/C26). `finance.Payment` live (C26/C27). Post-payment fee changes via `FeeChangeRequest` only (C29). Amounts are `DecimalField`. |
 | Batch capacity | Optional `max_capacity` on Batch; P014 hard-blocks ACTIVE admissions at capacity. Scheduling conflicts still open. |
 | Referential integrity | Course deletion is protected. User deletion nulls enquiry actors. Follow-ups cascade with the enquiry. |
 | Audit | No audit table. `created_by` on enquiry and follow-up is the only actor stamp. |

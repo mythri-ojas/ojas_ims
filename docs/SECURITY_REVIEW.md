@@ -47,7 +47,7 @@ None in the tracked tree. No password, token, or database URL was found in the f
 - `CsrfViewMiddleware` is enabled.
 - Production `CSRF_TRUSTED_ORIGINS` comes from the environment. `render.yaml` sets `https://ojas-ims.onrender.com`.
 - `ALLOWED_HOSTS` is empty unless `DJANGO_ALLOWED_HOSTS` is set. Local settings override that to localhost. The blueprint sets `ojas-ims.onrender.com`.
-- Superusers are treated as Admin by `get_user_role`. They still pass through the same enquiry checks as Admin. Financial audit does not exist yet, so there is nothing for a superuser to bypass there.
+- Superusers are treated as Admin by `get_user_role`. They still pass through the same enquiry checks as Admin. P015-B3 fee-change approval treats superuser as Admin (can approve); Counsellor remains the only requester role.
 
 ## Role coverage versus the names in this review
 
@@ -63,6 +63,18 @@ None in the tracked tree. No password, token, or database URL was found in the f
 | Faculty | Not present |
 
 Enquiry view is allowed for every current role. Enquiry create and edit exclude Finance. Converted and Closed require Admin, Manager, or Director. A full matrix for future modules is decision B15. This task did not add roles.
+
+### P015-B3 fee-change matrix (C29)
+
+| Action | Counsellor | Admin | Director | Manager | Finance |
+| --- | --- | --- | --- | --- | --- |
+| Submit fee-change request | Yes | No | No | No | No |
+| View own request history | Yes | — | — | — | — |
+| Approval workspace (all requests) | No | Yes | Yes | No | No |
+| Approve / reject | No | Yes | Yes | No | No |
+| Self-approve own request | N/A | Blocked | Blocked | — | — |
+
+Server-side `@role_required` on every fee-change endpoint; CSRF on approve/reject POST. Direct agreed-fee POST after payment history remains blocked on admission edit and Django admin readonly. Remaining limitation: privileged raw SQL / `QuerySet.update` can still rewrite financial rows (same class as B19).
 
 ## Frontend reference
 

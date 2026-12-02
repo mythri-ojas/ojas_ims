@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Payment
+from .models import FeeChangeRequest, Payment
 
 
 @admin.register(Payment)
@@ -46,6 +46,53 @@ class PaymentAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return request.user.is_staff  # view-only via readonly fields
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(FeeChangeRequest)
+class FeeChangeRequestAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "admission",
+        "original_agreed_fee",
+        "proposed_agreed_fee",
+        "status",
+        "requested_by",
+        "requested_at",
+        "reviewed_by",
+        "reviewed_at",
+    )
+    list_filter = ("status", "requested_at")
+    search_fields = (
+        "admission__admission_number",
+        "admission__student_name",
+        "reason",
+        "review_remarks",
+    )
+    readonly_fields = (
+        "admission",
+        "original_agreed_fee",
+        "proposed_agreed_fee",
+        "reason",
+        "status",
+        "requested_by",
+        "requested_at",
+        "reviewed_by",
+        "reviewed_at",
+        "review_remarks",
+    )
+    ordering = ("-requested_at", "-id")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
 
     def has_delete_permission(self, request, obj=None):
         return False

@@ -1,0 +1,115 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Request Fee Change | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Request Fee Change</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-secondary">Back to Admission</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Admission summary</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Admission</dt>
+                    <dd class="col-sm-7">{{ admission.admission_number }}</dd>
+                    <dt class="col-sm-5">Student</dt>
+                    <dd class="col-sm-7">{{ admission.student_name }}</dd>
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }}</dd>
+                    <dt class="col-sm-5">Batch</dt>
+                    <dd class="col-sm-7">{{ admission.batch.batch_number }}</dd>
+                    <dt class="col-sm-5">Current agreed fee</dt>
+                    <dd class="col-sm-7">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-5">Total collected</dt>
+                    <dd class="col-sm-7">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-5">Outstanding</dt>
+                    <dd class="col-sm-7 fw-semibold">{{ summary.outstanding|inr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Proposed change</h2>
+                <p class="small text-muted mb-3">
+                    A pending request does not change the agreed fee until an Admin or Director approves it.
+                    Proposed fee cannot be below the net collected amount.
+                </p>
+                <form method="post" novalidate id="feeChangeRequestForm"
+                      data-current-fee="{{ summary.agreed_fee }}"
+                      data-total-paid="{{ summary.total_paid }}">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.proposed_agreed_fee.id_for_label }}">
+                                Proposed agreed fee (₹) <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.proposed_agreed_fee }}
+                            {% if form.proposed_agreed_fee.errors %}
+                            <div class="invalid-feedback d-block" id="{{ form.proposed_agreed_fee.id_for_label }}_error">
+                                {{ form.proposed_agreed_fee.errors|striptags }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.reason.id_for_label }}">
+                                Reason <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.reason }}
+                            {% if form.reason.errors %}
+                            <div class="invalid-feedback d-block" id="{{ form.reason.id_for_label }}_error">
+                                {{ form.reason.errors|striptags }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0" id="proposedOutstandingPreview" aria-live="polite">
+                        Proposed outstanding: {{ summary.outstanding|inr }}
+                    </p>
+                    <div class="ojas-actions mt-4">
+                        <button type="submit" class="btn btn-primary"
+                                onclick="return confirm('Submit this fee-change request for approval?');">
+                            Submit request
+                        </button>
+                        <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+  const form = document.getElementById("feeChangeRequestForm");
+  if (!form) return;
+  const feeInput = form.querySelector("#id_proposed_agreed_fee");
+  const preview = document.getElementById("proposedOutstandingPreview");
+  const paid = Number(form.dataset.totalPaid || "0");
+  if (feeInput && preview) {
+    const refresh = function () {
+      const proposed = Number(feeInput.value || "0");
+      const outstanding = (Number.isFinite(proposed) ? proposed : 0) - paid;
+      preview.textContent = "Proposed outstanding: ₹" + outstanding.toFixed(2);
+    };
+    feeInput.addEventListener("input", refresh);
+  }
+})();
+</script>
+
+{% endblock %}

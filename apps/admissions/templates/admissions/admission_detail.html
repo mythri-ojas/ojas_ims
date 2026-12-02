@@ -20,6 +20,12 @@
         {% if can_collect_payments and admission.status == "ACTIVE" and finance.outstanding > 0 %}
         <a href="{% url 'collect_payment' admission.pk %}" class="btn btn-primary">Collect Payment</a>
         {% endif %}
+        {% if can_submit_fee_change %}
+        <a href="{% url 'fee_change_request_create' admission.pk %}" class="btn btn-outline-primary">Request Fee Change</a>
+        {% endif %}
+        {% if can_view_fee_change_requests %}
+        <a href="{% url 'fee_change_request_list' %}" class="btn btn-outline-secondary">Fee-change Requests</a>
+        {% endif %}
         {% if can_cancel_admissions and admission.status == "ACTIVE" %}
             {% if can_cancel_with_finance %}
             <form method="post"
@@ -93,6 +99,14 @@
         </div>
     </div>
 </div>
+
+{% if pending_fee_request %}
+<div class="alert alert-warning mt-4" role="status">
+    Pending fee-change request #{{ pending_fee_request.pk }}:
+    {{ pending_fee_request.original_agreed_fee|inr }} → {{ pending_fee_request.proposed_agreed_fee|inr }}.
+    <a href="{% url 'fee_change_request_detail' pending_fee_request.pk %}" class="alert-link">View request</a>
+</div>
+{% endif %}
 
 {% if can_view_payment_details %}
 <div class="ojas-content-card card border-0 mt-4">
@@ -197,6 +211,72 @@
         <div class="ojas-empty" role="status">
             <p class="mb-1 fw-semibold">No payments recorded</p>
             <p class="mb-0 small">Use Collect Payment to record the first installment.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if can_view_fee_change_requests %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 text-uppercase text-secondary mb-0">Fee-change history</h2>
+            {% if can_submit_fee_change %}
+            <a href="{% url 'fee_change_request_create' admission.pk %}" class="btn btn-sm btn-outline-primary">
+                Request Fee Change
+            </a>
+            {% endif %}
+        </div>
+        {% if fee_change_requests %}
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Request</th>
+                        <th scope="col">Original</th>
+                        <th scope="col">Proposed</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col">Reviewed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in fee_change_requests %}
+                    <tr>
+                        <td class="text-nowrap">
+                            <a href="{% url 'fee_change_request_detail' item.pk %}">#{{ item.pk }}</a>
+                        </td>
+                        <td class="text-nowrap">{{ item.original_agreed_fee|inr }}</td>
+                        <td class="text-nowrap">{{ item.proposed_agreed_fee|inr }}</td>
+                        <td>
+                            {% if item.status == "PENDING" %}
+                            <span class="ojas-status ojas-status--warning">Pending</span>
+                            {% elif item.status == "APPROVED" %}
+                            <span class="ojas-status ojas-status--success">Approved</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">{{ item.requested_at|date:"d M Y H:i" }}</td>
+                        <td class="text-nowrap">
+                            {% if item.reviewed_at %}
+                            {{ item.reviewed_at|date:"d M Y H:i" }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-1 fw-semibold">No fee-change requests</p>
+            <p class="mb-0 small">
+                After payment history exists, a counsellor may request an agreed-fee change for approval.
+            </p>
         </div>
         {% endif %}
     </div>

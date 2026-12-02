@@ -63,3 +63,9 @@ class AdmissionPaymentStatus(models.TextChoices):
     PARTIALLY_PAID = "PARTIALLY_PAID", "Partially Paid"
     FULLY_PAID = "FULLY_PAID", "Fully Paid"
     NO_FEE_DUE = "NO_FEE_DUE", "No Fee Due"
+
+
+class FeeChangeRequestStatus(models.TextChoices):
+    PENDING = "PENDING", "Pending"
+    APPROVED = "APPROVED", "Approved"
+    REJECTED = "REJECTED", "Rejected"

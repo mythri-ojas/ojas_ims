@@ -119,8 +119,8 @@ class AdmissionForm(forms.ModelForm):
                 self._fee_locked = True
                 self.fields["agreed_fee"].disabled = True
                 self.fields["agreed_fee"].help_text = (
-                    "Agreed fee is locked after payment. Fee-change approval is not "
-                    "available yet."
+                    "Agreed fee is locked after payment. Counsellors must submit a "
+                    "fee-change request for Admin/Director approval."
                 )
 
         if self.is_bound:

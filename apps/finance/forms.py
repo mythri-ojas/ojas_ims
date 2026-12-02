@@ -4,7 +4,7 @@ from decimal import Decimal
 from django import forms
 from django.utils import timezone
 
-from common.choices import PaymentMode
+from common.choices import FeeChangeRequestStatus, PaymentMode
 
 from .services import normalize_external_reference, quantize_money
 
@@ -259,3 +259,130 @@ class CollectPaymentForm(forms.Form):
                 "Only today's date is allowed until backdated payment rules are approved.",
             )
         return cleaned
+
+
+class FeeChangeRequestForm(forms.Form):
+    proposed_agreed_fee = forms.DecimalField(
+        min_value=Decimal("0.00"),
+        max_digits=10,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "min": "0",
+                "step": "0.01",
+                "inputmode": "decimal",
+                "id": "id_proposed_agreed_fee",
+            }
+        ),
+    )
+    reason = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 4,
+                "id": "id_fee_change_reason",
+            }
+        ),
+    )
+
+    def __init__(self, *args, current_fee=None, total_paid=None, **kwargs):
+        self.current_fee = current_fee
+        self.total_paid = total_paid
+        super().__init__(*args, **kwargs)
+        self.fields["proposed_agreed_fee"].widget.attrs["aria-required"] = "true"
+        self.fields["reason"].widget.attrs["aria-required"] = "true"
+        if self.total_paid is not None:
+            self.fields["proposed_agreed_fee"].widget.attrs["min"] = str(
+                quantize_money(self.total_paid)
+            )
+        if self.is_bound:
+            for name, field in self.fields.items():
+                css = field.widget.attrs.get("class", "")
+                if self.errors.get(name):
+                    if "is-invalid" not in css.split():
+                        field.widget.attrs["class"] = f"{css} is-invalid".strip()
+                    field.widget.attrs["aria-invalid"] = "true"
+                    field.widget.attrs["aria-describedby"] = f"id_{name}_error"
+
+    def clean_proposed_agreed_fee(self):
+        value = self.cleaned_data.get("proposed_agreed_fee")
+        try:
+            proposed = quantize_money(value)
+        except Exception:
+            raise forms.ValidationError("Enter a valid proposed fee.")
+        if proposed < Decimal("0.00"):
+            raise forms.ValidationError("Proposed fee cannot be negative.")
+        if self.current_fee is not None and proposed == quantize_money(self.current_fee):
+            raise forms.ValidationError(
+                "Proposed fee must differ from the current agreed fee."
+            )
+        if self.total_paid is not None and proposed < quantize_money(self.total_paid):
+            raise forms.ValidationError(
+                f"Proposed fee cannot be below net collected amount of "
+                f"₹{quantize_money(self.total_paid)}."
+            )
+        return proposed
+
+    def clean_reason(self):
+        reason = (self.cleaned_data.get("reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A request reason is required.")
+        return reason
+
+
+class FeeChangeReviewForm(forms.Form):
+    review_remarks = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 3,
+                "id": "id_review_remarks",
+            }
+        ),
+    )
+
+    def __init__(self, *args, require_remarks=False, **kwargs):
+        self.require_remarks = require_remarks
+        super().__init__(*args, **kwargs)
+        if require_remarks:
+            self.fields["review_remarks"].required = True
+            self.fields["review_remarks"].widget.attrs["aria-required"] = "true"
+        if self.is_bound:
+            for name, field in self.fields.items():
+                css = field.widget.attrs.get("class", "")
+                if self.errors.get(name):
+                    if "is-invalid" not in css.split():
+                        field.widget.attrs["class"] = f"{css} is-invalid".strip()
+                    field.widget.attrs["aria-invalid"] = "true"
+
+    def clean_review_remarks(self):
+        remarks = (self.cleaned_data.get("review_remarks") or "").strip()
+        if self.require_remarks and not remarks:
+            raise forms.ValidationError("A rejection reason is required.")
+        return remarks
+
+
+class FeeChangeListFilterForm(forms.Form):
+    q = forms.CharField(
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Admission no. or student name",
+                "aria-label": "Search fee-change requests",
+            }
+        ),
+    )
+    status = forms.ChoiceField(
+        required=False,
+        choices=[("", "All statuses")] + list(FeeChangeRequestStatus.choices),
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def clean_q(self):
+        return (self.cleaned_data.get("q") or "").strip()

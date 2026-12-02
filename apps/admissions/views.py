@@ -12,11 +12,14 @@ from common.choices import AdmissionStatus, EnquiryStatus
 from common.pagination import paginate_queryset
 from common.permissions import (
     admission_permission_flags,
+    can_approve_fee_change,
     can_cancel_admissions,
     can_convert_enquiries,
     can_manage_admissions,
     can_offer_initial_payment,
+    can_request_fee_change,
     can_view_admissions,
+    can_view_fee_change_requests,
     role_required,
 )
 
@@ -294,6 +297,34 @@ def admission_detail(request, pk):
         admission.payments.select_related("collected_by", "batch_at_payment", "batch_at_payment__course")
         .order_by("-payment_date", "-id")
     )
+    from apps.finance.models import FeeChangeRequest
+    from apps.finance.services import (
+        admission_has_financial_history,
+        pending_fee_change_for,
+    )
+
+    fee_change_requests = []
+    pending_fee_request = None
+    if can_view_fee_change_requests(request.user):
+        history_qs = FeeChangeRequest.objects.filter(admission=admission).select_related(
+            "requested_by", "reviewed_by"
+        )
+        if not can_approve_fee_change(request.user):
+            history_qs = history_qs.filter(requested_by=request.user)
+        fee_change_requests = list(history_qs.order_by("-requested_at", "-id"))
+        pending_fee_request = pending_fee_change_for(admission)
+        if (
+            pending_fee_request
+            and not can_approve_fee_change(request.user)
+            and pending_fee_request.requested_by_id != request.user.pk
+        ):
+            pending_fee_request = None
+    can_submit_fee_change = (
+        can_request_fee_change(request.user)
+        and admission.status == AdmissionStatus.ACTIVE
+        and admission_has_financial_history(admission)
+        and pending_fee_request is None
+    )
     context = {
         "page_title": admission.admission_number,
         "admission": admission,
@@ -305,6 +336,9 @@ def admission_detail(request, pk):
             and admission.status == AdmissionStatus.ACTIVE
             and not admission.payments.exists()
         ),
+        "fee_change_requests": fee_change_requests,
+        "pending_fee_request": pending_fee_request,
+        "can_submit_fee_change": can_submit_fee_change,
     }
     context.update(admission_permission_flags(request.user))
     return render(request, "admissions/admission_detail.html", context)

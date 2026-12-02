@@ -56,7 +56,7 @@ Dashboard remains `@login_required` only, matching the pre-P007 behaviour. Enqui
 
 ### Finance collections (P015-B2 / C27 — implemented)
 
-Today’s Collections (payment-view roles): total / cash / online from POSTED `finance.Payment` where `payment_date` = local today. Cash = Cash mode; online = UPI + Bank Transfer + Card; total = cash + online. Batch-wise table groups by **`Payment.batch_at_payment`** (C28). Payments with null snapshot appear as **Unallocated Historical Collections**. Attributed batch rows + unallocated = overall total. Latest Admissions shows derived payment status for the same viewers. Dues Follow-ups KPI remains unavailable. Do not count agreed fees as collections. Profit labels remain blocked by B10. REVERSED excluded.
+Today’s Collections (payment-view roles): total / cash / online from POSTED `finance.Payment` where `payment_date` = local today. Cash = Cash mode; online = UPI + Bank Transfer + Card; total = cash + online. Batch-wise table groups by **`Payment.batch_at_payment`** (C28). Payments with null snapshot appear as **Unallocated Historical Collections**. Attributed batch rows + unallocated = overall total. Latest Admissions shows derived payment status for the same viewers (updates after approved fee changes via revised `agreed_fee`, without counting approvals as collections — C29). Dues Follow-ups KPI remains unavailable. Do not count agreed fees or fee-change approvals as collections. Profit labels remain blocked by B10. REVERSED excluded. No new global fee-approval KPI.
 
 ## Acceptance criteria
 

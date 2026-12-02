@@ -217,6 +217,9 @@ def admission_permission_flags(user) -> dict:
         "can_collect_payments": can_collect_payments(user),
         "can_view_payment_details": can_view_payment_details(user),
         "can_offer_initial_payment": can_offer_initial_payment(user),
+        "can_request_fee_change": can_request_fee_change(user),
+        "can_approve_fee_change": can_approve_fee_change(user),
+        "can_view_fee_change_requests": can_view_fee_change_requests(user),
     }
 
 
@@ -250,6 +253,32 @@ def can_offer_initial_payment(user) -> bool:
 def can_view_dashboard_finance(user) -> bool:
     """Today's collections and payment status on the operations dashboard."""
     return can_view_payment_details(user)
+
+
+# P015-B3 / B8: Counsellor requests; Admin/Director approve (no Manager/Finance).
+FEE_CHANGE_REQUEST_ROLES = {
+    User.Role.COUNSELLOR,
+}
+
+FEE_CHANGE_APPROVE_ROLES = {
+    User.Role.ADMIN,
+    User.Role.DIRECTOR,
+}
+
+
+def can_request_fee_change(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FEE_CHANGE_REQUEST_ROLES)
+
+
+def can_approve_fee_change(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FEE_CHANGE_APPROVE_ROLES)
+
+
+def can_view_fee_change_requests(user) -> bool:
+    """Requesters see own history; approvers see the workspace."""
+    return can_request_fee_change(user) or can_approve_fee_change(user)
 
 
 def role_required(check_func, *, message="You do not have permission for this action."):

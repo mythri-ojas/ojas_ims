@@ -232,9 +232,9 @@ Prototype requires payment amount > 0 and ≤ agreed fee, modes Cash / Online / 
 **Recommendation A4:** Prefer **P014-N** for the first admissions checkpoint so B7/B9 can land without waiting on B6/B8/B11. Schedule initial fee collection as the next approved task.  
 If business requires admission+payment together, approve **P014-F** and B6 in the same gate.
 
-### 9.3 Fee change after payment (B8)
+### 9.3 Fee change after payment (B8 / C29)
 
-Out of scope until workflow is specified. P014 must not allow silent agreed-fee edits after any successful payment exists (if payments are in scope, lock or require Director + audit note).
+**P015-B3 implemented:** After payment history exists, direct `agreed_fee` edits stay locked. Counsellors submit `FeeChangeRequest`; Admin/Director approve or reject. Pending requests do not change balances. Approval revises `agreed_fee` through `apply_agreed_fee_from_approval` only. See `docs/FINANCE_PAYMENT_SPECIFICATION.md` §16.
 
 ---
 
@@ -455,6 +455,8 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 **P015-B1 (1 December 2026 / C26):** Collect Payment against existing admissions; fee summary and payment history on detail/list; `standard_fee_at_admission` snapshot on create; temporary lock of `agreed_fee` after payment; cancel blocked when payment history exists. Initial payment on New Admission, B8 fee-change UI, reversals, and MOT receipts remain out of scope.
 
 **P015-B2 (1 December 2026 / C27):** Optional initial payment on New Admission and enquiry conversion for Admin/Director only (`can_offer_initial_payment`). Reuses `record_payment` inside `create_admission_with_optional_payment` (atomic with enquiry CONVERTED). Fee section shows standard fee from Course Master, agreed fee, and remaining preview (server remains authoritative). No MOT receipts; payment numbers remain internal. B8/reversals/refunds still out of scope.
+
+**P015-B3 (2 December 2026 / C29):** Fee-change request history and pending banner on admission detail; Counsellor “Request Fee Change” when payment history exists and no pending request; Admin/Director workspace under `/finance/fee-change-requests/`. Reversals and MOT receipts still out of scope.
 
 **P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
 

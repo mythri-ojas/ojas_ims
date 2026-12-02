@@ -4,7 +4,7 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 
-from common.choices import PaymentMode, PaymentStatus
+from common.choices import FeeChangeRequestStatus, PaymentMode, PaymentStatus
 
 
 class Payment(models.Model):
@@ -82,4 +82,90 @@ class Payment(models.Model):
                 # Freeze payment-time batch after first persist (DB-level still allows
                 # raw SQL / migrations; application paths must not rewrite).
                 self.batch_at_payment_id = previous.batch_at_payment_id
+        super().save(*args, **kwargs)
+
+
+class FeeChangeRequest(models.Model):
+    """Post-payment agreed-fee change request (P015-B3 / B8). Audit record is permanent."""
+
+    admission = models.ForeignKey(
+        "admissions.Admission",
+        on_delete=models.PROTECT,
+        related_name="fee_change_requests",
+    )
+    original_agreed_fee = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Agreed fee captured from the locked admission at request time.",
+    )
+    proposed_agreed_fee = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+    reason = models.TextField()
+    status = models.CharField(
+        max_length=20,
+        choices=FeeChangeRequestStatus.choices,
+        default=FeeChangeRequestStatus.PENDING,
+        db_index=True,
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_change_requests_created",
+    )
+    requested_at = models.DateTimeField(auto_now_add=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_change_requests_reviewed",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_remarks = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-requested_at", "-id"]
+        verbose_name = "Fee change request"
+        verbose_name_plural = "Fee change requests"
+        indexes = [
+            models.Index(fields=["status", "requested_at"]),
+            models.Index(fields=["admission", "status"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(original_agreed_fee__gte=0)
+                & models.Q(proposed_agreed_fee__gte=0),
+                name="finance_feechange_fees_non_negative",
+            ),
+            models.UniqueConstraint(
+                fields=["admission"],
+                condition=models.Q(status=FeeChangeRequestStatus.PENDING),
+                name="finance_feechange_one_pending_per_admission",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"Fee change {self.pk} — {self.admission_id} "
+            f"{self.original_agreed_fee}→{self.proposed_agreed_fee} ({self.status})"
+        )
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            previous = FeeChangeRequest.objects.filter(pk=self.pk).first()
+            if previous and previous.status != FeeChangeRequestStatus.PENDING:
+                # Terminal rows are immutable through ordinary saves.
+                self.admission_id = previous.admission_id
+                self.original_agreed_fee = previous.original_agreed_fee
+                self.proposed_agreed_fee = previous.proposed_agreed_fee
+                self.reason = previous.reason
+                self.status = previous.status
+                self.requested_by_id = previous.requested_by_id
+                self.reviewed_by_id = previous.reviewed_by_id
+                self.reviewed_at = previous.reviewed_at
+                self.review_remarks = previous.review_remarks
         super().save(*args, **kwargs)

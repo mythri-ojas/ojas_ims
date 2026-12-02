@@ -1,0 +1,159 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Fee-change Request #{{ fee_request.pk }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Fee-change Request #{{ fee_request.pk }}</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'fee_change_request_list' %}" class="btn btn-outline-secondary">All requests</a>
+        <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-secondary">Admission</a>
+    </div>
+</div>
+
+{% if staleness.is_stale and fee_request.status == "PENDING" %}
+<div class="alert alert-warning" role="alert">
+    <p class="fw-semibold mb-1">This request cannot be approved in its current state</p>
+    <ul class="mb-0">
+        {% for reason in staleness.reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+    </ul>
+    <p class="mb-0 mt-2 small">You may reject it. Do not silently rewrite the proposed fee.</p>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Admission</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Admission</dt>
+                    <dd class="col-sm-7">{{ admission.admission_number }}</dd>
+                    <dt class="col-sm-5">Student</dt>
+                    <dd class="col-sm-7">{{ admission.student_name }}</dd>
+                    <dt class="col-sm-5">Mobile</dt>
+                    <dd class="col-sm-7">{{ admission.mobile }}</dd>
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }}</dd>
+                    <dt class="col-sm-5">Batch</dt>
+                    <dd class="col-sm-7">{{ admission.batch.batch_number }}</dd>
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">{{ admission.get_status_display }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Fee comparison</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Original fee (at request)</dt>
+                    <dd class="col-sm-6">{{ fee_request.original_agreed_fee|inr }}</dd>
+                    <dt class="col-sm-6">Current agreed fee</dt>
+                    <dd class="col-sm-6">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-6">Proposed fee</dt>
+                    <dd class="col-sm-6 fw-semibold">{{ fee_request.proposed_agreed_fee|inr }}</dd>
+                    <dt class="col-sm-6">Net collected</dt>
+                    <dd class="col-sm-6">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-6">Current outstanding</dt>
+                    <dd class="col-sm-6">{{ summary.outstanding|inr }}</dd>
+                    <dt class="col-sm-6">Proposed outstanding</dt>
+                    <dd class="col-sm-6">{{ staleness.proposed_outstanding|inr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Request details</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">
+                {% if fee_request.status == "PENDING" %}
+                <span class="ojas-status ojas-status--warning">Pending</span>
+                {% elif fee_request.status == "APPROVED" %}
+                <span class="ojas-status ojas-status--success">Approved</span>
+                {% else %}
+                <span class="ojas-status ojas-status--danger">Rejected</span>
+                {% endif %}
+            </dd>
+            <dt class="col-sm-3">Reason</dt>
+            <dd class="col-sm-9">{{ fee_request.reason }}</dd>
+            <dt class="col-sm-3">Requested by</dt>
+            <dd class="col-sm-9">
+                {{ fee_request.requested_by.get_full_name|default:fee_request.requested_by.username }}
+            </dd>
+            <dt class="col-sm-3">Requested at</dt>
+            <dd class="col-sm-9">{{ fee_request.requested_at|date:"d M Y H:i" }}</dd>
+            {% if fee_request.reviewed_by_id %}
+            <dt class="col-sm-3">Reviewed by</dt>
+            <dd class="col-sm-9">
+                {{ fee_request.reviewed_by.get_full_name|default:fee_request.reviewed_by.username }}
+            </dd>
+            <dt class="col-sm-3">Reviewed at</dt>
+            <dd class="col-sm-9">{{ fee_request.reviewed_at|date:"d M Y H:i" }}</dd>
+            <dt class="col-sm-3">Review remarks</dt>
+            <dd class="col-sm-9">{{ fee_request.review_remarks|default:"—" }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+</div>
+
+{% if can_act %}
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Approve</h2>
+                {% if staleness.is_stale %}
+                <p class="text-muted mb-0">Approval is blocked while the request is stale or invalid.</p>
+                {% else %}
+                <form method="post" action="{% url 'fee_change_request_approve' fee_request.pk %}"
+                      onsubmit="return confirm('Approve this fee change and update the agreed fee?');">
+                    {% csrf_token %}
+                    <label class="form-label" for="{{ approve_form.review_remarks.id_for_label }}">
+                        Review remarks (optional)
+                    </label>
+                    {{ approve_form.review_remarks }}
+                    <div class="ojas-actions mt-3">
+                        <button type="submit" class="btn btn-primary">Approve</button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Reject</h2>
+                <form method="post" action="{% url 'fee_change_request_reject' fee_request.pk %}"
+                      onsubmit="return confirm('Reject this fee-change request? The agreed fee will not change.');">
+                    {% csrf_token %}
+                    <label class="form-label" for="{{ reject_form.review_remarks.id_for_label }}">
+                        Rejection reason <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ reject_form.review_remarks }}
+                    <div class="ojas-actions mt-3">
+                        <button type="submit" class="btn btn-outline-danger">Reject</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
