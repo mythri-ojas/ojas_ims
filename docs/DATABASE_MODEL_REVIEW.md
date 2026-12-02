@@ -60,7 +60,11 @@ P014 enrolments + P015-B1 snapshot. Fields: unique immutable `admission_number` 
 
 ### finance.Payment
 
-P015-B1/B2/B2F/B4 collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), nullable `batch_at_payment` FK to Batch (`PROTECT`, C28), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, `reversed_by` (`PROTECT` null), `reversed_at`, `reversal_reason`, timestamps. No staff delete. Migrations `finance.0001_initial`, `0002_payment_batch_at_payment`, `0004_payment_reversal_metadata`. Constraint ties REVERSED rows to actor/timestamp/reason and POSTED rows to empty reversal metadata. Application `save()` freezes original facts and terminal reversal metadata; DB-level immutability deferred to **P021 / B19**. Receipt remains deferred (B6).
+P015-B1/B2/B2F/B4 collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), nullable `batch_at_payment` FK to Batch (`PROTECT`, C28), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, `reversed_by` (`PROTECT` null), `reversed_at`, `reversal_reason`, timestamps. No staff delete. Migrations `finance.0001_initial`, `0002_payment_batch_at_payment`, `0004_payment_reversal_metadata`. Constraint ties REVERSED rows to actor/timestamp/reason and POSTED rows to empty reversal metadata. Application `save()` freezes original facts and terminal reversal metadata; DB-level immutability deferred to **P021 / B19**.
+
+### finance.ReceiptSequence / finance.Receipt
+
+P016-B1A / C31. `ReceiptSequence` key `MOT`, prefix `MOT`, `next_number` starts **20270**, never reset. `Receipt` OneToOne `Payment` (`PROTECT`), unique `receipt_number` (`MOT`+integer, unbounded width), status ISSUED/VOID, issuance actor/timestamp, immutable financial/identity snapshots, void metadata placeholders. Migration `finance.0005_receipt_mot_numbering` (seeds sequence; no historical receipt backfill). App `save()` freezes issued face; admin no add/delete. Auto-issue and void-on-reverse deferred to B2/B4. Accepted under P016-B1A.
 
 ### finance.FeeChangeRequest
 
@@ -94,7 +98,7 @@ Foreign key to enquiry with `CASCADE`. Required remarks. `status_after` required
 | --- | --- |
 | Duplicate enquiries | Same mobile and name can be saved many times. Index only. Decision B16. |
 | Duplicate students | No separate Student table; identity fields live on Admission (C25). |
-| Duplicate admission or receipt numbers | Admission numbers unique (C25). Receipts still absent (B6). |
+| Duplicate admission or receipt numbers | Admission numbers unique (C25). Receipt MOT unique (C31); sequence+OneToOne guards. |
 | Concurrent enquiry codes | Two saves can read the same `Max()` and one insert will hit the unique constraint. There is no retry. |
 | Historical fees | `Admission.agreed_fee` + `standard_fee_at_admission` (C25/C26). `finance.Payment` live (C26/C27). Post-payment fee changes via `FeeChangeRequest` only (C29). Amounts are `DecimalField`. |
 | Batch capacity | Optional `max_capacity` on Batch; P014 hard-blocks ACTIVE admissions at capacity. Scheduling conflicts still open. |

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import FeeChangeRequest, Payment
+from .models import FeeChangeRequest, Payment, Receipt, ReceiptSequence
 
 
 @admin.register(Payment)
@@ -93,6 +93,86 @@ class FeeChangeRequestAdmin(admin.ModelAdmin):
         "review_remarks",
     )
     ordering = ("-requested_at", "-id")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(ReceiptSequence)
+class ReceiptSequenceAdmin(admin.ModelAdmin):
+    list_display = ("key", "prefix", "next_number", "updated_at")
+    readonly_fields = ("key", "prefix", "next_number", "updated_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(Receipt)
+class ReceiptAdmin(admin.ModelAdmin):
+    list_display = (
+        "receipt_number",
+        "payment",
+        "status",
+        "issued_at",
+        "issued_by",
+        "payment_amount_snapshot",
+        "total_valid_paid_snapshot",
+    )
+    list_filter = ("status", "issued_at")
+    search_fields = (
+        "receipt_number",
+        "payment__payment_number",
+        "admission_number_snapshot",
+        "student_name_snapshot",
+    )
+    readonly_fields = (
+        "receipt_number",
+        "payment",
+        "status",
+        "issued_at",
+        "issued_by",
+        "template_version",
+        "student_name_snapshot",
+        "admission_number_snapshot",
+        "course_name_snapshot",
+        "batch_number_snapshot",
+        "standard_fee_snapshot",
+        "agreed_fee_snapshot",
+        "previous_valid_paid_snapshot",
+        "payment_amount_snapshot",
+        "total_valid_paid_snapshot",
+        "outstanding_snapshot",
+        "payment_mode_snapshot",
+        "external_reference_snapshot",
+        "payment_date_snapshot",
+        "payment_number_snapshot",
+        "company_name_snapshot",
+        "centre_name_snapshot",
+        "voided_at",
+        "voided_by",
+        "void_reason",
+        "created_at",
+        "updated_at",
+    )
+    ordering = ("-issued_at", "-id")
 
     def has_add_permission(self, request):
         return False

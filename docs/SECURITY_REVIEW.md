@@ -86,6 +86,16 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 
 `reverse_payment` enforces Director role and CSRF-protected POST UI. Original payment facts and completed reversal metadata are frozen in `Payment.save`; admin remains add/delete disabled and readonly. Locking uses `select_for_update(of=("self",))` on admission then payment to avoid PostgreSQL `FOR UPDATE` on nullable outer joins. B19/P021 still applies to raw SQL / `QuerySet.update`. Always run pytest with `DJANGO_SETTINGS_MODULE=config.settings.test` so a shell `config.settings.local` override cannot point automated tests at Neon.
 
+### P016-B1 / B1A receipt security (foundation accepted)
+
+- Server-only MOT allocation via `create_official_receipt` (no public allocate endpoint; not hooked to GET/print/`record_payment`).
+- `Receipt` / `ReceiptSequence` admin: no add/delete; fields readonly; no sequence editing UI.
+- Application `save()` freezes number, payment link, snapshots, ISSUED status; VOID restore blocked.
+- `can_print_receipts`: Director, Admin, Finance — reserved for B3 (no download routes yet).
+- B19/P021: raw SQL / `QuerySet.update` can still mutate rows.
+- External MOT collision not verified from app data alone — production cutover gate.
+- Intermediate risk: enabling auto-issue (B2) before void-on-reverse (B4) can leave ISSUED receipts on REVERSED payments — block that release combination.
+
 ## Frontend reference
 
 The prototype has no authentication. Its README states that data stays in one browser and must not include real student or financial records. The bundled rows look like demonstrations. No secret key or connection string was found in `docs/reference/frontend_v2/`.

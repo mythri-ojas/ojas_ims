@@ -11,12 +11,14 @@ from django.db.models import Count, DecimalField, Max, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
+from common.branding import get_branding
 from common.choices import (
     AdmissionPaymentStatus,
     AdmissionStatus,
     FeeChangeRequestStatus,
     PaymentMode,
     PaymentStatus,
+    ReceiptStatus,
 )
 from common.permissions import (
     can_approve_fee_change,
@@ -24,7 +26,7 @@ from common.permissions import (
     can_reverse_payments,
 )
 
-from .models import FeeChangeRequest, Payment
+from .models import FeeChangeRequest, Payment, Receipt, ReceiptSequence
 
 ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
@@ -870,3 +872,267 @@ def reject_fee_change_request(
         # Touch admission lock only; fee and payments unchanged.
         _ = admission.pk
         return locked_request
+
+
+# ---------------------------------------------------------------------------
+# P016-B1 — Official MOT receipt foundation (no auto-issue from record_payment)
+# ---------------------------------------------------------------------------
+
+MOT_SEQUENCE_KEY = "MOT"
+MOT_PREFIX = "MOT"
+MOT_INITIAL_NEXT = 20270
+MOT_NUMBER_PATTERN = re.compile(r"^MOT([1-9]\d*)$")
+RECEIPT_TEMPLATE_VERSION = "receipt-v1"
+UNKNOWN_BATCH_LABEL = ""
+
+
+def format_mot_receipt_number(sequence_value: int) -> str:
+    """Build MOT{n} with no fixed digit width (MOT20270, MOT100000, …)."""
+    if not isinstance(sequence_value, int) or sequence_value < 1:
+        raise ValidationError("Receipt sequence value must be a positive integer.")
+    return f"{MOT_PREFIX}{sequence_value}"
+
+
+def parse_mot_sequence(receipt_number: str) -> int:
+    match = MOT_NUMBER_PATTERN.fullmatch((receipt_number or "").strip())
+    if not match:
+        raise ValidationError("Receipt number must match MOT followed by a positive integer.")
+    return int(match.group(1))
+
+
+def highest_allocated_mot_sequence() -> int | None:
+    """Largest MOT integer already present on Receipt rows, or None."""
+    highest = None
+    for number in Receipt.objects.values_list("receipt_number", flat=True).iterator():
+        match = MOT_NUMBER_PATTERN.fullmatch(number or "")
+        if not match:
+            continue
+        value = int(match.group(1))
+        if highest is None or value > highest:
+            highest = value
+    return highest
+
+
+def detect_mot_collision(*, next_number: int) -> list[str]:
+    """Return existing receipt_numbers that conflict with allocating from next_number."""
+    conflicts = []
+    candidate = format_mot_receipt_number(next_number)
+    if Receipt.objects.filter(receipt_number=candidate).exists():
+        conflicts.append(candidate)
+    # Any stored number whose sequence is already at/above next implies cutover risk.
+    highest = highest_allocated_mot_sequence()
+    if highest is not None and highest >= next_number:
+        for number in Receipt.objects.values_list("receipt_number", flat=True):
+            match = MOT_NUMBER_PATTERN.fullmatch(number or "")
+            if match and int(match.group(1)) >= next_number and number not in conflicts:
+                conflicts.append(number)
+    return sorted(conflicts)
+
+
+def ensure_mot_receipt_sequence(*, initial_next: int = MOT_INITIAL_NEXT) -> ReceiptSequence:
+    """Idempotent sequence bootstrap. Never lowers an advanced counter."""
+    if initial_next < 1:
+        raise ValidationError("Initial MOT next number must be positive.")
+
+    conflicts = detect_mot_collision(next_number=initial_next)
+    existing = ReceiptSequence.objects.filter(key=MOT_SEQUENCE_KEY).first()
+    if existing is None and conflicts:
+        raise ValidationError(
+            "Cannot initialize MOT sequence: conflicting receipt numbers already exist: "
+            + ", ".join(conflicts)
+        )
+
+    seq, created = ReceiptSequence.objects.get_or_create(
+        key=MOT_SEQUENCE_KEY,
+        defaults={
+            "prefix": MOT_PREFIX,
+            "next_number": initial_next,
+        },
+    )
+    if created:
+        return seq
+
+    # Never reset / overwrite an advanced sequence downward.
+    if seq.prefix != MOT_PREFIX:
+        raise ValidationError("MOT sequence prefix mismatch.")
+    if seq.next_number < initial_next:
+        # Existing row somehow below approved start — only bump if no collision at start.
+        start_conflicts = detect_mot_collision(next_number=initial_next)
+        if start_conflicts:
+            raise ValidationError(
+                "Cannot raise MOT sequence to approved start; collisions: "
+                + ", ".join(start_conflicts)
+            )
+        seq.next_number = initial_next
+        seq.save(update_fields=["next_number", "updated_at"])
+    return seq
+
+
+def validate_receipt_financial_snapshot(
+    *,
+    payment: Payment,
+    previous_valid_paid,
+    payment_amount,
+    total_valid_paid,
+    outstanding,
+    agreed_fee,
+) -> dict:
+    prev = quantize_money(previous_valid_paid)
+    current = quantize_money(payment_amount)
+    total = quantize_money(total_valid_paid)
+    due = quantize_money(outstanding)
+    agreed = quantize_money(agreed_fee)
+
+    if current < CENT:
+        raise ValidationError({"payment_amount_snapshot": "Payment amount must be at least 0.01."})
+    if prev < ZERO or total < ZERO or due < ZERO or agreed < ZERO:
+        raise ValidationError("Receipt financial snapshots cannot be negative.")
+    if current != quantize_money(payment.amount):
+        raise ValidationError("Payment amount snapshot must match the payment amount.")
+    if total != quantize_money(prev + current):
+        raise ValidationError("Total paid at issuance must equal previous paid plus current payment.")
+    if due != quantize_money(agreed - total):
+        raise ValidationError("Outstanding at issuance must equal agreed fee minus total paid.")
+    return {
+        "previous_valid_paid_snapshot": prev,
+        "payment_amount_snapshot": current,
+        "total_valid_paid_snapshot": total,
+        "outstanding_snapshot": due,
+        "agreed_fee_snapshot": agreed,
+    }
+
+
+def build_issuance_snapshot_for_payment(payment: Payment) -> dict:
+    """Derive issuance-time snapshot from authoritative payment + balances.
+
+    Expects the payment to already be POSTED and included in net_paid.
+    previous = net_paid − payment.amount.
+    """
+    if payment.status != PaymentStatus.POSTED:
+        raise ValidationError("Only posted payments are eligible for official receipts.")
+    admission = payment.admission
+    paid_including = net_paid(admission)
+    current = quantize_money(payment.amount)
+    previous = quantize_money(paid_including - current)
+    if previous < ZERO:
+        raise ValidationError("Computed previous valid paid cannot be negative.")
+    total = paid_including
+    outstanding = outstanding_balance(admission, paid=total)
+    if outstanding < ZERO:
+        raise ValidationError("Outstanding cannot be negative under overpayment policy.")
+
+    validated = validate_receipt_financial_snapshot(
+        payment=payment,
+        previous_valid_paid=previous,
+        payment_amount=current,
+        total_valid_paid=total,
+        outstanding=outstanding,
+        agreed_fee=admission.agreed_fee,
+    )
+    brand = get_branding()
+    batch_number = ""
+    if payment.batch_at_payment_id and payment.batch_at_payment:
+        batch_number = payment.batch_at_payment.batch_number
+    standard = admission.standard_fee_at_admission
+    return {
+        **validated,
+        "student_name_snapshot": admission.student_name,
+        "admission_number_snapshot": admission.admission_number,
+        "course_name_snapshot": admission.course.name,
+        "batch_number_snapshot": batch_number,
+        "standard_fee_snapshot": standard,
+        "payment_mode_snapshot": payment.mode,
+        "external_reference_snapshot": payment.external_reference or "",
+        "payment_date_snapshot": payment.payment_date,
+        "payment_number_snapshot": payment.payment_number,
+        "company_name_snapshot": brand["company_name"],
+        "centre_name_snapshot": brand["centre_label"],
+        "template_version": RECEIPT_TEMPLATE_VERSION,
+    }
+
+
+def create_official_receipt(*, payment, user) -> Receipt:
+    """Allocate MOT + persist Receipt in one atomic transaction.
+
+    Foundational service for P016-B1 tests and future P016-B2 integration.
+    Does **not** hook into record_payment. Not an HTTP endpoint.
+    Lock order: admission → payment → sequence → receipt insert.
+    """
+    if user is None or not getattr(user, "is_authenticated", False):
+        raise ValidationError("An authenticated issuer is required.")
+    if payment is None or not getattr(payment, "pk", None):
+        raise ValidationError("A valid payment is required.")
+
+    with transaction.atomic():
+        admission = (
+            type(payment.admission)
+            .objects.select_for_update(of=("self",))
+            .get(pk=payment.admission_id)
+        )
+        locked_payment = Payment.objects.select_for_update(of=("self",)).get(
+            pk=payment.pk
+        )
+        # Load relations after row lock (avoid FOR UPDATE on nullable outer joins).
+        locked_payment = (
+            Payment.objects.select_related(
+                "admission",
+                "admission__course",
+                "batch_at_payment",
+            ).get(pk=locked_payment.pk)
+        )
+        if locked_payment.admission_id != admission.pk:
+            raise ValidationError("Payment does not belong to the locked admission.")
+        if locked_payment.status != PaymentStatus.POSTED:
+            raise ValidationError("Only posted payments may receive an original receipt.")
+        if Receipt.objects.filter(payment_id=locked_payment.pk).exists():
+            raise ValidationError("This payment already has an official receipt.")
+
+        ensure_mot_receipt_sequence()
+        sequence = ReceiptSequence.objects.select_for_update(of=("self",)).get(
+            key=MOT_SEQUENCE_KEY
+        )
+        if sequence.next_number < 1:
+            raise ValidationError("MOT sequence next_number is invalid.")
+
+        allocated_value = int(sequence.next_number)
+        receipt_number = format_mot_receipt_number(allocated_value)
+        if Receipt.objects.filter(receipt_number=receipt_number).exists():
+            raise ValidationError(
+                f"Receipt number {receipt_number} already exists; refusing allocation."
+            )
+
+        snapshot = build_issuance_snapshot_for_payment(locked_payment)
+        sequence.next_number = allocated_value + 1
+        sequence.save(update_fields=["next_number", "updated_at"])
+
+        receipt = Receipt(
+            receipt_number=receipt_number,
+            payment=locked_payment,
+            status=ReceiptStatus.ISSUED,
+            issued_at=timezone.now(),
+            issued_by=user,
+            template_version=snapshot["template_version"],
+            student_name_snapshot=snapshot["student_name_snapshot"],
+            admission_number_snapshot=snapshot["admission_number_snapshot"],
+            course_name_snapshot=snapshot["course_name_snapshot"],
+            batch_number_snapshot=snapshot["batch_number_snapshot"],
+            standard_fee_snapshot=snapshot["standard_fee_snapshot"],
+            agreed_fee_snapshot=snapshot["agreed_fee_snapshot"],
+            previous_valid_paid_snapshot=snapshot["previous_valid_paid_snapshot"],
+            payment_amount_snapshot=snapshot["payment_amount_snapshot"],
+            total_valid_paid_snapshot=snapshot["total_valid_paid_snapshot"],
+            outstanding_snapshot=snapshot["outstanding_snapshot"],
+            payment_mode_snapshot=snapshot["payment_mode_snapshot"],
+            external_reference_snapshot=snapshot["external_reference_snapshot"],
+            payment_date_snapshot=snapshot["payment_date_snapshot"],
+            payment_number_snapshot=snapshot["payment_number_snapshot"],
+            company_name_snapshot=snapshot["company_name_snapshot"],
+            centre_name_snapshot=snapshot["centre_name_snapshot"],
+        )
+        try:
+            receipt.save()
+        except IntegrityError as exc:
+            raise ValidationError(
+                "Could not create official receipt due to a uniqueness conflict."
+            ) from exc
+        return receipt

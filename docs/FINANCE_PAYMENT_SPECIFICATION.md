@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1–B4A accepted (C26–C30)**. Refunds and MOT receipts remain deferred (B6 / P016). Implementation complete for R1 finance scope; not production-ready.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1** model/sequence (`MOT20270` next); auto-issue/UI/PDF/void deferred. External MOT register verification **pending**. Refunds deferred. Not production-ready.
 
 ## P015-B1 implementation notes (C26)
 
@@ -112,7 +112,7 @@ Out of scope for P015 (even after approval unless separately authorized): expens
 | --- | --- |
 | `Course.standard_fee` | Absent (B3 remainder) |
 | `finance.Payment` | No model / migrations |
-| `finance.Receipt` | No model; B6 open |
+| `finance.Receipt` / `ReceiptSequence` | P016-B1 / C31 — numbering foundation; no auto-issue yet |
 | Fee change request workflow | B8 open |
 | Payment services / forms / URLs | None |
 | Dashboard collections / dues | Explicit unavailable copy |
@@ -511,40 +511,19 @@ Do not silently change cancel today; Phase B must implement the approved variant
 
 ---
 
-## 19. B6 — Receipt integration plan (P016 dependency)
+## 19. Receipt integration (P016 / C31)
 
-Documented facts only:
+Authoritative detail: **`docs/PAYMENT_RECEIPT_SPECIFICATION.md`**.
 
-- Prototype / README: continuing `MOT` sequence (example `MOT1464`); start number and reset rules **unconfirmed** (B6).
-- OV-001 / OV-002: **not found** as named decisions in current `DECISION_LOG.md` — treat as absent; do not invent.
-- GSTIN / tax lines: B11 open — no fake tax invoice.
+**Live (P016-B1):**
 
-### Relationship
+- `ReceiptSequence` MOT next=**20270**; `Receipt` OneToOne Payment; `create_official_receipt` (tests/foundation only).
+- Format `MOT`+integer (no fixed width); never reset; OV-002 not used.
+- `record_payment` / reverse **unchanged** (no auto-issue / auto-void yet).
+- Print/download roles: Director, Admin, Finance (`can_print_receipts`) — no UI yet.
+- External paper/register collision verification **pending** before live cutover.
 
-- One `Receipt` per eligible POSTED payment (1:1 recommended).
-- `receipt_number` unique, immutable, server-generated after B6 approval.
-- Generate at payment post time **or** lazy on first print — **P015-RCP-TIME**.
-- Reversed payment: retain receipt row, mark void; no reuse of number.
-- Reprint: same number, no new sequence allocation.
-- PDF: later; HTML print acceptable first.
-
-### P015-B4 readiness notes for P016 (do not implement here)
-
-- Original payment identity (`payment_number`) must remain traceable after reverse.
-- Reversed payments must be distinguishable on any future receipt surface.
-- Receipt numbers must never be reused because of reversal.
-- Receipt cancellation / void handling requires an approved B6/P016 policy.
-- Historical receipts must not silently rewrite amounts or dates when a payment is reversed.
-- Actual refunds remain a separate financial workflow (not C30 reversal).
-
-### Release coupling
-
-| Option | Meaning |
-| --- | --- |
-| **A** | P015 posts payments **without** official MOT receipts; P016 adds numbering/print |
-| **B** | P015 + P016 same release so every collection issues MOT |
-
-**Recommendation:** Option A if B6 start number is still unknown; Option B if operations require a printed MOT at collection.
+**Still deferred:** P016-B2 auto-issue on new payments; B3 A5 HTML/PDF; B4 void-on-reverse; B11 tax lines; legacy backfill (forbidden by C31).
 
 ---
 
@@ -561,7 +540,7 @@ Map “Accountant” → existing **`FINANCE`** role until B15 adds a distinct l
 | Reverse payment | Y (C30) | N | N | N | N | N | N |
 | Authorize refund | Y | ? | N | N | N | N | N |
 | View daily collections | Y | Y | Y | Y | Y | Y | Y |
-| Generate / reprint receipt (P016) | Y | Y | Y | ? | ? | Y | ? |
+| Generate / reprint receipt (P016) | Y (C31 print) | Y | N | N | N | Y (Finance) | N |
 | Edit Course.standard_fee | per C22 manage | | | | | N | per C22 |
 
 `?` = must be decided in **P015-PERM**. Default recommendation: payment write = Admin, Manager, Director, Finance, Coordinator; Counsellor/Receptionist view-only for money write unless approved.

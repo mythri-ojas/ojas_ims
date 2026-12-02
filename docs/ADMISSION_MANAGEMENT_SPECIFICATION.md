@@ -460,6 +460,10 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 
 **P015-B4 (2 December 2026 / C30):** Director Reverse action on payment history; reversed rows remain listed with reason/actor/timestamp; valid paid/outstanding use POSTED only. Cancel remains blocked while any payment history exists (including fully reversed). Fee-edit lock also remains after all payments are reversed.
 
+**P016-A (2 December 2026):** Official MOT receipt architecture only — see `docs/PAYMENT_RECEIPT_SPECIFICATION.md`.
+
+**P016-B1 (2 December 2026 / C31):** `finance.Receipt` + MOT sequence starting MOT20270. No admission UI yet; no auto-issue on Collect Payment (P016-B2).
+
 **P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
 
 **P015-B2F (2 December 2026 / C28):** `Payment.batch_at_payment` captures enrolment batch at post time. Batch transfer no longer moves historical collection attribution. Payment history shows payment-time batch vs current enrolment batch; null = unknown historical.

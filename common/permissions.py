@@ -221,6 +221,7 @@ def admission_permission_flags(user) -> dict:
         "can_approve_fee_change": can_approve_fee_change(user),
         "can_view_fee_change_requests": can_view_fee_change_requests(user),
         "can_reverse_payments": can_reverse_payments(user),
+        "can_print_receipts": can_print_receipts(user),
     }
 
 
@@ -291,6 +292,19 @@ PAYMENT_REVERSE_ROLES = {
 def can_reverse_payments(user) -> bool:
     role = get_user_role(user)
     return bool(role and role in PAYMENT_REVERSE_ROLES)
+
+
+# P016-B1 / C31: print & download (Director, Admin, Finance/Accountant). No UI in B1.
+RECEIPT_PRINT_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.FINANCE,
+}
+
+
+def can_print_receipts(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in RECEIPT_PRINT_ROLES)
 
 
 def role_required(check_func, *, message="You do not have permission for this action."):

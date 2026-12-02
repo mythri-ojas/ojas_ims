@@ -69,3 +69,8 @@ class FeeChangeRequestStatus(models.TextChoices):
     PENDING = "PENDING", "Pending"
     APPROVED = "APPROVED", "Approved"
     REJECTED = "REJECTED", "Rejected"
+
+
+class ReceiptStatus(models.TextChoices):
+    ISSUED = "ISSUED", "Issued"
+    VOID = "VOID", "Void"
