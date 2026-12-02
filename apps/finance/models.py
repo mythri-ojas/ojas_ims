@@ -7,6 +7,7 @@ from django.db import models
 
 from common.choices import (
     FeeChangeRequestStatus,
+    FeeScheduleStatus,
     PaymentMode,
     PaymentStatus,
     ReceiptStatus,
@@ -446,3 +447,289 @@ class Receipt(models.Model):
         finally:
             if hasattr(self, "_allow_official_void_transition"):
                 self._allow_official_void_transition = False
+
+
+class FeeSchedule(models.Model):
+    """Versioned installment schedule header for one admission (P017-B2.1 / C34).
+
+    Snapshot fields capture financial context at schedule activation/creation time.
+    They are historical evidence only — never current authoritative balances.
+    Authoritative money remains Admission.agreed_fee and POSTED Payment totals.
+    """
+
+    admission = models.ForeignKey(
+        "admissions.Admission",
+        on_delete=models.PROTECT,
+        related_name="fee_schedules",
+    )
+    version = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)],
+        help_text="Monotonic schedule version per admission.",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=FeeScheduleStatus.choices,
+        default=FeeScheduleStatus.DRAFT,
+        db_index=True,
+    )
+    supersedes = models.ForeignKey(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="superseded_by_schedules",
+        help_text="Prior schedule version for the same admission, if any.",
+    )
+    revision_reason = models.TextField(
+        blank=True,
+        help_text="Mandatory when replacing a prior schedule (version > 1 or supersedes set).",
+    )
+    # Historical snapshots — not live balances.
+    agreed_fee_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Admission.agreed_fee captured when this schedule baseline was set.",
+    )
+    valid_paid_baseline_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Sum of POSTED payments already accounted for before this schedule.",
+    )
+    outstanding_baseline_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Agreed fee snapshot minus valid paid baseline at schedule baseline time.",
+    )
+    total_scheduled_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Sum of installment commitments on this schedule version.",
+    )
+    baseline_last_payment = models.ForeignKey(
+        Payment,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_schedules_as_baseline_boundary",
+        help_text=(
+            "Highest-PK POSTED payment included in valid_paid_baseline_snapshot "
+            "at activation. Null when no payments existed. Interim boundary until "
+            "PaymentAllocation (P017-B2.3) records explicit baseline membership."
+        ),
+    )
+    activated_at = models.DateTimeField(null=True, blank=True)
+    activated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_schedules_activated",
+    )
+    superseded_at = models.DateTimeField(null=True, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_schedules_cancelled",
+    )
+    cancellation_reason = models.TextField(blank=True)
+    # Review Required is independent of lifecycle (ACTIVE may still need review).
+    review_required = models.BooleanField(default=False, db_index=True)
+    review_reason = models.TextField(blank=True)
+    review_flagged_at = models.DateTimeField(null=True, blank=True)
+    review_resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_schedules_review_resolved",
+    )
+    review_resolved_at = models.DateTimeField(null=True, blank=True)
+    resolution_remarks = models.TextField(blank=True)
+    remarks = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_schedules_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="fee_schedules_updated",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["admission_id", "-version", "-id"]
+        verbose_name = "Fee schedule"
+        verbose_name_plural = "Fee schedules"
+        indexes = [
+            models.Index(fields=["admission", "status"]),
+            models.Index(fields=["status", "review_required"]),
+            models.Index(fields=["review_required", "review_flagged_at"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["admission", "version"],
+                name="finance_feeschedule_unique_version_per_admission",
+            ),
+            models.UniqueConstraint(
+                fields=["admission"],
+                condition=models.Q(status=FeeScheduleStatus.ACTIVE),
+                name="finance_feeschedule_one_active_per_admission",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(version__gte=1),
+                name="finance_feeschedule_version_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(agreed_fee_snapshot__gte=0)
+                    & models.Q(valid_paid_baseline_snapshot__gte=0)
+                    & models.Q(outstanding_baseline_snapshot__gte=0)
+                    & models.Q(total_scheduled_amount__gte=0)
+                ),
+                name="finance_feeschedule_money_non_negative",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"FeeSchedule v{self.version} admission={self.admission_id} "
+            f"({self.status})"
+        )
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.supersedes_id:
+            prior = self.supersedes
+            if prior.admission_id != self.admission_id:
+                errors["supersedes"] = (
+                    "Previous schedule must belong to the same admission."
+                )
+            if not (self.revision_reason or "").strip():
+                errors["revision_reason"] = (
+                    "Revision reason is required when superseding a prior schedule."
+                )
+        elif self.version and self.version > 1 and not (self.revision_reason or "").strip():
+            errors["revision_reason"] = (
+                "Revision reason is required for schedule versions greater than 1."
+            )
+        if (
+            self.agreed_fee_snapshot is not None
+            and self.valid_paid_baseline_snapshot is not None
+            and self.outstanding_baseline_snapshot is not None
+        ):
+            expected = self.agreed_fee_snapshot - self.valid_paid_baseline_snapshot
+            if expected != self.outstanding_baseline_snapshot:
+                errors["outstanding_baseline_snapshot"] = (
+                    "Outstanding baseline must equal agreed fee snapshot minus "
+                    "valid paid baseline snapshot."
+                )
+        if (
+            self.total_scheduled_amount is not None
+            and self.outstanding_baseline_snapshot is not None
+            and self.total_scheduled_amount > self.outstanding_baseline_snapshot
+        ):
+            errors["total_scheduled_amount"] = (
+                "Total scheduled amount cannot exceed outstanding baseline snapshot."
+            )
+        if self.baseline_last_payment_id:
+            payment = self.baseline_last_payment
+            if payment.admission_id != self.admission_id:
+                errors["baseline_last_payment"] = (
+                    "Baseline boundary payment must belong to the same admission."
+                )
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeInstallment(models.Model):
+    """Immutable installment commitment line on a FeeSchedule version (P017-B2.1)."""
+
+    schedule = models.ForeignKey(
+        FeeSchedule,
+        on_delete=models.PROTECT,
+        related_name="installments",
+    )
+    sequence = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)],
+        help_text="Deterministic order within the schedule (FIFO tie-break).",
+    )
+    installment_number = models.CharField(
+        max_length=32,
+        blank=True,
+        help_text="Optional display label (e.g. INST-1).",
+    )
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    due_date = models.DateField(
+        help_text="Manual due date. Past dates are structurally allowed.",
+    )
+    past_due_date_reason = models.TextField(
+        blank=True,
+        help_text=(
+            "Required by future schedule services when due_date is before local "
+            "today at creation time (D-P017-06). Not enforced as a DB NOT NULL."
+        ),
+    )
+    remarks = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_installments_created",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["schedule_id", "due_date", "sequence", "id"]
+        verbose_name = "Fee installment"
+        verbose_name_plural = "Fee installments"
+        indexes = [
+            models.Index(fields=["due_date"]),
+            models.Index(fields=["schedule", "due_date", "sequence"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["schedule", "sequence"],
+                name="finance_feeinstallment_unique_sequence_per_schedule",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(sequence__gte=1),
+                name="finance_feeinstallment_sequence_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=Decimal("0.01")),
+                name="finance_feeinstallment_amount_positive",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"Installment {self.sequence} schedule={self.schedule_id} "
+            f"{self.amount} due {self.due_date}"
+        )
+
+    def clean(self):
+        super().clean()
+        if self.amount is not None and self.amount < Decimal("0.01"):
+            raise ValidationError(
+                {"amount": "Installment amount must be at least 0.01."}
+            )
+        if self.sequence is not None and self.sequence < 1:
+            raise ValidationError(
+                {"sequence": "Installment sequence must be a positive integer."}
+            )

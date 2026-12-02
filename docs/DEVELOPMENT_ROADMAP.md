@@ -38,4 +38,4 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 ## Suggested next task
 
-**P017-B1 / B1A Outstanding Fee Management — ACCEPTED.** Spec: `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C33 + **C34**). Next: **P017-B2** installment schedule models only after explicit approval. Do **not** start B2 until asked. Live MOT remains gated.
+**P017-B2.1 / B2.1A Fee Schedule Database Foundation — ACCEPTED.** Spec: `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C33 + C34 + **C35**). Next: **P017-B2.2** schedule configuration services/UI only after explicit approval; keep operational ACTIVE activation fail-closed until B2.3 allocation integration. Do **not** start B2.2 until asked. Live MOT remains gated.

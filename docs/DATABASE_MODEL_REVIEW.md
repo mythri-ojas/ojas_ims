@@ -66,9 +66,11 @@ P015-B1/B2/B2F/B4 collections. Fields: unique immutable `payment_number` (`PAY-Y
 
 P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID. `ReceiptSequence` key `MOT`, prefix `MOT`, `next_number` starts **20270**, never reset. `Receipt` OneToOne `Payment` (`PROTECT`), unique `receipt_number` (`MOT`+integer, unbounded width), status ISSUED/VOID, issuance actor/timestamp, immutable financial/identity snapshots, void metadata (`voided_by`/`voided_at`/`void_reason`). Migration `finance.0005_receipt_mot_numbering` (seeds sequence; no historical receipt backfill). **No new B2/B3/B4 schema.** Contact address/phone/email/website frozen by `receipt-v1` branding config (gap documented in C32 — not Receipt columns). App `save()` freezes issued face; controlled `_allow_official_void_transition` for ISSUED→VOID only via `void_official_receipt`; VOID terminal; admin no add/delete. Auto-issue via `record_payment` when cutover active (default off). Reverse locks admission→payment→receipt; sequence untouched.
 
-**P017-B1:** No new models or migrations. Outstanding listing reuses `Admission` + annotated POSTED `Payment` totals.
+**P017-B1:** Outstanding listing reuses `Admission` + annotated POSTED `Payment` totals (no schedule models).
 
-**P017 proposed for B2/B3 (not created):** `FeeSchedule` + `FeeInstallment` + optional `PaymentAllocation` + `FeeFollowUp` + `FeeFollowUpInteraction` in `apps.finance` — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C34).
+**P017-B2.1 / B2.1A (accepted):** `finance.FeeSchedule` + `finance.FeeInstallment` via additive migration `finance.0006_fee_schedule_foundation`. Versioned schedule headers with DRAFT/ACTIVE/SUPERSEDED/CANCELLED lifecycle; independent `review_required` metadata; baseline snapshots + optional `baseline_last_payment` FK (interim until PaymentAllocation); installment lines with amount ≥ 0.01, due_date (past allowed), unique sequence per schedule, Meta ordering `due_date, sequence, id`. Partial unique one ACTIVE schedule per admission (DB-enforced). All financial FKs **PROTECT**. No paid/outstanding mutable fields on installments. No historical backfill. Django admin read-only diagnostic only. B19/P021 raw-SQL/`QuerySet.update` immutability still open.
+
+**P017 deferred:** `PaymentAllocation` (B2.3); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C34).
 
 ### finance.FeeChangeRequest
 

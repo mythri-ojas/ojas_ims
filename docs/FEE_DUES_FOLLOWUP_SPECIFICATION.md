@@ -1,8 +1,8 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
-**Tasks:** OjasIMS-R1-P017-A (architecture) · **P017-B1 / B1A (outstanding listing) ACCEPTED**  
-**Status:** Architecture **COMPLETE** (C33 + **C34**). P017-B1 workspace accepted. Schedules/follow-ups/dashboard KPIs remain B2–B4.  
-**Branch context:** `feature_1` after P017-B1A checkpoint (parent `bb39a73` / P016-B4A).
+**Tasks:** OjasIMS-R1-P017-A (architecture) · **P017-B1 / B1A ACCEPTED** · **P017-B2.1 / B2.1A (schedule DB foundation) ACCEPTED**
+**Status:** Architecture **COMPLETE** (C33 + **C34** + **C35**). P017-B1 workspace accepted. **P017-B2.1A** accepted `FeeSchedule` + `FeeInstallment` models/migration/tests. Schedule configuration UI, FIFO allocation services, follow-ups, and dashboard KPIs remain **B2.2–B4**.
+**Branch context:** `feature_1` after P017-B2.1A local checkpoint (parent `c3d6700` / P017-B1A).
 
 ---
 
@@ -21,7 +21,7 @@ Authoritative money remains:
 
 Fee schedules and follow-ups **must not** invent collections. They classify and chase the outstanding balance already defined by finance services.
 
-Eleven business requirements (**FD-01…FD-11**) are confirmed as **C33**. Additional architecture decisions (**D-P017-01…17**) are confirmed as **C34**. P017-B1 implements outstanding listing only.
+Eleven business requirements (**FD-01…FD-11**) are confirmed as **C33**. Additional architecture decisions (**D-P017-01…17**) are confirmed as **C34**. P017-B1 implements outstanding listing. **P017-B2.1** implements the schedule/installment database foundation only.
 
 ---
 
@@ -101,7 +101,7 @@ Payment collect: Admin / Director / Finance. Reverse: Director only. Fee-change 
 
 ### 4.6 App boundary recommendation
 
-**Keep P017 entities in `apps.finance`.**  
+**Keep P017 entities in `apps.finance`.**
 Justification: schedules, allocations, and fee follow-ups are financial-operations concerns already colocated with Payment/Receipt/FeeChangeRequest (**P13**). A new Django app is **not** justified for R1.
 
 Audit: continue durable domain rows + structured logs until `audit` app has an event model.
@@ -152,51 +152,76 @@ Do not build a parallel payment form.
 
 ---
 
-## 7. Fee schedule architecture (proposed)
+## 7. Fee schedule architecture (**implemented P017-B2.1**)
 
-### 7.1 Structure recommendation
+### 7.1 Structure
 
-**FeeSchedule (header) + FeeInstallment (lines)** — minimum maintainable history.
+**`finance.FeeSchedule` (header) + `finance.FeeInstallment` (lines)** in `apps.finance`.
 
-Rationale: revision/supersede needs a header version; lines need ordered amounts/dates; review metadata fits the header.
+Rationale: revision/supersede needs a header version; lines need ordered amounts/dates; review metadata fits the header independently of lifecycle status.
 
-### 7.2 Proposed `FeeSchedule` fields (proposed)
+Migration: `finance.0006_fee_schedule_foundation` (additive; depends on `finance.0005_receipt_mot_numbering`). No historical schedule backfill.
+
+### 7.2 `FeeSchedule` fields (actual)
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| id | PK | |
-| admission | FK PROTECT | |
-| status | Char | DRAFT / ACTIVE / SUPERSEDED / CANCELLED / REVIEW_REQUIRED |
-| version | PositiveInt | Monotonic per admission |
-| supersedes | FK null | Prior schedule |
-| total_scheduled_amount | Decimal | Sum of lines at save |
-| review_reason | Text blank | |
-| review_flagged_at | DateTime null | |
-| review_resolved_by / at | FK / DateTime | |
-| resolution_remarks | Text blank | |
-| created_by / updated_by | FK PROTECT/SET_NULL | |
+| id | BigAutoField PK | |
+| admission | FK PROTECT → Admission | `related_name=fee_schedules` |
+| version | PositiveInt ≥ 1 | Unique per admission |
+| status | Char | **DRAFT / ACTIVE / SUPERSEDED / CANCELLED** (`FeeScheduleStatus`) |
+| supersedes | FK PROTECT self, null | Prior version; same-admission validated in `clean()` |
+| revision_reason | Text blank | Mandatory in `clean()` when supersedes set or version > 1 |
+| agreed_fee_snapshot | Decimal(10,2) ≥ 0 | Historical `Admission.agreed_fee` at baseline — **not** live |
+| valid_paid_baseline_snapshot | Decimal(10,2) ≥ 0 | POSTED paid already accounted before schedule — **not** live |
+| outstanding_baseline_snapshot | Decimal(10,2) ≥ 0 | Must equal agreed − paid baseline (`clean()`) |
+| total_scheduled_amount | Decimal(10,2) ≥ 0 | Sum of installment commitments; ≤ outstanding baseline (`clean()`) |
+| baseline_last_payment | FK PROTECT → Payment, null | Highest-PK POSTED payment included in baseline (interim Option C boundary until PaymentAllocation in B2.3) |
+| activated_at / activated_by | DateTime / FK PROTECT null | Activation audit |
+| superseded_at | DateTime null | |
+| cancelled_at / cancelled_by / cancellation_reason | | Cancellation metadata |
+| review_required | Bool indexed | **Independent of status** (ACTIVE may still need review) |
+| review_reason / review_flagged_at | | Current review flag evidence |
+| review_resolved_by / review_resolved_at / resolution_remarks | | Resolution metadata (services later) |
+| remarks | Text blank | |
+| created_by | FK PROTECT | |
+| updated_by | FK SET_NULL null | |
 | created_at / updated_at | | |
-| remarks | Text blank | |
 
-### 7.3 Proposed `FeeInstallment` fields (proposed)
+**Constraints:** unique `(admission, version)`; partial unique one `ACTIVE` per admission; version ≥ 1; money fields ≥ 0.
+
+**Indexes:** `(admission, status)`; `(status, review_required)`; `(review_required, review_flagged_at)`.
+
+### 7.3 `FeeInstallment` fields (actual)
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| id | PK | |
-| schedule | FK CASCADE or PROTECT | Prefer PROTECT if allocations exist |
-| sequence | PositiveInt | Order within schedule |
-| installment_number | Char blank | Display id e.g. INST-1 |
-| amount | Decimal ≥ 0.01 | Original commitment |
-| due_date | Date | Manual only |
+| id | BigAutoField PK | |
+| schedule | FK PROTECT → FeeSchedule | `related_name=installments` |
+| sequence | PositiveInt ≥ 1 | Unique per schedule; FIFO tie-break |
+| installment_number | Char blank | Optional display label |
+| amount | Decimal(10,2) ≥ 0.01 | Immutable commitment for this version |
+| due_date | Date | Manual; **past dates structurally allowed** (no DB ban) |
+| past_due_date_reason | Text blank | Required by future create services when due_date < today (D-P017-06) |
 | remarks | Text blank | |
+| created_by | FK PROTECT | |
+| created_at | | |
 
-**No** stored “paid_amount” on installment without allocation model — derive from allocations (§15).
+**No** stored `paid_amount` / `outstanding_amount` / Paid/Overdue status fields.
+
+**Constraints:** unique `(schedule, sequence)`; sequence ≥ 1; amount ≥ 0.01. **No** unique on `(schedule, due_date)`.
+
+**Ordering / FIFO foundation:** `due_date ASC`, `sequence ASC`, `id ASC`.
+
+**Indexes:** `(due_date)`; `(schedule, due_date, sequence)`.
 
 ### 7.4 Lifecycle (stored vs calculated)
 
-**Stored (schedule):** Draft → Active → (Review Required) → Active or Superseded / Cancelled.
+**Stored (schedule status):** DRAFT → ACTIVE → SUPERSEDED or CANCELLED.
 
-**Calculated (installment, never sole status field):** Upcoming | Due Today | Overdue | Partially Paid | Paid — and combinations (e.g. Partially Paid + Overdue).
+**Review Required:** boolean metadata on header — **not** a lifecycle status value (ACTIVE + `review_required=True` is valid).
+
+**Calculated later (installment, never sole status field):** Upcoming | Due Today | Overdue | Partially Paid | Paid — and combinations. Not implemented in B2.1.
 
 ---
 
@@ -209,15 +234,15 @@ Rationale: revision/supersede needs a header version; lines need ordered amounts
 | Fee change / reverse | Discrepancy vs full fee common | Discrepancy vs remainder still possible |
 | Complexity | Higher | Lower |
 
-**Recommendation (not approved):** **Option B** — schedule the **remaining outstanding** at schedule activation time; permit **partial scheduling** so unscheduled balance can exist (**D-P017-01/02** must confirm).
+**Approved (C34):** **Option B** — schedule the **remaining outstanding** at schedule baseline/activation; permit **partial scheduling** so unscheduled balance can exist (**D-P017-01/02**). Baseline snapshots + optional `baseline_last_payment` preserve the pre-schedule paid boundary (B2.1).
 
 Do **not** auto-derive due dates from admission/batch/course dates (FD-01).
 
-### Open validation policies (do not invent)
+### Validation policies (approved)
 
-- Past due dates allowed? (**D-P017-06**)
-- Multiple installments same date? (**D-P017-07**)
-- Reschedule reason mandatory? (**D-P017-05**)
+- Past due dates allowed with mandatory reason + audit (**D-P017-06**) — reason field present; service enforcement in B2.2.
+- Multiple installments same date allowed with deterministic ordering (**D-P017-07**) — model Meta ordering supports FIFO.
+- Reschedule / revision reason mandatory (**D-P017-05**) — model `clean()` + future revision service.
 
 ---
 
@@ -231,16 +256,16 @@ Do **not** auto-derive due dates from admission/batch/course dates (FD-01).
 | B | Manual installment selection only |
 | C | Earliest-due-first default + approved manual override |
 
-**Recommendation (not approved):** **Option C** with default **A** behavior; manual override restricted to payment-collect roles (**D-P017-03**).
+**Approved (C34 / D-P017-03):** FIFO to earliest unpaid installment (due_date → sequence → id). Operational allocation **deferred to P017-B2.3**. Manual override not approved for R1.
 
 ### 9.2 Worked example (earliest-due-first)
 
-Agreed 15000; paid 5000; outstanding 10000.  
-Schedule: 4000 (15 Dec), 3000 (30 Dec), 3000 (15 Jan).  
-Pay +2000 → Inst1 remaining **2000**; Inst2 **3000**; Inst3 **3000**; valid paid **7000**; outstanding **8000**.  
+Agreed 15000; paid 5000; outstanding 10000.
+Schedule: 4000 (15 Dec), 3000 (30 Dec), 3000 (15 Jan).
+Pay +2000 → Inst1 remaining **2000**; Inst2 **3000**; Inst3 **3000**; valid paid **7000**; outstanding **8000**.
 On 20 Dec: overdue **2000**; due today **0**; upcoming **6000**.
 
-### 9.3 Persisted `PaymentAllocation` (recommended)
+### 9.3 Persisted `PaymentAllocation` (**recommended for P017-B2.3 — not created in B2.1**)
 
 | Field | Notes |
 | --- | --- |
@@ -248,16 +273,16 @@ On 20 Dec: overdue **2000**; due today **0**; upcoming **6000**.
 | installment | FK PROTECT |
 | amount | Decimal > 0 |
 | allocated_at | server |
-| status | ACTIVE / REVERSED |
+| status | ACTIVE / REVERSED (or supersession metadata) |
 | reversed_at / reason | when payment reversed |
-| schedule_version | int |
+| schedule_version | int / FK to FeeSchedule |
 | created_by | optional collector |
 
-**Constraints:** Σ ACTIVE allocations per payment ≤ payment.amount; per installment ≤ installment.amount; payment.admission = installment.schedule.admission; no ACTIVE allocation on REVERSED payment.
+**Constraints (future):** Σ ACTIVE allocations per payment ≤ payment.amount; per installment ≤ installment.amount; payment.admission = installment.schedule.admission; no ACTIVE allocation on REVERSED payment; superseded-schedule allocations excluded from current totals.
 
 Allocation rows **never** increase dashboard collections.
 
-Pre-schedule payments: remain unallocated until schedule exists; then backfill by approved policy (**D-P017-04**) or leave unscheduled coverage only.
+**B2.1 baseline interim:** `valid_paid_baseline_snapshot` + `baseline_last_payment` (highest-PK POSTED payment included). Pre-schedule payments are accounted in the baseline and must **not** be re-allocated against new installment commitments. Explicit PaymentAllocation remains the durable audit path for post-schedule FIFO and reversals (B2.3).
 
 ---
 
@@ -306,7 +331,7 @@ Auto-reopen follow-ups: **not** approved — see §16 / **D-P017-12**.
 
 **Resolution actions (authorized schedule configurators):** revise schedule (new version superseding old), cancel active schedule, accept discrepancy with remarks (rare — needs approval), or create replacement schedule for remaining outstanding.
 
-Prefer **header fields + immutable prior versions** over silent in-place amount edits. Optional `FeeScheduleReviewEvent` if audit density requires it (future).
+**B2.1 choice:** header fields (`review_required`, reason, flagged/resolved metadata) + immutable prior schedule versions. Separate `FeeScheduleReviewEvent` **not** created (would need further approval if multi-event history density requires it).
 
 ---
 
@@ -361,7 +386,7 @@ Manual close while outstanding remains: **D-P017-13**.
 
 ### Fee follow-up workspace
 
-My / All authorized / Due today / Overdue FU / Upcoming / Promised / Disputed / Closed history / Review required.  
+My / All authorized / Due today / Overdue FU / Upcoming / Promised / Disputed / Closed history / Review required.
 Separate **installment overdue** from **follow-up overdue** labels.
 
 ### Admission detail (proposed sections)
@@ -370,7 +395,7 @@ Fee summary (existing) + overdue/due today/upcoming/unscheduled + schedule table
 
 ### Navigation recommendation (**D-P017-17**)
 
-**Option A — dedicated “Fee Dues” sidebar item** (visible to dues-view roles).  
+**Option A — dedicated “Fee Dues” sidebar item** (visible to dues-view roles).
 Alt: under Finance. Avoid burying only under Admissions.
 
 ---
@@ -404,52 +429,58 @@ Keep unavailable copy until B4 implements live figures (no fake zeros).
 | Reverse / print receipt | existing | existing | — | print | — | — | — |
 | Dashboard dues KPIs | payment-view roles | | | | | | |
 
-\*Receptionist: view-only if in ADMISSION_VIEW; **not** follow-up performer under recommendation.  
+\*Receptionist: view-only if in ADMISSION_VIEW; **not** follow-up performer under recommendation.
 `?` = **D-P017-14** (is Finance/Manager “management staff” for FD-05?).
 
 **Do not** expand collect/reverse/print via follow-up permission.
 
 ---
 
-## 18. Entity relationship (proposed)
+## 18. Entity relationship (actual + deferred)
 
 ```
 Admission 1—* Payment 1—0..1 Receipt
 Admission 1—* FeeChangeRequest
-Admission 1—* FeeSchedule 1—* FeeInstallment
-Payment 1—* PaymentAllocation *—1 FeeInstallment
-Admission 0..1 active FeeFollowUp 1—* FeeFollowUpInteraction
-User ← FKs (created_by, assigned_to, resolved_by, …)
+Admission 1—* FeeSchedule 1—* FeeInstallment          ← implemented P017-B2.1
+FeeSchedule 0..1→ Payment (baseline_last_payment)     ← implemented P017-B2.1
+Payment 1—* PaymentAllocation *—1 FeeInstallment      ← deferred P017-B2.3
+Admission 0..1 active FeeFollowUp 1—* FeeFollowUpInteraction  ← deferred B3
+User ← FKs (created_by, activated_by, cancelled_by, review_resolved_by, …)
 ```
 
-All new entities **proposed**. Deletion: PROTECT admissions/payments; no user delete of history via ordinary UI.
+Deletion: **PROTECT** on Admission/Payment/FeeSchedule/FeeInstallment financial FKs; Django admin add/delete disabled for schedule models (read-only diagnostic). No ordinary UI delete of history.
 
-**Indexes (proposed):** `(admission, status)` on schedule/follow-up; `(due_date)` on installment; `(assigned_to, follow_up_due_at)`; `(payment, status)` on allocation.
-
----
-
-## 19. Migration strategy (future additive)
-
-- No historical due dates fabricated.
-- Existing admissions appear in outstanding list **without** schedule (scenario A/AB).
-- Schedules created only by authorized staff after go-live of B2.
-- Preserve all Payment/Receipt/FeeChangeRequest rows.
-- No edits to applied migrations.
+**Indexes (actual B2.1):** FeeSchedule `(admission, status)`, `(status, review_required)`, `(review_required, review_flagged_at)`; FeeInstallment `(due_date)`, `(schedule, due_date, sequence)`. Unique constraints cover version and sequence lookups.
 
 ---
 
-## 20. Transaction / lock ordering
+## 19. Migration strategy (P017-B2.1 executed)
+
+- Additive only: `finance.0006_fee_schedule_foundation`.
+- No historical due dates fabricated; new tables start empty.
+- Existing admissions remain valid **without** a schedule.
+- Schedules created only by future B2.2 services (not in B2.1).
+- Isolated upgrade verification: seed payment under `0005`, apply `0006`, preserve Admission/Payment; schedules=0.
+- Fresh isolated migrate OK. **Not** applied to Neon/dev/production databases.
+- No edits to previously applied migrations.
+
+---
+
+## 20. Transaction / lock ordering (recommended for later services)
 
 Preserve admission-first financial locks:
 
-1. Admission  
-2. Payment (collect/reverse)  
-3. Receipt (issue/void)  
-4. FeeSchedule / Installment / Allocation (new)  
-5. FeeFollowUp (closure in same TX when outstanding hits zero)
+1. **Admission** (`select_for_update`) — always first for same-admission money ops
+2. FeeChangeRequest (when fee-change path)
+3. Payment (collect/reverse)
+4. Receipt (issue/void) — no ReceiptSequence lock on reverse/void
+5. FeeSchedule (create/activate/revise/reconcile) then FeeInstallment rows in deterministic PK/sequence order
+6. PaymentAllocation (B2.3) in deterministic order
+7. FeeFollowUp (B3 closure when outstanding hits zero)
 
-Avoid locking ReceiptSequence on reverse/void (existing).  
-PostgreSQL concurrency still **unverified** (production gate).
+Do **not** reverse this order relative to existing `record_payment` / `reverse_payment`.
+B2.1 does **not** modify those services.
+PostgreSQL concurrency still **unverified** (production gate). SQLite tests ≠ row-lock proof.
 
 ---
 
@@ -529,7 +560,10 @@ P017-A creates **no** new app tests.
 | Phase | Scope |
 | --- | --- |
 | **P017-B1** | Outstanding queries, listing, filters, link to existing collect payment, permissions, tests |
-| **P017-B2** | Schedule models, manual dues, allocation policy (once approved), due calculations, review flags, history |
+| **P017-B2.1** | **COMPLETE** — FeeSchedule + FeeInstallment models, constraints, indexes, additive migration, model tests A–X foundation |
+| **P017-B2.2** | Schedule configuration services/UI (create/revise/activate); past-due reason enforcement; permissions wiring |
+| **P017-B2.3** | PaymentAllocation + operational FIFO; payment/fee-change/review integration |
+| **P017-B2** (remainder) | Due calculations on listings once allocation exists |
 | **P017-B3** | Fee follow-up models, workspace, outcomes, auto-close, reopened-balance policy (once approved) |
 | **P017-B4** | Dashboard metrics + action centre + reconciliation |
 | **P017-B4A** | End-to-end acceptance + checkpoint |
@@ -571,11 +605,34 @@ Suggested intermediate checkpoints: B1A after listing; B2A after schedules; B3A 
 - Exceptions: negative outstanding and cancelled-with-outstanding shown as diagnostic banner only
 - No overdue classification; no schedule/follow-up models; dashboard dues KPI unchanged
 
+### P017-B2.1 / B2.1A implementation notes (actual)
+
+- Models: `finance.FeeSchedule`, `finance.FeeInstallment`; choices `FeeScheduleStatus`
+- Migration: `apps/finance/migrations/0006_fee_schedule_foundation.py`
+- Permissions helpers only (no endpoints): `can_configure_fee_schedules`, `can_resolve_fee_schedule_review` (Director/Admin/Counsellor)
+- Admin: read-only diagnostic registration; no add/delete; no bulk actions; all fields readonly
+- Baseline: snapshots + `baseline_last_payment` (interim Option C PK boundary); PaymentAllocation deferred to B2.3
+- Review: header `review_required` metadata (not lifecycle status)
+- Tests: `apps/finance/tests/test_fee_schedule_models.py` (25); full suite **384 passed** (B2.1A re-run)
+- Isolated upgrade (partial/full/reversed+VOID/fee-change/batch attr) + fresh migrate + DB IntegrityError checks; Neon untouched
+- No schedule UI, allocation services, or follow-up models
+- **B2.2 readiness:** configuration services may draft schedules, but operational ACTIVE exposure should remain fail-closed until B2.3 allocation + reverse/fee-change reconciliation exist
+
+### Deferred service-level invariants (not DB-enforced alone)
+
+- Atomic activate: DRAFT→ACTIVE while prior ACTIVE→SUPERSEDED with revision reason
+- Past-due reason required when due_date < local today at create
+- Installment sum must equal `total_scheduled_amount`
+- Baseline payment set identity / allocation membership (B2.3)
+- Review flagging on fee-change / reverse; exclude disputed overdue from KPIs
+- save() does not auto-call full_clean(); services must call validation
+- B19/P021: raw SQL / QuerySet.update can still mutate rows
+
 ---
 
 ## 28. Remaining production dependencies (unchanged)
 
-External MOT register; physical book cutover; live ENABLED; PostgreSQL concurrency; B19/P021; statutory CIN/office; financial UAT; production deploy.  
+External MOT register; physical book cutover; live ENABLED; PostgreSQL concurrency; B19/P021; statutory CIN/office; financial UAT; production deploy.
 **Do not** change receipt activation settings in P017.
 
 ---

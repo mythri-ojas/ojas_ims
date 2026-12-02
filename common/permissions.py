@@ -327,6 +327,26 @@ def can_view_fee_dues(user) -> bool:
     return bool(role and role in FEE_DUES_VIEW_ROLES)
 
 
+# P017-B2.1 foundation / P017-B2.2 wiring: schedule configuration (FD-04 / C34).
+# No schedule endpoints are exposed in B2.1.
+FEE_SCHEDULE_CONFIGURE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.COUNSELLOR,
+}
+
+
+def can_configure_fee_schedules(user) -> bool:
+    """Create/revise fee installment schedules (Director/Admin/Counsellor)."""
+    role = get_user_role(user)
+    return bool(role and role in FEE_SCHEDULE_CONFIGURE_ROLES)
+
+
+def can_resolve_fee_schedule_review(user) -> bool:
+    """Resolve schedule review-required flags (same configurator set for R1)."""
+    return can_configure_fee_schedules(user)
+
+
 def role_required(check_func, *, message="You do not have permission for this action."):
     """Decorator: require login + a role check function returning True/False."""
 

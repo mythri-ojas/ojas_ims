@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import FeeChangeRequest, Payment, Receipt, ReceiptSequence
+from .models import (
+    FeeChangeRequest,
+    FeeInstallment,
+    FeeSchedule,
+    Payment,
+    Receipt,
+    ReceiptSequence,
+)
 
 
 @admin.register(Payment)
@@ -173,6 +180,77 @@ class ReceiptAdmin(admin.ModelAdmin):
         "updated_at",
     )
     ordering = ("-issued_at", "-id")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(FeeSchedule)
+class FeeScheduleAdmin(admin.ModelAdmin):
+    """Diagnostic read-only registration — no operational schedule editing."""
+
+    list_display = (
+        "id",
+        "admission",
+        "version",
+        "status",
+        "total_scheduled_amount",
+        "outstanding_baseline_snapshot",
+        "review_required",
+        "created_at",
+    )
+    list_filter = ("status", "review_required")
+    search_fields = ("admission__admission_number", "admission__student_name", "revision_reason")
+    ordering = ("-id",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return [field.name for field in self.model._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(FeeInstallment)
+class FeeInstallmentAdmin(admin.ModelAdmin):
+    """Diagnostic read-only registration — no operational installment editing."""
+
+    list_display = (
+        "id",
+        "schedule",
+        "sequence",
+        "amount",
+        "due_date",
+        "installment_number",
+        "created_at",
+    )
+    list_filter = ("due_date",)
+    search_fields = (
+        "schedule__admission__admission_number",
+        "installment_number",
+        "remarks",
+    )
+    ordering = ("schedule_id", "due_date", "sequence", "id")
+
+    def get_readonly_fields(self, request, obj=None):
+        return [field.name for field in self.model._meta.fields]
 
     def has_add_permission(self, request):
         return False

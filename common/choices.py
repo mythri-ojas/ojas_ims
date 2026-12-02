@@ -74,3 +74,12 @@ class FeeChangeRequestStatus(models.TextChoices):
 class ReceiptStatus(models.TextChoices):
     ISSUED = "ISSUED", "Issued"
     VOID = "VOID", "Void"
+
+
+class FeeScheduleStatus(models.TextChoices):
+    """Lifecycle for FeeSchedule headers (P017-B2.1). Review Required is separate."""
+
+    DRAFT = "DRAFT", "Draft"
+    ACTIVE = "ACTIVE", "Active"
+    SUPERSEDED = "SUPERSEDED", "Superseded"
+    CANCELLED = "CANCELLED", "Cancelled"
