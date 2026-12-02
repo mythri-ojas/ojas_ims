@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B2A** auto-issue + **P016-B3** A5 HTML/print + ReportLab PDF. Temporary reverse guard if ISSUED receipt (auto-VOID = B4). External MOT register **pending**. Refunds deferred. Not production-ready.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B2A** auto-issue + **P016-B3/B3A** A5 HTML/print + ReportLab PDF accepted (`3148db6`). Temporary reverse guard if ISSUED receipt (auto-VOID = B4). External MOT register **pending**. Refunds deferred. Not production-ready.
 
 ## P015-B1 implementation notes (C26)
 

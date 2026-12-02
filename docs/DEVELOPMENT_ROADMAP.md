@@ -22,7 +22,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 14 | Admission listing and details | 11 | Done in P014 (+ finance panels in P015). |
 | 15 | Outstanding dues | 13 | Derived net paid / outstanding live (P015). Dues follow-ups UI deferred. |
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
-| 17 | Receipt generation and printing | 13 | **P016-B3 COMPLETE** (A5/PDF/print). Next after explicit approval: B4 void. |
+| 17 | Receipt generation and printing | 13 | **P016-B3/B3A COMPLETE** (A5/PDF/print accepted @ `3148db6`). Next after explicit approval: B4 void. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | No model. |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |

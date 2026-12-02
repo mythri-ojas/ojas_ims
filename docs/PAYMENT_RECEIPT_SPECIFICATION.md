@@ -518,7 +518,7 @@ Additive only under `finance`:
 | --- | --- | --- |
 | **P016-B1 / B1A** | `Receipt` + sequence, MOT20270 allocator, admin freeze | **Accepted** |
 | **P016-B2 / B2A** | Cutover-gated auto-issue in `record_payment`; reverse guard; history MOT column | **Accepted** (live cutover still gated) |
-| **P016-B3** | A5 HTML/print; ReportLab PDF; amount in words; detail/print/download | **COMPLETE** |
+| **P016-B3 / B3A** | A5 HTML/print; ReportLab PDF; amount in words; detail/print/download | **COMPLETE / ACCEPTED** (`3148db6`) |
 | **P016-B4** | Automatic VOID on reverse | **Not started** |
 
 ### P016-B3 implementation (actual)
@@ -528,7 +528,9 @@ Additive only under `finance`:
 | Detail / print / PDF | `receipt_detail`, `receipt_print`, `receipt_pdf` under `/finance/receipts/<pk>/` |
 | Shared context | `apps/finance/receipt_presentation.py` |
 | PDF engine | ReportLab **5.1.3** + FreeSans TTFs (`static/fonts/pdf/`) |
+| FreeSans provenance | GNU FreeFont TTF **20120503** (`ftp.gnu.org`); GPL-3 COPYING + project Font Exception for PDF embedding; see `static/fonts/pdf/README.md` |
 | Branding | `common/receipt_branding.py` frozen `receipt-v1` (C32); company/centre still snapshotted on Receipt |
+| Historical branding gap | Address/phone/email/website are **not** Receipt columns; reprints of `receipt-v1` use frozen v1 config. Future contact changes require a new template version. Sufficient for R1 approved face; not full issuance-time asset archival. |
 | Money helpers | `common.money.format_inr` (Indian grouping) + `amount_in_words` |
 | Reprint | Same MOT; Student Copy · Authorized copy (no first-delivery tracking) |
 | VOID face | HTML watermark + PDF watermark; auto-VOID workflow still B4 |
@@ -569,3 +571,4 @@ Until these are Confirmed in `DECISION_LOG.md`, **do not start P016-B1**.
 | P016-B1A | 2 December 2026 | Foundation + MOT numbering accepted |
 | P016-B2A | 2 December 2026 | Auto-issue acceptance; external register still pending; B3 not started |
 | P016-B3 | 2 December 2026 | A5 HTML/print + ReportLab PDF COMPLETE; C32 contact block; ₹ verified in PDF |
+| P016-B3A | 2 December 2026 | Acceptance of existing checkpoint `3148db6`; FreeSans provenance documented; scenarios A–R |

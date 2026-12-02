@@ -100,6 +100,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - B19/P021: raw SQL / `QuerySet.update` can still mutate rows.
 - External MOT collision not verified from app data alone — production cutover gate.
 - Do not enable live issuance in production before B4 acceptance.
+- FreeSans fonts: GNU FreeFont 20120503 with in-repo GPL COPYING (`static/fonts/pdf/`).
+- P016-B3A accepted existing implementation checkpoint **`3148db6`** (presentation only; live MOT still gated).
 
 ## Frontend reference
 
