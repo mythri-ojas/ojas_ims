@@ -31,7 +31,7 @@ Status labels:
 | Faculty | Partial | P012 Faculty Master: list/search/filters, create/edit, M2M course expertise, activate/deactivate. No faculty code, no User login link, no salary fields. |
 | Admissions | Partial | P014 CRUD + P015-B1 fee summary + P015-B2 optional initial payment (Admin/Director). Cancel blocked when payment history exists (until P015-B3). |
 | Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles); optional initial payment when authorized (C27). |
-| Fees, payments, dues, receipts | Partial | P015-B1/B2: `Course.standard_fee`, `Payment`, Collect Payment, optional initial payment, dashboard collections. No receipts (B6), no fee-change UI (B8), no reversals. |
+| Fees, payments, dues, receipts | Partial | P015-B1/B2/B2F: `Course.standard_fee`, `Payment` + `batch_at_payment`, Collect Payment, optional initial payment, dashboard collections with unallocated historical row. No receipts (B6), no fee-change UI (B8), no reversals. |
 | Expenses and faculty salary | Not started | Prototype only. |
 | Revenue dashboard | Not started | Prototype only. |
 | Certificates | Stub | Empty app. Not approved to build. |
@@ -100,6 +100,10 @@ P015-B1A acceptance (1 December 2026): Re-verified checks/makemigrations, upgrad
 P015-B2 (1 December 2026): optional initial payment on admission create/convert; dashboard today’s collections + Latest Admissions payment status (C27). No new models/migrations. Full suite: **182 discovered, 182 passed**, 0 failed, 0 skipped (`config.settings.test`). Screenshots: `docs/verification/p015-b2/`. PostgreSQL concurrency not verified. P015-B3 not started.
 
 P015-B2A acceptance (2 December 2026): Re-verified `manage.py check`, `makemigrations --check --dry-run`, fresh migrate (8 courses preserved; last finance migration still `0001_initial`). Full suite **182 passed**, 0 failed, 0 skipped. Safeguards confirmed (fee lock, cancel block, payment admin no-delete, initial-payment dual permission, dashboard finance gate, collection reconciliation). Historical batch attribution recorded as **B18 / proposed P015-B2F** (not implemented). `git diff --check` clean. Local checkpoint authorized; not pushed.
+
+P015-B2F (2 December 2026): `Payment.batch_at_payment` (C28); migration `finance.0002_payment_batch_at_payment`; dashboard uses payment-time batch + unallocated historical; no inferred backfill. Full suite **195 passed**, 0 failed, 0 skipped. Screenshots: `docs/verification/p015-b2f/`. P015-B3 not started.
+
+P015-B2FA acceptance (2 December 2026): Re-verified checks/makemigrations, fresh migrate with `finance.0002`, transfer scenario ₹5,000→Batch A / ₹3,000→Batch B, unallocated reconciliation, snapshot freeze, PROTECT delete, B1 safeguards. Full suite **195 passed**. Viewport screenshots: 320/375/390/1440 (dedicated 768/1024/1920 not re-captured; desktop layout verified at 1440). P021 noted for DB-level snapshot hardening. Local checkpoint authorized; not pushed.
 
 P013A acceptance (1 December 2026): `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` OK. Fresh isolated upgrade path applied `courses.0003` seed backfill (PY/JA/FS/SE/SP/MS/TA/CL) then `batches.0001_initial` with relationships preserved. Full suite: **138 passed**, 0 failed, 0 skipped. SQLite collision retries and IntegrityError retry path covered; PostgreSQL concurrent-create uniqueness remains a remaining verification requirement (not claimed from SQLite alone). Browser checks used throwaway SQLite `D:/ojas_ims_preview_p013a.sqlite3` on `127.0.0.1:8774`. Viewports: 320, 375, 390, 768, 1024, 1440, 1920 including list, Start New Batch, Edit Batch, faculty load, validation 400, dashboard Ongoing Batches KPI, admissions placeholder. Screenshots: `docs/verification/p013/`. P012A remained a separate commit (`ef66115`).
 

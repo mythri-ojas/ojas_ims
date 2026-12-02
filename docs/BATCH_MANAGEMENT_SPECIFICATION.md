@@ -484,3 +484,9 @@ Design system: P003–P012 tokens, Bootstrap 5.3, shell unchanged.
 | Production | Not contacted |
 
 No Phase B code or migrations were created in this Phase A document task beyond this specification file.
+
+---
+
+## P015-B2F note (finance dependency)
+
+Payments store `Payment.batch_at_payment` (FK to `Batch`, `PROTECT`) as the collection-time snapshot (C28). Deleting a batch that has attributed payments is blocked. Dashboard batch-wise collections use this snapshot, not the admission's current batch after a transfer. Faculty compensation (P019) still needs separate entitlement rules beyond batch attribution alone.

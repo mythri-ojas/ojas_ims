@@ -258,9 +258,17 @@ def record_payment(
                     payment_date=payment_date,
                     outstanding=outstanding,
                 )
+                # Snapshot from locked admission only — never from caller/frontend.
+                batch_snapshot = locked.batch
+                if batch_snapshot is None:
+                    raise ValidationError(
+                        "Admission has no batch; cannot record a payment without "
+                        "payment-time batch attribution."
+                    )
                 payment = Payment(
                     payment_number=allocate_payment_number(),
                     admission=locked,
+                    batch_at_payment=batch_snapshot,
                     amount=money,
                     payment_date=payment_date or timezone.localdate(),
                     mode=clean_mode,
@@ -297,7 +305,12 @@ def todays_posted_payments(*, on_date=None):
 
 def todays_collection_summary(*, on_date=None) -> dict:
     """Cash / online / total for POSTED payments on the local payment_date."""
-    qs = todays_posted_payments(on_date=on_date)
+    data = _mode_aggregates(todays_posted_payments(on_date=on_date))
+    data["payment_date"] = on_date or timezone.localdate()
+    return data
+
+
+def _mode_aggregates(qs) -> dict:
     aggregates = qs.aggregate(
         total=Coalesce(Sum("amount"), Value(ZERO), output_field=DecimalField()),
         cash=Coalesce(
@@ -316,7 +329,6 @@ def todays_collection_summary(*, on_date=None) -> dict:
     cash = quantize_money(aggregates["cash"] or ZERO)
     online = quantize_money(aggregates["online"] or ZERO)
     return {
-        "payment_date": on_date or timezone.localdate(),
         "total": total,
         "cash": cash,
         "online": online,
@@ -325,20 +337,28 @@ def todays_collection_summary(*, on_date=None) -> dict:
     }
 
 
-def todays_batch_collections(*, on_date=None) -> list[dict]:
-    """Group today's POSTED payments by the admission's current batch.
+def todays_unallocated_collections(*, on_date=None) -> dict:
+    """POSTED payments with unknown payment-time batch (null snapshot)."""
+    qs = todays_posted_payments(on_date=on_date).filter(batch_at_payment__isnull=True)
+    data = _mode_aggregates(qs)
+    data["label"] = "Unallocated Historical Collections"
+    return data
 
-    Limitation: if an admission later moves to another batch, historical
-    collections follow the current admission.batch (no payment-time batch
-    snapshot in R1). Documented; no new migration without approval.
+
+def todays_batch_collections(*, on_date=None) -> list[dict]:
+    """Group today's POSTED payments by payment-time batch snapshot.
+
+    Null ``batch_at_payment`` rows are excluded here and reported separately as
+    unallocated historical collections. Do not fall back to admission.batch.
     """
     day = on_date or timezone.localdate()
     rows = (
         todays_posted_payments(on_date=day)
+        .filter(batch_at_payment__isnull=False)
         .values(
-            "admission__batch_id",
-            "admission__batch__batch_number",
-            "admission__batch__course__name",
+            "batch_at_payment_id",
+            "batch_at_payment__batch_number",
+            "batch_at_payment__course__name",
         )
         .annotate(
             cash=Coalesce(
@@ -353,7 +373,7 @@ def todays_batch_collections(*, on_date=None) -> list[dict]:
             ),
             total=Coalesce(Sum("amount"), Value(ZERO), output_field=DecimalField()),
         )
-        .order_by("admission__batch__batch_number", "admission__batch_id")
+        .order_by("batch_at_payment__batch_number", "batch_at_payment_id")
     )
     result = []
     for row in rows:
@@ -362,13 +382,31 @@ def todays_batch_collections(*, on_date=None) -> list[dict]:
         total = quantize_money(row["total"] or ZERO)
         result.append(
             {
-                "batch_id": row["admission__batch_id"],
-                "batch_number": row["admission__batch__batch_number"],
-                "course_name": row["admission__batch__course__name"],
+                "batch_id": row["batch_at_payment_id"],
+                "batch_number": row["batch_at_payment__batch_number"],
+                "course_name": row["batch_at_payment__course__name"],
                 "cash": cash,
                 "online": online,
                 "total": total,
                 "reconciles": cash + online == total,
+                "unallocated": False,
             }
         )
     return result
+
+
+def collections_reconcile_with_unallocated(
+    *,
+    summary: dict,
+    batch_rows: list[dict],
+    unallocated: dict,
+) -> bool:
+    """Batch-wise attributed + unallocated must equal overall summary totals."""
+    attributed_cash = sum((r["cash"] for r in batch_rows), ZERO)
+    attributed_online = sum((r["online"] for r in batch_rows), ZERO)
+    attributed_total = sum((r["total"] for r in batch_rows), ZERO)
+    return (
+        attributed_cash + unallocated["cash"] == summary["cash"]
+        and attributed_online + unallocated["online"] == summary["online"]
+        and attributed_total + unallocated["total"] == summary["total"]
+    )

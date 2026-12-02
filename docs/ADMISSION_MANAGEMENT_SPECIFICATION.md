@@ -456,4 +456,6 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 
 **P015-B2 (1 December 2026 / C27):** Optional initial payment on New Admission and enquiry conversion for Admin/Director only (`can_offer_initial_payment`). Reuses `record_payment` inside `create_admission_with_optional_payment` (atomic with enquiry CONVERTED). Fee section shows standard fee from Course Master, agreed fee, and remaining preview (server remains authoritative). No MOT receipts; payment numbers remain internal. B8/reversals/refunds still out of scope.
 
-**P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only); that reattributes dashboard batch-wise collections — tracked as **B18 / proposed P015-B2F**, not changed in this checkpoint.
+**P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
+
+**P015-B2F (2 December 2026 / C28):** `Payment.batch_at_payment` captures enrolment batch at post time. Batch transfer no longer moves historical collection attribution. Payment history shows payment-time batch vs current enrolment batch; null = unknown historical.

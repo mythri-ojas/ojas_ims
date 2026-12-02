@@ -60,7 +60,7 @@ P014 enrolments + P015-B1 snapshot. Fields: unique immutable `admission_number` 
 
 ### finance.Payment
 
-P015-B1/B2 collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, timestamps. No staff delete. Migration `finance.0001_initial` (no B2 schema change). Dashboard batch-wise totals join through `admission.batch` (current batch only). **Pending B18 / P015-B2F:** payment-time batch snapshot not approved; do not treat historical batch-wise totals as immutable. FeeChangeRequest and Receipt remain deferred.
+P015-B1/B2/B2F collections. Fields: unique immutable `payment_number` (`PAY-YYYY-####`+), `admission` FK (`PROTECT`), nullable `batch_at_payment` FK to Batch (`PROTECT`, C28), `amount` Decimal, `payment_date`, `mode` (Cash/UPI/Bank Transfer/Card), optional `external_reference`, `status` (POSTED/REVERSED), `remarks`, `collected_by` (`SET_NULL`), optional unique `idempotency_key`, timestamps. No staff delete. Migrations `finance.0001_initial`, `0002_payment_batch_at_payment`. Dashboard batch-wise uses `batch_at_payment`; NULL = unallocated historical. Application `save()` freezes snapshot after insert; DB-level immutability deferred to **P021 / B19**. FeeChangeRequest and Receipt remain deferred.
 
 ### enquiries.Enquiry
 

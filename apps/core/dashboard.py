@@ -13,9 +13,11 @@ from apps.batches.models import Batch
 from apps.enquiries.models import Enquiry
 from apps.finance.services import (
     annotate_financials,
+    collections_reconcile_with_unallocated,
     financial_summary_from_annotation,
     todays_batch_collections,
     todays_collection_summary,
+    todays_unallocated_collections,
 )
 from common.choices import AdmissionStatus, BatchStatus, EnquiryStatus
 from common.permissions import can_view_dashboard_finance
@@ -57,9 +59,18 @@ def build_dashboard_context(user=None):
 
     finance_summary = None
     batch_collections = []
+    unallocated_collections = None
+    collections_reconcile = True
     if show_finance:
         finance_summary = todays_collection_summary()
         batch_collections = todays_batch_collections()
+        unallocated_collections = todays_unallocated_collections()
+        collections_reconcile = collections_reconcile_with_unallocated(
+            summary=finance_summary,
+            batch_rows=batch_collections,
+            unallocated=unallocated_collections,
+        )
+        finance_summary["reconciles_with_batches"] = collections_reconcile
 
     enquiry_list_url = reverse("enquiry_list")
     followup_list_url = reverse("enquiry_followup_list")
@@ -161,6 +172,8 @@ def build_dashboard_context(user=None):
         "finance_section_unauthorized": bool(user) and not show_finance,
         "finance_summary": finance_summary,
         "batch_collections": batch_collections,
+        "unallocated_collections": unallocated_collections,
+        "collections_reconcile": collections_reconcile,
         "preferred_timings_available": False,
         "admission_list_url": admission_list_url,
         "enquiry_list_url": enquiry_list_url,

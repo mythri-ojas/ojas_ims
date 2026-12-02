@@ -8,6 +8,7 @@ class PaymentAdmin(admin.ModelAdmin):
     list_display = (
         "payment_number",
         "admission",
+        "batch_at_payment",
         "amount",
         "payment_date",
         "mode",
@@ -21,10 +22,12 @@ class PaymentAdmin(admin.ModelAdmin):
         "external_reference",
         "admission__admission_number",
         "admission__student_name",
+        "batch_at_payment__batch_number",
     )
     readonly_fields = (
         "payment_number",
         "admission",
+        "batch_at_payment",
         "amount",
         "payment_date",
         "mode",

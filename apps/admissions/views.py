@@ -291,7 +291,7 @@ def admission_detail(request, pk):
     )
     summary = admission_financial_summary(admission)
     payments = (
-        admission.payments.select_related("collected_by")
+        admission.payments.select_related("collected_by", "batch_at_payment", "batch_at_payment__course")
         .order_by("-payment_date", "-id")
     )
     context = {

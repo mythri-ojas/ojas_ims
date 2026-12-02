@@ -21,11 +21,13 @@ from apps.enquiries.tests.factories import make_course, make_enquiry, make_user
 from apps.finance.models import Payment
 from apps.finance.services import (
     admission_financial_summary,
+    collections_reconcile_with_unallocated,
     outstanding_balance,
     payment_status_for,
     record_payment,
     todays_batch_collections,
     todays_collection_summary,
+    todays_unallocated_collections,
 )
 from apps.finance.tests.test_payment_core import make_admission
 from common.choices import (
@@ -450,19 +452,21 @@ class DashboardCollectionsTests(TestCase):
         self.assertTrue(summary["reconciles"])
 
         rows = todays_batch_collections()
-        totals = {
-            "cash": sum((r["cash"] for r in rows), Decimal("0.00")),
-            "online": sum((r["online"] for r in rows), Decimal("0.00")),
-            "total": sum((r["total"] for r in rows), Decimal("0.00")),
-        }
-        self.assertEqual(totals["cash"], summary["cash"])
-        self.assertEqual(totals["online"], summary["online"])
-        self.assertEqual(totals["total"], summary["total"])
+        unallocated = todays_unallocated_collections()
+        self.assertEqual(unallocated["total"], Decimal("0.00"))
+        self.assertTrue(
+            collections_reconcile_with_unallocated(
+                summary=summary,
+                batch_rows=rows,
+                unallocated=unallocated,
+            )
+        )
         self.assertTrue(all(r["reconciles"] for r in rows))
 
         context = build_dashboard_context(user=self.finance)
         self.assertEqual(context["finance_summary"]["total"], Decimal("4500.00"))
         self.assertEqual(len(context["batch_collections"]), 2)
+        self.assertTrue(context["collections_reconcile"])
 
     def test_dashboard_hides_finance_without_user(self):
         context = build_dashboard_context()

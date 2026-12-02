@@ -16,6 +16,16 @@ class Payment(models.Model):
         on_delete=models.PROTECT,
         related_name="payments",
     )
+    # Payment-time batch snapshot (P015-B2F). Null = unknown historical attribution.
+    # Set only by record_payment from the locked admission; never from request input.
+    batch_at_payment = models.ForeignKey(
+        "batches.Batch",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payments_attributed",
+        help_text="Batch at the moment the payment was posted. Null means unknown historical attribution.",
+    )
     amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -57,6 +67,7 @@ class Payment(models.Model):
             models.Index(fields=["admission", "payment_date"]),
             models.Index(fields=["status", "payment_date"]),
             models.Index(fields=["mode", "payment_date"]),
+            models.Index(fields=["batch_at_payment", "payment_date"]),
         ]
 
     def __str__(self) -> str:
@@ -65,6 +76,10 @@ class Payment(models.Model):
     def save(self, *args, **kwargs):
         if self.pk:
             previous = Payment.objects.filter(pk=self.pk).first()
-            if previous and previous.payment_number:
-                self.payment_number = previous.payment_number
+            if previous:
+                if previous.payment_number:
+                    self.payment_number = previous.payment_number
+                # Freeze payment-time batch after first persist (DB-level still allows
+                # raw SQL / migrations; application paths must not rewrite).
+                self.batch_at_payment_id = previous.batch_at_payment_id
         super().save(*args, **kwargs)

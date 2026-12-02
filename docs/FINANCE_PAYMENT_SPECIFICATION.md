@@ -1,9 +1,9 @@
 # Finance and Payment Management Specification
 
-**Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · **P015-B2A**
+**Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
-**P015-B1A HEAD:** `e03c481`
-**Status:** **P015-B1 + P015-B2 accepted under C26/C27 (P015-B2A)**. Historical batch attribution (P015-B2F), B8, reversals/refunds, MOT receipts remain deferred.
+**P015-B2A HEAD:** `40cd679`
+**Status:** **P015-B1/B2 accepted; P015-B2F payment-time batch snapshot implemented (C28)**. B8, reversals/refunds, MOT receipts remain deferred.
 
 ## P015-B1 implementation notes (C26)
 
@@ -31,20 +31,20 @@
 | Lock order | Capacity check → insert admission → `select_for_update(admission)` inside `record_payment` (do not lock Batch after Admission) |
 | Dashboard | Today’s total/cash/online from POSTED `payment_date=local today`; batch-wise by current `admission.batch`; Latest Admissions payment status via annotations |
 | View finance | `can_view_dashboard_finance` = payment-view roles (same as admission view) |
-| Limitation | Batch-wise collections follow **current** admission batch (no payment-time batch snapshot; no new migration). **Unresolved production-readiness dependency → proposed P015-B2F.** |
-| Out of scope (still) | B8 UI; reverse/refund; MOT receipts; dues follow-ups; backdating; P015-B2F snapshot |
+| Out of scope (still) | B8 UI; reverse/refund; MOT receipts; dues follow-ups; backdating |
 
-### Historical collection attribution (P015-B2F — not implemented)
+### Historical collection attribution (P015-B2F / C28 — implemented)
 
-| Topic | Finding |
+| Topic | Implementation |
 | --- | --- |
-| Current behavior | `Payment` has no batch FK/snapshot. Dashboard batch-wise totals join `payment → admission.batch`. |
-| Batch transfer | Admission edit may change `batch` when the target is SCHEDULED/ONGOING and capacity allows. No finance lock blocks batch transfer after payment. |
-| Report impact | After a transfer, historical POSTED amounts move with the admission to the new batch on Today’s/period batch-wise views. |
-| Faculty compensation | Future salary/revenue-share keyed by batch collections would be wrong if transfers reattribute prior payments. |
-| Recommended design | Add nullable `Payment.batch_at_payment` (PROTECT) set only in `record_payment` from `admission.batch` at post time; reports use snapshot, not live admission batch. |
-| Migration / backfill | Additive migration; backfill existing rows from `admission.batch_id` with documented “best-effort as-of migration” caveat (cannot recover pre-transfer history). |
-| Checkpoint rule | Do **not** claim batch-wise historical reporting is immutable until B2F is approved and shipped. |
+| Field | Nullable `Payment.batch_at_payment` → `batches.Batch` (`PROTECT`, related_name `payments_attributed`) |
+| New payments | `record_payment` sets snapshot from **locked** `admission.batch` only (never request/frontend input) |
+| Existing rows | Migration leaves `NULL` = **unknown historical attribution** (current admission batch is **not** treated as verified history; no inferred backfill) |
+| Dashboard | Batch-wise groups by `batch_at_payment`; nulls appear as **Unallocated Historical Collections**; attributed + unallocated = total |
+| Protection | Model `save` freezes snapshot after insert; admin readonly; no form field; raw SQL/`QuerySet.update` remain DB-level gaps |
+| Batch transfer | Admission may still move batches; prior payments keep original `batch_at_payment`; new payments capture the new batch |
+| Migration | `finance.0002_payment_batch_at_payment` additive |
+| Future | Supports P016 receipt history and P019/P020 reporting inputs; faculty entitlement still needs separate compensation rules beyond batch snapshot alone |
 
 ### Acceptance baselines
 
@@ -52,9 +52,13 @@
 | --- | --- |
 | P015-B1A | **165 passed** |
 | P015-B2 / B2A | **182 passed**, 0 failed, 0 skipped (`config.settings.test`); 17 new tests in `test_initial_payment_dashboard.py` |
-| Migrations | None added in B2 |
+| P015-B2F / B2FA | **195 passed**, 0 failed, 0 skipped; `test_batch_at_payment.py` (13) + migration `0002` |
+| Migrations | B2 none; B2F `finance.0002_payment_batch_at_payment` |
+| Historical backfill | Verified: 0 inferred; unknown = all pre-existing rows (NULL); new posts require snapshot |
+| Transfer scenario | ₹5,000 retains Batch A; after transfer ₹3,000 → Batch B; paid ₹8,000; collections split correctly |
 | PostgreSQL concurrency | **Pending** — not claimed from SQLite |
-| Safeguards | Fee lock, cancel-with-history block, payment admin no-delete/no-add, backdating blocked — verified |
+| Safeguards | Fee lock, cancel-with-history block, payment admin no-delete/no-add, snapshot freeze, backdating blocked |
+| P021 dependency | DB privilege hardening / triggers for true snapshot immutability (app-level freeze only today) |
 
 ---
 

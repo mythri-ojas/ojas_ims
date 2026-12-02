@@ -304,7 +304,7 @@
                         <p class="fw-semibold mb-0">{{ finance_summary.online|inr }}</p>
                     </div>
                 </div>
-                {% if batch_collections %}
+                {% if batch_collections or unallocated_collections.payment_count %}
                 <div class="ojas-table-wrap">
                     <table class="table align-middle mb-0">
                         <thead>
@@ -326,6 +326,19 @@
                                 <td class="text-nowrap">{{ row.total|inr }}</td>
                             </tr>
                             {% endfor %}
+                            {% if unallocated_collections.payment_count %}
+                            <tr>
+                                <td colspan="2">
+                                    Unallocated Historical Collections
+                                    <span class="small text-muted d-block">
+                                        No verified payment-time batch
+                                    </span>
+                                </td>
+                                <td class="text-nowrap">{{ unallocated_collections.cash|inr }}</td>
+                                <td class="text-nowrap">{{ unallocated_collections.online|inr }}</td>
+                                <td class="text-nowrap">{{ unallocated_collections.total|inr }}</td>
+                            </tr>
+                            {% endif %}
                             <tr class="fw-semibold">
                                 <td colspan="2">Total</td>
                                 <td class="text-nowrap">{{ finance_summary.cash|inr }}</td>
@@ -339,11 +352,7 @@
                 <div class="ojas-empty" role="status">
                     <p class="mb-1 fw-semibold">No batch collections today</p>
                     <p class="mb-0 small">
-                        {% if finance_summary.payment_count == 0 %}
                         No posted payments recorded for today’s payment date.
-                        {% else %}
-                        Payments exist but are not linked to a batch.
-                        {% endif %}
                     </p>
                 </div>
                 {% endif %}

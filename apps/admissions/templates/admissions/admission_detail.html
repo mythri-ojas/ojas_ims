@@ -142,6 +142,8 @@
         </div>
         <p class="small text-muted mb-3">
             Payment numbers are internal identifiers, not MOT receipt numbers.
+            Payment batch is the batch at collection time; current enrolment batch is
+            {{ admission.batch.batch_number }}.
         </p>
         {% if payments %}
         <div class="ojas-table-wrap">
@@ -152,6 +154,7 @@
                         <th scope="col">Date</th>
                         <th scope="col">Amount</th>
                         <th scope="col">Mode</th>
+                        <th scope="col">Payment batch</th>
                         <th scope="col">Reference</th>
                         <th scope="col">Collected by</th>
                         <th scope="col">Status</th>
@@ -164,6 +167,18 @@
                         <td class="text-nowrap">{{ payment.payment_date|date:"d M Y" }}</td>
                         <td class="text-nowrap">{{ payment.amount|inr }}</td>
                         <td>{{ payment.get_mode_display }}</td>
+                        <td class="text-nowrap">
+                            {% if payment.batch_at_payment_id %}
+                            {{ payment.batch_at_payment.batch_number }}
+                            {% if payment.batch_at_payment_id != admission.batch_id %}
+                            <span class="small text-muted d-block">At payment (differs from current)</span>
+                            {% else %}
+                            <span class="small text-muted d-block">At payment</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted">Unknown historical</span>
+                            {% endif %}
+                        </td>
                         <td class="text-break">{{ payment.external_reference|default:"—" }}</td>
                         <td>
                             {% if payment.collected_by %}
