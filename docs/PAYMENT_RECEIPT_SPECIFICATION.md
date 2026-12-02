@@ -1,9 +1,10 @@
 # Official Payment Receipt Specification (P016-A)
 
-**Status:** P016-A architecture + **P016-B1/B1A** foundation + **P016-B2/B2A** cutover-gated auto-issue in `record_payment`. Void / A5 print / PDF **not** implemented.
+**Status:** P016-A–B2A + **P016-B3** A5 HTML/print + ReportLab PDF (Student Copy). Automatic VOID on reverse **not** implemented (B4). Live MOT cutover still gated.
 **Confirmed numbering (C31):** `MOT` + integer; first **MOT20270**; never reset; no OV-002.
 **External collision verification:** **Pending**. Synthetic issuance for tests only.
-**Related open:** **B11**, contact/signatory, PDF library, external cutover, P016-B4 void.
+**PDF:** `reportlab==5.1.3` + embeddable FreeSans TTFs under `static/fonts/pdf/`.
+**Related open:** Statutory registered-office/CIN verification before production; external cutover; P016-B4 void.
 
 ### P016-B2 implementation (cutover-gated)
 
@@ -517,25 +518,23 @@ Additive only under `finance`:
 | --- | --- | --- |
 | **P016-B1 / B1A** | `Receipt` + sequence, MOT20270 allocator, admin freeze | **Accepted** |
 | **P016-B2 / B2A** | Cutover-gated auto-issue in `record_payment`; reverse guard; history MOT column | **Accepted** (live cutover still gated) |
-| **P016-B3** | A5 HTML/print; PDF if approved; amount in words; detail view | **Not started** — wait for explicit approval |
-| **P016-B4** | Automatic VOID on reverse; reprint/COPY | **Not started** |
+| **P016-B3** | A5 HTML/print; ReportLab PDF; amount in words; detail/print/download | **COMPLETE** |
+| **P016-B4** | Automatic VOID on reverse | **Not started** |
 
-### P016-B3 readiness (assessment only)
+### P016-B3 implementation (actual)
 
-| Asset / rule | Ready? |
+| Topic | Actual |
 | --- | --- |
-| Receipt model + immutable snapshots | Yes (B1/B2) |
-| Official logo (`mythri-ojas-logo.jpg` / 256) | Yes |
-| Design tokens / typography | Yes |
-| Company display name | Yes (Mythri Ojas Technologies Private Limited) |
-| Print roles (Director/Admin/Finance) | Helper reserved; routes not built |
-| A5 paper decision (C31) | Confirmed |
-| Amount-in-words / INR formatting | Spec’d; not implemented |
-| Registered office / branch / phone / email / GSTIN / CIN / PAN / signature | **Missing — do not invent (B11 / contact decisions)** |
-| PDF library choice for Render | **Pending approval** |
-| VOID watermark | Depends on B4 |
+| Detail / print / PDF | `receipt_detail`, `receipt_print`, `receipt_pdf` under `/finance/receipts/<pk>/` |
+| Shared context | `apps/finance/receipt_presentation.py` |
+| PDF engine | ReportLab **5.1.3** + FreeSans TTFs (`static/fonts/pdf/`) |
+| Branding | `common/receipt_branding.py` frozen `receipt-v1` (C32); company/centre still snapshotted on Receipt |
+| Money helpers | `common.money.format_inr` (Indian grouping) + `amount_in_words` |
+| Reprint | Same MOT; Student Copy · Authorized copy (no first-delivery tracking) |
+| VOID face | HTML watermark + PDF watermark; auto-VOID workflow still B4 |
+| Schema | No new migration |
 
-Do not create templates, PDF dependencies, or print routes until P016-B3 is explicitly approved.
+**Remaining before production use:** external MOT register clearance; P016-B4 VOID; statutory registered-office/CIN verification where required; PostgreSQL concurrency.
 
 ---
 
@@ -569,3 +568,4 @@ Until these are Confirmed in `DECISION_LOG.md`, **do not start P016-B1**.
 | P016-A | 2 December 2026 | Architecture only; recommendations PROPOSED |
 | P016-B1A | 2 December 2026 | Foundation + MOT numbering accepted |
 | P016-B2A | 2 December 2026 | Auto-issue acceptance; external register still pending; B3 not started |
+| P016-B3 | 2 December 2026 | A5 HTML/print + ReportLab PDF COMPLETE; C32 contact block; ₹ verified in PDF |

@@ -22,7 +22,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 14 | Admission listing and details | 11 | Done in P014 (+ finance panels in P015). |
 | 15 | Outstanding dues | 13 | Derived net paid / outstanding live (P015). Dues follow-ups UI deferred. |
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
-| 17 | Receipt generation and printing | 13 | **P016-B2A** auto-issue accepted (cutover-gated). Next: B3 A5/PDF/print; B4 void. |
+| 17 | Receipt generation and printing | 13 | **P016-B3 COMPLETE** (A5/PDF/print). Next after explicit approval: B4 void. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | No model. |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |
@@ -38,6 +38,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 ## Suggested next task
 
-**P016-B3 A5 receipt design / print / PDF** — after explicit approval (P016-B2A accepted). Print roles already reserved (Director/Admin/Finance). Do not invent B11 company/legal contact fields.
+**P016-B4 automatic VOID on payment reverse** — after P016-B3A. Print/download already available for Director/Admin/Finance. Live MOT cutover still requires external register + B4.
 
 Do **not** start B3 automatically. Do **not** enable live MOT until external register clearance **and** P016-B4 void readiness.

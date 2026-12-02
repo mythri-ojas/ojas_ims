@@ -221,6 +221,7 @@ def admission_permission_flags(user) -> dict:
         "can_approve_fee_change": can_approve_fee_change(user),
         "can_view_fee_change_requests": can_view_fee_change_requests(user),
         "can_reverse_payments": can_reverse_payments(user),
+        "can_view_receipts": can_view_receipts(user),
         "can_print_receipts": can_print_receipts(user),
     }
 
@@ -303,8 +304,14 @@ RECEIPT_PRINT_ROLES = {
 
 
 def can_print_receipts(user) -> bool:
+    """Print and PDF download for official MOT receipts (Director/Admin/Finance)."""
     role = get_user_role(user)
     return bool(role and role in RECEIPT_PRINT_ROLES)
+
+
+def can_view_receipts(user) -> bool:
+    """View receipt detail when the user can already see payment details."""
+    return can_view_payment_details(user)
 
 
 def role_required(check_func, *, message="You do not have permission for this action."):

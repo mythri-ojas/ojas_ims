@@ -86,19 +86,20 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 
 `reverse_payment` enforces Director role and CSRF-protected POST UI. Original payment facts and completed reversal metadata are frozen in `Payment.save`; admin remains add/delete disabled and readonly. Locking uses `select_for_update(of=("self",))` on admission then payment to avoid PostgreSQL `FOR UPDATE` on nullable outer joins. B19/P021 still applies to raw SQL / `QuerySet.update`. Always run pytest with `DJANGO_SETTINGS_MODULE=config.settings.test` so a shell `config.settings.local` override cannot point automated tests at Neon.
 
-### P016-B1 / B2A receipt security
+### P016-B1 / B2A / B3 receipt security
 
-- Server-only MOT allocation via `create_official_receipt` from authorized `record_payment` only (no standalone issue endpoint; no client MOT fields).
+- Server-only MOT allocation via `create_official_receipt` from authorized `record_payment` only (no client MOT fields).
 - Cutover flags env-only; users cannot toggle via forms; request parameters cannot enable live issuance.
 - Live activation requires external register + void readiness; synthetic path is test/local only.
 - Temporary reverse guard in `reverse_payment` blocks REVERSED while ISSUED receipt exists (until B4).
 - `Receipt` / `ReceiptSequence` admin: no add/delete; fields readonly.
 - Application `save()` freezes number, payment link, snapshots, ISSUED status; VOID restore blocked.
-- `can_print_receipts`: Director, Admin, Finance — reserved for B3 (no download routes yet).
+- View: `can_view_receipts` (= payment view roles). Print/PDF: `can_print_receipts` (Director/Admin/Finance) on authenticated named URLs.
+- PDF responses use `Cache-Control: private, no-store`; generated in memory; no public media storage.
+- Rendering does not mutate Receipt/Payment/sequence. Access events logged lightly (audit app still empty).
 - B19/P021: raw SQL / `QuerySet.update` can still mutate rows.
 - External MOT collision not verified from app data alone — production cutover gate.
 - Do not enable live issuance in production before B4 acceptance.
-- Accepted under **P016-B2A** (local checkpoint; live MOT still gated).
 
 ## Frontend reference
 

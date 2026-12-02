@@ -2,9 +2,10 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.admissions.models import Admission
 from common.choices import AdmissionStatus, FeeChangeRequestStatus, PaymentStatus
@@ -14,9 +15,11 @@ from common.permissions import (
     admission_permission_flags,
     can_approve_fee_change,
     can_collect_payments,
+    can_print_receipts,
     can_request_fee_change,
     can_reverse_payments,
     can_view_fee_change_requests,
+    can_view_receipts,
     role_required,
 )
 
@@ -27,7 +30,13 @@ from .forms import (
     FeeChangeReviewForm,
     ReversePaymentForm,
 )
-from .models import FeeChangeRequest, Payment
+from .models import FeeChangeRequest, Payment, Receipt
+from .receipt_pdf import ReceiptPdfError, render_receipt_pdf_bytes
+from .receipt_presentation import (
+    build_receipt_presentation,
+    log_receipt_output_event,
+    pdf_download_filename,
+)
 from .services import (
     admission_financial_summary,
     admission_has_financial_history,
@@ -41,6 +50,82 @@ from .services import (
     reject_fee_change_request,
     reverse_payment,
 )
+
+
+def _get_receipt_for_user(pk: int) -> Receipt:
+    return get_object_or_404(
+        Receipt.objects.select_related(
+            "payment",
+            "payment__admission",
+            "payment__admission__course",
+            "payment__admission__batch",
+            "payment__collected_by",
+            "issued_by",
+            "voided_by",
+        ),
+        pk=pk,
+    )
+
+
+@login_required
+@role_required(
+    can_view_receipts,
+    message="You do not have permission to view official receipts.",
+)
+@require_GET
+def receipt_detail(request, pk):
+    receipt = _get_receipt_for_user(pk)
+    presentation = build_receipt_presentation(receipt, output_kind="preview")
+    log_receipt_output_event(receipt=receipt, user=request.user, action="view")
+    context = {
+        "page_title": f"Receipt {receipt.receipt_number}",
+        "receipt": receipt,
+        "rx": presentation,
+        "can_print_this_receipt": can_print_receipts(request.user),
+    }
+    context.update(admission_permission_flags(request.user))
+    return render(request, "finance/receipt_detail.html", context)
+
+
+@login_required
+@role_required(
+    can_print_receipts,
+    message="You do not have permission to print official receipts.",
+)
+@require_GET
+def receipt_print(request, pk):
+    receipt = _get_receipt_for_user(pk)
+    presentation = build_receipt_presentation(receipt, output_kind="print")
+    log_receipt_output_event(receipt=receipt, user=request.user, action="print_view")
+    context = {
+        "page_title": f"Print {receipt.receipt_number}",
+        "receipt": receipt,
+        "rx": presentation,
+    }
+    return render(request, "finance/receipt_print.html", context)
+
+
+@login_required
+@role_required(
+    can_print_receipts,
+    message="You do not have permission to download official receipt PDFs.",
+)
+@require_GET
+def receipt_pdf(request, pk):
+    receipt = _get_receipt_for_user(pk)
+    try:
+        pdf_bytes = render_receipt_pdf_bytes(receipt)
+    except ReceiptPdfError as exc:
+        messages.error(request, str(exc))
+        return redirect("receipt_detail", pk=receipt.pk)
+
+    log_receipt_output_event(receipt=receipt, user=request.user, action="pdf_download")
+    response = HttpResponse(pdf_bytes, content_type="application/pdf")
+    filename = pdf_download_filename(receipt)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response["Cache-Control"] = "private, no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @login_required
@@ -179,13 +264,15 @@ def collect_payment(request, admission_pk):
                 receipt = payment_official_receipt(payment)
                 summary_after = admission_financial_summary(admission)
                 if receipt is not None:
+                    detail_url = reverse("receipt_detail", args=[receipt.pk])
                     messages.success(
                         request,
                         f"Payment {payment.payment_number} recorded for "
                         f"{admission.admission_number} ({format_inr(payment.amount)}). "
                         f"Official receipt {receipt.receipt_number}. "
                         f"Total paid {format_inr(summary_after['total_paid'])}; "
-                        f"outstanding {format_inr(summary_after['outstanding'])}.",
+                        f"outstanding {format_inr(summary_after['outstanding'])}. "
+                        f"View receipt: {detail_url}",
                     )
                 else:
                     messages.success(

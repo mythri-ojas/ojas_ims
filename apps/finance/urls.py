@@ -7,6 +7,9 @@ from .views import (
     fee_change_request_detail,
     fee_change_request_list,
     fee_change_request_reject,
+    receipt_detail,
+    receipt_pdf,
+    receipt_print,
     reverse_payment_view,
 )
 
@@ -15,6 +18,21 @@ urlpatterns = [
         "admissions/<int:admission_pk>/collect/",
         collect_payment,
         name="collect_payment",
+    ),
+    path(
+        "receipts/<int:pk>/",
+        receipt_detail,
+        name="receipt_detail",
+    ),
+    path(
+        "receipts/<int:pk>/print/",
+        receipt_print,
+        name="receipt_print",
+    ),
+    path(
+        "receipts/<int:pk>/pdf/",
+        receipt_pdf,
+        name="receipt_pdf",
     ),
     path(
         "payments/<int:pk>/reverse/",

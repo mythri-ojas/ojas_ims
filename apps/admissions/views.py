@@ -228,13 +228,17 @@ def admission_create(request):
 
                     receipt = payment_official_receipt(payment)
                     if receipt is not None:
+                        from django.urls import reverse
+
+                        detail_url = reverse("receipt_detail", args=[receipt.pk])
                         messages.success(
                             request,
                             f"Admission “{admission.admission_number}” created for "
                             f"{admission.student_name}. Initial payment "
                             f"{payment.payment_number} recorded "
                             f"({format_inr(payment.amount)}). "
-                            f"Official receipt {receipt.receipt_number}.",
+                            f"Official receipt {receipt.receipt_number}. "
+                            f"View receipt: {detail_url}",
                         )
                     else:
                         messages.success(

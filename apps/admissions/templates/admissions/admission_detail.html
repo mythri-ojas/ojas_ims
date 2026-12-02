@@ -186,7 +186,26 @@
                         <td class="text-nowrap fw-semibold">{{ payment.payment_number }}</td>
                         <td class="text-nowrap">
                             {% if payment.official_receipt %}
-                            <span class="fw-semibold">{{ payment.official_receipt.receipt_number }}</span>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="fw-semibold">{{ payment.official_receipt.receipt_number }}</span>
+                                {% if can_view_receipts %}
+                                <a class="btn btn-sm btn-outline-primary py-0 px-2"
+                                   href="{% url 'receipt_detail' payment.official_receipt.pk %}">
+                                    View
+                                </a>
+                                {% endif %}
+                                {% if can_print_receipts %}
+                                <a class="btn btn-sm btn-outline-primary py-0 px-2"
+                                   href="{% url 'receipt_print' payment.official_receipt.pk %}"
+                                   target="_blank" rel="noopener">
+                                    Print
+                                </a>
+                                <a class="btn btn-sm btn-outline-primary py-0 px-2"
+                                   href="{% url 'receipt_pdf' payment.official_receipt.pk %}">
+                                    PDF
+                                </a>
+                                {% endif %}
+                            </div>
                             {% else %}
                             <span class="text-muted">No official receipt</span>
                             {% endif %}
