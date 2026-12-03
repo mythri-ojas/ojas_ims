@@ -1,6 +1,6 @@
 # Official Payment Receipt Specification (P016-A)
 
-**Status:** **P016 development ACCEPTED (B1–B4A)**. Automatic ISSUED→VOID inside Director payment reversal (also exercised under P017-B2.4A reconciliation with synthetic VOID_READY). Live MOT cutover still gated.
+**Status:** **P016 development ACCEPTED (B1–B4A)**. Automatic ISSUED→VOID inside Director payment reversal (also exercised under P017 reconciliation / B2A with synthetic VOID_READY). Live MOT cutover still gated. P017-B2A does not enable live issuance.
 **Confirmed numbering (C31):** `MOT` + integer; first **MOT20270**; never reset; no OV-002.
 **External collision verification:** **Pending**. Synthetic issuance for tests only.
 **PDF:** `reportlab==5.1.3` + embeddable FreeSans TTFs under `static/fonts/pdf/`.

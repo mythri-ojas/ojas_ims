@@ -1,0 +1,18 @@
+{
+  "phase": "fresh_all_migrations",
+  "database": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_b2a_mig\\fresh.sqlite3",
+  "finance_migrations": [
+    "0001_initial",
+    "0002_payment_batch_at_payment",
+    "0003_fee_change_request",
+    "0004_payment_reversal_metadata",
+    "0005_receipt_mot_numbering",
+    "0006_fee_schedule_foundation",
+    "0007_fee_schedule_baseline_and_payment_allocation",
+    "0008_fee_schedule_review_event_and_activation_snapshots",
+    "0009_fee_schedule_draft_basis_watermarks"
+  ],
+  "has_0006_to_0009": true,
+  "system_check": "ok",
+  "neon_or_production": false
+}

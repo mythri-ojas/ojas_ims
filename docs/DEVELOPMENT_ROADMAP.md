@@ -40,4 +40,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P017-B2.4 / B2.4A Reconciliation — ACCEPTED.** Spec: `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C38 / RC01–RC16). Migration `0008`, `fee_reconciliation.py`, reverse/fee-change integration, review workspace; AY seven-width evidence in `docs/verification/p017-b2-4/`.
 
-**P017-B2.5 / B2.5A installment due/overdue — ACCEPTED.** Spec OD01–OD22 as **C39**. Migration `0009` durable draft-basis watermarks; `fee_installments.py`; Fee Dues cards/aging/filters; admission/schedule installment views; evidence in `docs/verification/p017-b2-5/`. Operational ACTIVE remains fail-closed until **P017-B2A**. Follow-ups remain B3; dashboard dues KPIs remain B4. Live MOT remains gated.
+**P017-B2.5 / B2.5A installment due/overdue — ACCEPTED** (C39; `docs/verification/p017-b2-5/`).
+
+**P017-B2A final installment acceptance — ACCEPTED (local).** Consolidated lifecycle A–F; migrations `0006–0009`; activation readiness assessed and **not granted**. Evidence: `docs/verification/p017-b2a/`. Operational ACTIVE remains fail-closed. Follow-ups remain **B3**; dashboard dues KPIs remain **B4**. Live MOT remains gated. PostgreSQL concurrency remains a release blocker.

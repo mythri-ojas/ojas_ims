@@ -85,3 +85,5 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 **P017-B2.4 / B2.4A:** 17 reconciliation tests + full suite **473 passed**; fresh/upgrade `0008` + Scenario AY seven-width browser evidence under `docs/verification/p017-b2-4/`.
 
 **P017-B2.5 / B2.5A:** installment due/overdue/aging + Fee Dues classification + `0009` watermarks; full suite **519 passed**; fresh/upgrade `0009` + Scenario CM evidence under `docs/verification/p017-b2-5/`.
+
+**P017-B2A:** consolidated lifecycle A–F + activation guard; full suite **528 passed**; fresh/sequential `0006–0009` evidence under `docs/verification/p017-b2a/`. PostgreSQL concurrency plan documented, not executed.

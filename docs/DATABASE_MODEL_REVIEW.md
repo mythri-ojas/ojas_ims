@@ -78,6 +78,8 @@ P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID
 
 **P017-B2.5 / B2.5A (C39):** Additive `finance.0009_fee_schedule_draft_basis_watermarks`. Nullable `draft_basis_max_fee_change_request_id` + `draft_basis_max_review_event_id`; `draft_basis_max_payment_id` help text clarified as any-status payment frontier. No installment paid/remaining/status/aging columns (dynamic only). Legacy NULL watermarks fail closed in `draft_is_stale`. No fabricated historical watermark backfill.
 
+**P017-B2A (C40):** No new migration. Fresh + sequential upgrade verification of `0006–0009` confirms additive schema, empty new tables on upgrade, and legacy NULL watermark fail-closed behavior. Evidence: `docs/verification/p017-b2a/`.
+
 **P017 deferred:** operational activate (B2.5/B2A); overdue/due-today (B2.5); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`.
 
 ### finance.FeeChangeRequest

@@ -1,8 +1,8 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
-**Tasks:** OjasIMS-R1-P017-A · **P017-B1/B1A ACCEPTED** · **P017-B2.1/B2.1A ACCEPTED** · **P017-B2.2/B2.2A ACCEPTED** · **P017-B2.3/B2.3A ACCEPTED** · **P017-B2.4/B2.4A ACCEPTED** · **P017-B2.5/B2.5A ACCEPTED**
-**Status:** Architecture **COMPLETE** (C33–**C39**). **P017-B2.5** adds dynamic installment paid/remaining/due/overdue/aging (`fee_installments.py`), Fee Dues scheduled cards/filters, and durable draft-basis watermarks (`finance.0009`). Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**) until **B2A**. Follow-ups / dues dashboard KPIs remain **B3–B4** (**OD21**).
-**Branch context:** `feature_1` after P017-B2.4A checkpoint `0430316`; B2.5/B2.5A local checkpoint pending this acceptance commit.
+**Tasks:** OjasIMS-R1-P017-A · **P017-B1…B2.5A ACCEPTED** · **P017-B2A ACCEPTED (local)**
+**Status:** Architecture **COMPLETE** (C33–**C40**). Installment subsystem locally accepted under B2A; operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**) — authorization **NOT GRANTED**. Follow-ups / dues dashboard KPIs remain **B3–B4** (**OD21**).
+**Branch context:** `feature_1` after P017-B2.5A `e7b58c8`; B2A evidence in `docs/verification/p017-b2a/`.
 
 ---
 
@@ -586,11 +586,10 @@ P017-A creates **no** new app tests.
 | **P017-B2.3** | FeeScheduleBaselinePayment + PaymentAllocation + FIFO + record_payment integration (**B2.3A ACCEPTED**) |
 | **P017-B2.4 / B2.4A** | Reconciliation RC01–RC16: allocation reverse Option A, review events, fee-change integration, review workspace, empty replacement drafts, activation foundation (**ACCEPTED**) |
 | **P017-B2.5 / B2.5A** | Installment balances / due-today / overdue / aging (**OD01–OD22** / **C39**); `finance.0009` watermarks; Fee Dues cards/filters; admission/schedule installment views (**ACCEPTED**; activation still fail-closed) |
-| **P017-B2A** | Final installment lifecycle acceptance + operational activation readiness gate (not started) |
-| **P017-B2** (remainder) | Due calculations on listings once allocation exists |
-| **P017-B3** | Fee follow-up models, workspace, outcomes, auto-close, reopened-balance policy (once approved) |
-| **P017-B4** | Dashboard metrics + action centre + reconciliation |
-| **P017-B4A** | End-to-end acceptance + checkpoint |
+| **P017-B2A** | Final installment lifecycle acceptance + activation readiness assessment (**ACCEPTED locally**; gate remains BLOCKED; PG concurrency NOT EXECUTED) |
+| **P017-B3** | Fee follow-up models, workspace, outcomes, auto-close, reopened-balance policy (not started) |
+| **P017-B4** | Dashboard dues KPIs + action centre (not started) |
+| **P017-B4A** | End-to-end acceptance + checkpoint (after B4) |
 
 **Dependencies:** Approve Decision Register before B2/B3. B1 can start with outstanding listing using existing services only (no schedule model) after P017-A approval.
 
