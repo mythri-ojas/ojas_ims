@@ -562,9 +562,26 @@ class FeeSchedule(models.Model):
         null=True,
         blank=True,
         help_text=(
-            "Highest POSTED payment PK at draft create (stale-guard component; "
-            "not sufficient alone — also revalidate agreed/paid/outstanding/"
-            "payment identities)."
+            "Highest payment PK (any status) at draft create — identity frontier. "
+            "Any newer payment invalidates the draft; also revalidate "
+            "agreed/paid/outstanding and POSTED sums under this frontier."
+        ),
+    )
+    draft_basis_max_fee_change_request_id = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+        help_text=(
+            "Highest APPROVED FeeChangeRequest PK at draft create (0 when none). "
+            "Any later approved fee-change invalidates the draft even if final "
+            "balances match the original basis."
+        ),
+    )
+    draft_basis_max_review_event_id = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+        help_text=(
+            "Highest FeeScheduleReviewEvent PK for the admission at draft create "
+            "(0 when none). Later review events invalidate review-resolution drafts."
         ),
     )
     superseded_at = models.DateTimeField(null=True, blank=True)
@@ -724,6 +741,12 @@ class FeeSchedule(models.Model):
                 self.valid_paid_baseline_snapshot = previous.valid_paid_baseline_snapshot
                 self.outstanding_baseline_snapshot = previous.outstanding_baseline_snapshot
                 self.draft_basis_max_payment_id = previous.draft_basis_max_payment_id
+                self.draft_basis_max_fee_change_request_id = (
+                    previous.draft_basis_max_fee_change_request_id
+                )
+                self.draft_basis_max_review_event_id = (
+                    previous.draft_basis_max_review_event_id
+                )
         super().save(*args, **kwargs)
 
 

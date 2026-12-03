@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted**. **P017-A** (C33) + **P017-B1 Fee Dues** (C34) + **P017-B2.1A** (C35) + **P017-B2.2A** (C36) + **P017-B2.3/B2.3A baseline/FIFO ACCEPTED** (C37) + **P017-B2.4/B2.4A reconciliation ACCEPTED** (C38). Operational ACTIVE activation still fail-closed until **B2.5 / B2A**. Follow-ups / dues KPIs remain B3–B4. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted**. **P017-A** (C33) + **P017-B1 Fee Dues** (C34) + **P017-B2.1A** (C35) + **P017-B2.2A** (C36) + **P017-B2.3/B2.3A baseline/FIFO ACCEPTED** (C37) + **P017-B2.4/B2.4A reconciliation ACCEPTED** (C38) + **P017-B2.5/B2.5A installment due/overdue/aging ACCEPTED** (C39). Authoritative Payment/Receipt ledger unchanged; installment classification is dynamic. Operational ACTIVE activation still fail-closed until **B2A**. Follow-ups / dues KPIs remain B3–B4. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT.
 
 ## P015-B1 implementation notes (C26)
 

@@ -1,0 +1,33 @@
+{
+  "phase": "post_0009",
+  "before_counts": {
+    "admissions": 3,
+    "payments": 2,
+    "schedules": 3,
+    "installments": 1
+  },
+  "after_counts": {
+    "admissions": 3,
+    "payments": 2,
+    "schedules": 3,
+    "installments": 1
+  },
+  "row_counts_preserved": true,
+  "columns_include_watermarks": {
+    "draft_basis_max_fee_change_request_id": true,
+    "draft_basis_max_review_event_id": true
+  },
+  "legacy_draft": {
+    "pk": 1,
+    "fcr": null,
+    "review": null,
+    "pay": 1,
+    "stale": true
+  },
+  "financial_preservation": {
+    "agreed_a1": "15000.00",
+    "paid_a1": "5000.00",
+    "out_a1": "10000.00",
+    "matches_pre": true
+  }
+}

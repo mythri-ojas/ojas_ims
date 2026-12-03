@@ -476,6 +476,8 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 
 **P017-B2.2 (2 December 2026):** Admission detail gains a **Fee installment schedule** section (draft-only). Configure/Revise Draft / View Schedule / history link to finance URLs. Current financial values remain authoritative; draft snapshots shown separately with stale-draft warning. Activation unavailable. No change to payment history or fee-change flows.
 
+**P017-B2.5 / B2.5A (3 December 2026):** Admission detail fee summary shows scheduled due breakdown (confirmed overdue / due today / upcoming / unscheduled / review-required) and installment derived paid/remaining/status/due/aging when an operational or review schedule exists. Draft commitments are not presented as confirmed overdue. Payment history / collect / reverse / fee-change flows unchanged. Operational activation still unavailable.
+
 **P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
 
 **P015-B2F (2 December 2026 / C28):** `Payment.batch_at_payment` captures enrolment batch at post time. Batch transfer no longer moves historical collection attribution. Payment history shows payment-time batch vs current enrolment batch; null = unknown historical.

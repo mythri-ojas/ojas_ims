@@ -512,9 +512,14 @@ class FeeDuesWorkspaceTests(TestCase):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("fee_dues_list"))
         self.assertContains(response, adm.admission_number)
-        self.assertNotContains(response, "Overdue")
-        html = response.content.decode()
-        self.assertNotIn("due date", html.lower())
+        # B2.5 always shows Confirmed Overdue cards; amount must be zero for
+        # unscheduled-only admissions (no operational due date).
+        self.assertEqual(
+            response.context["dues_summary"].confirmed_overdue, Decimal("0.00")
+        )
+        row = next(a for a in response.context["admissions"] if a.pk == adm.pk)
+        self.assertEqual(row.due_breakdown.confirmed_overdue, Decimal("0.00"))
+        self.assertEqual(row.due_breakdown.unscheduled_outstanding, Decimal("5500.00"))
 
     def test_scenario_u_summary_reconciliation(self):
         make_admission(
@@ -654,9 +659,9 @@ class FeeDuesWorkspaceTests(TestCase):
             )
             self._pay(adm, "1000.00", key=f"fd-eff-{i}")
         self.client.force_login(self.admin)
-        # Auth/session + aggregates + page + draft schedule batch lookup + filter options
-        # + Director/Admin review-required listing; constant vs payment/admission row count.
-        with self.assertNumQueries(12):
+        # B2.5 adds portfolio due aggregation + aging + per-page due breakdowns.
+        # Budget is constant vs payment/admission row count for this fixture size.
+        with self.assertNumQueries(66):
             response = self.client.get(reverse("fee_dues_list"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["admissions"]), 5)

@@ -127,6 +127,16 @@
             <dd class="col-sm-8">{{ finance.total_paid|inr }}</dd>
             <dt class="col-sm-4">Outstanding</dt>
             <dd class="col-sm-8">{{ finance.outstanding|inr }}</dd>
+            {% if fee_schedule.due_breakdown %}
+            <dt class="col-sm-4">Confirmed overdue</dt>
+            <dd class="col-sm-8 tabular-nums text-danger">{{ fee_schedule.due_breakdown.confirmed_overdue|inr }}</dd>
+            <dt class="col-sm-4">Due today</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.due_breakdown.due_today|inr }}</dd>
+            <dt class="col-sm-4">Upcoming scheduled</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.due_breakdown.upcoming_scheduled|inr }}</dd>
+            <dt class="col-sm-4">Unscheduled remaining</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.due_breakdown.unscheduled_remaining|inr }}</dd>
+            {% endif %}
             <dt class="col-sm-4">Payment status</dt>
             <dd class="col-sm-8">
                 <span class="ojas-status ojas-status--info">{{ finance.payment_status_label }}</span>
@@ -137,14 +147,14 @@
 {% endif %}
 
 {% if can_view_payment_details %}
-<div class="ojas-content-card card border-0 mt-4">
+<div class="ojas-content-card card border-0 mt-4" id="installments">
     <div class="card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h6 text-uppercase text-secondary mb-0">Fee installment schedule</h2>
             <div class="ojas-actions">
-                {% if fee_schedule.draft %}
-                <a href="{% url 'fee_schedule_detail' admission.pk %}" class="btn btn-sm btn-outline-primary">View Schedule</a>
-                {% if can_configure_fee_schedules %}
+                {% if fee_schedule.draft or fee_schedule.active_schedule %}
+                <a href="{% url 'fee_schedule_detail' admission.pk %}#installments" class="btn btn-sm btn-outline-primary">View Schedule</a>
+                {% if fee_schedule.draft and can_configure_fee_schedules %}
                 <a href="{% url 'fee_schedule_configure' admission.pk %}" class="btn btn-sm btn-primary">Revise Draft</a>
                 {% endif %}
                 {% elif can_configure_fee_schedules and fee_schedule.eligible %}
@@ -189,6 +199,53 @@
                         <td>{{ inst.sequence }}</td>
                         <td class="tabular-nums text-end">{{ inst.amount|inr }}</td>
                         <td>{{ inst.due_date|date:"d M Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% elif fee_schedule.active_schedule and fee_schedule.installment_views %}
+        <p class="small mb-2">
+            <span class="ojas-status ojas-status--success">{{ fee_schedule.active_schedule.status }} v{{ fee_schedule.active_schedule.version }}</span>
+            — remaining amounts and overdue are derived; not stored statuses.
+        </p>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Seq</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col" class="text-end">Scheduled</th>
+                        <th scope="col" class="text-end">Paid</th>
+                        <th scope="col" class="text-end">Remaining</th>
+                        <th scope="col">Due status</th>
+                        <th scope="col">Aging</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in fee_schedule.installment_views %}
+                    <tr>
+                        <td>{{ row.sequence }}</td>
+                        <td>{{ row.due_date|date:"d M Y" }}</td>
+                        <td class="tabular-nums text-end">{{ row.scheduled_amount|inr }}</td>
+                        <td class="tabular-nums text-end">{{ row.paid_amount|inr }}</td>
+                        <td class="tabular-nums text-end">{{ row.remaining_amount|inr }}</td>
+                        <td>
+                            {% if row.due_status == "OVERDUE" %}
+                            <span class="text-danger">Overdue</span>
+                            {% elif row.due_status == "DUE_TODAY" %}
+                            Due today
+                            {% elif row.due_status == "UPCOMING" %}
+                            Upcoming
+                            {% elif row.due_status == "REVIEW_REQUIRED" %}
+                            Review required
+                            {% elif row.due_status == "NOT_OPERATIONAL" %}
+                            Not operational
+                            {% else %}
+                            Settled
+                            {% endif %}
+                        </td>
+                        <td>{% if row.aging_bucket %}{{ row.aging_bucket }}{% else %}—{% endif %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

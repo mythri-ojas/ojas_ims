@@ -76,6 +76,8 @@ P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID
 
 **P017-B2.4:** Additive `finance.0008_fee_schedule_review_event_and_activation_snapshots`. `FeeScheduleReviewEvent` (unique `source_event_key`; OPEN/RESOLVED; source payment or fee-change FK; financial before/after Decimal fields; replacement schedule FK). `FeeSchedule` gains activation snapshot trio + `draft_basis_max_payment_id`. No fabricated historical review/activation backfill. Admin read-only for review events.
 
+**P017-B2.5 / B2.5A (C39):** Additive `finance.0009_fee_schedule_draft_basis_watermarks`. Nullable `draft_basis_max_fee_change_request_id` + `draft_basis_max_review_event_id`; `draft_basis_max_payment_id` help text clarified as any-status payment frontier. No installment paid/remaining/status/aging columns (dynamic only). Legacy NULL watermarks fail closed in `draft_is_stale`. No fabricated historical watermark backfill.
+
 **P017 deferred:** operational activate (B2.5/B2A); overdue/due-today (B2.5); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`.
 
 ### finance.FeeChangeRequest

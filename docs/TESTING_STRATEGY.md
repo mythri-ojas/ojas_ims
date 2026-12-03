@@ -83,3 +83,5 @@ Module: `apps/finance/tests/test_fee_allocation.py`. Evidence: `docs/verificatio
 
 Cover allocation/baseline reversal, fee-change review events, payment during review, empty replacement drafts, stale-draft guards, synthetic activation + rollback, permissions, and Fee Dues KPI separation. Module: `apps/finance/tests/test_fee_reconciliation.py`. Evidence: `docs/verification/p017-b2-4/`.
 **P017-B2.4 / B2.4A:** 17 reconciliation tests + full suite **473 passed**; fresh/upgrade `0008` + Scenario AY seven-width browser evidence under `docs/verification/p017-b2-4/`.
+
+**P017-B2.5 / B2.5A:** installment due/overdue/aging + Fee Dues classification + `0009` watermarks; full suite **519 passed**; fresh/upgrade `0009` + Scenario CM evidence under `docs/verification/p017-b2-5/`.

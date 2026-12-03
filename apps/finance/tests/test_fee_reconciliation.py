@@ -374,6 +374,8 @@ class FeeReconciliationAcceptanceTests(TestCase):
             outstanding_baseline_snapshot=_m("10000.00"),
             total_scheduled_amount=_m("9000.00"),
             draft_basis_max_payment_id=p1.pk,
+            draft_basis_max_fee_change_request_id=0,
+            draft_basis_max_review_event_id=0,
         )
         _add_installments(draft, self.admin, [("9000.00", 5, 1)])
         self.assertFalse(draft_is_stale(draft))
@@ -386,6 +388,8 @@ class FeeReconciliationAcceptanceTests(TestCase):
         draft.valid_paid_baseline_snapshot = _m("5000.00")
         draft.outstanding_baseline_snapshot = _m("10000.00")
         draft.agreed_fee_snapshot = _m("15000.00")
+        draft.draft_basis_max_fee_change_request_id = 0
+        draft.draft_basis_max_review_event_id = 0
         draft.save()
         self.assertFalse(draft_is_stale(draft))
         req = create_fee_change_request(
@@ -395,6 +399,123 @@ class FeeReconciliationAcceptanceTests(TestCase):
             user=self.counsellor,
         )
         approve_fee_change_request(request_obj=req, reviewer=self.director)
+        self.assertTrue(draft_is_stale(draft))
+
+    def test_identical_final_state_stale_watermarks(self):
+        """Fee up/down and payment create/reverse must stale despite matching balances."""
+        p1 = self._pay("5000.00")
+        draft = _make_schedule(
+            admission=self.admission,
+            user=self.admin,
+            status=FeeScheduleStatus.DRAFT,
+            agreed_fee_snapshot=_m("15000.00"),
+            valid_paid_baseline_snapshot=_m("5000.00"),
+            outstanding_baseline_snapshot=_m("10000.00"),
+            total_scheduled_amount=_m("9000.00"),
+            draft_basis_max_payment_id=p1.pk,
+            draft_basis_max_fee_change_request_id=0,
+            draft_basis_max_review_event_id=0,
+        )
+        self.assertFalse(draft_is_stale(draft))
+
+        p2 = self._pay("1000.00")
+        self.assertTrue(draft_is_stale(draft))
+        reverse_payment(payment=p2, user=self.director, reason="undo new payment")
+        self.assertEqual(net_paid(self.admission), _m("5000.00"))
+        self.assertEqual(outstanding_balance(self.admission), _m("10000.00"))
+        # Payment identity beyond draft max remains — still stale.
+        self.assertTrue(draft_is_stale(draft))
+
+        # Fresh draft captures the full payment identity frontier (includes REVERSED p2).
+        draft2 = _make_schedule(
+            admission=self.admission,
+            user=self.admin,
+            version=2,
+            status=FeeScheduleStatus.DRAFT,
+            agreed_fee_snapshot=_m("15000.00"),
+            valid_paid_baseline_snapshot=_m("5000.00"),
+            outstanding_baseline_snapshot=_m("10000.00"),
+            total_scheduled_amount=_m("9000.00"),
+            draft_basis_max_payment_id=p2.pk,
+            draft_basis_max_fee_change_request_id=0,
+            draft_basis_max_review_event_id=0,
+            revision_reason="fresh draft after payment round-trip",
+        )
+        self.assertFalse(draft_is_stale(draft2))
+        req_up = create_fee_change_request(
+            admission=self.admission,
+            proposed_agreed_fee=_m("18000.00"),
+            reason="temporary increase",
+            user=self.counsellor,
+        )
+        approve_fee_change_request(request_obj=req_up, reviewer=self.director)
+        self.assertTrue(draft_is_stale(draft2))
+        req_down = create_fee_change_request(
+            admission=self.admission,
+            proposed_agreed_fee=_m("15000.00"),
+            reason="restore original fee",
+            user=self.counsellor,
+        )
+        approve_fee_change_request(request_obj=req_down, reviewer=self.director)
+        self.admission.refresh_from_db()
+        self.assertEqual(self.admission.agreed_fee, _m("15000.00"))
+        self.assertEqual(net_paid(self.admission), _m("5000.00"))
+        self.assertEqual(outstanding_balance(self.admission), _m("10000.00"))
+        # Identical final balances — still stale via fee-change watermark.
+        self.assertTrue(draft_is_stale(draft2))
+
+    def test_b25a_legacy_null_watermarks_fail_closed(self):
+        """Pre-0009 drafts with NULL fee/review watermarks must not appear fresh."""
+        p1 = self._pay("5000.00")
+        draft = _make_schedule(
+            admission=self.admission,
+            user=self.admin,
+            status=FeeScheduleStatus.DRAFT,
+            agreed_fee_snapshot=_m("15000.00"),
+            valid_paid_baseline_snapshot=_m("5000.00"),
+            outstanding_baseline_snapshot=_m("10000.00"),
+            total_scheduled_amount=_m("9000.00"),
+            draft_basis_max_payment_id=p1.pk,
+            draft_basis_max_fee_change_request_id=None,
+            draft_basis_max_review_event_id=None,
+        )
+        self.assertTrue(draft_is_stale(draft))
+
+    def test_b25a_fee_change_frontier_pending_then_approved(self):
+        """Pending request created before draft; approval afterward must stale."""
+        p1 = self._pay("5000.00")
+        pending = create_fee_change_request(
+            admission=self.admission,
+            proposed_agreed_fee=_m("16000.00"),
+            reason="pending before draft",
+            user=self.counsellor,
+        )
+        draft = _make_schedule(
+            admission=self.admission,
+            user=self.admin,
+            status=FeeScheduleStatus.DRAFT,
+            agreed_fee_snapshot=_m("15000.00"),
+            valid_paid_baseline_snapshot=_m("5000.00"),
+            outstanding_baseline_snapshot=_m("10000.00"),
+            total_scheduled_amount=_m("9000.00"),
+            draft_basis_max_payment_id=p1.pk,
+            draft_basis_max_fee_change_request_id=0,
+            draft_basis_max_review_event_id=0,
+        )
+        self.assertFalse(draft_is_stale(draft))
+        # Rejected must not stale via approved watermark.
+        reject_fee_change_request(
+            request_obj=pending, reviewer=self.director, review_remarks="not now"
+        )
+        self.assertFalse(draft_is_stale(draft))
+        pending2 = create_fee_change_request(
+            admission=self.admission,
+            proposed_agreed_fee=_m("16000.00"),
+            reason="approve after draft",
+            user=self.counsellor,
+        )
+        self.assertFalse(draft_is_stale(draft))
+        approve_fee_change_request(request_obj=pending2, reviewer=self.director)
         self.assertTrue(draft_is_stale(draft))
 
     def test_an_at_au_overdue_eligibility_and_activation_gate(self):

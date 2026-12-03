@@ -37,6 +37,16 @@
                     <dd class="col-6 tabular-nums">{{ summary.total_paid|inr }}</dd>
                     <dt class="col-6">Outstanding</dt>
                     <dd class="col-6 fw-semibold tabular-nums">{{ summary.outstanding|inr }}</dd>
+                    {% if due_breakdown %}
+                    <dt class="col-6">Confirmed overdue</dt>
+                    <dd class="col-6 tabular-nums text-danger">{{ due_breakdown.confirmed_overdue|inr }}</dd>
+                    <dt class="col-6">Due today</dt>
+                    <dd class="col-6 tabular-nums">{{ due_breakdown.due_today|inr }}</dd>
+                    <dt class="col-6">Upcoming scheduled</dt>
+                    <dd class="col-6 tabular-nums">{{ due_breakdown.upcoming_scheduled|inr }}</dd>
+                    <dt class="col-6">Unscheduled remaining</dt>
+                    <dd class="col-6 tabular-nums">{{ due_breakdown.unscheduled_remaining|inr }}</dd>
+                    {% endif %}
                 </dl>
             </div>
         </div>
@@ -111,6 +121,63 @@
                     </tr>
                     {% empty %}
                     <tr><td colspan="5" class="text-muted">No installments.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% elif active_schedule and installment_views %}
+<div class="ojas-content-card card border-0 mb-4" id="installments">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 text-uppercase text-secondary mb-0">
+                Active schedule · v{{ active_schedule.version }}
+            </h2>
+            <span class="ojas-status ojas-status--success">{{ active_schedule.status }}</span>
+        </div>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Seq</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col" class="text-end">Scheduled</th>
+                        <th scope="col" class="text-end">Paid</th>
+                        <th scope="col" class="text-end">Remaining</th>
+                        <th scope="col">Due status</th>
+                        <th scope="col" class="text-end">Days overdue</th>
+                        <th scope="col">Aging</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in installment_views %}
+                    <tr>
+                        <td>{{ row.sequence }}</td>
+                        <td class="text-nowrap">{{ row.due_date|date:"d M Y" }}</td>
+                        <td class="tabular-nums text-end">{{ row.scheduled_amount|inr }}</td>
+                        <td class="tabular-nums text-end">{{ row.paid_amount|inr }}</td>
+                        <td class="tabular-nums text-end">{{ row.remaining_amount|inr }}</td>
+                        <td>
+                            {% if row.due_status == "OVERDUE" %}
+                            <span class="text-danger">Overdue</span>
+                            {% elif row.due_status == "DUE_TODAY" %}
+                            Due today
+                            {% elif row.due_status == "UPCOMING" %}
+                            Upcoming
+                            {% elif row.due_status == "REVIEW_REQUIRED" %}
+                            Review required
+                            {% elif row.due_status == "NOT_OPERATIONAL" %}
+                            Not operational
+                            {% else %}
+                            Settled
+                            {% endif %}
+                        </td>
+                        <td class="tabular-nums text-end">
+                            {% if row.days_overdue %}{{ row.days_overdue }}{% else %}—{% endif %}
+                        </td>
+                        <td>{% if row.aging_bucket %}{{ row.aging_bucket }}{% else %}—{% endif %}</td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>

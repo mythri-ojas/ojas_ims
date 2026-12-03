@@ -1,8 +1,8 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
-**Tasks:** OjasIMS-R1-P017-A · **P017-B1/B1A ACCEPTED** · **P017-B2.1/B2.1A ACCEPTED** · **P017-B2.2/B2.2A ACCEPTED** · **P017-B2.3/B2.3A ACCEPTED** · **P017-B2.4 implemented (await B2.4A)**
-**Status:** Architecture **COMPLETE** (C33–**C38**). **P017-B2.4** adds reconciliation, allocation reversal (Option A), `FeeScheduleReviewEvent`, review workspace, empty zero-outstanding replacement drafts, and atomic activation foundation. Operational ACTIVE activation remains **fail-closed** (RC16) until **B2.5 / B2A**. Follow-ups / dues dashboard KPIs remain **B3–B4**.
-**Branch context:** `feature_1` after P017-B2.3A checkpoint `811e627`; B2.4 uncommitted pending B2.4A.
+**Tasks:** OjasIMS-R1-P017-A · **P017-B1/B1A ACCEPTED** · **P017-B2.1/B2.1A ACCEPTED** · **P017-B2.2/B2.2A ACCEPTED** · **P017-B2.3/B2.3A ACCEPTED** · **P017-B2.4/B2.4A ACCEPTED** · **P017-B2.5/B2.5A ACCEPTED**
+**Status:** Architecture **COMPLETE** (C33–**C39**). **P017-B2.5** adds dynamic installment paid/remaining/due/overdue/aging (`fee_installments.py`), Fee Dues scheduled cards/filters, and durable draft-basis watermarks (`finance.0009`). Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**) until **B2A**. Follow-ups / dues dashboard KPIs remain **B3–B4** (**OD21**).
+**Branch context:** `feature_1` after P017-B2.4A checkpoint `0430316`; B2.5/B2.5A local checkpoint pending this acceptance commit.
 
 ---
 
@@ -584,8 +584,9 @@ P017-A creates **no** new app tests.
 | **P017-B2.1** | **COMPLETE** — FeeSchedule + FeeInstallment models, constraints, indexes, additive migration, model tests A–X foundation |
 | **P017-B2.2** | Schedule configuration services/UI (create/revise/activate); past-due reason enforcement; permissions wiring |
 | **P017-B2.3** | FeeScheduleBaselinePayment + PaymentAllocation + FIFO + record_payment integration (**B2.3A ACCEPTED**) |
-| **P017-B2.4** | Reconciliation RC01–RC16: allocation reverse Option A, review events, fee-change integration, review workspace, empty replacement drafts, activation foundation (**await B2.4A**) |
-| **P017-B2.4** | Reversal/fee-change/review reconciliation; operational activation readiness |
+| **P017-B2.4 / B2.4A** | Reconciliation RC01–RC16: allocation reverse Option A, review events, fee-change integration, review workspace, empty replacement drafts, activation foundation (**ACCEPTED**) |
+| **P017-B2.5 / B2.5A** | Installment balances / due-today / overdue / aging (**OD01–OD22** / **C39**); `finance.0009` watermarks; Fee Dues cards/filters; admission/schedule installment views (**ACCEPTED**; activation still fail-closed) |
+| **P017-B2A** | Final installment lifecycle acceptance + operational activation readiness gate (not started) |
 | **P017-B2** (remainder) | Due calculations on listings once allocation exists |
 | **P017-B3** | Fee follow-up models, workspace, outcomes, auto-close, reopened-balance policy (once approved) |
 | **P017-B4** | Dashboard metrics + action centre + reconciliation |
@@ -698,13 +699,23 @@ Suggested intermediate checkpoints: B1A after listing; B2A after schedules; B3A 
 
 ---
 
-## 28. Remaining production dependencies (unchanged)
+## 28. P017-B2.5 / B2.5A implementation notes (C39 / OD01–OD22)
+
+- **Paid / remaining / status:** sum of ACTIVE allocations to POSTED payments on the applicable schedule version; remaining = amount − paid; Unpaid / Partially Paid / Fully Paid — all dynamic (no mutable installment balance/status columns).
+- **Business date:** Asia/Kolkata; no grace; overdue days from approved due date; aging 1–7 / 8–15 / 16–30 / 31–60 / 61+.
+- **Confirmed vs review:** DRAFT/HISTORICAL/review-required schedules contribute no confirmed overdue/due-today/upcoming; review-required outstanding reported separately; zero-outstanding unresolved reviews remain visible.
+- **Fee Dues:** preserve Total Agreed / Valid Paid / Outstanding / Pending Fee Admissions; add confirmed overdue, due today, upcoming, unscheduled, review-required outstanding, unresolved review count; due-category filters; overdue sort by oldest unpaid confirmed overdue due date.
+- **Stale drafts:** `draft_basis_max_payment_id` (any-status), `draft_basis_max_fee_change_request_id`, `draft_basis_max_review_event_id`; NULL FCR/review watermarks fail closed after `0009` upgrade.
+- **Evidence:** `docs/verification/p017-b2-5/` (A–CO matrix, six-event E2E, portfolio A–E, fresh/upgrade `0009`, seven-width CM).
+- **Not in B2.5:** operational ACTIVE activation, fee follow-ups, dashboard dues KPIs.
+
+## 29. Remaining production dependencies (unchanged)
 
 External MOT register; physical book cutover; live ENABLED; PostgreSQL concurrency; B19/P021; statutory CIN/office; financial UAT; production deploy.
 **Do not** change receipt activation settings in P017.
 
 ---
 
-## 29. Out of scope for R1 (deferred)
+## 30. Out of scope for R1 (deferred)
 
 Automated SMS/WhatsApp/email, Celery/Redis, public payment portals, refunds, partial payment reverse, student master entity, profit KPIs (B10).

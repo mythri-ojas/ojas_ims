@@ -28,10 +28,52 @@
     </div>
     {% endfor %}
 </section>
-<p class="small text-muted mb-4">
+<p class="small text-muted mb-3">
     Summary cards cover the full authorized pending-fee population before search and filters.
     They are not institute-wide historical collections. Filtered matching totals appear below the table.
 </p>
+
+<section class="ojas-kpi-grid mb-3" aria-label="Scheduled dues summary">
+    {% for card in scheduled_dues_cards %}
+    <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-title">{{ card.label }}</span>
+        </div>
+        <p class="ojas-kpi-value mb-1 tabular-nums">{{ card.value }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </div>
+    {% endfor %}
+</section>
+
+<section class="ojas-content-card card border-0 mb-4" aria-label="Overdue aging summary">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Overdue aging</h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Bucket</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-end">Installments</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in aging_rows %}
+                    <tr>
+                        <td>{{ row.label }}</td>
+                        <td class="text-end tabular-nums">{{ row.amount }}</td>
+                        <td class="text-end tabular-nums">{{ row.installment_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-muted mb-0 mt-2">
+            Aging uses remaining unpaid installment amounts for confirmed overdue only.
+            Review-required schedules are excluded.
+        </p>
+    </div>
+</section>
 
 {% if integrity_count or cancelled_outstanding_count %}
 <div class="alert alert-warning" role="status">
@@ -123,6 +165,10 @@
                     {{ filter_form.payment_status }}
                 </div>
                 <div class="col-6 col-md-4 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.due_category.id_for_label }}">Due category</label>
+                    {{ filter_form.due_category }}
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
                     <label class="form-label" for="{{ filter_form.sort.id_for_label }}">Sort</label>
                     {{ filter_form.sort }}
                 </div>
@@ -166,10 +212,12 @@
                         <th scope="col">Course</th>
                         <th scope="col">Batch</th>
                         <th scope="col">Admission date</th>
-                        <th scope="col" class="text-end">Agreed fee</th>
-                        <th scope="col" class="text-end">Valid paid</th>
-                        <th scope="col" class="text-end">Outstanding</th>
-                        <th scope="col">Payment status</th>
+                        <th scope="col" class="text-end">Agreed / Paid / Outstanding</th>
+                        <th scope="col" class="text-end">Overdue</th>
+                        <th scope="col" class="text-end">Due today</th>
+                        <th scope="col" class="text-end">Upcoming</th>
+                        <th scope="col" class="text-end">Unscheduled</th>
+                        <th scope="col">Status</th>
                         <th scope="col">Actions</th>
                     </tr>
                 </thead>
@@ -186,40 +234,64 @@
                             <div class="small text-muted">—</div>
                             {% endif %}
                         </td>
-                        <td>{{ admission.course.name }}</td>
+                        <td class="text-break">{{ admission.course.name }}</td>
                         <td class="text-nowrap">{{ admission.batch.batch_number }}</td>
                         <td class="text-nowrap">{{ admission.admission_date|date:"d M Y" }}</td>
-                        <td class="text-nowrap text-end tabular-nums">{{ admission.finance.agreed_fee|inr }}</td>
-                        <td class="text-nowrap text-end tabular-nums">{{ admission.finance.total_paid|inr }}</td>
-                        <td class="text-nowrap text-end tabular-nums fw-semibold">{{ admission.finance.outstanding|inr }}</td>
+                        <td class="text-nowrap text-end">
+                            <div class="tabular-nums">{{ admission.finance.agreed_fee|inr }}</div>
+                            <div class="small tabular-nums text-muted">Paid {{ admission.finance.total_paid|inr }}</div>
+                            <div class="fw-semibold tabular-nums">{{ admission.finance.outstanding|inr }}</div>
+                        </td>
+                        <td class="text-nowrap text-end tabular-nums">{{ admission.due_breakdown.confirmed_overdue|inr }}</td>
+                        <td class="text-nowrap text-end tabular-nums">{{ admission.due_breakdown.due_today|inr }}</td>
+                        <td class="text-nowrap text-end tabular-nums">{{ admission.due_breakdown.upcoming_scheduled|inr }}</td>
+                        <td class="text-nowrap text-end tabular-nums">
+                            {% if admission.due_breakdown.review_required %}
+                            <span class="text-muted">—</span>
+                            <div class="small text-warning">Review {{ admission.due_breakdown.review_required_outstanding|inr }}</div>
+                            {% else %}
+                            {{ admission.due_breakdown.unscheduled_outstanding|inr }}
+                            {% endif %}
+                        </td>
                         <td class="text-nowrap">
                             {% if admission.finance.payment_status == "UNPAID" %}
                             <span class="ojas-status ojas-status--warning">{{ admission.finance.payment_status_label }}</span>
+                            {% elif admission.finance.payment_status == "FULLY_PAID" %}
+                            <span class="ojas-status ojas-status--success">{{ admission.finance.payment_status_label }}</span>
                             {% else %}
                             <span class="ojas-status ojas-status--info">{{ admission.finance.payment_status_label }}</span>
+                            {% endif %}
+                            {% if admission.due_breakdown.review_required %}
+                            <div><span class="badge text-bg-warning">Review required</span></div>
+                            {% endif %}
+                            {% if admission.due_breakdown.oldest_overdue_due_date %}
+                            <div class="small text-muted">Oldest overdue {{ admission.due_breakdown.oldest_overdue_due_date|date:"d M Y" }}</div>
+                            {% elif admission.due_breakdown.next_upcoming_due_date %}
+                            <div class="small text-muted">Next due {{ admission.due_breakdown.next_upcoming_due_date|date:"d M Y" }}</div>
                             {% endif %}
                         </td>
                         <td>
                             <div class="ojas-actions">
                                 <a class="btn btn-sm btn-outline-primary"
                                    href="{% url 'admission_detail' admission.pk %}">View Admission</a>
-                                {% if can_collect_payments %}
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   href="{% url 'fee_schedule_detail' admission.pk %}">View Installments</a>
+                                {% if can_collect_payments and admission.finance.outstanding > 0 %}
                                 <a class="btn btn-sm btn-primary"
                                    href="{% url 'collect_payment' admission.pk %}">Collect Payment</a>
                                 {% endif %}
+                                {% if can_resolve_review and admission.due_breakdown.review_required %}
+                                <a class="btn btn-sm btn-outline-warning"
+                                   href="{% url 'fee_schedule_review_detail' admission.pk %}">Review Schedule</a>
+                                {% endif %}
                                 {% if can_configure_fee_schedules %}
                                     {% if admission.draft_schedule %}
-                                    <a class="btn btn-sm btn-outline-secondary"
-                                       href="{% url 'fee_schedule_detail' admission.pk %}">View Draft</a>
                                     <a class="btn btn-sm btn-outline-secondary"
                                        href="{% url 'fee_schedule_configure' admission.pk %}">Revise Draft</a>
                                     {% else %}
                                     <a class="btn btn-sm btn-outline-secondary"
                                        href="{% url 'fee_schedule_configure' admission.pk %}">Configure Schedule</a>
                                     {% endif %}
-                                {% elif admission.draft_schedule %}
-                                <a class="btn btn-sm btn-outline-secondary"
-                                   href="{% url 'fee_schedule_detail' admission.pk %}">View Draft</a>
                                 {% endif %}
                             </div>
                         </td>

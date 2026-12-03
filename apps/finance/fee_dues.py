@@ -1,7 +1,7 @@
-"""Fee Dues (P017-B1) outstanding listing helpers.
+"""Fee Dues outstanding listing helpers (P017-B1 / B2.5).
 
 Uses existing annotate_financials / payment_status_for definitions.
-No schedule or follow-up models.
+Due-date / overdue classification lives in fee_installments.py.
 """
 
 from __future__ import annotations
@@ -18,7 +18,18 @@ from apps.courses.models import Course
 from common.choices import AdmissionPaymentStatus, AdmissionStatus
 
 from .forms import FeeDuesFilterForm
+from .fee_installments import (
+    DUE_CATEGORY_ALL,
+    DUE_CATEGORY_CHOICES,
+    DUE_CATEGORY_DUE_TODAY,
+    DUE_CATEGORY_OVERDUE,
+    DUE_CATEGORY_REVIEW,
+    DUE_CATEGORY_UNSCHEDULED,
+    DUE_CATEGORY_UPCOMING,
+)
 from .services import ZERO, annotate_financials, quantize_money
+
+DUE_CATEGORY_VALUES = {value for value, _label in DUE_CATEGORY_CHOICES}
 
 PAGE_SIZE_CHOICES = (10, 20, 50)
 DEFAULT_PAGE_SIZE = 20
@@ -28,6 +39,7 @@ SORT_OUTSTANDING_ASC = "outstanding_asc"
 SORT_STUDENT = "student"
 SORT_ADMISSION_LATEST = "admission_latest"
 SORT_ADMISSION_OLDEST = "admission_oldest"
+SORT_OVERDUE_OLDEST = "overdue_oldest"
 
 SORT_CHOICES = (
     (SORT_OUTSTANDING_DESC, "Outstanding (high to low)"),
@@ -35,6 +47,7 @@ SORT_CHOICES = (
     (SORT_STUDENT, "Student name"),
     (SORT_ADMISSION_LATEST, "Latest admission"),
     (SORT_ADMISSION_OLDEST, "Oldest admission"),
+    (SORT_OVERDUE_OLDEST, "Oldest overdue due date"),
 )
 
 DEFAULT_SORT = SORT_OUTSTANDING_DESC
@@ -51,6 +64,8 @@ SORT_ORDER_MAP = {
     SORT_STUDENT: ("student_name", "id"),
     SORT_ADMISSION_LATEST: ("-admission_date", "-id"),
     SORT_ADMISSION_OLDEST: ("admission_date", "id"),
+    # overdue_oldest is applied in Python after due breakdowns are attached.
+    SORT_OVERDUE_OLDEST: ("-annotated_outstanding", "id"),
 }
 
 
@@ -139,11 +154,14 @@ def _normalize_raw_get(request):
         "course": request.GET.get("course", ""),
         "batch": request.GET.get("batch", ""),
         "payment_status": request.GET.get("payment_status", ""),
+        "due_category": (request.GET.get("due_category", "") or "").strip().lower(),
         "date_from": request.GET.get("date_from", ""),
         "date_to": request.GET.get("date_to", ""),
         "sort": request.GET.get("sort", DEFAULT_SORT),
         "page_size": request.GET.get("page_size", str(DEFAULT_PAGE_SIZE)),
     }
+    if raw["due_category"] not in DUE_CATEGORY_VALUES:
+        raw["due_category"] = DUE_CATEGORY_ALL
 
     payment_status = (raw["payment_status"] or "").upper()
     aliases = {
@@ -170,6 +188,14 @@ def _normalize_raw_get(request):
     if sort not in SORT_ORDER_MAP:
         raw["sort"] = DEFAULT_SORT
 
+    # OD18: overdue category defaults to oldest unpaid overdue due date when the
+    # caller did not explicitly choose a sort query param.
+    if (
+        raw["due_category"] == DUE_CATEGORY_OVERDUE
+        and "sort" not in request.GET
+    ):
+        raw["sort"] = SORT_OVERDUE_OLDEST
+
     try:
         page_size = int(raw["page_size"])
     except (TypeError, ValueError):
@@ -189,11 +215,15 @@ def parse_fee_dues_filters(request):
         return str(obj.pk) if obj else ""
 
     if is_valid:
+        due_category = (cleaned.get("due_category") or DUE_CATEGORY_ALL).strip().lower()
+        if due_category not in DUE_CATEGORY_VALUES:
+            due_category = DUE_CATEGORY_ALL
         filters = {
             "q": cleaned.get("q", ""),
             "course": _pk(cleaned.get("course")),
             "batch": _pk(cleaned.get("batch")),
             "payment_status": cleaned.get("payment_status", ""),
+            "due_category": due_category,
             "date_from": cleaned.get("date_from"),
             "date_to": cleaned.get("date_to"),
             "sort": cleaned.get("sort") or DEFAULT_SORT,
@@ -205,6 +235,7 @@ def parse_fee_dues_filters(request):
             "course": "",
             "batch": "",
             "payment_status": "",
+            "due_category": DUE_CATEGORY_ALL,
             "date_from": None,
             "date_to": None,
             "sort": DEFAULT_SORT,
@@ -261,6 +292,9 @@ def filters_querystring(filters):
         params["batch"] = filters["batch"]
     if filters.get("payment_status"):
         params["payment_status"] = filters["payment_status"]
+    due_category = filters.get("due_category") or DUE_CATEGORY_ALL
+    if due_category != DUE_CATEGORY_ALL:
+        params["due_category"] = due_category
     if filters.get("date_from"):
         params["date_from"] = filters["date_from"].isoformat()
     if filters.get("date_to"):
@@ -280,6 +314,10 @@ def has_active_filters(filters):
         or filters.get("course")
         or filters.get("batch")
         or filters.get("payment_status")
+        or (
+            filters.get("due_category")
+            and filters["due_category"] != DUE_CATEGORY_ALL
+        )
         or filters.get("date_from")
         or filters.get("date_to")
         or (filters.get("sort") and filters["sort"] != DEFAULT_SORT)

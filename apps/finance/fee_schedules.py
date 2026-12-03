@@ -18,22 +18,28 @@ from django.db import IntegrityError, transaction
 from django.db.models import Max
 from django.utils import timezone
 
-from common.choices import AdmissionStatus, FeeScheduleStatus, PaymentStatus
+from common.choices import (
+    AdmissionStatus,
+    FeeChangeRequestStatus,
+    FeeScheduleStatus,
+    PaymentStatus,
+)
 from common.permissions import (
     can_configure_fee_schedules,
     can_resolve_fee_schedule_review,
     can_view_admissions,
 )
 
-from .models import FeeInstallment, FeeSchedule, Payment
+from .models import FeeChangeRequest, FeeInstallment, FeeSchedule, FeeScheduleReviewEvent, Payment
 from .services import ZERO, admission_financial_summary, net_paid, outstanding_balance, quantize_money
 
 logger = logging.getLogger(__name__)
 
-# Hard readiness gate — not env-bypassable in B2.4 (RC16).
+# Hard readiness gate — not env-bypassable (RC16 / OD22). Remains fail-closed until B2A.
 SCHEDULE_ACTIVATION_BLOCKED_REASON = (
-    "Schedule activation is unavailable until allocation reconciliation, "
-    "installment due/overdue operations, and final P017-B2A acceptance are complete."
+    "Schedule activation is unavailable until final P017-B2A acceptance. "
+    "Installment due/overdue calculations are available; operational ACTIVE "
+    "activation stays blocked."
 )
 
 
@@ -256,11 +262,36 @@ def schedule_history_qs(admission):
     )
 
 
+def _max_approved_fee_change_request_id(admission_id: int) -> int:
+    value = (
+        FeeChangeRequest.objects.filter(
+            admission_id=admission_id,
+            status=FeeChangeRequestStatus.APPROVED,
+        )
+        .order_by("-pk")
+        .values_list("pk", flat=True)
+        .first()
+    )
+    return int(value or 0)
+
+
+def _max_review_event_id(admission_id: int) -> int:
+    value = (
+        FeeScheduleReviewEvent.objects.filter(admission_id=admission_id)
+        .order_by("-pk")
+        .values_list("pk", flat=True)
+        .first()
+    )
+    return int(value or 0)
+
+
 def draft_is_stale(schedule: FeeSchedule, *, summary: dict | None = None) -> bool:
     """True when draft financial basis is no longer current.
 
-    Max payment ID alone is insufficient — also compare agreed fee, valid paid,
-    outstanding, and POSTED identities at/under the captured max payment id.
+    Balance / max-POSTED-id checks are necessary but not sufficient. Durable
+    watermarks detect fee-change and review-event history that returns to an
+    identical final agreed/paid/outstanding state, and any payment identity
+    created after the draft basis max (including later REVERSED payments).
     """
     if summary is None:
         admission = type(schedule.admission).objects.get(pk=schedule.admission_id)
@@ -272,20 +303,32 @@ def draft_is_stale(schedule: FeeSchedule, *, summary: dict | None = None) -> boo
     if quantize_money(summary["outstanding"]) != schedule.outstanding_baseline_snapshot:
         return True
 
-    current_max = (
-        Payment.objects.filter(
-            admission_id=schedule.admission_id, status=PaymentStatus.POSTED
-        )
+    basis_max = schedule.draft_basis_max_payment_id
+    max_any_payment = (
+        Payment.objects.filter(admission_id=schedule.admission_id)
         .order_by("-pk")
         .values_list("pk", flat=True)
         .first()
     )
-    basis_max = schedule.draft_basis_max_payment_id
-    if (current_max or None) != (basis_max or None):
-        return True
+    # Identity frontier: any newer payment PK (POSTED or later REVERSED) is stale.
+    if basis_max is not None:
+        if (max_any_payment or 0) > int(basis_max):
+            return True
+    else:
+        # Pre-watermark drafts: compare highest POSTED identity only.
+        current_posted_max = (
+            Payment.objects.filter(
+                admission_id=schedule.admission_id, status=PaymentStatus.POSTED
+            )
+            .order_by("-pk")
+            .values_list("pk", flat=True)
+            .first()
+        )
+        if (current_posted_max or None) != (basis_max or None):
+            return True
 
-    # Reversal / eligibility change without a new higher PK: any payment at/under
-    # the draft max that is no longer POSTED, or POSTED amount sum mismatch.
+    # Reversal / eligibility change without a new higher PK: POSTED amount sum
+    # under the captured identity frontier must still match the draft basis.
     if basis_max:
         still_posted = Payment.objects.filter(
             admission_id=schedule.admission_id,
@@ -297,16 +340,21 @@ def draft_is_stale(schedule: FeeSchedule, *, summary: dict | None = None) -> boo
         )
         if posted_sum != schedule.valid_paid_baseline_snapshot:
             return True
-        # A formerly POSTED payment under the max became REVERSED.
-        if Payment.objects.filter(
-            admission_id=schedule.admission_id,
-            status=PaymentStatus.REVERSED,
-            pk__lte=basis_max,
-        ).exists():
-            # Only stale if that reversal changed paid vs draft basis (already
-            # covered by paid_sum) — retain explicit check for clarity/tests.
-            if posted_sum != schedule.valid_paid_baseline_snapshot:
-                return True
+
+    # Durable fee-change / review watermarks.
+    # NULL = pre-0009 legacy draft without a durable frontier: fail closed and
+    # require revise/revalidation (do not treat as fresh after identical-final-state history).
+    basis_fcr = schedule.draft_basis_max_fee_change_request_id
+    if basis_fcr is None:
+        return True
+    if _max_approved_fee_change_request_id(schedule.admission_id) > int(basis_fcr):
+        return True
+
+    basis_review = schedule.draft_basis_max_review_event_id
+    if basis_review is None:
+        return True
+    if _max_review_event_id(schedule.admission_id) > int(basis_review):
+        return True
 
     return False
 
@@ -315,6 +363,16 @@ def _baseline_last_payment_for(admission) -> Payment | None:
     return (
         Payment.objects.filter(admission_id=admission.pk, status=PaymentStatus.POSTED)
         .order_by("-pk")
+        .first()
+    )
+
+
+def _max_payment_identity_id(admission) -> int | None:
+    """Highest payment PK for the admission (any status) — draft identity frontier."""
+    return (
+        Payment.objects.filter(admission_id=admission.pk)
+        .order_by("-pk")
+        .values_list("pk", flat=True)
         .first()
     )
 
@@ -380,7 +438,11 @@ def _persist_draft(
         outstanding_baseline_snapshot=outstanding,
         total_scheduled_amount=total_scheduled,
         baseline_last_payment=basis_payment,
-        draft_basis_max_payment_id=basis_payment.pk if basis_payment else None,
+        draft_basis_max_payment_id=_max_payment_identity_id(admission),
+        draft_basis_max_fee_change_request_id=_max_approved_fee_change_request_id(
+            admission.pk
+        ),
+        draft_basis_max_review_event_id=_max_review_event_id(admission.pk),
         remarks=(remarks or "").strip(),
         created_by=user,
         updated_by=user,
@@ -860,24 +922,48 @@ def execute_schedule_activation_transaction(
 
 def schedule_display_context(admission, *, user=None) -> dict:
     """Template-safe schedule summary for admission detail / fee dues."""
+    from .fee_allocation import current_operational_schedule
+    from .fee_installments import build_admission_due_breakdown, build_installment_financial_view
+
     summary = admission_financial_summary(admission)
     draft = current_draft_schedule(admission)
+    active = current_operational_schedule(admission)
     can_configure = bool(user and can_configure_fee_schedules(user))
     eligibility = assess_schedule_eligibility(admission, summary=summary)
     unscheduled = ZERO
     stale = False
     installments = []
+    installment_views = []
     if draft is not None:
         installments = list(draft.installments.all())
         unscheduled = quantize_money(
             draft.outstanding_baseline_snapshot - draft.total_scheduled_amount
         )
         stale = draft_is_stale(draft, summary=summary)
+        installment_views = [
+            build_installment_financial_view(inst, schedule_eligible=False)
+            for inst in installments
+        ]
+    elif active is not None:
+        installments = list(
+            active.installments.all().order_by("due_date", "sequence", "id")
+        )
+        for inst in installments:
+            inst.schedule = active
+        installment_views = [
+            build_installment_financial_view(inst) for inst in installments
+        ]
+    due_breakdown = build_admission_due_breakdown(
+        admission, schedule=active, summary=summary
+    )
     history_count = FeeSchedule.objects.filter(admission_id=admission.pk).count()
     return {
         "summary": summary,
         "draft": draft,
+        "active_schedule": active,
         "installments": installments,
+        "installment_views": installment_views,
+        "due_breakdown": due_breakdown,
         "unscheduled_at_draft": unscheduled,
         "draft_is_stale": stale,
         "can_configure": can_configure,

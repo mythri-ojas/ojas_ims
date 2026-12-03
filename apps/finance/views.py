@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -28,6 +29,7 @@ from common.permissions import (
 from .fee_dues import (
     PAGE_SIZE_CHOICES,
     SORT_CHOICES,
+    SORT_OVERDUE_OLDEST,
     aggregate_pending_summary,
     apply_fee_dues_filters,
     apply_fee_dues_sort,
@@ -38,6 +40,18 @@ from .fee_dues import (
     parse_fee_dues_filters,
     pending_fee_base_queryset,
     review_required_schedule_queryset,
+)
+from .fee_installments import (
+    AGING_BUCKET_LABELS,
+    AGING_BUCKET_ORDER,
+    DUE_CATEGORY_ALL,
+    DUE_CATEGORY_CHOICES,
+    DUE_CATEGORY_OVERDUE,
+    DUE_CATEGORY_REVIEW,
+    aggregate_portfolio_due_summary,
+    attach_due_breakdowns,
+    filter_admissions_by_due_category,
+    sort_admissions_for_overdue,
 )
 from .forms import (
     CollectPaymentForm,
@@ -76,38 +90,96 @@ from .services import (
 )
 @require_GET
 def fee_dues_list(request):
-    """Outstanding Fee Dues workspace (P017-B1). Read-only listing + filters."""
+    """Outstanding Fee Dues workspace (P017-B1 / B2.5)."""
     filter_form, filters = parse_fee_dues_filters(request)
+    due_category = filters.get("due_category") or DUE_CATEGORY_ALL
     overall_qs = pending_fee_base_queryset()
     overall_summary = aggregate_pending_summary(overall_qs)
+    dues_summary = aggregate_portfolio_due_summary(overall_qs)
 
-    filtered_qs = apply_fee_dues_sort(
-        apply_fee_dues_filters(overall_qs, filters),
-        filters,
-    )
-    filtered_summary = aggregate_pending_summary(filtered_qs)
-
+    scoped_qs = apply_fee_dues_filters(overall_qs, filters)
     page_size = filters.get("page_size") or 20
-    page_obj = paginate_queryset(request, filtered_qs, per_page=page_size)
-    admissions = list(page_obj.object_list)
+
+    if due_category == DUE_CATEGORY_REVIEW:
+        review_base = apply_fee_dues_filters(
+            review_required_schedule_queryset(), filters
+        )
+        # Review population is not sorted by outstanding annotations alone.
+        filtered_list = list(review_base.order_by("student_name", "id"))
+        attach_due_breakdowns(filtered_list)
+        filtered_summary = {
+            "pending_count": len(filtered_list),
+            "total_agreed": sum(
+                (a.due_breakdown.agreed_fee for a in filtered_list),
+                quantize_money("0.00"),
+            ),
+            "total_paid": sum(
+                (a.due_breakdown.valid_paid for a in filtered_list),
+                quantize_money("0.00"),
+            ),
+            "total_outstanding": sum(
+                (max(a.due_breakdown.actual_outstanding, quantize_money("0.00"))
+                 for a in filtered_list),
+                quantize_money("0.00"),
+            ),
+        }
+        paginator = Paginator(filtered_list, page_size)
+        page_obj = paginator.get_page(request.GET.get("page"))
+        admissions = list(page_obj.object_list)
+    elif due_category != DUE_CATEGORY_ALL:
+        candidates = list(apply_fee_dues_sort(scoped_qs, filters))
+        filtered_list = filter_admissions_by_due_category(candidates, due_category)
+        if (
+            due_category == DUE_CATEGORY_OVERDUE
+            or filters.get("sort") == SORT_OVERDUE_OLDEST
+        ):
+            filtered_list = sort_admissions_for_overdue(filtered_list)
+        filtered_summary = {
+            "pending_count": len(filtered_list),
+            "total_agreed": sum(
+                (a.due_breakdown.agreed_fee for a in filtered_list),
+                quantize_money("0.00"),
+            ),
+            "total_paid": sum(
+                (a.due_breakdown.valid_paid for a in filtered_list),
+                quantize_money("0.00"),
+            ),
+            "total_outstanding": sum(
+                (max(a.due_breakdown.actual_outstanding, quantize_money("0.00"))
+                 for a in filtered_list),
+                quantize_money("0.00"),
+            ),
+        }
+        paginator = Paginator(filtered_list, page_size)
+        page_obj = paginator.get_page(request.GET.get("page"))
+        admissions = list(page_obj.object_list)
+    else:
+        filtered_qs = apply_fee_dues_sort(scoped_qs, filters)
+        filtered_summary = aggregate_pending_summary(filtered_qs)
+        page_obj = paginate_queryset(request, filtered_qs, per_page=page_size)
+        admissions = list(page_obj.object_list)
+        attach_due_breakdowns(admissions)
+
     draft_by_admission = {}
     if admissions:
         from common.choices import FeeScheduleStatus
 
         from .models import FeeSchedule
 
-        draft_rows = (
-            FeeSchedule.objects.filter(
-                admission_id__in=[a.pk for a in admissions],
-                status=FeeScheduleStatus.DRAFT,
-            )
-            .order_by("admission_id", "-version", "-id")
-        )
+        draft_rows = FeeSchedule.objects.filter(
+            admission_id__in=[a.pk for a in admissions],
+            status=FeeScheduleStatus.DRAFT,
+        ).order_by("admission_id", "-version", "-id")
         for schedule in draft_rows:
             draft_by_admission.setdefault(schedule.admission_id, schedule)
     for admission in admissions:
-        admission.finance = financial_summary_from_annotation(admission)
+        if hasattr(admission, "annotated_total_paid"):
+            admission.finance = financial_summary_from_annotation(admission)
+        else:
+            admission.finance = admission_financial_summary(admission)
         admission.draft_schedule = draft_by_admission.get(admission.pk)
+        if not hasattr(admission, "due_breakdown"):
+            attach_due_breakdowns([admission])
 
     integrity_count = integrity_exception_queryset().count()
     cancelled_outstanding_count = cancelled_with_outstanding_queryset().count()
@@ -121,8 +193,21 @@ def fee_dues_list(request):
         for admission in review_required_schedule_queryset().order_by(
             "student_name", "id"
         )[:50]:
-            admission.finance = financial_summary_from_annotation(admission)
+            if hasattr(admission, "annotated_total_paid"):
+                admission.finance = financial_summary_from_annotation(admission)
+            else:
+                admission.finance = admission_financial_summary(admission)
             review_admissions.append(admission)
+
+    aging_rows = [
+        {
+            "key": key,
+            "label": AGING_BUCKET_LABELS[key],
+            "amount": format_inr(dues_summary.aging.amounts.get(key)),
+            "installment_count": dues_summary.aging.installment_counts.get(key, 0),
+        }
+        for key in AGING_BUCKET_ORDER
+    ]
 
     context = {
         "page_title": "Fee Dues",
@@ -132,6 +217,8 @@ def fee_dues_list(request):
         "page_obj": page_obj,
         "filter_form": filter_form,
         "filters": filters,
+        "due_category": due_category,
+        "due_category_choices": DUE_CATEGORY_CHOICES,
         "list_query": list_query,
         "has_active_filters": filters_active,
         "result_count": page_obj.paginator.count,
@@ -140,6 +227,8 @@ def fee_dues_list(request):
         "format_inr": format_inr,
         "overall_summary": overall_summary,
         "filtered_summary": filtered_summary,
+        "dues_summary": dues_summary,
+        "aging_rows": aging_rows,
         "summary_cards": [
             {
                 "key": "agreed",
@@ -172,6 +261,46 @@ def fee_dues_list(request):
                 "hint": "Distinct admissions with dues",
                 "icon": "bi-people",
                 "tone": "info",
+            },
+        ],
+        "scheduled_dues_cards": [
+            {
+                "key": "overdue",
+                "label": "Confirmed Overdue",
+                "value": format_inr(dues_summary.confirmed_overdue),
+                "hint": f"{dues_summary.overdue_admission_count} admissions",
+                "tone": "danger",
+            },
+            {
+                "key": "due_today",
+                "label": "Due Today",
+                "value": format_inr(dues_summary.due_today),
+                "hint": f"{dues_summary.due_today_admission_count} admissions",
+                "tone": "warning",
+            },
+            {
+                "key": "upcoming",
+                "label": "Upcoming Scheduled",
+                "value": format_inr(dues_summary.upcoming_scheduled),
+                "hint": f"{dues_summary.upcoming_admission_count} admissions",
+                "tone": "info",
+            },
+            {
+                "key": "unscheduled",
+                "label": "Unscheduled Outstanding",
+                "value": format_inr(dues_summary.unscheduled_outstanding),
+                "hint": f"{dues_summary.unscheduled_admission_count} admissions",
+                "tone": "secondary",
+            },
+            {
+                "key": "review",
+                "label": "Review-required Outstanding",
+                "value": format_inr(dues_summary.review_required_outstanding),
+                "hint": (
+                    f"{dues_summary.review_required_admission_count} reviews "
+                    "(includes ₹0.00 unresolved)"
+                ),
+                "tone": "warning",
             },
         ],
         "integrity_count": integrity_count,

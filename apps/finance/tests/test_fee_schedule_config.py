@@ -353,7 +353,9 @@ class FeeScheduleConfigServiceTests(TestCase):
         self.assertFalse(schedule_activation_is_ready())
         with self.assertRaises(ValidationError) as ctx:
             activate_fee_schedule(schedule=schedule, user=self.director)
-        self.assertIn("allocation", str(ctx.exception).lower())
+        message = str(ctx.exception).lower()
+        self.assertIn("activation is unavailable", message)
+        self.assertIn("b2a", message)
         schedule.refresh_from_db()
         self.assertEqual(schedule.status, FeeScheduleStatus.DRAFT)
         with override_settings(RECEIPT_ISSUANCE_ENABLED=True):
@@ -591,7 +593,7 @@ class FeeScheduleConfigViewTests(TestCase):
         response = self.client.get(reverse("fee_dues_list"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Revise Draft")
-        self.assertContains(response, "View Draft")
+        self.assertContains(response, "View Installments")
         self.assertContains(response, "Total Outstanding")
 
     def test_admission_detail_schedule_section(self):
