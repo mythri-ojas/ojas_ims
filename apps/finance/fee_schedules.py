@@ -1,9 +1,8 @@
-"""Draft fee schedule configuration services (P017-B2.2).
+"""Draft fee schedule configuration services (P017-B2.2+) and activation foundation.
 
-Operational ACTIVE activation is fail-closed until PaymentAllocation (B2.3)
-exists **and** reconciliation (B2.4) is implemented and accepted.
-B2.3 adds baseline identity + FIFO allocation models/services; activation
-readiness remains False.
+Operational ACTIVE activation remains fail-closed through P017-B2.4 (RC16).
+Reconciliation / review-resolution preparation is available; public activation
+stays blocked until P017-B2.5 / B2A approval.
 """
 
 from __future__ import annotations
@@ -20,17 +19,21 @@ from django.db.models import Max
 from django.utils import timezone
 
 from common.choices import AdmissionStatus, FeeScheduleStatus, PaymentStatus
-from common.permissions import can_configure_fee_schedules, can_view_admissions
+from common.permissions import (
+    can_configure_fee_schedules,
+    can_resolve_fee_schedule_review,
+    can_view_admissions,
+)
 
 from .models import FeeInstallment, FeeSchedule, Payment
-from .services import ZERO, admission_financial_summary, quantize_money
+from .services import ZERO, admission_financial_summary, net_paid, outstanding_balance, quantize_money
 
 logger = logging.getLogger(__name__)
 
-# Hard readiness gate — not env-bypassable while allocation/reconciliation missing.
+# Hard readiness gate — not env-bypassable in B2.4 (RC16).
 SCHEDULE_ACTIVATION_BLOCKED_REASON = (
-    "Schedule activation is unavailable until payment allocation and "
-    "financial reconciliation are ready."
+    "Schedule activation is unavailable until allocation reconciliation, "
+    "installment due/overdue operations, and final P017-B2A acceptance are complete."
 )
 
 
@@ -44,10 +47,9 @@ class InstallmentInput:
 
 
 def schedule_activation_is_ready() -> bool:
-    """Return True only when allocation + reconciliation integrations exist.
+    """Operational activation gate (RC16): remains False throughout P017-B2.4.
 
-    PaymentAllocation / FeeScheduleBaselinePayment existence (B2.3) is necessary
-    but not sufficient. B2.4 reconciliation readiness is also required. An env
+    Allocation + review-event models are necessary but not sufficient. An env
     flag alone must never enable incomplete activation (fail-closed).
     """
     from django.apps import apps
@@ -55,9 +57,10 @@ def schedule_activation_is_ready() -> bool:
     try:
         apps.get_model("finance", "PaymentAllocation")
         apps.get_model("finance", "FeeScheduleBaselinePayment")
+        apps.get_model("finance", "FeeScheduleReviewEvent")
     except LookupError:
         return False
-    # Models exist (B2.3) but reconciliation (B2.4) is not ready.
+    # B2.4 implements reconciliation foundation; operational release waits for B2.5/B2A.
     return False
 
 
@@ -113,10 +116,13 @@ def validate_installment_inputs(
     installments: Iterable[InstallmentInput | dict],
     *,
     today: date | None = None,
+    allow_empty: bool = False,
 ) -> list[InstallmentInput]:
     today = today or _business_today()
     raw = list(installments)
     if not raw:
+        if allow_empty:
+            return []
         raise ValidationError("At least one installment is required.")
 
     cleaned: list[InstallmentInput] = []
@@ -251,13 +257,58 @@ def schedule_history_qs(admission):
 
 
 def draft_is_stale(schedule: FeeSchedule, *, summary: dict | None = None) -> bool:
-    """True when current authoritative balances differ from draft snapshots."""
-    summary = summary or admission_financial_summary(schedule.admission)
-    return (
-        quantize_money(summary["agreed_fee"]) != schedule.agreed_fee_snapshot
-        or quantize_money(summary["total_paid"]) != schedule.valid_paid_baseline_snapshot
-        or quantize_money(summary["outstanding"]) != schedule.outstanding_baseline_snapshot
+    """True when draft financial basis is no longer current.
+
+    Max payment ID alone is insufficient — also compare agreed fee, valid paid,
+    outstanding, and POSTED identities at/under the captured max payment id.
+    """
+    if summary is None:
+        admission = type(schedule.admission).objects.get(pk=schedule.admission_id)
+        summary = admission_financial_summary(admission)
+    if quantize_money(summary["agreed_fee"]) != schedule.agreed_fee_snapshot:
+        return True
+    if quantize_money(summary["total_paid"]) != schedule.valid_paid_baseline_snapshot:
+        return True
+    if quantize_money(summary["outstanding"]) != schedule.outstanding_baseline_snapshot:
+        return True
+
+    current_max = (
+        Payment.objects.filter(
+            admission_id=schedule.admission_id, status=PaymentStatus.POSTED
+        )
+        .order_by("-pk")
+        .values_list("pk", flat=True)
+        .first()
     )
+    basis_max = schedule.draft_basis_max_payment_id
+    if (current_max or None) != (basis_max or None):
+        return True
+
+    # Reversal / eligibility change without a new higher PK: any payment at/under
+    # the draft max that is no longer POSTED, or POSTED amount sum mismatch.
+    if basis_max:
+        still_posted = Payment.objects.filter(
+            admission_id=schedule.admission_id,
+            status=PaymentStatus.POSTED,
+            pk__lte=basis_max,
+        )
+        posted_sum = quantize_money(
+            sum((p.amount for p in still_posted), ZERO)
+        )
+        if posted_sum != schedule.valid_paid_baseline_snapshot:
+            return True
+        # A formerly POSTED payment under the max became REVERSED.
+        if Payment.objects.filter(
+            admission_id=schedule.admission_id,
+            status=PaymentStatus.REVERSED,
+            pk__lte=basis_max,
+        ).exists():
+            # Only stale if that reversal changed paid vs draft basis (already
+            # covered by paid_sum) — retain explicit check for clarity/tests.
+            if posted_sum != schedule.valid_paid_baseline_snapshot:
+                return True
+
+    return False
 
 
 def _baseline_last_payment_for(admission) -> Payment | None:
@@ -304,7 +355,8 @@ def _persist_draft(
             )
 
     total_scheduled = quantize_money(sum((row.amount for row in installments), ZERO))
-    if total_scheduled <= ZERO:
+    allow_zero_total = outstanding == ZERO and len(installments) == 0
+    if total_scheduled <= ZERO and not allow_zero_total:
         raise ValidationError("Total scheduled amount must be greater than zero.")
     if total_scheduled > outstanding:
         raise ValidationError(
@@ -316,6 +368,7 @@ def _persist_draft(
             }
         )
 
+    basis_payment = _baseline_last_payment_for(admission)
     schedule = FeeSchedule(
         admission=admission,
         version=version,
@@ -326,7 +379,8 @@ def _persist_draft(
         valid_paid_baseline_snapshot=quantize_money(summary["total_paid"]),
         outstanding_baseline_snapshot=outstanding,
         total_scheduled_amount=total_scheduled,
-        baseline_last_payment=_baseline_last_payment_for(admission),
+        baseline_last_payment=basis_payment,
+        draft_basis_max_payment_id=basis_payment.pk if basis_payment else None,
         remarks=(remarks or "").strip(),
         created_by=user,
         updated_by=user,
@@ -529,11 +583,279 @@ def revise_draft_fee_schedule(
 
 
 def activate_fee_schedule(*, schedule: FeeSchedule, user) -> FeeSchedule:
-    """Fail-closed activation entry point — always blocked in P017-B2.2."""
+    """Public activation entry point — blocked throughout P017-B2.4 (RC16)."""
     _authorize_configure(user)
     assert_schedule_activation_allowed()
-    # Unreachable while schedule_activation_is_ready() is False.
     raise ValidationError(SCHEDULE_ACTIVATION_BLOCKED_REASON)
+
+
+def prepare_review_replacement_schedule(
+    *,
+    admission,
+    user,
+    installments: Iterable[InstallmentInput | dict] | None = None,
+    revision_reason: str,
+    remarks: str = "",
+    expected_outstanding: Decimal | None = None,
+    expected_previous_version: int | None = None,
+) -> FeeSchedule:
+    """Director/Admin: create a DRAFT replacement for a review-required ACTIVE schedule.
+
+    Does not clear review, supersede current, or capture baseline. Empty installments
+    are allowed only when authoritative outstanding is exactly 0.00 (BD-Z1).
+    """
+    from .fee_reconciliation import assert_can_resolve_review, current_schedule_for_reconciliation
+
+    assert_can_resolve_review(user)
+    reason = (revision_reason or "").strip()
+    if not reason:
+        raise ValidationError({"revision_reason": "A revision reason is required."})
+    if len(reason) > 2000:
+        raise ValidationError(
+            {"revision_reason": "Revision reason must be 2000 characters or fewer."}
+        )
+
+    with transaction.atomic():
+        locked = (
+            type(admission)
+            .objects.select_for_update()
+            .select_related("course", "batch")
+            .get(pk=admission.pk)
+        )
+        current = current_schedule_for_reconciliation(locked)
+        if current is None:
+            raise ValidationError("No operational schedule requires review resolution.")
+        current = FeeSchedule.objects.select_for_update(of=("self",)).get(pk=current.pk)
+        if not current.review_required:
+            raise ValidationError("The current schedule does not require financial review.")
+        if (
+            expected_previous_version is not None
+            and current.version != expected_previous_version
+        ):
+            raise ValidationError(
+                "The current schedule changed. Reload and prepare the revision again."
+            )
+
+        existing_draft = (
+            FeeSchedule.objects.select_for_update()
+            .filter(admission_id=locked.pk, status=FeeScheduleStatus.DRAFT)
+            .order_by("-version", "-id")
+            .first()
+        )
+        if existing_draft is not None:
+            raise ValidationError(
+                "A draft schedule already exists. Revise or discard it before preparing "
+                "a review replacement."
+            )
+
+        summary = admission_financial_summary(locked)
+        outstanding = summary["outstanding"]
+        rows_raw = list(installments or [])
+        allow_empty = outstanding == ZERO
+        if allow_empty and not rows_raw:
+            cleaned_rows = []
+        else:
+            if outstanding <= ZERO and rows_raw:
+                raise ValidationError(
+                    "Outstanding is zero; do not create installments. Submit an empty "
+                    "replacement schedule."
+                )
+            if outstanding > ZERO and not rows_raw:
+                raise ValidationError(
+                    "At least one installment is required when outstanding is positive."
+                )
+            cleaned_rows = validate_installment_inputs(
+                rows_raw, allow_empty=allow_empty
+            )
+
+        if expected_outstanding is not None and quantize_money(expected_outstanding) != outstanding:
+            raise ValidationError(
+                {
+                    "expected_outstanding": (
+                        "Outstanding balance changed since this form was opened. "
+                        f"Current outstanding is ₹{outstanding}."
+                    )
+                }
+            )
+
+        version = _next_version_locked(locked)
+        schedule = _persist_draft(
+            admission=locked,
+            user=user,
+            installments=cleaned_rows,
+            summary=summary,
+            version=version,
+            supersedes=current,
+            revision_reason=reason,
+            remarks=remarks,
+            expected_outstanding=outstanding,
+        )
+        # Explicit: do not clear review on current; do not supersede current yet.
+        emit_fee_schedule_audit(
+            event="review_replacement_draft_created",
+            schedule=schedule,
+            user=user,
+            metadata={
+                "current_schedule_id": current.pk,
+                "current_version": current.version,
+                "outstanding": str(outstanding),
+                "installment_count": len(cleaned_rows),
+                "empty_replacement": len(cleaned_rows) == 0,
+                "review_still_required": True,
+            },
+        )
+        return schedule
+
+
+def execute_schedule_activation_transaction(
+    *,
+    schedule: FeeSchedule,
+    user,
+    resolution_remarks: str = "",
+    allow_synthetic_verification: bool = False,
+) -> FeeSchedule:
+    """Atomic activation foundation (baseline + supersession + review resolution).
+
+    Not a public operational entry point. Ordinary callers must use
+    ``activate_fee_schedule`` which remains fail-closed. Isolated tests may set
+    ``allow_synthetic_verification=True``; that flag must never be exposed to views.
+    """
+    from .fee_allocation import capture_fee_schedule_baseline_payments
+    from .fee_reconciliation import (
+        assert_can_resolve_review,
+        resolve_open_review_events,
+    )
+
+    if not allow_synthetic_verification:
+        assert_schedule_activation_allowed()
+        raise ValidationError(SCHEDULE_ACTIVATION_BLOCKED_REASON)
+
+    assert_can_resolve_review(user)
+    remarks = (resolution_remarks or "").strip() or "Synthetic activation verification"
+
+    def _activate() -> FeeSchedule:
+        locked_admission = (
+            type(schedule.admission)
+            .objects.select_for_update(of=("self",))
+            .get(pk=schedule.admission_id)
+        )
+        draft = FeeSchedule.objects.select_for_update(of=("self",)).get(pk=schedule.pk)
+        if draft.status != FeeScheduleStatus.DRAFT:
+            raise ValidationError("Only DRAFT schedules can be activated.")
+        if draft.admission_id != locked_admission.pk:
+            raise ValidationError("Schedule admission mismatch.")
+
+        summary = admission_financial_summary(locked_admission)
+        if draft_is_stale(draft, summary=summary):
+            raise ValidationError(
+                "This draft is stale relative to current financial values. "
+                "Revalidate or prepare a revised schedule."
+            )
+        if quantize_money(draft.total_scheduled_amount) > summary["outstanding"]:
+            raise ValidationError("Scheduled amount exceeds current outstanding.")
+        if (
+            summary["outstanding"] == ZERO
+            and draft.total_scheduled_amount != ZERO
+        ):
+            raise ValidationError(
+                "Outstanding is zero; only an empty replacement schedule may activate."
+            )
+        if (
+            summary["outstanding"] > ZERO
+            and draft.total_scheduled_amount == ZERO
+        ):
+            raise ValidationError(
+                "Outstanding is positive; empty replacement schedule cannot activate."
+            )
+
+        prior = None
+        if draft.supersedes_id:
+            prior = FeeSchedule.objects.select_for_update(of=("self",)).get(
+                pk=draft.supersedes_id
+            )
+        else:
+            prior = (
+                FeeSchedule.objects.select_for_update(of=("self",))
+                .filter(
+                    admission_id=locked_admission.pk,
+                    status=FeeScheduleStatus.ACTIVE,
+                )
+                .first()
+            )
+
+        list(
+            FeeInstallment.objects.select_for_update(of=("self",))
+            .filter(schedule_id=draft.pk)
+            .order_by("id")
+        )
+
+        when = timezone.now()
+        # Supersede prior ACTIVE before activating replacement (one-ACTIVE constraint).
+        if prior is not None and prior.pk != draft.pk:
+            if prior.status == FeeScheduleStatus.ACTIVE or prior.review_required:
+                resolve_open_review_events(
+                    schedule=prior,
+                    user=user,
+                    replacement_schedule=draft,
+                    remarks=remarks,
+                    resolved_at=when,
+                )
+            prior.status = FeeScheduleStatus.SUPERSEDED
+            prior.superseded_at = when
+            prior.review_required = False
+            prior.review_resolved_by = user
+            prior.review_resolved_at = when
+            prior.resolution_remarks = remarks
+            prior.updated_by = user
+            prior.save(
+                update_fields=[
+                    "status",
+                    "superseded_at",
+                    "review_required",
+                    "review_resolved_by",
+                    "review_resolved_at",
+                    "resolution_remarks",
+                    "updated_by",
+                    "updated_at",
+                ]
+            )
+
+        # Preserve draft snapshots; set activation snapshots separately.
+        draft.activation_agreed_fee_snapshot = summary["agreed_fee"]
+        draft.activation_valid_paid_baseline_snapshot = summary["total_paid"]
+        draft.activation_outstanding_baseline_snapshot = summary["outstanding"]
+        draft.status = FeeScheduleStatus.ACTIVE
+        draft.activated_at = when
+        draft.activated_by = user
+        draft.review_required = False
+        draft.review_resolved_by = user
+        draft.review_resolved_at = when
+        draft.resolution_remarks = remarks
+        draft.updated_by = user
+        draft.save()
+
+        capture_fee_schedule_baseline_payments(
+            schedule=draft,
+            user=user,
+            admission_already_locked=True,
+        )
+
+        emit_fee_schedule_audit(
+            event="schedule_activated_synthetic",
+            schedule=draft,
+            user=user,
+            metadata={
+                "prior_schedule_id": getattr(prior, "pk", None),
+                "activation_outstanding": str(summary["outstanding"]),
+                "verification_only": True,
+            },
+        )
+        return draft
+
+    # Always open an atomic block (savepoint when nested) so failures roll back
+    # supersession / activation / baseline together inside TestCase transactions.
+    with transaction.atomic():
+        return _activate()
 
 
 def schedule_display_context(admission, *, user=None) -> dict:

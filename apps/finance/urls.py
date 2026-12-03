@@ -5,6 +5,8 @@ from .fee_schedule_views import (
     fee_schedule_configure,
     fee_schedule_detail,
     fee_schedule_history,
+    fee_schedule_review_detail,
+    fee_schedule_review_prepare,
 )
 from .views import (
     collect_payment,
@@ -45,6 +47,16 @@ urlpatterns = [
         "admissions/<int:admission_pk>/fee-schedule/<int:schedule_pk>/activate/",
         fee_schedule_activate,
         name="fee_schedule_activate",
+    ),
+    path(
+        "admissions/<int:admission_pk>/fee-schedule/review/",
+        fee_schedule_review_detail,
+        name="fee_schedule_review_detail",
+    ),
+    path(
+        "admissions/<int:admission_pk>/fee-schedule/review/prepare/",
+        fee_schedule_review_prepare,
+        name="fee_schedule_review_prepare",
     ),
     path(
         "admissions/<int:admission_pk>/collect/",

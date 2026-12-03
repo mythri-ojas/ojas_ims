@@ -67,6 +67,33 @@ def pending_fee_base_queryset():
     )
 
 
+def review_required_schedule_queryset():
+    """Admissions whose current ACTIVE schedule requires financial review.
+
+    Includes zero-outstanding Fully Paid admissions (RC13 / BD-Z1 visibility).
+    Distinct from pending-fee KPI population.
+    """
+    from common.choices import FeeScheduleStatus
+
+    from .models import FeeSchedule
+
+    admission_ids = (
+        FeeSchedule.objects.filter(
+            status=FeeScheduleStatus.ACTIVE,
+            review_required=True,
+        )
+        .values_list("admission_id", flat=True)
+        .distinct()
+    )
+    return annotate_financials(
+        Admission.objects.filter(pk__in=admission_ids).select_related(
+            "course", "batch", "batch__course"
+        )
+    ).annotate(
+        annotated_outstanding=F("agreed_fee") - F("annotated_total_paid"),
+    )
+
+
 def integrity_exception_queryset():
     """ACTIVE admissions where valid paid exceeds agreed fee (do not clamp)."""
     return annotate_financials(

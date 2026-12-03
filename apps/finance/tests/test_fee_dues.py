@@ -654,9 +654,9 @@ class FeeDuesWorkspaceTests(TestCase):
             )
             self._pay(adm, "1000.00", key=f"fd-eff-{i}")
         self.client.force_login(self.admin)
-        # Auth/session + aggregates + page + draft schedule batch lookup + filter options;
-        # constant vs payment/admission row count (no N+1).
-        with self.assertNumQueries(11):
+        # Auth/session + aggregates + page + draft schedule batch lookup + filter options
+        # + Director/Admin review-required listing; constant vs payment/admission row count.
+        with self.assertNumQueries(12):
             response = self.client.get(reverse("fee_dues_list"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["admissions"]), 5)

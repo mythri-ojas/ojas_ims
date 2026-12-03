@@ -90,3 +90,33 @@ class PaymentAllocationStatus(models.TextChoices):
 
     ACTIVE = "ACTIVE", "Active"
     REVERSED = "REVERSED", "Reversed"
+
+
+class FeeScheduleReviewEventType(models.TextChoices):
+    """Review-trigger classification for FeeScheduleReviewEvent (P017-B2.4)."""
+
+    BASELINE_PAYMENT_REVERSED = "BASELINE_PAYMENT_REVERSED", "Baseline payment reversed"
+    ALLOCATED_PAYMENT_REVERSED = "ALLOCATED_PAYMENT_REVERSED", "Allocated payment reversed"
+    PARTIAL_ALLOCATION_PAYMENT_REVERSED = (
+        "PARTIAL_ALLOCATION_PAYMENT_REVERSED",
+        "Partially allocated payment reversed",
+    )
+    UNATTRIBUTED_PAYMENT_REVERSED = (
+        "UNATTRIBUTED_PAYMENT_REVERSED",
+        "Unattributed payment reversed",
+    )
+    FEE_INCREASED = "FEE_INCREASED", "Agreed fee increased"
+    FEE_DECREASED = "FEE_DECREASED", "Agreed fee decreased"
+    DIRECT_FEE_CHANGED = "DIRECT_FEE_CHANGED", "Direct authorized fee change"
+    PAYMENT_DURING_REVIEW = "PAYMENT_DURING_REVIEW", "Payment collected during review"
+    ADDITIONAL_EVENT_DURING_REVIEW = (
+        "ADDITIONAL_EVENT_DURING_REVIEW",
+        "Additional financial event during review",
+    )
+
+
+class FeeScheduleReviewEventStatus(models.TextChoices):
+    """Lifecycle of an individual review-event row (not schedule lifecycle)."""
+
+    OPEN = "OPEN", "Open"
+    RESOLVED = "RESOLVED", "Resolved"

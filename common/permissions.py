@@ -344,9 +344,16 @@ def can_configure_fee_schedules(user) -> bool:
     return bool(role and role in FEE_SCHEDULE_CONFIGURE_ROLES)
 
 
+FEE_SCHEDULE_REVIEW_RESOLVE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+
+
 def can_resolve_fee_schedule_review(user) -> bool:
-    """Resolve schedule review-required flags (same configurator set for R1)."""
-    return can_configure_fee_schedules(user)
+    """Resolve financial schedule reviews (Director/Admin only — RC06 / BD-P1)."""
+    role = get_user_role(user)
+    return bool(role and role in FEE_SCHEDULE_REVIEW_RESOLVE_ROLES)
 
 
 def role_required(check_func, *, message="You do not have permission for this action."):

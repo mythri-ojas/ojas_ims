@@ -7,6 +7,8 @@ from django.db import models
 
 from common.choices import (
     FeeChangeRequestStatus,
+    FeeScheduleReviewEventStatus,
+    FeeScheduleReviewEventType,
     FeeScheduleStatus,
     PaymentAllocationStatus,
     PaymentMode,
@@ -530,6 +532,41 @@ class FeeSchedule(models.Model):
         blank=True,
         related_name="fee_schedules_activated",
     )
+    # Final activation snapshots (unset on ordinary drafts; immutable after activation).
+    # Draft-time values remain in agreed_fee_snapshot / valid_paid_* / outstanding_*.
+    activation_agreed_fee_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Agreed fee captured at successful activation (not draft-time).",
+    )
+    activation_valid_paid_baseline_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Valid POSTED paid captured at successful activation.",
+    )
+    activation_outstanding_baseline_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Outstanding captured at successful activation.",
+    )
+    draft_basis_max_payment_id = models.PositiveBigIntegerField(
+        null=True,
+        blank=True,
+        help_text=(
+            "Highest POSTED payment PK at draft create (stale-guard component; "
+            "not sufficient alone — also revalidate agreed/paid/outstanding/"
+            "payment identities)."
+        ),
+    )
     superseded_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
     cancelled_by = models.ForeignKey(
@@ -651,8 +688,43 @@ class FeeSchedule(models.Model):
                 errors["baseline_last_payment"] = (
                     "Baseline boundary payment must belong to the same admission."
                 )
+        if (
+            self.activation_agreed_fee_snapshot is not None
+            and self.activation_valid_paid_baseline_snapshot is not None
+            and self.activation_outstanding_baseline_snapshot is not None
+        ):
+            expected_act = (
+                self.activation_agreed_fee_snapshot
+                - self.activation_valid_paid_baseline_snapshot
+            )
+            if expected_act != self.activation_outstanding_baseline_snapshot:
+                errors["activation_outstanding_baseline_snapshot"] = (
+                    "Activation outstanding must equal activation agreed fee minus "
+                    "activation valid paid."
+                )
         if errors:
             raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            previous = FeeSchedule.objects.filter(pk=self.pk).first()
+            if previous and previous.activated_at:
+                # Freeze final activation snapshots and actor/time after activation.
+                self.activation_agreed_fee_snapshot = previous.activation_agreed_fee_snapshot
+                self.activation_valid_paid_baseline_snapshot = (
+                    previous.activation_valid_paid_baseline_snapshot
+                )
+                self.activation_outstanding_baseline_snapshot = (
+                    previous.activation_outstanding_baseline_snapshot
+                )
+                self.activated_at = previous.activated_at
+                self.activated_by_id = previous.activated_by_id
+                # Preserve draft-time snapshots once activated.
+                self.agreed_fee_snapshot = previous.agreed_fee_snapshot
+                self.valid_paid_baseline_snapshot = previous.valid_paid_baseline_snapshot
+                self.outstanding_baseline_snapshot = previous.outstanding_baseline_snapshot
+                self.draft_basis_max_payment_id = previous.draft_basis_max_payment_id
+        super().save(*args, **kwargs)
 
 
 class FeeInstallment(models.Model):
@@ -911,6 +983,180 @@ class PaymentAllocation(models.Model):
                 errors["status"] = (
                     "REVERSED allocations require reversed_by, reversed_at, "
                     "and reversal_reason."
+                )
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeScheduleReviewEvent(models.Model):
+    """Durable multi-event schedule review history (P017-B2.4 / RC10–RC11).
+
+    Attribution / reconciliation metadata only — not a financial ledger.
+    Amounts on Payment / Admission remain authoritative.
+    """
+
+    schedule = models.ForeignKey(
+        FeeSchedule,
+        on_delete=models.PROTECT,
+        related_name="review_events",
+    )
+    admission = models.ForeignKey(
+        "admissions.Admission",
+        on_delete=models.PROTECT,
+        related_name="fee_schedule_review_events",
+    )
+    event_type = models.CharField(
+        max_length=64,
+        choices=FeeScheduleReviewEventType.choices,
+        db_index=True,
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=FeeScheduleReviewEventStatus.choices,
+        default=FeeScheduleReviewEventStatus.OPEN,
+        db_index=True,
+    )
+    triggered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_schedule_review_events_triggered",
+    )
+    triggered_at = models.DateTimeField()
+    reason = models.TextField()
+    source_payment = models.ForeignKey(
+        Payment,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_schedule_review_events",
+    )
+    source_fee_change_request = models.ForeignKey(
+        FeeChangeRequest,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_schedule_review_events",
+    )
+    source_event_key = models.CharField(max_length=128, unique=True)
+    agreed_fee_before = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+    agreed_fee_after = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+    valid_paid_before = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+    valid_paid_after = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+    outstanding_before = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+    outstanding_after = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_schedule_review_events_resolved",
+    )
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolution_remarks = models.TextField(blank=True)
+    replacement_schedule = models.ForeignKey(
+        FeeSchedule,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="resolved_review_events",
+    )
+
+    class Meta:
+        ordering = ["-triggered_at", "-id"]
+        verbose_name = "Fee schedule review event"
+        verbose_name_plural = "Fee schedule review events"
+        indexes = [
+            models.Index(fields=["schedule", "triggered_at"]),
+            models.Index(fields=["admission", "status"]),
+            models.Index(fields=["status", "triggered_at"]),
+            models.Index(fields=["source_payment"]),
+            models.Index(fields=["source_fee_change_request"]),
+            models.Index(fields=["event_type", "status"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status=FeeScheduleReviewEventStatus.OPEN)
+                        & models.Q(resolved_by__isnull=True)
+                        & models.Q(resolved_at__isnull=True)
+                        & models.Q(resolution_remarks="")
+                        & models.Q(replacement_schedule__isnull=True)
+                    )
+                    | (
+                        models.Q(status=FeeScheduleReviewEventStatus.RESOLVED)
+                        & models.Q(resolved_by__isnull=False)
+                        & models.Q(resolved_at__isnull=False)
+                    )
+                ),
+                name="finance_feeschreview_resolution_metadata_consistent",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(reason=""),
+                name="finance_feeschreview_reason_required",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"ReviewEvent {self.event_type} schedule={self.schedule_id} "
+            f"({self.status})"
+        )
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.schedule_id and self.admission_id:
+            if self.schedule.admission_id != self.admission_id:
+                errors["admission"] = (
+                    "Review event admission must match the schedule admission."
+                )
+        if not (self.reason or "").strip():
+            errors["reason"] = "A review reason is required."
+        if self.source_payment_id and self.source_fee_change_request_id:
+            errors["source_payment"] = (
+                "A review event cannot reference both a payment and a fee-change "
+                "request as source."
+            )
+        if self.source_payment_id and self.admission_id:
+            if self.source_payment.admission_id != self.admission_id:
+                errors["source_payment"] = (
+                    "Source payment must belong to the same admission."
+                )
+        if self.source_fee_change_request_id and self.admission_id:
+            if self.source_fee_change_request.admission_id != self.admission_id:
+                errors["source_fee_change_request"] = (
+                    "Source fee-change request must belong to the same admission."
+                )
+        if self.replacement_schedule_id and self.admission_id:
+            if self.replacement_schedule.admission_id != self.admission_id:
+                errors["replacement_schedule"] = (
+                    "Replacement schedule must belong to the same admission."
+                )
+        if self.status == FeeScheduleReviewEventStatus.OPEN:
+            if (
+                self.resolved_by_id
+                or self.resolved_at
+                or (self.resolution_remarks or "").strip()
+                or self.replacement_schedule_id
+            ):
+                errors["status"] = "OPEN review events cannot carry resolution metadata."
+        elif self.status == FeeScheduleReviewEventStatus.RESOLVED:
+            if not self.resolved_by_id or not self.resolved_at:
+                errors["status"] = (
+                    "RESOLVED review events require resolved_by and resolved_at."
                 )
         if errors:
             raise ValidationError(errors)

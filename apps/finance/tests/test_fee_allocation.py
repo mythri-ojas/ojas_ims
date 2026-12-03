@@ -558,8 +558,13 @@ class FeeAllocationAcceptanceTests(TestCase):
             valid_allocation_qs(installment=insts[0]).count(),
             0,
         )
-        # ACTIVE allocation row may still exist; validity excludes REVERSED payment.
+        # P017-B2.4 Option A: allocation rows are marked REVERSED with the payment.
         self.assertTrue(
+            PaymentAllocation.objects.filter(
+                payment=p2, status=PaymentAllocationStatus.REVERSED
+            ).exists()
+        )
+        self.assertFalse(
             PaymentAllocation.objects.filter(
                 payment=p2, status=PaymentAllocationStatus.ACTIVE
             ).exists()

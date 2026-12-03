@@ -32,6 +32,13 @@
 </div>
 {% endif %}
 
+{% if is_review_replacement and allow_empty %}
+<div class="alert alert-warning" role="status">
+    Actual outstanding is ₹0.00. An empty replacement draft (zero installments) is allowed.
+    Provide a mandatory revision reason. Review remains unresolved until authorized activation.
+</div>
+{% endif %}
+
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="ojas-content-card card border-0 h-100">

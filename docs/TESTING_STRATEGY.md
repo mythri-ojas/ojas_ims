@@ -78,3 +78,8 @@ Prefer `manage.py test --settings=config.settings.test` for finance modules (pro
 
 Module: `apps/finance/tests/test_fee_allocation.py`. Evidence: `docs/verification/p017-b2-3/`.
 **P017-B2.3A:** 35 allocation tests + full suite **456 passed** under `config.settings.test` (SQLite `:memory:`).
+
+## P017-B2.4 reconciliation tests
+
+Cover allocation/baseline reversal, fee-change review events, payment during review, empty replacement drafts, stale-draft guards, synthetic activation + rollback, permissions, and Fee Dues KPI separation. Module: `apps/finance/tests/test_fee_reconciliation.py`. Evidence: `docs/verification/p017-b2-4/`.
+**P017-B2.4 / B2.4A:** 17 reconciliation tests + full suite **473 passed**; fresh/upgrade `0008` + Scenario AY seven-width browser evidence under `docs/verification/p017-b2-4/`.

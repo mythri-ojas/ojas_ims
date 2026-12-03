@@ -74,7 +74,9 @@ P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID
 
 **P017-B2.3 / B2.3A (accepted):** Additive `finance.0007_fee_schedule_baseline_and_payment_allocation`. `FeeScheduleBaselinePayment` (unique schedule+payment; PROTECT; captured_at/by; no duplicate amount field). `PaymentAllocation` (payment+installment PROTECT; amount Decimal(10,2); ACTIVE/REVERSED with reversal metadata check; unique payment+installment). No redundant schedule/admission FKs on allocation. No historical baseline/allocation backfill. Admin read-only. Authoritative money remains Admission.agreed_fee − POSTED payments. Unique `(payment, installment)` is one-pass FIFO compatible; future redistribution (Option B) needs approved event/uniqueness redesign.
 
-**P017 deferred:** allocation reversal / fee-change reconciliation / operational activate (B2.4); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`.
+**P017-B2.4:** Additive `finance.0008_fee_schedule_review_event_and_activation_snapshots`. `FeeScheduleReviewEvent` (unique `source_event_key`; OPEN/RESOLVED; source payment or fee-change FK; financial before/after Decimal fields; replacement schedule FK). `FeeSchedule` gains activation snapshot trio + `draft_basis_max_payment_id`. No fabricated historical review/activation backfill. Admin read-only for review events.
+
+**P017 deferred:** operational activate (B2.5/B2A); overdue/due-today (B2.5); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`.
 
 ### finance.FeeChangeRequest
 

@@ -736,16 +736,19 @@ class FeeInstallmentForm(forms.Form):
         return (self.cleaned_data.get("remarks") or "").strip()
 
 
-def fee_installment_formset_factory(*, extra=1):
+def fee_installment_formset_factory(*, extra=1, min_num=1):
     return forms.formset_factory(
         FeeInstallmentForm,
         extra=extra,
         can_delete=True,
-        min_num=1,
+        min_num=min_num,
         validate_min=True,
     )
 
 
-def build_installment_formset(data=None, *, initial=None, extra=1):
-    factory = fee_installment_formset_factory(extra=extra if not initial else 0)
+def build_installment_formset(data=None, *, initial=None, extra=1, min_num=1):
+    factory = fee_installment_formset_factory(
+        extra=extra if not initial else 0,
+        min_num=min_num,
+    )
     return factory(data=data, initial=initial, prefix="installments")

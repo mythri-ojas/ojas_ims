@@ -321,6 +321,23 @@ def record_payment(
                         "already received outside the system, reconcile manually "
                         "before retrying."
                     ) from exc
+                try:
+                    from .fee_reconciliation import record_payment_during_review_event
+
+                    record_payment_during_review_event(
+                        admission=locked,
+                        payment=payment,
+                        user=user,
+                        paid_before=paid,
+                        outstanding_before=outstanding,
+                    )
+                except ValidationError:
+                    raise
+                except Exception as exc:
+                    raise ValidationError(
+                        "Payment could not be recorded because schedule review "
+                        "tracking failed. No payment was saved."
+                    ) from exc
                 if receipt_issuance_is_active():
                     try:
                         create_official_receipt(
@@ -750,6 +767,32 @@ def reverse_payment(*, payment, user, reason: str) -> Payment:
                 authorized_reversal_context=True,
             )
 
+        # P017-B2.4 reconciliation (allocation reverse + schedule review).
+        # Must succeed inside this atomic TX or the whole reversal rolls back.
+        # After status flip, net_paid excludes this payment; reconstruct pre-reversal.
+        paid_before = quantize_money(net_paid(admission) + quantize_money(locked.amount))
+        outstanding_before = outstanding_balance(admission, paid=paid_before)
+        try:
+            from .fee_reconciliation import flag_schedule_review_for_payment_reversal
+
+            flag_schedule_review_for_payment_reversal(
+                admission=admission,
+                payment=locked,
+                user=user,
+                reason=clean_reason,
+                paid_before=paid_before,
+                outstanding_before=outstanding_before,
+                agreed_fee=quantize_money(admission.agreed_fee),
+                reversed_at=operation_at,
+            )
+        except ValidationError:
+            raise
+        except Exception as exc:
+            raise ValidationError(
+                "Payment could not be reversed because schedule reconciliation "
+                "failed. No payment, receipt, or allocation changes were saved."
+            ) from exc
+
         logger.info(
             "payment_reversal payment=%s admission=%s actor_id=%s "
             "receipt=%s from=POSTED to=REVERSED",
@@ -984,6 +1027,7 @@ def approve_fee_change_request(
             paid=paid,
         )
 
+        agreed_before = current_fee
         apply_agreed_fee_from_approval(
             admission=admission,
             new_fee=proposed,
@@ -1002,6 +1046,29 @@ def approve_fee_change_request(
                 "review_remarks",
             ]
         )
+
+        try:
+            from .fee_reconciliation import flag_schedule_review_for_fee_change
+
+            flag_schedule_review_for_fee_change(
+                admission=admission,
+                user=reviewer,
+                reason=locked_request.reason,
+                agreed_before=agreed_before,
+                agreed_after=proposed,
+                paid=paid,
+                source_fee_change_request=locked_request,
+                direct=False,
+                triggered_at=locked_request.reviewed_at,
+            )
+        except ValidationError:
+            raise
+        except Exception as exc:
+            raise ValidationError(
+                "Fee-change approval could not complete because schedule "
+                "reconciliation failed. No fee or review changes were saved."
+            ) from exc
+
         # Derived payment status must remain consistent after fee revision.
         payment_status_for(admission, paid=paid)
         return locked_request

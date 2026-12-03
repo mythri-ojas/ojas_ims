@@ -17,6 +17,7 @@ from common.permissions import (
     can_collect_payments,
     can_print_receipts,
     can_request_fee_change,
+    can_resolve_fee_schedule_review,
     can_reverse_payments,
     can_view_fee_change_requests,
     can_view_fee_dues,
@@ -36,6 +37,7 @@ from .fee_dues import (
     integrity_exception_queryset,
     parse_fee_dues_filters,
     pending_fee_base_queryset,
+    review_required_schedule_queryset,
 )
 from .forms import (
     CollectPaymentForm,
@@ -113,9 +115,20 @@ def fee_dues_list(request):
     list_query = filters_querystring(filters)
     filters_active = has_active_filters(filters)
 
+    review_admissions = []
+    can_resolve_review = can_resolve_fee_schedule_review(request.user)
+    if can_resolve_review:
+        for admission in review_required_schedule_queryset().order_by(
+            "student_name", "id"
+        )[:50]:
+            admission.finance = financial_summary_from_annotation(admission)
+            review_admissions.append(admission)
+
     context = {
         "page_title": "Fee Dues",
         "admissions": admissions,
+        "review_admissions": review_admissions,
+        "can_resolve_review": can_resolve_review,
         "page_obj": page_obj,
         "filter_form": filter_form,
         "filters": filters,

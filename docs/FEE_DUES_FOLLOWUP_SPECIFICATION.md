@@ -1,8 +1,8 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
-**Tasks:** OjasIMS-R1-P017-A · **P017-B1/B1A ACCEPTED** · **P017-B2.1/B2.1A ACCEPTED** · **P017-B2.2/B2.2A ACCEPTED** · **P017-B2.3/B2.3A ACCEPTED**
-**Status:** Architecture **COMPLETE** (C33–**C37**). **P017-B2.3A** accepted `FeeScheduleBaselinePayment` + `PaymentAllocation`, FIFO services, and `record_payment` integration. Operational ACTIVE activation remains **fail-closed** until **B2.4** reconciliation is accepted. Follow-ups / dues dashboard KPIs remain **B3–B4**.
-**Branch context:** `feature_1` after P017-B2.2A checkpoint `6c2b0fc` (parent `324e269`); B2.3/B2.3A local checkpoint follows.
+**Tasks:** OjasIMS-R1-P017-A · **P017-B1/B1A ACCEPTED** · **P017-B2.1/B2.1A ACCEPTED** · **P017-B2.2/B2.2A ACCEPTED** · **P017-B2.3/B2.3A ACCEPTED** · **P017-B2.4 implemented (await B2.4A)**
+**Status:** Architecture **COMPLETE** (C33–**C38**). **P017-B2.4** adds reconciliation, allocation reversal (Option A), `FeeScheduleReviewEvent`, review workspace, empty zero-outstanding replacement drafts, and atomic activation foundation. Operational ACTIVE activation remains **fail-closed** (RC16) until **B2.5 / B2A**. Follow-ups / dues dashboard KPIs remain **B3–B4**.
+**Branch context:** `feature_1` after P017-B2.3A checkpoint `811e627`; B2.4 uncommitted pending B2.4A.
 
 ---
 
@@ -584,6 +584,7 @@ P017-A creates **no** new app tests.
 | **P017-B2.1** | **COMPLETE** — FeeSchedule + FeeInstallment models, constraints, indexes, additive migration, model tests A–X foundation |
 | **P017-B2.2** | Schedule configuration services/UI (create/revise/activate); past-due reason enforcement; permissions wiring |
 | **P017-B2.3** | FeeScheduleBaselinePayment + PaymentAllocation + FIFO + record_payment integration (**B2.3A ACCEPTED**) |
+| **P017-B2.4** | Reconciliation RC01–RC16: allocation reverse Option A, review events, fee-change integration, review workspace, empty replacement drafts, activation foundation (**await B2.4A**) |
 | **P017-B2.4** | Reversal/fee-change/review reconciliation; operational activation readiness |
 | **P017-B2** (remainder) | Due calculations on listings once allocation exists |
 | **P017-B3** | Fee follow-up models, workspace, outcomes, auto-close, reopened-balance policy (once approved) |

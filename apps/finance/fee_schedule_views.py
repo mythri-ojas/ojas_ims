@@ -13,10 +13,16 @@ from common.money import format_inr
 from common.permissions import (
     admission_permission_flags,
     can_configure_fee_schedules,
+    can_resolve_fee_schedule_review,
     can_view_admissions,
     role_required,
 )
 
+from .fee_reconciliation import (
+    build_reconciliation_summary,
+    current_schedule_for_reconciliation,
+    temporarily_unattributed_payments_qs,
+)
 from .fee_schedules import (
     SCHEDULE_ACTIVATION_BLOCKED_REASON,
     activate_fee_schedule,
@@ -24,12 +30,13 @@ from .fee_schedules import (
     create_draft_fee_schedule,
     current_draft_schedule,
     draft_is_stale,
+    prepare_review_replacement_schedule,
     revise_draft_fee_schedule,
     schedule_display_context,
     schedule_history_qs,
 )
 from .forms import FeeScheduleHeaderForm, build_installment_formset
-from .models import FeeSchedule
+from .models import FeeSchedule, FeeScheduleReviewEvent
 from .services import admission_financial_summary, quantize_money
 
 
@@ -300,3 +307,120 @@ def fee_schedule_activate(request, admission_pk, schedule_pk):
             "Unexpected schedule status change detected during blocked activation.",
         )
     return redirect("fee_schedule_detail", admission_pk=admission.pk)
+
+
+@login_required
+@role_required(
+    can_resolve_fee_schedule_review,
+    message="You do not have permission to manage fee schedule financial reviews.",
+)
+@require_http_methods(["GET"])
+def fee_schedule_review_detail(request, admission_pk):
+    """Director/Admin reconciliation workspace for a review-required schedule."""
+    admission = _get_admission(admission_pk)
+    schedule = current_schedule_for_reconciliation(admission)
+    if schedule is None or not schedule.review_required:
+        messages.error(request, "No review-required operational schedule was found.")
+        return redirect("fee_dues_list")
+
+    recon = build_reconciliation_summary(admission, schedule=schedule)
+    events = list(
+        FeeScheduleReviewEvent.objects.filter(schedule_id=schedule.pk)
+        .select_related(
+            "triggered_by",
+            "resolved_by",
+            "source_payment",
+            "source_fee_change_request",
+            "replacement_schedule",
+        )
+        .order_by("triggered_at", "id")
+    )
+    unattributed = list(
+        temporarily_unattributed_payments_qs(admission=admission, schedule=schedule)
+    )
+    context = {
+        "page_title": f"Schedule Review — {admission.admission_number}",
+        "admission": admission,
+        "schedule": schedule,
+        "recon": recon,
+        "events": events,
+        "unattributed_payments": unattributed,
+        "format_inr": format_inr,
+        "activation_blocked_reason": SCHEDULE_ACTIVATION_BLOCKED_REASON,
+        "activation_ready": False,
+        "can_prepare_replacement": True,
+    }
+    context.update(admission_permission_flags(request.user))
+    return render(request, "finance/fee_schedule_review_detail.html", context)
+
+
+@login_required
+@role_required(
+    can_resolve_fee_schedule_review,
+    message="You do not have permission to prepare review replacement schedules.",
+)
+@require_http_methods(["GET", "POST"])
+def fee_schedule_review_prepare(request, admission_pk):
+    """Prepare a DRAFT replacement for a review-required schedule (incl. empty)."""
+    admission = _get_admission(admission_pk)
+    schedule = current_schedule_for_reconciliation(admission)
+    if schedule is None or not schedule.review_required:
+        messages.error(request, "No review-required operational schedule was found.")
+        return redirect("fee_dues_list")
+
+    summary = admission_financial_summary(admission)
+    allow_empty = summary["outstanding"] == quantize_money("0.00")
+    header_form = FeeScheduleHeaderForm(
+        request.POST or None,
+        is_revision=True,
+        initial={"expected_outstanding": summary["outstanding"]},
+    )
+    formset = build_installment_formset(
+        data=request.POST or None,
+        extra=0 if allow_empty else 1,
+        min_num=0 if allow_empty else 1,
+    )
+
+    if request.method == "POST":
+        header_ok = header_form.is_valid()
+        formset_ok = formset.is_valid()
+        if header_ok and formset_ok:
+            rows = _installments_from_formset(formset)
+            try:
+                prepare_review_replacement_schedule(
+                    admission=admission,
+                    user=request.user,
+                    installments=rows,
+                    revision_reason=header_form.cleaned_data.get("revision_reason")
+                    or "",
+                    remarks=header_form.cleaned_data.get("remarks") or "",
+                    expected_outstanding=header_form.cleaned_data.get(
+                        "expected_outstanding"
+                    ),
+                    expected_previous_version=schedule.version,
+                )
+            except ValidationError as exc:
+                _apply_service_errors(header_form, formset, exc)
+            else:
+                messages.success(
+                    request,
+                    "Replacement draft prepared. Review remains unresolved until "
+                    "authorized activation is available.",
+                )
+                return redirect("fee_schedule_review_detail", admission_pk=admission.pk)
+
+    context = {
+        "page_title": f"Prepare Revised Schedule — {admission.admission_number}",
+        "admission": admission,
+        "schedule": schedule,
+        "summary": summary,
+        "header_form": header_form,
+        "formset": formset,
+        "allow_empty": allow_empty,
+        "format_inr": format_inr,
+        "is_revision": True,
+        "is_review_replacement": True,
+        "activation_blocked_reason": SCHEDULE_ACTIVATION_BLOCKED_REASON,
+    }
+    context.update(admission_permission_flags(request.user))
+    return render(request, "finance/fee_schedule_form.html", context)

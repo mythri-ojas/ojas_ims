@@ -47,6 +47,51 @@
 </div>
 {% endif %}
 
+{% if can_resolve_review and review_admissions %}
+<section class="ojas-content-card card border-0 mb-4" aria-label="Schedule review required">
+    <div class="card-body">
+        <h2 class="h5 mb-2">Schedule review required</h2>
+        <p class="small text-secondary mb-3">
+            Financial reviews remain visible even when outstanding is zero (Fully Paid).
+            These admissions are not added to Pending Fee Admissions totals.
+        </p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Admission</th>
+                        <th scope="col">Student</th>
+                        <th scope="col" class="text-end">Outstanding</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for admission in review_admissions %}
+                    <tr>
+                        <td class="text-nowrap">{{ admission.admission_number }}</td>
+                        <td>{{ admission.student_name }}</td>
+                        <td class="text-end tabular-nums">{{ admission.finance.outstanding|inr }}</td>
+                        <td>
+                            <span class="badge text-bg-warning">Review required</span>
+                            {% if admission.finance.outstanding == 0 %}
+                            <span class="badge text-bg-success">Fully Paid</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'fee_schedule_review_detail' admission.pk %}">
+                                Open review
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+
 <div class="ojas-content-card card border-0 mb-4">
     <div class="card-body">
         <form method="get" action="{% url 'fee_dues_list' %}" class="ojas-enquiry-filters" id="feeDuesFilterForm">
