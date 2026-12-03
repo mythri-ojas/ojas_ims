@@ -38,4 +38,4 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 ## Suggested next task
 
-**P017-B2.2 / B2.2A Fee Schedule Configuration (draft-only) — ACCEPTED.** Spec: `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C36). Operational ACTIVE remains fail-closed. Next: **P017-B2.3** PaymentAllocation / baseline identity only after explicit approval. Do **not** start B2.3 until asked. Live MOT remains gated.
+**P017-B2.3 / B2.3A Baseline + FIFO allocation — ACCEPTED.** Spec: `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C37). Models/migration `0007`, capture + FIFO services, `record_payment` integration. Operational ACTIVE remains fail-closed until **P017-B2.4**. Do **not** start B2.4 until asked. Live MOT remains gated.

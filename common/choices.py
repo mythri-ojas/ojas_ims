@@ -83,3 +83,10 @@ class FeeScheduleStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Active"
     SUPERSEDED = "SUPERSEDED", "Superseded"
     CANCELLED = "CANCELLED", "Cancelled"
+
+
+class PaymentAllocationStatus(models.TextChoices):
+    """Lifecycle for PaymentAllocation attribution rows (P017-B2.3)."""
+
+    ACTIVE = "ACTIVE", "Active"
+    REVERSED = "REVERSED", "Reversed"

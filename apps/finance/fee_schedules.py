@@ -1,7 +1,9 @@
 """Draft fee schedule configuration services (P017-B2.2).
 
 Operational ACTIVE activation is fail-closed until PaymentAllocation (B2.3)
-and reconciliation (B2.4) are implemented and accepted.
+exists **and** reconciliation (B2.4) is implemented and accepted.
+B2.3 adds baseline identity + FIFO allocation models/services; activation
+readiness remains False.
 """
 
 from __future__ import annotations
@@ -44,16 +46,18 @@ class InstallmentInput:
 def schedule_activation_is_ready() -> bool:
     """Return True only when allocation + reconciliation integrations exist.
 
-    B2.2 keeps this permanently False. An env flag alone must never enable
-    incomplete activation (fail-closed).
+    PaymentAllocation / FeeScheduleBaselinePayment existence (B2.3) is necessary
+    but not sufficient. B2.4 reconciliation readiness is also required. An env
+    flag alone must never enable incomplete activation (fail-closed).
     """
     from django.apps import apps
 
     try:
         apps.get_model("finance", "PaymentAllocation")
+        apps.get_model("finance", "FeeScheduleBaselinePayment")
     except LookupError:
         return False
-    # Allocation model alone is insufficient; B2.4 reconciliation also required.
+    # Models exist (B2.3) but reconciliation (B2.4) is not ready.
     return False
 
 

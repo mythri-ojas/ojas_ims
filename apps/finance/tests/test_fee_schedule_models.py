@@ -416,15 +416,20 @@ class FeeScheduleModelTests(TestCase):
         self.assertEqual(inst.due_date, past)
         self.assertTrue(inst.past_due_date_reason)
 
-    def test_scenario_x_no_operational_allocation_or_followup(self):
+    def test_scenario_x_allocation_models_exist_followup_still_absent(self):
         from django.apps import apps
+
+        from apps.finance.fee_schedules import schedule_activation_is_ready
 
         self.assertFalse(apps.is_installed("apps.finance.allocations"))
         model_names = {m.__name__ for m in apps.get_app_config("finance").get_models()}
         self.assertIn("FeeSchedule", model_names)
         self.assertIn("FeeInstallment", model_names)
-        self.assertNotIn("PaymentAllocation", model_names)
+        # P017-B2.3 introduced allocation/baseline models; activation remains blocked.
+        self.assertIn("PaymentAllocation", model_names)
+        self.assertIn("FeeScheduleBaselinePayment", model_names)
         self.assertNotIn("FeeFollowUp", model_names)
+        self.assertFalse(schedule_activation_is_ready())
         self.assertTrue(can_configure_fee_schedules(self.counsellor))
         self.assertFalse(can_collect_payments(self.counsellor))
         self.assertFalse(can_configure_fee_schedules(self.manager))

@@ -4,7 +4,9 @@ from .models import (
     FeeChangeRequest,
     FeeInstallment,
     FeeSchedule,
+    FeeScheduleBaselinePayment,
     Payment,
+    PaymentAllocation,
     Receipt,
     ReceiptSequence,
 )
@@ -248,6 +250,70 @@ class FeeInstallmentAdmin(admin.ModelAdmin):
         "remarks",
     )
     ordering = ("schedule_id", "due_date", "sequence", "id")
+
+    def get_readonly_fields(self, request, obj=None):
+        return [field.name for field in self.model._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(FeeScheduleBaselinePayment)
+class FeeScheduleBaselinePaymentAdmin(admin.ModelAdmin):
+    """Diagnostic read-only — baseline capture is service-only."""
+
+    list_display = ("id", "schedule", "payment", "captured_by", "captured_at")
+    search_fields = (
+        "schedule__admission__admission_number",
+        "payment__payment_number",
+    )
+    ordering = ("-id",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return [field.name for field in self.model._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(PaymentAllocation)
+class PaymentAllocationAdmin(admin.ModelAdmin):
+    """Diagnostic read-only — FIFO allocation is service-only."""
+
+    list_display = (
+        "id",
+        "payment",
+        "installment",
+        "amount",
+        "status",
+        "allocated_at",
+        "created_by",
+        "reversed_at",
+    )
+    list_filter = ("status",)
+    search_fields = (
+        "payment__payment_number",
+        "installment__schedule__admission__admission_number",
+    )
+    ordering = ("-id",)
 
     def get_readonly_fields(self, request, obj=None):
         return [field.name for field in self.model._meta.fields]

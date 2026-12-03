@@ -68,11 +68,13 @@ P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID
 
 **P017-B1:** Outstanding listing reuses `Admission` + annotated POSTED `Payment` totals (no schedule models).
 
-**P017-B2.1 / B2.1A (accepted):** `finance.FeeSchedule` + `finance.FeeInstallment` via additive migration `finance.0006_fee_schedule_foundation`. Versioned schedule headers with DRAFT/ACTIVE/SUPERSEDED/CANCELLED lifecycle; independent `review_required` metadata; baseline snapshots + optional `baseline_last_payment` FK (interim until PaymentAllocation); installment lines with amount ≥ 0.01, due_date (past allowed), unique sequence per schedule, Meta ordering `due_date, sequence, id`. Partial unique one ACTIVE schedule per admission (DB-enforced). All financial FKs **PROTECT**. No paid/outstanding mutable fields on installments. No historical backfill. Django admin read-only diagnostic only. B19/P021 raw-SQL/`QuerySet.update` immutability still open.
+**P017-B2.1 / B2.1A (accepted):** `finance.FeeSchedule` + `finance.FeeInstallment` via additive migration `finance.0006_fee_schedule_foundation`. Versioned schedule headers with DRAFT/ACTIVE/SUPERSEDED/CANCELLED lifecycle; independent `review_required` metadata; baseline snapshots + optional `baseline_last_payment` FK; installment lines with amount ≥ 0.01, due_date (past allowed), unique sequence per schedule, Meta ordering `due_date, sequence, id`. Partial unique one ACTIVE schedule per admission (DB-enforced). All financial FKs **PROTECT**. No paid/outstanding mutable fields on installments. No historical backfill. Django admin read-only diagnostic only. B19/P021 raw-SQL/`QuerySet.update` immutability still open.
 
-**P017-B2.2:** No schema change. Draft create/revise services use existing models only; activation fail-closed until B2.3.
+**P017-B2.2:** No schema change. Draft create/revise services use existing models only; activation fail-closed until B2.4.
 
-**P017 deferred:** `PaymentAllocation` (B2.3); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C34).
+**P017-B2.3 / B2.3A (accepted):** Additive `finance.0007_fee_schedule_baseline_and_payment_allocation`. `FeeScheduleBaselinePayment` (unique schedule+payment; PROTECT; captured_at/by; no duplicate amount field). `PaymentAllocation` (payment+installment PROTECT; amount Decimal(10,2); ACTIVE/REVERSED with reversal metadata check; unique payment+installment). No redundant schedule/admission FKs on allocation. No historical baseline/allocation backfill. Admin read-only. Authoritative money remains Admission.agreed_fee − POSTED payments. Unique `(payment, installment)` is one-pass FIFO compatible; future redistribution (Option B) needs approved event/uniqueness redesign.
+
+**P017 deferred:** allocation reversal / fee-change reconciliation / operational activate (B2.4); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`.
 
 ### finance.FeeChangeRequest
 

@@ -8,6 +8,7 @@ from django.db import models
 from common.choices import (
     FeeChangeRequestStatus,
     FeeScheduleStatus,
+    PaymentAllocationStatus,
     PaymentMode,
     PaymentStatus,
     ReceiptStatus,
@@ -517,8 +518,8 @@ class FeeSchedule(models.Model):
         related_name="fee_schedules_as_baseline_boundary",
         help_text=(
             "Highest-PK POSTED payment included in valid_paid_baseline_snapshot "
-            "at activation. Null when no payments existed. Interim boundary until "
-            "PaymentAllocation (P017-B2.3) records explicit baseline membership."
+            "at activation. Null when no payments existed. Retained as a summary "
+            "pointer; durable membership is FeeScheduleBaselinePayment (P017-B2.3)."
         ),
     )
     activated_at = models.DateTimeField(null=True, blank=True)
@@ -733,3 +734,183 @@ class FeeInstallment(models.Model):
             raise ValidationError(
                 {"sequence": "Installment sequence must be a positive integer."}
             )
+
+
+class FeeScheduleBaselinePayment(models.Model):
+    """Durable identity of a POSTED payment accounted for at schedule baseline.
+
+    Attribution / identity only — not a second collection ledger.
+    Amount is derived from the immutable Payment.amount (Payment.save freezes
+    original financial facts). Same-admission is a cross-record invariant
+    enforced in capture services under the Admission lock; clean() alone does
+    not protect all write paths (raw SQL / QuerySet.update).
+    """
+
+    schedule = models.ForeignKey(
+        FeeSchedule,
+        on_delete=models.PROTECT,
+        related_name="baseline_payments",
+    )
+    payment = models.ForeignKey(
+        Payment,
+        on_delete=models.PROTECT,
+        related_name="fee_schedule_baselines",
+    )
+    captured_at = models.DateTimeField(auto_now_add=True)
+    captured_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_schedule_baselines_captured",
+    )
+
+    class Meta:
+        ordering = ["schedule_id", "payment_id"]
+        verbose_name = "Fee schedule baseline payment"
+        verbose_name_plural = "Fee schedule baseline payments"
+        indexes = [
+            models.Index(fields=["schedule", "payment"]),
+            models.Index(fields=["payment"]),
+            models.Index(fields=["schedule", "captured_at"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["schedule", "payment"],
+                name="finance_feeschedulebaseline_unique_schedule_payment",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"Baseline schedule={self.schedule_id} payment={self.payment_id}"
+        )
+
+    def clean(self):
+        super().clean()
+        if self.schedule_id and self.payment_id:
+            if self.schedule.admission_id != self.payment.admission_id:
+                raise ValidationError(
+                    {
+                        "payment": (
+                            "Baseline payment must belong to the same admission "
+                            "as the fee schedule."
+                        )
+                    }
+                )
+
+
+class PaymentAllocation(models.Model):
+    """Attribution of a POSTED payment amount to a FeeInstallment (P017-B2.3).
+
+    Not a second collection ledger. Schedule and admission are derived through
+    installment.schedule. An ACTIVE row is financially valid only while its
+    Payment remains POSTED (defensive checks in allocation calculations).
+    """
+
+    payment = models.ForeignKey(
+        Payment,
+        on_delete=models.PROTECT,
+        related_name="allocations",
+    )
+    installment = models.ForeignKey(
+        FeeInstallment,
+        on_delete=models.PROTECT,
+        related_name="allocations",
+    )
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    allocated_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(
+        max_length=20,
+        choices=PaymentAllocationStatus.choices,
+        default=PaymentAllocationStatus.ACTIVE,
+        db_index=True,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="payment_allocations_created",
+    )
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reversed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payment_allocations_reversed",
+    )
+    reversal_reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-allocated_at", "-id"]
+        verbose_name = "Payment allocation"
+        verbose_name_plural = "Payment allocations"
+        indexes = [
+            models.Index(fields=["payment", "status"]),
+            models.Index(fields=["installment", "status"]),
+            models.Index(fields=["status", "allocated_at"]),
+            models.Index(fields=["payment", "installment"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["payment", "installment"],
+                name="finance_paymentallocation_unique_payment_installment",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=Decimal("0.01")),
+                name="finance_paymentallocation_amount_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status=PaymentAllocationStatus.ACTIVE)
+                        & models.Q(reversed_by__isnull=True)
+                        & models.Q(reversed_at__isnull=True)
+                        & models.Q(reversal_reason="")
+                    )
+                    | (
+                        models.Q(status=PaymentAllocationStatus.REVERSED)
+                        & models.Q(reversed_by__isnull=False)
+                        & models.Q(reversed_at__isnull=False)
+                        & ~models.Q(reversal_reason="")
+                    )
+                ),
+                name="finance_paymentallocation_reversal_metadata_consistent",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"Allocation payment={self.payment_id} installment={self.installment_id} "
+            f"{self.amount} ({self.status})"
+        )
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.amount is not None and self.amount < Decimal("0.01"):
+            errors["amount"] = "Allocation amount must be at least 0.01."
+        if self.payment_id and self.installment_id:
+            payment_admission = self.payment.admission_id
+            schedule_admission = self.installment.schedule.admission_id
+            if payment_admission != schedule_admission:
+                errors["installment"] = (
+                    "Payment and installment must belong to the same admission."
+                )
+        if self.status == PaymentAllocationStatus.ACTIVE:
+            if self.reversed_by_id or self.reversed_at or (self.reversal_reason or "").strip():
+                errors["status"] = (
+                    "ACTIVE allocations cannot carry reversal metadata."
+                )
+        elif self.status == PaymentAllocationStatus.REVERSED:
+            if not self.reversed_by_id or not self.reversed_at or not (
+                self.reversal_reason or ""
+            ).strip():
+                errors["status"] = (
+                    "REVERSED allocations require reversed_by, reversed_at, "
+                    "and reversal_reason."
+                )
+        if errors:
+            raise ValidationError(errors)

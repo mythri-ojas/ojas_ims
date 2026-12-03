@@ -1,8 +1,8 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
-**Tasks:** OjasIMS-R1-P017-A · **P017-B1/B1A ACCEPTED** · **P017-B2.1/B2.1A ACCEPTED** · **P017-B2.2/B2.2A draft configuration ACCEPTED**
-**Status:** Architecture **COMPLETE** (C33–**C36**). **P017-B2.2A** accepted draft create/revise services + UI; operational ACTIVE activation remains **fail-closed**. PaymentAllocation/FIFO, follow-ups, dashboard KPIs remain **B2.3–B4**.
-**Branch context:** `feature_1` after P017-B2.2A local checkpoint (parent `324e269`).
+**Tasks:** OjasIMS-R1-P017-A · **P017-B1/B1A ACCEPTED** · **P017-B2.1/B2.1A ACCEPTED** · **P017-B2.2/B2.2A ACCEPTED** · **P017-B2.3/B2.3A ACCEPTED**
+**Status:** Architecture **COMPLETE** (C33–**C37**). **P017-B2.3A** accepted `FeeScheduleBaselinePayment` + `PaymentAllocation`, FIFO services, and `record_payment` integration. Operational ACTIVE activation remains **fail-closed** until **B2.4** reconciliation is accepted. Follow-ups / dues dashboard KPIs remain **B3–B4**.
+**Branch context:** `feature_1` after P017-B2.2A checkpoint `6c2b0fc` (parent `324e269`); B2.3/B2.3A local checkpoint follows.
 
 ---
 
@@ -176,7 +176,7 @@ Migration: `finance.0006_fee_schedule_foundation` (additive; depends on `finance
 | valid_paid_baseline_snapshot | Decimal(10,2) ≥ 0 | POSTED paid already accounted before schedule — **not** live |
 | outstanding_baseline_snapshot | Decimal(10,2) ≥ 0 | Must equal agreed − paid baseline (`clean()`) |
 | total_scheduled_amount | Decimal(10,2) ≥ 0 | Sum of installment commitments; ≤ outstanding baseline (`clean()`) |
-| baseline_last_payment | FK PROTECT → Payment, null | Highest-PK POSTED payment included in baseline (interim Option C boundary until PaymentAllocation in B2.3) |
+| baseline_last_payment | FK PROTECT → Payment, null | Highest-PK POSTED payment included in baseline (summary pointer; durable membership is `FeeScheduleBaselinePayment`) |
 | activated_at / activated_by | DateTime / FK PROTECT null | Activation audit |
 | superseded_at | DateTime null | |
 | cancelled_at / cancelled_by / cancellation_reason | | Cancellation metadata |
@@ -256,7 +256,7 @@ Do **not** auto-derive due dates from admission/batch/course dates (FD-01).
 | B | Manual installment selection only |
 | C | Earliest-due-first default + approved manual override |
 
-**Approved (C34 / D-P017-03):** FIFO to earliest unpaid installment (due_date → sequence → id). Operational allocation **deferred to P017-B2.3**. Manual override not approved for R1.
+**Approved (C34 / D-P017-03):** FIFO to earliest unpaid installment (due_date → sequence → id). **P017-B2.3 implemented** in `apps/finance/fee_allocation.py`. Manual override not approved for R1.
 
 ### 9.2 Worked example (earliest-due-first)
 
@@ -265,24 +265,44 @@ Schedule: 4000 (15 Dec), 3000 (30 Dec), 3000 (15 Jan).
 Pay +2000 → Inst1 remaining **2000**; Inst2 **3000**; Inst3 **3000**; valid paid **7000**; outstanding **8000**.
 On 20 Dec: overdue **2000**; due today **0**; upcoming **6000**.
 
-### 9.3 Persisted `PaymentAllocation` (**recommended for P017-B2.3 — not created in B2.1**)
+### 9.3 Persisted `FeeScheduleBaselinePayment` + `PaymentAllocation` (**P017-B2.3**)
+
+#### `FeeScheduleBaselinePayment`
+
+| Field | Notes |
+| --- | --- |
+| schedule | FK PROTECT → FeeSchedule |
+| payment | FK PROTECT → Payment |
+| captured_at | auto_now_add |
+| captured_by | FK PROTECT → User |
+
+Unique `(schedule, payment)`. Same-admission is a **cross-record invariant** (service + `clean()`; not a DB composite FK). Amount derived from immutable `Payment.amount` (no duplicate snapshot column). A payment may appear in baselines of different schedule versions.
+
+#### `PaymentAllocation`
 
 | Field | Notes |
 | --- | --- |
 | payment | FK PROTECT |
 | installment | FK PROTECT |
-| amount | Decimal > 0 |
-| allocated_at | server |
-| status | ACTIVE / REVERSED (or supersession metadata) |
-| reversed_at / reason | when payment reversed |
-| schedule_version | int / FK to FeeSchedule |
-| created_by | optional collector |
+| amount | Decimal(10,2) ≥ 0.01 |
+| allocated_at | auto_now_add |
+| status | ACTIVE / REVERSED |
+| created_by | FK PROTECT |
+| reversed_at / reversed_by / reversal_reason | REVERSED metadata (consistent check constraint) |
 
-**Constraints (future):** Σ ACTIVE allocations per payment ≤ payment.amount; per installment ≤ installment.amount; payment.admission = installment.schedule.admission; no ACTIVE allocation on REVERSED payment; superseded-schedule allocations excluded from current totals.
+Schedule/admission derived via `installment.schedule` (no redundant FKs). Unique `(payment, installment)` for one-pass FIFO. Valid totals use ACTIVE rows whose Payment is still POSTED.
 
-Allocation rows **never** increase dashboard collections.
+**DB constraints:** positive amount; reversal metadata consistency; unique payment+installment; PROTECT FKs.
 
-**B2.1 baseline interim:** `valid_paid_baseline_snapshot` + `baseline_last_payment` (highest-PK POSTED payment included). Pre-schedule payments are accounted in the baseline and must **not** be re-allocated against new installment commitments. Explicit PaymentAllocation remains the durable audit path for post-schedule FIFO and reversals (B2.3).
+**Transactional aggregate invariants (services):** same admission; POSTED eligible; not baseline member; current ACTIVE schedule; Σ alloc ≤ payment; Σ alloc ≤ installment; no duplicate on retry; superseded schedules excluded from current totals.
+
+Allocation rows **never** increase dashboard collections / valid paid.
+
+**Baseline capture:** `capture_fee_schedule_baseline_payments` under Admission lock; POSTED identity only (not timestamps). Stale draft snapshots are not silently overwritten on operational path. Ordinary callers cannot treat capture as activation. Verification-only path for isolated tests.
+
+**FIFO service:** `allocate_payment_fifo` — due_date → sequence → id. Partial installments OK. Unscheduled remainder has **no** fake installment / no allocation row. No-op for DRAFT / no schedule / baseline members. `review_required` ACTIVE: payment collection succeeds; installment attribution skipped pending **B2.4** policy.
+
+**Integration:** inside `record_payment` same outer atomic TX after payment save, before receipt; idempotent retries return early and never re-allocate or retrospectively allocate historical payments.
 
 ---
 
@@ -443,7 +463,8 @@ Admission 1—* Payment 1—0..1 Receipt
 Admission 1—* FeeChangeRequest
 Admission 1—* FeeSchedule 1—* FeeInstallment          ← implemented P017-B2.1
 FeeSchedule 0..1→ Payment (baseline_last_payment)     ← implemented P017-B2.1
-Payment 1—* PaymentAllocation *—1 FeeInstallment      ← deferred P017-B2.3
+FeeSchedule *—* Payment via FeeScheduleBaselinePayment ← implemented P017-B2.3
+Payment 1—* PaymentAllocation *—1 FeeInstallment      ← implemented P017-B2.3
 Admission 0..1 active FeeFollowUp 1—* FeeFollowUpInteraction  ← deferred B3
 User ← FKs (created_by, activated_by, cancelled_by, review_resolved_by, …)
 ```
@@ -562,7 +583,8 @@ P017-A creates **no** new app tests.
 | **P017-B1** | Outstanding queries, listing, filters, link to existing collect payment, permissions, tests |
 | **P017-B2.1** | **COMPLETE** — FeeSchedule + FeeInstallment models, constraints, indexes, additive migration, model tests A–X foundation |
 | **P017-B2.2** | Schedule configuration services/UI (create/revise/activate); past-due reason enforcement; permissions wiring |
-| **P017-B2.3** | PaymentAllocation + operational FIFO; payment/fee-change/review integration |
+| **P017-B2.3** | FeeScheduleBaselinePayment + PaymentAllocation + FIFO + record_payment integration (**B2.3A ACCEPTED**) |
+| **P017-B2.4** | Reversal/fee-change/review reconciliation; operational activation readiness |
 | **P017-B2** (remainder) | Due calculations on listings once allocation exists |
 | **P017-B3** | Fee follow-up models, workspace, outcomes, auto-close, reopened-balance policy (once approved) |
 | **P017-B4** | Dashboard metrics + action centre + reconciliation |
@@ -629,17 +651,49 @@ Suggested intermediate checkpoints: B1A after listing; B2A after schedules; B3A 
 - UI: Fee Dues actions; admission detail schedule card; formset + `static/js/fee_schedule_form.js`
 - Audit: durable schedule/installment rows + `emit_fee_schedule_audit` hook (rollback if raises); audit app still empty
 - Tests: `test_fee_schedule_config.py` (**37** incl. B2.2A e2e/stale-version extras); full suite **421 passed**; browser evidence `docs/verification/p017-b2-2/`
-- **No** PaymentAllocation, FIFO, overdue KPIs, follow-ups, or schema migration
-- **B2.3 readiness:** propose `FeeScheduleBaselinePayment` + `PaymentAllocation`; keep ACTIVE blocked until B2.3+B2.4 reconciliation accepted
+- **No** overdue KPIs, follow-ups, or operational activation in B2.2
+
+### P017-B2.3 / B2.3A implementation notes (actual)
+
+- Models: `FeeScheduleBaselinePayment`, `PaymentAllocation`; choice `PaymentAllocationStatus`
+- Migration: `apps/finance/migrations/0007_fee_schedule_baseline_and_payment_allocation.py` (depends on `0006`)
+- Services: `apps/finance/fee_allocation.py` — baseline capture + FIFO allocate; wired into `record_payment`
+- Lock order (allocation inside `record_payment`): Admission (existing outer) → Payment → FeeSchedule (ACTIVE) → Installments (`due_date, sequence, id` + `select_for_update`) → existing Allocation rows → new Allocation rows; Receipt/ReceiptSequence remain after allocation when issuance active
+- DB constraints: unique baseline `(schedule, payment)`; unique allocation `(payment, installment)`; amount ≥ 0.01; ACTIVE/REVERSED reversal-metadata check
+- Service invariants (not DB-only): same-admission, POSTED eligibility, baseline exclusion, payment/installment aggregate caps, current ACTIVE schedule only
+- Audit: `emit_allocation_audit` mandatory hook (rollback if raises); durable rows remain source of truth
+- Admin: read-only diagnostic for both new models
+- Activation: `schedule_activation_is_ready()` still **False** (models exist; B2.4 reconciliation missing); env cannot bypass
+- Draft vs operational baseline: draft snapshots can go stale; operational capture rejects stale ACTIVE snapshots; verification path may refresh draft snapshots without activating. Existing snapshot fields are sufficient for B2.4 if activation revalidates + captures baseline atomically — no unapproved fields added in B2.3
+- Tests: `test_fee_allocation.py` (A–AH + e2e + receipt regression, **35**); B2.3A full suite **456 passed**
+- Isolated upgrade `0006→0007` preserves Admission/Payment/Schedule/Installment; new tables empty (no backfill)
+- **No** operational activate, allocation reversal service, fee-change reconciliation, overdue UI, follow-ups
+
+### P017-B2.4 reconciliation architecture (proposed — not implemented)
+
+| Topic | Recommended behavior for approval |
+| --- | --- |
+| Reverse baseline payment | Mark schedule `review_required`; exclude REVERSED from valid paid; keep baseline identity row; do **not** auto-reshuffle later FIFO rows |
+| Reverse allocated payment | **Option A (recommended):** reverse only that payment’s allocation rows (ACTIVE→REVERSED with actor/time/reason); preserve subsequent valid allocations; flag schedule review; do **not** silently redistribute |
+| Option B redistribute | Rebuild FIFO attribution with new event identity; current unique `(payment, installment)` blocks a second ACTIVE row for the same pair after REVERSED — would need approved uniqueness/event redesign before implementation |
+| Partial allocated + unscheduled reverse | Reverse only that payment’s ACTIVE allocations; admission outstanding recalculates from POSTED payments; unscheduled remainder is derived — flag review |
+| Reverse after full settlement / later payments | Same as Option A; do not rewrite later payments’ attributions |
+| Fee increase/decrease / direct fee change | Recompute outstanding; if scheduled remaining ≠ outstanding → `review_required` + discrepancy metadata; no auto rewrite of installments |
+| Review-required payment handling | **Recommend:** collect payment (do not block money); leave temporarily **unattributed** (skip FIFO) until review resolved — already the B2.3 interim behavior; do not invent overdue from disputed schedule amounts |
+| Payments while review pending | Remain valid POSTED collections reducing outstanding; no confirmed installment attribution / overdue badges until review cleared |
+| Revision activation | Capture new baseline of all current POSTED payments; supersede prior ACTIVE; do not copy historical allocations |
+| Final operational baseline capture | Atomic with DRAFT→ACTIVE / prior ACTIVE→SUPERSEDED; revalidate snapshots; fail closed on stale draft |
+| Confirmed overdue exclusion | Disputed / review-required amounts excluded from confirmed overdue KPIs (D-P017-08) |
+| Lock order | Admission → FeeChangeRequest (if any) → Payment → Receipt (void) → FeeSchedule → Installments → Allocations |
 
 ### Deferred service-level invariants (not DB-enforced alone)
 
-- Atomic operational activate: DRAFT→ACTIVE while prior ACTIVE→SUPERSEDED (blocked until B2.3/B2.4)
-- Durable baseline payment membership / PaymentAllocation (B2.3)
+- Atomic operational activate: DRAFT→ACTIVE while prior ACTIVE→SUPERSEDED (blocked until B2.4)
 - Review flagging on fee-change / reverse; exclude disputed overdue from KPIs
-- save() does not auto-call full_clean(); services call validation (B2.2 does)
+- save() does not auto-call full_clean(); services call validation
 - B19/P021: raw SQL / QuerySet.update can still mutate rows
 - Durable idempotency key field for schedule POST (not added; PRG + unique version + single-draft rule)
+- PostgreSQL concurrency of allocation locks not proven by SQLite tests
 
 ---
 

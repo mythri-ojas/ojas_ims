@@ -301,6 +301,26 @@ def record_payment(
                     idempotency_key=key,
                 )
                 payment.save()
+                # FIFO installment attribution (no-op without ACTIVE schedule).
+                # Runs only on newly created payments — idempotent retries return
+                # above and never retrospectively allocate historical payments.
+                try:
+                    from .fee_allocation import allocate_payment_fifo
+
+                    allocate_payment_fifo(
+                        payment=payment,
+                        user=user,
+                        admission_already_locked=True,
+                    )
+                except ValidationError:
+                    raise
+                except Exception as exc:
+                    raise ValidationError(
+                        "Payment could not be recorded because installment "
+                        "allocation failed. No payment was saved. If money was "
+                        "already received outside the system, reconcile manually "
+                        "before retrying."
+                    ) from exc
                 if receipt_issuance_is_active():
                     try:
                         create_official_receipt(

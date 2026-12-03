@@ -64,3 +64,17 @@ A Release 1 feature is acceptable when:
 4. Migrations are backward-compatible and were not applied to production as part of development.
 5. Responsive notes list the viewports that were actually checked.
 6. Open questions from `DECISION_LOG.md` that the feature depends on are marked confirmed.
+
+## P017-B2.3 financial allocation tests
+
+Prefer `manage.py test --settings=config.settings.test` for finance modules (project practice). Cover:
+
+- Baseline capture identity, duplicates, cross-admission, reversed exclusion, draft→activation boundary
+- FIFO single/multi installment, same-date sequence, partial payments, unscheduled remainder
+- No-schedule / draft / superseded no-ops; payment idempotency; overpayment reject
+- Atomic rollback of payment/receipt/sequence when allocation or audit fails
+- Receipt amount = payment amount (not per allocation); Fee Dues outstanding unchanged by allocation rows
+- Activation guard remains fail-closed even after `PaymentAllocation` exists
+
+Module: `apps/finance/tests/test_fee_allocation.py`. Evidence: `docs/verification/p017-b2-3/`.
+**P017-B2.3A:** 35 allocation tests + full suite **456 passed** under `config.settings.test` (SQLite `:memory:`).
