@@ -1,0 +1,89 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Fee Schedule History | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Fee Schedule History</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'fee_schedule_detail' admission.pk %}" class="btn btn-outline-secondary">Back to Schedule</a>
+        {% if can_configure %}
+        <a href="{% url 'fee_schedule_configure' admission.pk %}" class="btn btn-primary">
+            {% if schedules %}Configure / Revise{% else %}Configure Schedule{% endif %}
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<p class="small text-muted mb-3">
+    Historical versions are read-only. Snapshot amounts are not current financial balances
+    (current outstanding {{ summary.outstanding|inr }}).
+</p>
+
+{% for schedule in schedules %}
+<div class="ojas-content-card card border-0 mb-3">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 mb-0">Version {{ schedule.version }}</h2>
+            <span class="ojas-status ojas-status--{% if schedule.status == 'DRAFT' %}info{% elif schedule.status == 'SUPERSEDED' %}secondary{% else %}warning{% endif %}">
+                {{ schedule.status }}
+            </span>
+        </div>
+        <dl class="row small mb-3">
+            <dt class="col-sm-4">Created</dt>
+            <dd class="col-sm-8">{{ schedule.created_at|date:"d M Y H:i" }}{% if schedule.created_by %} · {{ schedule.created_by.get_username }}{% endif %}</dd>
+            {% if schedule.revision_reason %}
+            <dt class="col-sm-4">Revision reason</dt>
+            <dd class="col-sm-8">{{ schedule.revision_reason }}</dd>
+            {% endif %}
+            <dt class="col-sm-4">Agreed fee snapshot</dt>
+            <dd class="col-sm-8 tabular-nums">{{ schedule.agreed_fee_snapshot|inr }}</dd>
+            <dt class="col-sm-4">Paid baseline snapshot</dt>
+            <dd class="col-sm-8 tabular-nums">{{ schedule.valid_paid_baseline_snapshot|inr }}</dd>
+            <dt class="col-sm-4">Outstanding snapshot</dt>
+            <dd class="col-sm-8 tabular-nums">{{ schedule.outstanding_baseline_snapshot|inr }}</dd>
+            <dt class="col-sm-4">Total scheduled</dt>
+            <dd class="col-sm-8 tabular-nums">{{ schedule.total_scheduled_amount|inr }}</dd>
+        </dl>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Seq</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col">Past-date reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inst in schedule.installments.all %}
+                    <tr>
+                        <td>{{ inst.sequence }}</td>
+                        <td class="tabular-nums text-end">{{ inst.amount|inr }}</td>
+                        <td>{{ inst.due_date|date:"d M Y" }}</td>
+                        <td>{{ inst.past_due_date_reason|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted">No installments.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <p class="mb-0 text-muted">No schedule versions exist for this admission.</p>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

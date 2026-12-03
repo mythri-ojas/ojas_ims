@@ -624,3 +624,128 @@ class FeeDuesFilterForm(forms.Form):
         if sort not in allowed:
             return "outstanding_desc"
         return sort
+
+class FeeScheduleHeaderForm(forms.Form):
+    """Header fields for draft schedule create/revise (P017-B2.2)."""
+
+    expected_outstanding = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=Decimal("0.00"),
+        widget=forms.HiddenInput(),
+    )
+    expected_previous_version = forms.IntegerField(
+        required=False,
+        min_value=1,
+        widget=forms.HiddenInput(),
+    )
+    revision_reason = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 2,
+                "id": "id_revision_reason",
+            }
+        ),
+    )
+    remarks = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 2,
+                "id": "id_schedule_remarks",
+            }
+        ),
+    )
+
+    def __init__(self, *args, is_revision=False, **kwargs):
+        self.is_revision = is_revision
+        super().__init__(*args, **kwargs)
+        if is_revision:
+            self.fields["revision_reason"].required = True
+
+    def clean_revision_reason(self):
+        reason = (self.cleaned_data.get("revision_reason") or "").strip()
+        if self.is_revision and not reason:
+            raise forms.ValidationError("A revision reason is required.")
+        return reason
+
+    def clean_remarks(self):
+        return (self.cleaned_data.get("remarks") or "").strip()
+
+
+class FeeInstallmentForm(forms.Form):
+    """One installment row in the draft schedule formset."""
+
+    sequence = forms.IntegerField(
+        min_value=1,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control form-control-sm",
+                "min": "1",
+                "step": "1",
+                "inputmode": "numeric",
+            }
+        ),
+    )
+    amount = forms.DecimalField(
+        min_value=Decimal("0.01"),
+        max_digits=10,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control form-control-sm installment-amount",
+                "min": "0.01",
+                "step": "0.01",
+                "inputmode": "decimal",
+            }
+        ),
+    )
+    due_date = forms.DateField(
+        widget=forms.DateInput(
+            attrs={
+                "class": "form-control form-control-sm installment-due-date",
+                "type": "date",
+            }
+        ),
+    )
+    past_due_date_reason = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control form-control-sm installment-past-reason",
+                "rows": 2,
+            }
+        ),
+    )
+    remarks = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.TextInput(attrs={"class": "form-control form-control-sm"}),
+    )
+
+    def clean_past_due_date_reason(self):
+        return (self.cleaned_data.get("past_due_date_reason") or "").strip()
+
+    def clean_remarks(self):
+        return (self.cleaned_data.get("remarks") or "").strip()
+
+
+def fee_installment_formset_factory(*, extra=1):
+    return forms.formset_factory(
+        FeeInstallmentForm,
+        extra=extra,
+        can_delete=True,
+        min_num=1,
+        validate_min=True,
+    )
+
+
+def build_installment_formset(data=None, *, initial=None, extra=1):
+    factory = fee_installment_formset_factory(extra=extra if not initial else 0)
+    return factory(data=data, initial=initial, prefix="installments")

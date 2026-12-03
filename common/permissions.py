@@ -224,6 +224,8 @@ def admission_permission_flags(user) -> dict:
         "can_view_receipts": can_view_receipts(user),
         "can_print_receipts": can_print_receipts(user),
         "can_view_fee_dues": can_view_fee_dues(user),
+        "can_configure_fee_schedules": can_configure_fee_schedules(user),
+        "can_resolve_fee_schedule_review": can_resolve_fee_schedule_review(user),
     }
 
 

@@ -1,8 +1,8 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
-**Tasks:** OjasIMS-R1-P017-A (architecture) · **P017-B1 / B1A ACCEPTED** · **P017-B2.1 / B2.1A (schedule DB foundation) ACCEPTED**
-**Status:** Architecture **COMPLETE** (C33 + **C34** + **C35**). P017-B1 workspace accepted. **P017-B2.1A** accepted `FeeSchedule` + `FeeInstallment` models/migration/tests. Schedule configuration UI, FIFO allocation services, follow-ups, and dashboard KPIs remain **B2.2–B4**.
-**Branch context:** `feature_1` after P017-B2.1A local checkpoint (parent `c3d6700` / P017-B1A).
+**Tasks:** OjasIMS-R1-P017-A · **P017-B1/B1A ACCEPTED** · **P017-B2.1/B2.1A ACCEPTED** · **P017-B2.2/B2.2A draft configuration ACCEPTED**
+**Status:** Architecture **COMPLETE** (C33–**C36**). **P017-B2.2A** accepted draft create/revise services + UI; operational ACTIVE activation remains **fail-closed**. PaymentAllocation/FIFO, follow-ups, dashboard KPIs remain **B2.3–B4**.
+**Branch context:** `feature_1` after P017-B2.2A local checkpoint (parent `324e269`).
 
 ---
 
@@ -618,15 +618,28 @@ Suggested intermediate checkpoints: B1A after listing; B2A after schedules; B3A 
 - No schedule UI, allocation services, or follow-up models
 - **B2.2 readiness:** configuration services may draft schedules, but operational ACTIVE exposure should remain fail-closed until B2.3 allocation + reverse/fee-change reconciliation exist
 
+### P017-B2.2 implementation notes (actual)
+
+- Services: `apps/finance/fee_schedules.py` — `create_draft_fee_schedule`, `revise_draft_fee_schedule`, fail-closed `activate_fee_schedule`
+- Lock order: Admission `select_for_update` → draft schedule/installment locks → version via `Max(version)+1` under unique constraint
+- Validation: remaining balance / partial OK / excess reject; past due reason per line; `expected_outstanding` stale-form guard
+- Lifecycle: draft create DRAFT; revise marks prior DRAFT → SUPERSEDED and creates next DRAFT; unexpected ACTIVE rejected
+- Activation: `schedule_activation_is_ready()` False without PaymentAllocation; env cannot bypass; UI Activate disabled
+- Views/URLs: configure, detail, history, activate POST (always rejected)
+- UI: Fee Dues actions; admission detail schedule card; formset + `static/js/fee_schedule_form.js`
+- Audit: durable schedule/installment rows + `emit_fee_schedule_audit` hook (rollback if raises); audit app still empty
+- Tests: `test_fee_schedule_config.py` (**37** incl. B2.2A e2e/stale-version extras); full suite **421 passed**; browser evidence `docs/verification/p017-b2-2/`
+- **No** PaymentAllocation, FIFO, overdue KPIs, follow-ups, or schema migration
+- **B2.3 readiness:** propose `FeeScheduleBaselinePayment` + `PaymentAllocation`; keep ACTIVE blocked until B2.3+B2.4 reconciliation accepted
+
 ### Deferred service-level invariants (not DB-enforced alone)
 
-- Atomic activate: DRAFT→ACTIVE while prior ACTIVE→SUPERSEDED with revision reason
-- Past-due reason required when due_date < local today at create
-- Installment sum must equal `total_scheduled_amount`
-- Baseline payment set identity / allocation membership (B2.3)
+- Atomic operational activate: DRAFT→ACTIVE while prior ACTIVE→SUPERSEDED (blocked until B2.3/B2.4)
+- Durable baseline payment membership / PaymentAllocation (B2.3)
 - Review flagging on fee-change / reverse; exclude disputed overdue from KPIs
-- save() does not auto-call full_clean(); services must call validation
+- save() does not auto-call full_clean(); services call validation (B2.2 does)
 - B19/P021: raw SQL / QuerySet.update can still mutate rows
+- Durable idempotency key field for schedule POST (not added; PRG + unique version + single-draft rule)
 
 ---
 

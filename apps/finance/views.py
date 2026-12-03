@@ -88,8 +88,24 @@ def fee_dues_list(request):
     page_size = filters.get("page_size") or 20
     page_obj = paginate_queryset(request, filtered_qs, per_page=page_size)
     admissions = list(page_obj.object_list)
+    draft_by_admission = {}
+    if admissions:
+        from common.choices import FeeScheduleStatus
+
+        from .models import FeeSchedule
+
+        draft_rows = (
+            FeeSchedule.objects.filter(
+                admission_id__in=[a.pk for a in admissions],
+                status=FeeScheduleStatus.DRAFT,
+            )
+            .order_by("admission_id", "-version", "-id")
+        )
+        for schedule in draft_rows:
+            draft_by_admission.setdefault(schedule.admission_id, schedule)
     for admission in admissions:
         admission.finance = financial_summary_from_annotation(admission)
+        admission.draft_schedule = draft_by_admission.get(admission.pk)
 
     integrity_count = integrity_exception_queryset().count()
     cancelled_outstanding_count = cancelled_with_outstanding_queryset().count()

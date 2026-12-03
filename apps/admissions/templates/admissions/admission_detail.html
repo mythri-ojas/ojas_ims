@@ -136,6 +136,82 @@
 </div>
 {% endif %}
 
+{% if can_view_payment_details %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 text-uppercase text-secondary mb-0">Fee installment schedule</h2>
+            <div class="ojas-actions">
+                {% if fee_schedule.draft %}
+                <a href="{% url 'fee_schedule_detail' admission.pk %}" class="btn btn-sm btn-outline-primary">View Schedule</a>
+                {% if can_configure_fee_schedules %}
+                <a href="{% url 'fee_schedule_configure' admission.pk %}" class="btn btn-sm btn-primary">Revise Draft</a>
+                {% endif %}
+                {% elif can_configure_fee_schedules and fee_schedule.eligible %}
+                <a href="{% url 'fee_schedule_configure' admission.pk %}" class="btn btn-sm btn-primary">Configure Schedule</a>
+                {% elif fee_schedule.history_count %}
+                <a href="{% url 'fee_schedule_history' admission.pk %}" class="btn btn-sm btn-outline-primary">Version History</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if fee_schedule.draft_is_stale %}
+        <div class="alert alert-warning py-2" role="status">
+            Draft snapshots differ from current financial values. Revise the draft before relying on scheduled amounts.
+        </div>
+        {% endif %}
+        {% if fee_schedule.draft %}
+        <p class="small mb-2">
+            <span class="ojas-status ojas-status--info">DRAFT v{{ fee_schedule.draft.version }}</span>
+            — planning only; not operational. Activation unavailable until allocation and reconciliation are ready.
+        </p>
+        <dl class="row mb-3">
+            <dt class="col-sm-4">Current outstanding</dt>
+            <dd class="col-sm-8 tabular-nums">{{ finance.outstanding|inr }}</dd>
+            <dt class="col-sm-4">Draft scheduled (snapshot)</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.draft.total_scheduled_amount|inr }}</dd>
+            <dt class="col-sm-4">Draft unscheduled (snapshot)</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.unscheduled_at_draft|inr }}</dd>
+            <dt class="col-sm-4">Snapshot outstanding</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.draft.outstanding_baseline_snapshot|inr }}</dd>
+        </dl>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Seq</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Due date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inst in fee_schedule.installments %}
+                    <tr>
+                        <td>{{ inst.sequence }}</td>
+                        <td class="tabular-nums text-end">{{ inst.amount|inr }}</td>
+                        <td>{{ inst.due_date|date:"d M Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if fee_schedule.history_count > 1 %}
+        <p class="small mt-3 mb-0">
+            <a href="{% url 'fee_schedule_history' admission.pk %}">View {{ fee_schedule.history_count }} schedule versions</a>
+        </p>
+        {% endif %}
+        {% else %}
+        <p class="mb-0 text-muted">
+            {% if fee_schedule.eligibility_reasons %}
+            {{ fee_schedule.eligibility_reasons.0 }}
+            {% else %}
+            No draft fee schedule configured.
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
 {% if admission.remarks %}
 <div class="ojas-content-card card border-0 mt-4">
     <div class="card-body">

@@ -162,6 +162,20 @@
                                 <a class="btn btn-sm btn-primary"
                                    href="{% url 'collect_payment' admission.pk %}">Collect Payment</a>
                                 {% endif %}
+                                {% if can_configure_fee_schedules %}
+                                    {% if admission.draft_schedule %}
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       href="{% url 'fee_schedule_detail' admission.pk %}">View Draft</a>
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       href="{% url 'fee_schedule_configure' admission.pk %}">Revise Draft</a>
+                                    {% else %}
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       href="{% url 'fee_schedule_configure' admission.pk %}">Configure Schedule</a>
+                                    {% endif %}
+                                {% elif admission.draft_schedule %}
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   href="{% url 'fee_schedule_detail' admission.pk %}">View Draft</a>
+                                {% endif %}
                             </div>
                         </td>
                     </tr>

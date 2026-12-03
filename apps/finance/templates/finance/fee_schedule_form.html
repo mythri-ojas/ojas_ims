@@ -1,0 +1,236 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras static %}
+
+{% block title %}{% if is_revision %}Revise{% else %}Configure{% endif %} Fee Schedule | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">
+            {% if is_revision %}Revise Draft Schedule{% else %}Configure Fee Schedule{% endif %}
+        </h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'fee_schedule_detail' admission.pk %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<div class="alert alert-info" role="status">
+    Draft schedules are planning records only. They are <strong>not</strong> operational commitments
+    and do not allocate payments. Activation remains unavailable until payment allocation and
+    financial reconciliation are ready.
+</div>
+
+{% if draft_is_stale %}
+<div class="alert alert-warning" role="status">
+    Current financial balances differ from this draft’s historical snapshots. Saving a revision
+    will recalculate snapshots from the current outstanding balance.
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Current financial values</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Admission</dt>
+                    <dd class="col-sm-7">{{ admission.admission_number }}</dd>
+                    <dt class="col-sm-5">Student</dt>
+                    <dd class="col-sm-7">{{ admission.student_name }}</dd>
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }}</dd>
+                    <dt class="col-sm-5">Batch</dt>
+                    <dd class="col-sm-7">{{ admission.batch.batch_number }}</dd>
+                    <dt class="col-sm-5">Agreed fee</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-5">Valid paid</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-5">Outstanding</dt>
+                    <dd class="col-sm-7 fw-semibold tabular-nums" id="scheduleOutstandingValue">{{ summary.outstanding|inr }}</dd>
+                </dl>
+                {% if draft %}
+                <hr>
+                <h3 class="h6 text-uppercase text-secondary mb-2">Draft snapshot (historical)</h3>
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-6">Version</dt>
+                    <dd class="col-sm-6">v{{ draft.version }} · DRAFT</dd>
+                    <dt class="col-sm-6">Snapshot outstanding</dt>
+                    <dd class="col-sm-6 tabular-nums">{{ draft.outstanding_baseline_snapshot|inr }}</dd>
+                    <dt class="col-sm-6">Scheduled</dt>
+                    <dd class="col-sm-6 tabular-nums">{{ draft.total_scheduled_amount|inr }}</dd>
+                    <dt class="col-sm-6">Unscheduled at draft</dt>
+                    <dd class="col-sm-6 tabular-nums">{{ draft_unscheduled|inr }}</dd>
+                </dl>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Installments</h2>
+                <form method="post" novalidate id="feeScheduleForm"
+                      data-outstanding="{{ summary.outstanding }}"
+                      data-business-today="{{ business_today }}">
+                    {% csrf_token %}
+                    {{ header_form.expected_outstanding }}
+                    {{ header_form.expected_previous_version }}
+
+                    {% if header_form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ header_form.non_field_errors }}</div>
+                    {% endif %}
+                    {% if header_form.expected_outstanding.errors %}
+                    <div class="alert alert-danger" role="alert">{{ header_form.expected_outstanding.errors }}</div>
+                    {% endif %}
+                    {% if formset.non_form_errors %}
+                    <div class="alert alert-danger" role="alert">{{ formset.non_form_errors }}</div>
+                    {% endif %}
+
+                    {{ formset.management_form }}
+                    <div class="table-responsive ojas-table-wrap mb-3">
+                        <table class="table align-middle mb-0" id="installmentTable">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Seq</th>
+                                    <th scope="col">Amount (₹)</th>
+                                    <th scope="col">Due date</th>
+                                    <th scope="col">Past-date reason</th>
+                                    <th scope="col">Remarks</th>
+                                    <th scope="col" class="text-end">Remove</th>
+                                </tr>
+                            </thead>
+                            <tbody id="installmentRows">
+                                {% for form in formset %}
+                                <tr class="installment-row" data-form-index="{{ forloop.counter0 }}">
+                                    <td class="align-top">
+                                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                                        <label class="visually-hidden" for="{{ form.sequence.id_for_label }}">Sequence</label>
+                                        {{ form.sequence }}
+                                        {% if form.sequence.errors %}<div class="invalid-feedback d-block">{{ form.sequence.errors|striptags }}</div>{% endif %}
+                                    </td>
+                                    <td class="align-top">
+                                        <label class="visually-hidden" for="{{ form.amount.id_for_label }}">Amount</label>
+                                        {{ form.amount }}
+                                        {% if form.amount.errors %}<div class="invalid-feedback d-block">{{ form.amount.errors|striptags }}</div>{% endif %}
+                                    </td>
+                                    <td class="align-top">
+                                        <label class="visually-hidden" for="{{ form.due_date.id_for_label }}">Due date</label>
+                                        {{ form.due_date }}
+                                        {% if form.due_date.errors %}<div class="invalid-feedback d-block">{{ form.due_date.errors|striptags }}</div>{% endif %}
+                                    </td>
+                                    <td class="align-top">
+                                        <label class="visually-hidden" for="{{ form.past_due_date_reason.id_for_label }}">Past due reason</label>
+                                        {{ form.past_due_date_reason }}
+                                        {% if form.past_due_date_reason.errors %}<div class="invalid-feedback d-block">{{ form.past_due_date_reason.errors|striptags }}</div>{% endif %}
+                                    </td>
+                                    <td class="align-top">
+                                        <label class="visually-hidden" for="{{ form.remarks.id_for_label }}">Remarks</label>
+                                        {{ form.remarks }}
+                                        {% if form.remarks.errors %}<div class="invalid-feedback d-block">{{ form.remarks.errors|striptags }}</div>{% endif %}
+                                    </td>
+                                    <td class="align-top text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger js-remove-installment">Remove</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <button type="button" class="btn btn-outline-primary" id="addInstallmentBtn">
+                            Add installment
+                        </button>
+                        <div class="text-end">
+                            <div class="small text-muted">Total scheduled</div>
+                            <div class="fw-semibold tabular-nums" id="totalScheduledDisplay">₹0.00</div>
+                            <div class="small text-muted">Unscheduled outstanding</div>
+                            <div class="tabular-nums" id="unscheduledDisplay">{{ summary.outstanding|inr }}</div>
+                        </div>
+                    </div>
+
+                    {% if is_revision %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ header_form.revision_reason.id_for_label }}">
+                            Revision reason <span class="text-danger" aria-hidden="true">*</span>
+                        </label>
+                        {{ header_form.revision_reason }}
+                        {% if header_form.revision_reason.errors %}
+                        <div class="invalid-feedback d-block">{{ header_form.revision_reason.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ header_form.remarks.id_for_label }}">Schedule remarks</label>
+                        {{ header_form.remarks }}
+                        {% if header_form.remarks.errors %}
+                        <div class="invalid-feedback d-block">{{ header_form.remarks.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert alert-secondary" role="status">
+                        <p class="mb-1 fw-semibold">Activation unavailable</p>
+                        <p class="mb-0 small">{{ activation_blocked_reason }}</p>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" disabled
+                                aria-disabled="true" title="{{ activation_blocked_reason }}">
+                            Activate Schedule
+                        </button>
+                    </div>
+
+                    <div class="ojas-actions">
+                        <button type="submit" class="btn btn-primary" id="saveDraftBtn">Save Draft</button>
+                        <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="installmentEmptyForm">
+    <tr class="installment-row" data-form-index="__prefix__">
+        <td class="align-top">
+            <input type="hidden" name="installments-__prefix__-DELETE" value="">
+            <label class="visually-hidden" for="id_installments-__prefix__-sequence">Sequence</label>
+            <input type="number" name="installments-__prefix__-sequence" value="__seq__" min="1" step="1"
+                   class="form-control form-control-sm" id="id_installments-__prefix__-sequence" inputmode="numeric">
+        </td>
+        <td class="align-top">
+            <label class="visually-hidden" for="id_installments-__prefix__-amount">Amount</label>
+            <input type="number" name="installments-__prefix__-amount" min="0.01" step="0.01"
+                   class="form-control form-control-sm installment-amount" id="id_installments-__prefix__-amount" inputmode="decimal">
+        </td>
+        <td class="align-top">
+            <label class="visually-hidden" for="id_installments-__prefix__-due_date">Due date</label>
+            <input type="date" name="installments-__prefix__-due_date"
+                   class="form-control form-control-sm installment-due-date" id="id_installments-__prefix__-due_date">
+        </td>
+        <td class="align-top">
+            <label class="visually-hidden" for="id_installments-__prefix__-past_due_date_reason">Past due reason</label>
+            <textarea name="installments-__prefix__-past_due_date_reason" rows="2"
+                      class="form-control form-control-sm installment-past-reason"
+                      id="id_installments-__prefix__-past_due_date_reason"></textarea>
+        </td>
+        <td class="align-top">
+            <label class="visually-hidden" for="id_installments-__prefix__-remarks">Remarks</label>
+            <input type="text" name="installments-__prefix__-remarks"
+                   class="form-control form-control-sm" id="id_installments-__prefix__-remarks">
+        </td>
+        <td class="align-top text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger js-remove-installment">Remove</button>
+        </td>
+    </tr>
+</template>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/fee_schedule_form.js' %}"></script>
+{% endblock %}

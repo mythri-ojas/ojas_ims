@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted**. **P017-A** architecture (C33) + **P017-B1 Fee Dues COMPLETE** (C34) + **P017-B2.1/B2.1A schedule DB foundation ACCEPTED** (C35; `FeeSchedule`/`FeeInstallment`, migration `0006`). Schedule UI, PaymentAllocation/FIFO, follow-ups, and dashboard dues KPIs remain B2.2–B4. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted**. **P017-A** (C33) + **P017-B1 Fee Dues** (C34) + **P017-B2.1A schedule models** (C35) + **P017-B2.2A draft schedule configuration ACCEPTED** (C36; ACTIVE fail-closed). PaymentAllocation/FIFO, follow-ups, and dashboard dues KPIs remain B2.3–B4. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT.
 
 ## P015-B1 implementation notes (C26)
 

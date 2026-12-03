@@ -1,5 +1,11 @@
 from django.urls import path
 
+from .fee_schedule_views import (
+    fee_schedule_activate,
+    fee_schedule_configure,
+    fee_schedule_detail,
+    fee_schedule_history,
+)
 from .views import (
     collect_payment,
     fee_change_request_approve,
@@ -19,6 +25,26 @@ urlpatterns = [
         "fee-dues/",
         fee_dues_list,
         name="fee_dues_list",
+    ),
+    path(
+        "admissions/<int:admission_pk>/fee-schedule/",
+        fee_schedule_detail,
+        name="fee_schedule_detail",
+    ),
+    path(
+        "admissions/<int:admission_pk>/fee-schedule/configure/",
+        fee_schedule_configure,
+        name="fee_schedule_configure",
+    ),
+    path(
+        "admissions/<int:admission_pk>/fee-schedule/history/",
+        fee_schedule_history,
+        name="fee_schedule_history",
+    ),
+    path(
+        "admissions/<int:admission_pk>/fee-schedule/<int:schedule_pk>/activate/",
+        fee_schedule_activate,
+        name="fee_schedule_activate",
     ),
     path(
         "admissions/<int:admission_pk>/collect/",

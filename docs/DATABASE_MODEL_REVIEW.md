@@ -70,6 +70,8 @@ P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID
 
 **P017-B2.1 / B2.1A (accepted):** `finance.FeeSchedule` + `finance.FeeInstallment` via additive migration `finance.0006_fee_schedule_foundation`. Versioned schedule headers with DRAFT/ACTIVE/SUPERSEDED/CANCELLED lifecycle; independent `review_required` metadata; baseline snapshots + optional `baseline_last_payment` FK (interim until PaymentAllocation); installment lines with amount ≥ 0.01, due_date (past allowed), unique sequence per schedule, Meta ordering `due_date, sequence, id`. Partial unique one ACTIVE schedule per admission (DB-enforced). All financial FKs **PROTECT**. No paid/outstanding mutable fields on installments. No historical backfill. Django admin read-only diagnostic only. B19/P021 raw-SQL/`QuerySet.update` immutability still open.
 
+**P017-B2.2:** No schema change. Draft create/revise services use existing models only; activation fail-closed until B2.3.
+
 **P017 deferred:** `PaymentAllocation` (B2.3); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md` (C34).
 
 ### finance.FeeChangeRequest

@@ -1,0 +1,131 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Fee Schedule | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Fee Schedule</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-secondary">Back to Admission</a>
+        {% if can_configure and eligible and not draft %}
+        <a href="{% url 'fee_schedule_configure' admission.pk %}" class="btn btn-primary">Configure Schedule</a>
+        {% elif can_configure and draft %}
+        <a href="{% url 'fee_schedule_configure' admission.pk %}" class="btn btn-primary">Revise Draft</a>
+        {% endif %}
+        {% if history_count %}
+        <a href="{% url 'fee_schedule_history' admission.pk %}" class="btn btn-outline-primary">Version History</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Current financial values</h2>
+                <dl class="row mb-0">
+                    <dt class="col-6">Agreed fee</dt>
+                    <dd class="col-6 tabular-nums">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-6">Valid paid</dt>
+                    <dd class="col-6 tabular-nums">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-6">Outstanding</dt>
+                    <dd class="col-6 fw-semibold tabular-nums">{{ summary.outstanding|inr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Activation status</h2>
+                <p class="mb-2">
+                    <span class="ojas-status ojas-status--warning">Not operational</span>
+                </p>
+                <p class="small text-muted mb-2">{{ activation_blocked_reason }}</p>
+                <button type="button" class="btn btn-sm btn-outline-secondary" disabled aria-disabled="true">
+                    Activate Schedule
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if draft_is_stale %}
+<div class="alert alert-warning" role="status">
+    This draft’s historical snapshots no longer match current agreed fee, valid paid, or outstanding.
+    Revise the draft to recalculate from current balances.
+</div>
+{% endif %}
+
+{% if draft %}
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 text-uppercase text-secondary mb-0">Current draft · v{{ draft.version }}</h2>
+            <span class="ojas-status ojas-status--info">DRAFT</span>
+        </div>
+        <dl class="row">
+            <dt class="col-sm-4">Snapshot agreed fee</dt>
+            <dd class="col-sm-8 tabular-nums">{{ draft.agreed_fee_snapshot|inr }}</dd>
+            <dt class="col-sm-4">Snapshot valid paid</dt>
+            <dd class="col-sm-8 tabular-nums">{{ draft.valid_paid_baseline_snapshot|inr }}</dd>
+            <dt class="col-sm-4">Snapshot outstanding</dt>
+            <dd class="col-sm-8 tabular-nums">{{ draft.outstanding_baseline_snapshot|inr }}</dd>
+            <dt class="col-sm-4">Draft scheduled</dt>
+            <dd class="col-sm-8 tabular-nums">{{ draft.total_scheduled_amount|inr }}</dd>
+            <dt class="col-sm-4">Draft unscheduled</dt>
+            <dd class="col-sm-8 tabular-nums">{{ unscheduled_at_draft|inr }}</dd>
+            <dt class="col-sm-4">Created</dt>
+            <dd class="col-sm-8">{{ draft.created_at|date:"d M Y H:i" }}{% if draft.created_by %} · {{ draft.created_by.get_username }}{% endif %}</dd>
+            {% if draft.revision_reason %}
+            <dt class="col-sm-4">Revision reason</dt>
+            <dd class="col-sm-8">{{ draft.revision_reason }}</dd>
+            {% endif %}
+        </dl>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Seq</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col">Past-date reason</th>
+                        <th scope="col">Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inst in installments %}
+                    <tr>
+                        <td>{{ inst.sequence }}</td>
+                        <td class="tabular-nums text-end">{{ inst.amount|inr }}</td>
+                        <td class="text-nowrap">{{ inst.due_date|date:"d M Y" }}</td>
+                        <td>{{ inst.past_due_date_reason|default:"—" }}</td>
+                        <td>{{ inst.remarks|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-muted">No installments.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <p class="mb-2">No draft fee schedule is configured for this admission.</p>
+        {% if not eligible %}
+        <p class="small text-muted mb-0">{{ eligibility_reasons.0 }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

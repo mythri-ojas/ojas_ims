@@ -350,6 +350,9 @@ def admission_detail(request, pk):
         and admission_has_financial_history(admission)
         and pending_fee_request is None
     )
+    from apps.finance.fee_schedules import schedule_display_context
+
+    fee_schedule = schedule_display_context(admission, user=request.user)
     context = {
         "page_title": admission.admission_number,
         "admission": admission,
@@ -364,6 +367,7 @@ def admission_detail(request, pk):
         "fee_change_requests": fee_change_requests,
         "pending_fee_request": pending_fee_request,
         "can_submit_fee_change": can_submit_fee_change,
+        "fee_schedule": fee_schedule,
     }
     context.update(admission_permission_flags(request.user))
     return render(request, "admissions/admission_detail.html", context)
