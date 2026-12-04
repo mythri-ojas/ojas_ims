@@ -50,4 +50,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P017-B3.3 / B3.3A interactions & promises — ACCEPTED.** Migration `0012`; evidence `docs/verification/p017-b3-3/`.
 
-**P017-B3.4 / B3.4A closure & reopen — ACCEPTED (local).** Migration `0013` (CL01–CL23 / SR01–SR04 / TC01–TC07 / C44); evidence `docs/verification/p017-b3-4/`. Workspace tabs remain **B3.5**. Dashboard dues KPIs remain **B4**. Live MOT remains gated. PostgreSQL concurrency remains a release blocker.
+**P017-B3.4 / B3.4A closure & reopen — ACCEPTED (local).** Migration `0013` (CL01–CL23 / SR01–SR04 / TC01–TC07 / C44); evidence `docs/verification/p017-b3-4/`.
+
+**P017-B3.5 / B3A — ACCEPTED (local).** Unified Fee Dues workspace (**WS01–WS12** / C45) + consolidated follow-up acceptance (**C46**); evidence `docs/verification/p017-b3-5/` and `docs/verification/p017-b3a/`. No migration beyond `0013`. Fee Follow-up Management submodule complete for R1 development. Dashboard dues KPIs remain **B4**. Live MOT remains gated. PostgreSQL concurrency remains a release blocker.

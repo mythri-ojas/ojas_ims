@@ -21,7 +21,10 @@ from common.pagination import paginate_queryset
 from common.permissions import (
     admission_permission_flags,
     can_approve_fee_change,
+    can_assign_fee_followup,
     can_collect_payments,
+    can_decide_fee_followup_closure,
+    can_manage_fee_followup_reopen_review,
     can_print_receipts,
     can_request_fee_change,
     can_resolve_fee_schedule_review,
@@ -41,20 +44,40 @@ from .fee_dues import (
     apply_fee_dues_filters,
     apply_fee_dues_sort,
     cancelled_with_outstanding_queryset,
-    filters_querystring,
     has_active_filters,
     integrity_exception_queryset,
     parse_fee_dues_filters,
     pending_fee_base_queryset,
     review_required_schedule_queryset,
 )
+from .fee_dues_workspace import (
+    FOLLOWUP_TABS,
+    TAB_CLOSURE_REQUESTS,
+    TAB_FOLLOWUPS,
+    TAB_INSTALLMENTS,
+    TAB_OUTSTANDING,
+    TAB_REOPENED_REVIEWS,
+    WORKSPACE_TABS,
+    build_closure_tab_context,
+    build_followup_tab_context,
+    build_primary_summary_cards,
+    build_primary_workspace_metrics,
+    build_reopen_tab_context,
+    outstanding_list_query_with_tab,
+    resolve_workspace_tab,
+    workspace_tab_allowed,
+    workspace_url,
+)
 from .fee_installments import (
     AGING_BUCKET_LABELS,
     AGING_BUCKET_ORDER,
     DUE_CATEGORY_ALL,
     DUE_CATEGORY_CHOICES,
+    DUE_CATEGORY_DUE_TODAY,
     DUE_CATEGORY_OVERDUE,
     DUE_CATEGORY_REVIEW,
+    DUE_CATEGORY_UNSCHEDULED,
+    DUE_CATEGORY_UPCOMING,
     aggregate_portfolio_due_summary,
     attach_due_breakdowns,
     filter_admissions_by_due_category,
@@ -90,19 +113,21 @@ from .services import (
 )
 
 
-@login_required
-@role_required(
-    can_view_fee_dues,
-    message="You do not have permission to view fee dues.",
-)
-@require_GET
-def fee_dues_list(request):
-    """Outstanding Fee Dues workspace (P017-B1 / B2.5)."""
+def _build_outstanding_installments_context(
+    request, *, tab: str, overall_summary=None, dues_summary=None
+):
+    """Shared outstanding / installment admission list (P017-B1 / B2.5)."""
     filter_form, filters = parse_fee_dues_filters(request)
+    # Outstanding tab focuses on positive-outstanding admissions without forcing
+    # installment category chips; Installments tab keeps due-category navigation.
+    if tab == TAB_OUTSTANDING and "due_category" not in request.GET:
+        filters["due_category"] = DUE_CATEGORY_ALL
     due_category = filters.get("due_category") or DUE_CATEGORY_ALL
     overall_qs = pending_fee_base_queryset()
-    overall_summary = aggregate_pending_summary(overall_qs)
-    dues_summary = aggregate_portfolio_due_summary(overall_qs)
+    if overall_summary is None:
+        overall_summary = aggregate_pending_summary(overall_qs)
+    if dues_summary is None:
+        dues_summary = aggregate_portfolio_due_summary(overall_qs)
 
     scoped_qs = apply_fee_dues_filters(overall_qs, filters)
     page_size = filters.get("page_size") or 20
@@ -111,7 +136,6 @@ def fee_dues_list(request):
         review_base = apply_fee_dues_filters(
             review_required_schedule_queryset(), filters
         )
-        # Review population is not sorted by outstanding annotations alone.
         filtered_list = list(review_base.order_by("student_name", "id"))
         attach_due_breakdowns(filtered_list)
         filtered_summary = {
@@ -125,8 +149,10 @@ def fee_dues_list(request):
                 quantize_money("0.00"),
             ),
             "total_outstanding": sum(
-                (max(a.due_breakdown.actual_outstanding, quantize_money("0.00"))
-                 for a in filtered_list),
+                (
+                    max(a.due_breakdown.actual_outstanding, quantize_money("0.00"))
+                    for a in filtered_list
+                ),
                 quantize_money("0.00"),
             ),
         }
@@ -152,8 +178,10 @@ def fee_dues_list(request):
                 quantize_money("0.00"),
             ),
             "total_outstanding": sum(
-                (max(a.due_breakdown.actual_outstanding, quantize_money("0.00"))
-                 for a in filtered_list),
+                (
+                    max(a.due_breakdown.actual_outstanding, quantize_money("0.00"))
+                    for a in filtered_list
+                ),
                 quantize_money("0.00"),
             ),
         }
@@ -169,12 +197,12 @@ def fee_dues_list(request):
 
     draft_by_admission = {}
     open_followup_by_admission = {}
+    admission_ids = [a.pk for a in admissions]
     if admissions:
         from common.choices import FeeScheduleStatus
 
         from .models import FeeSchedule
 
-        admission_ids = [a.pk for a in admissions]
         draft_rows = FeeSchedule.objects.filter(
             admission_id__in=admission_ids,
             status=FeeScheduleStatus.DRAFT,
@@ -207,13 +235,12 @@ def fee_dues_list(request):
 
     integrity_count = integrity_exception_queryset().count()
     cancelled_outstanding_count = cancelled_with_outstanding_queryset().count()
-    list_url = reverse("fee_dues_list")
-    list_query = filters_querystring(filters)
+    list_query = outstanding_list_query_with_tab(filters, tab)
     filters_active = has_active_filters(filters)
 
     review_admissions = []
     can_resolve_review = can_resolve_fee_schedule_review(request.user)
-    if can_resolve_review:
+    if can_resolve_review and tab == TAB_INSTALLMENTS:
         for admission in review_required_schedule_queryset().order_by(
             "student_name", "id"
         )[:50]:
@@ -233,8 +260,88 @@ def fee_dues_list(request):
         for key in AGING_BUCKET_ORDER
     ]
 
-    context = {
-        "page_title": "Fee Dues",
+    tab_financial_cards = [
+        {
+            "key": "agreed",
+            "label": "Total Agreed Fees",
+            "value": format_inr(overall_summary["total_agreed"]),
+            "hint": "Pending-fee admissions · filtered totals below",
+            "icon": "bi-cash-stack",
+            "tone": "primary",
+            "url": workspace_url(tab),
+        },
+        {
+            "key": "paid",
+            "label": "Total Valid Paid",
+            "value": format_inr(overall_summary["total_paid"]),
+            "hint": "POSTED payments only",
+            "icon": "bi-check2-circle",
+            "tone": "success",
+            "url": workspace_url(tab),
+        },
+        {
+            "key": "pending",
+            "label": "Pending Fee Admissions",
+            "value": overall_summary["pending_count"],
+            "hint": "Distinct admissions with dues",
+            "icon": "bi-people",
+            "tone": "info",
+            "url": workspace_url(TAB_OUTSTANDING),
+        },
+    ]
+    scheduled_dues_cards = [
+        {
+            "key": "overdue",
+            "label": "Confirmed Overdue",
+            "value": format_inr(dues_summary.confirmed_overdue),
+            "hint": f"{dues_summary.overdue_admission_count} admissions",
+            "tone": "danger",
+            "url": workspace_url(TAB_INSTALLMENTS, due_category=DUE_CATEGORY_OVERDUE),
+        },
+        {
+            "key": "due_today",
+            "label": "Due Today",
+            "value": format_inr(dues_summary.due_today),
+            "hint": f"{dues_summary.due_today_admission_count} admissions",
+            "tone": "warning",
+            "url": workspace_url(
+                TAB_INSTALLMENTS, due_category=DUE_CATEGORY_DUE_TODAY
+            ),
+        },
+        {
+            "key": "upcoming",
+            "label": "Upcoming Scheduled",
+            "value": format_inr(dues_summary.upcoming_scheduled),
+            "hint": f"{dues_summary.upcoming_admission_count} admissions",
+            "tone": "info",
+            "url": workspace_url(
+                TAB_INSTALLMENTS, due_category=DUE_CATEGORY_UPCOMING
+            ),
+        },
+        {
+            "key": "unscheduled",
+            "label": "Unscheduled Outstanding",
+            "value": format_inr(dues_summary.unscheduled_outstanding),
+            "hint": f"{dues_summary.unscheduled_admission_count} admissions",
+            "tone": "secondary",
+            "url": workspace_url(
+                TAB_INSTALLMENTS, due_category=DUE_CATEGORY_UNSCHEDULED
+            ),
+        },
+        {
+            "key": "review",
+            "label": "Review-required Outstanding",
+            "value": format_inr(dues_summary.review_required_outstanding),
+            "hint": (
+                f"{dues_summary.review_required_admission_count} reviews "
+                "(includes ₹0.00 unresolved)"
+            ),
+            "tone": "warning",
+            "url": workspace_url(TAB_INSTALLMENTS, due_category=DUE_CATEGORY_REVIEW),
+        },
+    ]
+
+    return {
         "admissions": admissions,
         "review_admissions": review_admissions,
         "can_resolve_review": can_resolve_review,
@@ -248,89 +355,85 @@ def fee_dues_list(request):
         "result_count": page_obj.paginator.count,
         "page_size_choices": PAGE_SIZE_CHOICES,
         "sort_choices": SORT_CHOICES,
-        "format_inr": format_inr,
         "overall_summary": overall_summary,
         "filtered_summary": filtered_summary,
         "dues_summary": dues_summary,
         "aging_rows": aging_rows,
-        "summary_cards": [
-            {
-                "key": "agreed",
-                "label": "Total Agreed Fees",
-                "value": format_inr(overall_summary["total_agreed"]),
-                "hint": "Pending-fee admissions",
-                "icon": "bi-cash-stack",
-                "tone": "primary",
-            },
-            {
-                "key": "paid",
-                "label": "Total Valid Paid",
-                "value": format_inr(overall_summary["total_paid"]),
-                "hint": "POSTED payments only",
-                "icon": "bi-check2-circle",
-                "tone": "success",
-            },
-            {
-                "key": "outstanding",
-                "label": "Total Outstanding",
-                "value": format_inr(overall_summary["total_outstanding"]),
-                "hint": "Agreed minus valid paid",
-                "icon": "bi-exclamation-circle",
-                "tone": "warning",
-            },
-            {
-                "key": "pending",
-                "label": "Pending Fee Admissions",
-                "value": overall_summary["pending_count"],
-                "hint": "Distinct admissions with dues",
-                "icon": "bi-people",
-                "tone": "info",
-            },
-        ],
-        "scheduled_dues_cards": [
-            {
-                "key": "overdue",
-                "label": "Confirmed Overdue",
-                "value": format_inr(dues_summary.confirmed_overdue),
-                "hint": f"{dues_summary.overdue_admission_count} admissions",
-                "tone": "danger",
-            },
-            {
-                "key": "due_today",
-                "label": "Due Today",
-                "value": format_inr(dues_summary.due_today),
-                "hint": f"{dues_summary.due_today_admission_count} admissions",
-                "tone": "warning",
-            },
-            {
-                "key": "upcoming",
-                "label": "Upcoming Scheduled",
-                "value": format_inr(dues_summary.upcoming_scheduled),
-                "hint": f"{dues_summary.upcoming_admission_count} admissions",
-                "tone": "info",
-            },
-            {
-                "key": "unscheduled",
-                "label": "Unscheduled Outstanding",
-                "value": format_inr(dues_summary.unscheduled_outstanding),
-                "hint": f"{dues_summary.unscheduled_admission_count} admissions",
-                "tone": "secondary",
-            },
-            {
-                "key": "review",
-                "label": "Review-required Outstanding",
-                "value": format_inr(dues_summary.review_required_outstanding),
-                "hint": (
-                    f"{dues_summary.review_required_admission_count} reviews "
-                    "(includes ₹0.00 unresolved)"
-                ),
-                "tone": "warning",
-            },
-        ],
+        "tab_financial_cards": tab_financial_cards,
+        "scheduled_dues_cards": scheduled_dues_cards,
         "integrity_count": integrity_count,
         "cancelled_outstanding_count": cancelled_outstanding_count,
-        "list_url": list_url,
+        "clear_url": workspace_url(tab),
+        "show_due_category_nav": tab == TAB_INSTALLMENTS,
+        "show_aging": tab == TAB_INSTALLMENTS,
     }
+
+
+@login_required
+@role_required(
+    can_view_fee_dues,
+    message="You do not have permission to view fee dues.",
+)
+@require_GET
+def fee_dues_list(request):
+    """Unified Fee Dues workspace (P017-B1 / B2 / B3.5)."""
+    requested_tab = (request.GET.get("tab") or "").strip().lower()
+    if requested_tab in FOLLOWUP_TABS and not workspace_tab_allowed(
+        request.user, requested_tab
+    ):
+        messages.error(
+            request,
+            "You do not have permission to view fee follow-up workspace tabs.",
+        )
+        return redirect(workspace_url(TAB_OUTSTANDING))
+
+    tab = resolve_workspace_tab(request)
+    metrics = build_primary_workspace_metrics(user=request.user)
+    primary_cards = build_primary_summary_cards(metrics)
+
+    context = {
+        "page_title": "Fee Dues",
+        "page_subtitle": (
+            "Manage outstanding fees, installments and student follow-ups."
+        ),
+        "format_inr": format_inr,
+        "workspace_tab": tab,
+        "workspace_tabs": [
+            {
+                "id": value,
+                "label": label,
+                "url": workspace_url(value),
+                "allowed": workspace_tab_allowed(request.user, value),
+            }
+            for value, label in WORKSPACE_TABS
+        ],
+        "primary_summary_cards": primary_cards,
+        "list_url": reverse("fee_dues_list"),
+        "can_decide_fee_followup_closure": can_decide_fee_followup_closure(
+            request.user
+        ),
+        "can_manage_fee_followup_reopen_review": can_manage_fee_followup_reopen_review(
+            request.user
+        ),
+        "can_assign_fee_followup": can_assign_fee_followup(request.user),
+    }
+
+    if tab in (TAB_OUTSTANDING, TAB_INSTALLMENTS):
+        context.update(
+            _build_outstanding_installments_context(
+                request,
+                tab=tab,
+                overall_summary=metrics["overall_summary"],
+                dues_summary=metrics["dues_summary"],
+            )
+        )
+    elif tab == TAB_FOLLOWUPS:
+        context.update(build_followup_tab_context(request))
+    elif tab == TAB_CLOSURE_REQUESTS:
+        context.update(build_closure_tab_context(request))
+    elif tab == TAB_REOPENED_REVIEWS:
+        context.update(build_reopen_tab_context(request))
+
     context.update(admission_permission_flags(request.user))
     return render(request, "finance/fee_dues_list.html", context)
 

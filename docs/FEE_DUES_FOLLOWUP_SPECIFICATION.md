@@ -1,7 +1,7 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
 **Tasks:** OjasIMS-R1-P017-A · **P017-B1…B2.5A ACCEPTED** · **P017-B2A ACCEPTED (local)** · **P017-B3.1 / B3.1A ACCEPTED (local)** · **P017-B3.2 / B3.2A ACCEPTED (local)**
-**Status:** Architecture **COMPLETE** (C33–**C44**). **B3.1–B3.4A ACCEPTED**: foundation, ops, interactions/promises, closure/automatic settlement/reopen. Workspace tabs remain **B3.5**. Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**). Dues dashboard KPIs remain **B4** (**OD21**).
+**Status:** Architecture **COMPLETE** (C33–**C45**). **B3.1–B3.4A ACCEPTED**: foundation, ops, interactions/promises, closure/automatic settlement/reopen. **B3.5 IMPLEMENTED (uncommitted)**: unified Fee Dues workspace tabs/filters/summary/mobile (**WS01–WS12** / C45); B3A not yet authorized. Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**). Dues dashboard KPIs remain **B4** (**OD21**).
 **Branch context:** `feature_1` after P017-B2A `b4d51eb`; B3.1A evidence in `docs/verification/p017-b3-1/`.
 
 ---
@@ -589,7 +589,9 @@ P017-A creates **no** new app tests.
 | **P017-B2A** | Final installment lifecycle acceptance + activation readiness assessment (**ACCEPTED locally**; gate remains BLOCKED; PG concurrency NOT EXECUTED) |
 | **P017-B3.1 / B3.1A** | Fee follow-up database foundation (**C41** / FU01–FU12) — models/migration `0010` (**ACCEPTED**; no services/UI) |
 | **P017-B3.2 / B3.2A** | Follow-up create/numbering/assignment/metadata + Fee Dues links (**ACCEPTED**; evidence `docs/verification/p017-b3-2/`) |
-| **P017-B3.3+** | Interactions, closure, reopen, workspace tabs (not started) |
+| **P017-B3.3 / B3.3A** | Interactions & payment promises (**ACCEPTED**; `0012`) |
+| **P017-B3.4 / B3.4A** | Closure / settlement / reopen (**ACCEPTED**; `0013` / C44) |
+| **P017-B3.5 / B3A** | Unified Fee Dues workspace (**WS01–WS12** / C45) + consolidated acceptance (**C46**) — **ACCEPTED** |
 | **P017-B4** | Dashboard dues KPIs + action centre (not started) |
 | **P017-B4A** | End-to-end acceptance + checkpoint (after B4) |
 

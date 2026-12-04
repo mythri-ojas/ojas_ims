@@ -5,18 +5,36 @@
 
 {% block content %}
 
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
     <div class="ojas-page-header">
         <h1 class="ojas-page-title h4 mb-1">Fee Dues</h1>
         <p class="text-secondary mb-0">
-            Outstanding balances for active admissions. Amounts use agreed fee minus POSTED payments.
+            {{ page_subtitle|default:"Manage outstanding fees, installments and student follow-ups." }}
         </p>
     </div>
 </div>
 
-<section class="ojas-kpi-grid mb-3" aria-label="Pending fee admissions summary">
-    {% for card in summary_cards %}
-    <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
+<nav class="ojas-workspace-tabs mb-3" aria-label="Fee Dues workspace tabs">
+    <ul class="nav nav-tabs ojas-workspace-tablist flex-nowrap" role="tablist">
+        {% for tab in workspace_tabs %}
+            {% if tab.allowed %}
+            <li class="nav-item" role="presentation">
+                <a class="nav-link{% if workspace_tab == tab.id %} active{% endif %}"
+                   href="{{ tab.url }}"
+                   role="tab"
+                   {% if workspace_tab == tab.id %}aria-current="page"{% endif %}>
+                    {{ tab.label }}
+                </a>
+            </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+
+<section class="ojas-kpi-grid mb-3" aria-label="Fee Dues workspace summary">
+    {% for card in primary_summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+       href="{{ card.url }}">
         <div class="ojas-kpi-card-top">
             <span class="ojas-kpi-icon" aria-hidden="true">
                 <i class="bi {{ card.icon }}"></i>
@@ -25,333 +43,22 @@
         </div>
         <p class="ojas-kpi-value mb-1 tabular-nums">{{ card.value }}</p>
         <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
-    </div>
+    </a>
     {% endfor %}
 </section>
 <p class="small text-muted mb-3">
-    Summary cards cover the full authorized pending-fee population before search and filters.
-    They are not institute-wide historical collections. Filtered matching totals appear below the table.
+    Primary summary cards use the full authorized workspace scope before tab filters.
+    Tab lists show matching filtered populations and pagination counts below.
 </p>
 
-<section class="ojas-kpi-grid mb-3" aria-label="Scheduled dues summary">
-    {% for card in scheduled_dues_cards %}
-    <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
-        <div class="ojas-kpi-card-top">
-            <span class="ojas-kpi-title">{{ card.label }}</span>
-        </div>
-        <p class="ojas-kpi-value mb-1 tabular-nums">{{ card.value }}</p>
-        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
-    </div>
-    {% endfor %}
-</section>
-
-<section class="ojas-content-card card border-0 mb-4" aria-label="Overdue aging summary">
-    <div class="card-body">
-        <h2 class="h6 text-uppercase text-secondary mb-3">Overdue aging</h2>
-        <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">Bucket</th>
-                        <th scope="col" class="text-end">Amount</th>
-                        <th scope="col" class="text-end">Installments</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in aging_rows %}
-                    <tr>
-                        <td>{{ row.label }}</td>
-                        <td class="text-end tabular-nums">{{ row.amount }}</td>
-                        <td class="text-end tabular-nums">{{ row.installment_count }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <p class="small text-muted mb-0 mt-2">
-            Aging uses remaining unpaid installment amounts for confirmed overdue only.
-            Review-required schedules are excluded.
-        </p>
-    </div>
-</section>
-
-{% if integrity_count or cancelled_outstanding_count %}
-<div class="alert alert-warning" role="status">
-    <p class="mb-1 fw-semibold">Financial integrity review required</p>
-    <ul class="mb-0 small">
-        {% if integrity_count %}
-        <li>{{ integrity_count }} active admission{{ integrity_count|pluralize }} with paid exceeding agreed fee (not shown as ordinary dues).</li>
-        {% endif %}
-        {% if cancelled_outstanding_count %}
-        <li>{{ cancelled_outstanding_count }} cancelled admission{{ cancelled_outstanding_count|pluralize }} with unexpected outstanding balance (excluded from collectible dues).</li>
-        {% endif %}
-    </ul>
-</div>
+{% if workspace_tab == "outstanding" or workspace_tab == "installments" %}
+    {% include "finance/includes/fee_dues_outstanding_tab.html" %}
+{% elif workspace_tab == "followups" %}
+    {% include "finance/includes/fee_dues_followups_tab.html" %}
+{% elif workspace_tab == "closure_requests" %}
+    {% include "finance/includes/fee_dues_closure_requests_tab.html" %}
+{% elif workspace_tab == "reopened_reviews" %}
+    {% include "finance/includes/fee_dues_reopened_reviews_tab.html" %}
 {% endif %}
-
-{% if can_resolve_review and review_admissions %}
-<section class="ojas-content-card card border-0 mb-4" aria-label="Schedule review required">
-    <div class="card-body">
-        <h2 class="h5 mb-2">Schedule review required</h2>
-        <p class="small text-secondary mb-3">
-            Financial reviews remain visible even when outstanding is zero (Fully Paid).
-            These admissions are not added to Pending Fee Admissions totals.
-        </p>
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">Admission</th>
-                        <th scope="col">Student</th>
-                        <th scope="col" class="text-end">Outstanding</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for admission in review_admissions %}
-                    <tr>
-                        <td class="text-nowrap">{{ admission.admission_number }}</td>
-                        <td>{{ admission.student_name }}</td>
-                        <td class="text-end tabular-nums">{{ admission.finance.outstanding|inr }}</td>
-                        <td>
-                            <span class="badge text-bg-warning">Review required</span>
-                            {% if admission.finance.outstanding == 0 %}
-                            <span class="badge text-bg-success">Fully Paid</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a class="btn btn-sm btn-outline-primary" href="{% url 'fee_schedule_review_detail' admission.pk %}">
-                                Open review
-                            </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<div class="ojas-content-card card border-0 mb-4">
-    <div class="card-body">
-        <form method="get" action="{% url 'fee_dues_list' %}" class="ojas-enquiry-filters" id="feeDuesFilterForm">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h5 mb-0">Outstanding admissions</h2>
-                <div class="ojas-actions">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-funnel" aria-hidden="true"></i>
-                        Apply Filters
-                    </button>
-                    <a href="{% url 'fee_dues_list' %}" class="btn btn-light">Reset Filters</a>
-                </div>
-            </div>
-            <div class="row g-3">
-                <div class="col-12 col-md-6 col-xl-3">
-                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
-                    {{ filter_form.q }}
-                </div>
-                <div class="col-6 col-md-3 col-xl-2">
-                    <label class="form-label" for="{{ filter_form.course.id_for_label }}">Course</label>
-                    {{ filter_form.course }}
-                </div>
-                <div class="col-6 col-md-3 col-xl-2">
-                    <label class="form-label" for="{{ filter_form.batch.id_for_label }}">Batch</label>
-                    {{ filter_form.batch }}
-                </div>
-                <div class="col-6 col-md-4 col-xl-2">
-                    <label class="form-label" for="{{ filter_form.payment_status.id_for_label }}">Payment status</label>
-                    {{ filter_form.payment_status }}
-                </div>
-                <div class="col-6 col-md-4 col-xl-2">
-                    <label class="form-label" for="{{ filter_form.due_category.id_for_label }}">Due category</label>
-                    {{ filter_form.due_category }}
-                </div>
-                <div class="col-6 col-md-4 col-xl-2">
-                    <label class="form-label" for="{{ filter_form.sort.id_for_label }}">Sort</label>
-                    {{ filter_form.sort }}
-                </div>
-                <div class="col-6 col-md-4 col-xl-2">
-                    <label class="form-label" for="{{ filter_form.date_from.id_for_label }}">From</label>
-                    {{ filter_form.date_from }}
-                </div>
-                <div class="col-6 col-md-4 col-xl-2">
-                    <label class="form-label" for="{{ filter_form.date_to.id_for_label }}">To</label>
-                    {{ filter_form.date_to }}
-                </div>
-                <div class="col-6 col-md-4 col-xl-2">
-                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
-                    {{ filter_form.page_size }}
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div class="ojas-content-card card border-0">
-    <div class="card-body">
-        {% if admissions %}
-        <p class="small text-muted mb-2">
-            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ result_count }} matching admission{{ result_count|pluralize }}
-            {% if has_active_filters %}(filtered){% endif %}.
-        </p>
-        <p class="small mb-3">
-            Matching admissions: <strong class="tabular-nums">{{ filtered_summary.pending_count }}</strong>
-            · Matching outstanding:
-            <strong class="tabular-nums">{{ filtered_summary.total_outstanding|inr }}</strong>
-            <span class="text-muted">(complete filtered set, not this page only)</span>
-        </p>
-        <div class="ojas-table-wrap">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">Admission no</th>
-                        <th scope="col">Student</th>
-                        <th scope="col">Contact</th>
-                        <th scope="col">Course</th>
-                        <th scope="col">Batch</th>
-                        <th scope="col">Admission date</th>
-                        <th scope="col" class="text-end">Agreed / Paid / Outstanding</th>
-                        <th scope="col" class="text-end">Overdue</th>
-                        <th scope="col" class="text-end">Due today</th>
-                        <th scope="col" class="text-end">Upcoming</th>
-                        <th scope="col" class="text-end">Unscheduled</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for admission in admissions %}
-                    <tr>
-                        <td class="text-nowrap fw-semibold">{{ admission.admission_number }}</td>
-                        <td class="fw-semibold text-break">{{ admission.student_name }}</td>
-                        <td class="text-nowrap">
-                            <div>{{ admission.mobile }}</div>
-                            {% if admission.email %}
-                            <div class="small text-muted text-break">{{ admission.email }}</div>
-                            {% else %}
-                            <div class="small text-muted">—</div>
-                            {% endif %}
-                        </td>
-                        <td class="text-break">{{ admission.course.name }}</td>
-                        <td class="text-nowrap">{{ admission.batch.batch_number }}</td>
-                        <td class="text-nowrap">{{ admission.admission_date|date:"d M Y" }}</td>
-                        <td class="text-nowrap text-end">
-                            <div class="tabular-nums">{{ admission.finance.agreed_fee|inr }}</div>
-                            <div class="small tabular-nums text-muted">Paid {{ admission.finance.total_paid|inr }}</div>
-                            <div class="fw-semibold tabular-nums">{{ admission.finance.outstanding|inr }}</div>
-                        </td>
-                        <td class="text-nowrap text-end tabular-nums">{{ admission.due_breakdown.confirmed_overdue|inr }}</td>
-                        <td class="text-nowrap text-end tabular-nums">{{ admission.due_breakdown.due_today|inr }}</td>
-                        <td class="text-nowrap text-end tabular-nums">{{ admission.due_breakdown.upcoming_scheduled|inr }}</td>
-                        <td class="text-nowrap text-end tabular-nums">
-                            {% if admission.due_breakdown.review_required %}
-                            <span class="text-muted">—</span>
-                            <div class="small text-warning">Review {{ admission.due_breakdown.review_required_outstanding|inr }}</div>
-                            {% else %}
-                            {{ admission.due_breakdown.unscheduled_outstanding|inr }}
-                            {% endif %}
-                        </td>
-                        <td class="text-nowrap">
-                            {% if admission.finance.payment_status == "UNPAID" %}
-                            <span class="ojas-status ojas-status--warning">{{ admission.finance.payment_status_label }}</span>
-                            {% elif admission.finance.payment_status == "FULLY_PAID" %}
-                            <span class="ojas-status ojas-status--success">{{ admission.finance.payment_status_label }}</span>
-                            {% else %}
-                            <span class="ojas-status ojas-status--info">{{ admission.finance.payment_status_label }}</span>
-                            {% endif %}
-                            {% if admission.due_breakdown.review_required %}
-                            <div><span class="badge text-bg-warning">Review required</span></div>
-                            {% endif %}
-                            {% if admission.due_breakdown.oldest_overdue_due_date %}
-                            <div class="small text-muted">Oldest overdue {{ admission.due_breakdown.oldest_overdue_due_date|date:"d M Y" }}</div>
-                            {% elif admission.due_breakdown.next_upcoming_due_date %}
-                            <div class="small text-muted">Next due {{ admission.due_breakdown.next_upcoming_due_date|date:"d M Y" }}</div>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class="ojas-actions">
-                                <a class="btn btn-sm btn-outline-primary"
-                                   href="{% url 'admission_detail' admission.pk %}">View Admission</a>
-                                <a class="btn btn-sm btn-outline-secondary"
-                                   href="{% url 'fee_schedule_detail' admission.pk %}">View Installments</a>
-                                {% if can_collect_payments and admission.finance.outstanding > 0 %}
-                                <a class="btn btn-sm btn-primary"
-                                   href="{% url 'collect_payment' admission.pk %}">Collect Payment</a>
-                                {% endif %}
-                                {% if can_resolve_review and admission.due_breakdown.review_required %}
-                                <a class="btn btn-sm btn-outline-warning"
-                                   href="{% url 'fee_schedule_review_detail' admission.pk %}">Review Schedule</a>
-                                {% endif %}
-                                {% if can_configure_fee_schedules %}
-                                    {% if admission.draft_schedule %}
-                                    <a class="btn btn-sm btn-outline-secondary"
-                                       href="{% url 'fee_schedule_configure' admission.pk %}">Revise Draft</a>
-                                    {% else %}
-                                    <a class="btn btn-sm btn-outline-secondary"
-                                       href="{% url 'fee_schedule_configure' admission.pk %}">Configure Schedule</a>
-                                    {% endif %}
-                                {% endif %}
-                                {% if can_create_fee_followup and not admission.open_fee_followup and admission.finance.outstanding > 0 %}
-                                <a class="btn btn-sm btn-outline-primary"
-                                   href="{% url 'fee_followup_create' admission.pk %}">Create Fee Follow-up</a>
-                                {% endif %}
-                                {% if can_view_fee_followups and admission.open_fee_followup %}
-                                <a class="btn btn-sm btn-outline-primary"
-                                   href="{% url 'fee_followup_detail' admission.open_fee_followup.pk %}">View Follow-up</a>
-                                {% endif %}
-                                {% if can_view_fee_followups and admission.pending_reopen_review %}
-                                <a class="btn btn-sm btn-outline-warning"
-                                   href="{% url 'fee_followup_reopen_review_detail' admission.pending_reopen_review.pk %}">Reopen Review</a>
-                                {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% if page_obj.has_other_pages %}
-        <nav class="mt-3" aria-label="Fee dues pagination">
-            <ul class="pagination mb-0">
-                {% if page_obj.has_previous %}
-                <li class="page-item">
-                    <a class="page-link"
-                       href="?page={{ page_obj.previous_page_number }}{% if list_query %}&amp;{{ list_query }}{% endif %}">Previous</a>
-                </li>
-                {% endif %}
-                <li class="page-item disabled">
-                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                </li>
-                {% if page_obj.has_next %}
-                <li class="page-item">
-                    <a class="page-link"
-                       href="?page={{ page_obj.next_page_number }}{% if list_query %}&amp;{{ list_query }}{% endif %}">Next</a>
-                </li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% endif %}
-        {% else %}
-        <div class="ojas-empty" role="status">
-            <p class="mb-1 fw-semibold">
-                {% if has_active_filters %}
-                No matching outstanding admissions
-                {% else %}
-                No pending fee admissions
-                {% endif %}
-            </p>
-            <p class="mb-0 small">
-                {% if has_active_filters %}
-                Try clearing filters or broadening the search. Summary cards above still reflect the full pending-fee population.
-                {% else %}
-                There are no active admissions with a positive outstanding balance.
-                {% endif %}
-            </p>
-        </div>
-        {% endif %}
-    </div>
-</div>
 
 {% endblock %}

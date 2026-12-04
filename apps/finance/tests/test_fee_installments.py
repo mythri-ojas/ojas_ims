@@ -999,7 +999,10 @@ class FeeInstallmentAggregationAndDuesTests(TestCase):
             "apps.finance.fee_installments.business_today", return_value=AS_OF
         ):
             self.client.force_login(self.admin)
-            response = self.client.get(reverse("fee_dues_list"))
+            # B3.5: installment aging/category workspace lives under Installments tab.
+            response = self.client.get(
+                reverse("fee_dues_list"), {"tab": "installments"}
+            )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Confirmed Overdue")
         self.assertContains(response, "Due Today")
@@ -1018,7 +1021,8 @@ class FeeInstallmentAggregationAndDuesTests(TestCase):
             "apps.finance.fee_installments.business_today", return_value=AS_OF
         ):
             overdue_resp = self.client.get(
-                reverse("fee_dues_list"), {"due_category": "overdue"}
+                reverse("fee_dues_list"),
+                {"tab": "installments", "due_category": "overdue"},
             )
         numbers = {a.admission_number for a in overdue_resp.context["admissions"]}
         self.assertIn(overdue_adm.admission_number, numbers)
@@ -1028,7 +1032,8 @@ class FeeInstallmentAggregationAndDuesTests(TestCase):
             "apps.finance.fee_installments.business_today", return_value=AS_OF
         ):
             review_resp = self.client.get(
-                reverse("fee_dues_list"), {"due_category": "review"}
+                reverse("fee_dues_list"),
+                {"tab": "installments", "due_category": "review"},
             )
         review_numbers = {a.admission_number for a in review_resp.context["admissions"]}
         self.assertIn(review.admission_number, review_numbers)
@@ -1036,7 +1041,12 @@ class FeeInstallmentAggregationAndDuesTests(TestCase):
         # Invalid GET
         bad = self.client.get(
             reverse("fee_dues_list"),
-            {"due_category": "nope", "sort": "bad", "page_size": "999"},
+            {
+                "tab": "installments",
+                "due_category": "nope",
+                "sort": "bad",
+                "page_size": "999",
+            },
         )
         self.assertEqual(bad.status_code, 200)
         self.assertEqual(bad.context["due_category"], "all")

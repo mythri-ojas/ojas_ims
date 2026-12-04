@@ -88,6 +88,8 @@ P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID
 
 **P017-B3.4 / B3.4A (C44):** Additive `finance.0013_fee_followup_closure_reopen_lifecycle` — extends existing follow-up models only (22 fields; 0 CreateModel; 0 data migration). Closure snapshots + automatic source/actor; closure request WITHDRAWN/SUPERSEDED_BY_SETTLEMENT; promise `ENDED_BY_FOLLOWUP_CLOSURE` evidence; reopen `resolution_type` (max_length 48) + automatic settlement actor/source. Legacy CLOSED without snapshots preserved (CL22). No financial event ledger. Evidence: `docs/verification/p017-b3-4/`.
 
+**P017-B3.5 / C45 + B3A / C46:** No schema change. Workspace presentation/query helpers only; `0013` remains latest approved finance migration; no `0014`; no stored missed-promise flag. Accepted under consolidated B3A.
+
 **P017 deferred:** operational activate; B3.5 workspace/tabs; dashboard dues KPIs (B4). B19/P021 raw-SQL/`QuerySet.update` immutability remains open.
 
 ### finance.FeeChangeRequest

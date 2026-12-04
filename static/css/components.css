@@ -611,3 +611,55 @@ a:hover {
         transform: rotate(360deg);
     }
 }
+
+/* P017-B3.5 Fee Dues workspace tabs and mobile student cards */
+.ojas-workspace-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ojas-workspace-tablist {
+    border-bottom-color: var(--ojas-border);
+    flex-wrap: nowrap;
+    min-width: max-content;
+}
+
+.ojas-workspace-tablist .nav-link {
+    color: var(--ojas-text-secondary);
+    font-family: var(--ojas-font-heading);
+    font-weight: 600;
+    white-space: nowrap;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 0.65rem 0.9rem;
+}
+
+.ojas-workspace-tablist .nav-link:hover,
+.ojas-workspace-tablist .nav-link:focus-visible {
+    color: var(--ojas-brand-navy);
+    border-bottom-color: var(--ojas-primary-light);
+}
+
+.ojas-workspace-tablist .nav-link.active {
+    color: var(--ojas-brand-navy);
+    background: transparent;
+    border-bottom-color: var(--ojas-primary);
+}
+
+.ojas-student-card {
+    background: var(--ojas-surface);
+    border: 1px solid var(--ojas-border);
+    border-radius: var(--ojas-radius-lg);
+    padding: var(--ojas-space-4);
+}
+
+.ojas-student-card-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.ojas-kpi-card--secondary .ojas-kpi-icon {
+    background: color-mix(in srgb, var(--ojas-text-secondary) 12%, transparent);
+    color: var(--ojas-text-secondary);
+}
