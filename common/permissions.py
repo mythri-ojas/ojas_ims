@@ -226,6 +226,9 @@ def admission_permission_flags(user) -> dict:
         "can_view_fee_dues": can_view_fee_dues(user),
         "can_configure_fee_schedules": can_configure_fee_schedules(user),
         "can_resolve_fee_schedule_review": can_resolve_fee_schedule_review(user),
+        "can_view_fee_followups": can_view_fee_followups(user),
+        "can_create_fee_followup": can_create_fee_followup(user),
+        "can_assign_fee_followup": can_assign_fee_followup(user),
     }
 
 

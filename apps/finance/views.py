@@ -9,7 +9,12 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.admissions.models import Admission
-from common.choices import AdmissionStatus, FeeChangeRequestStatus, PaymentStatus
+from common.choices import (
+    AdmissionStatus,
+    FeeChangeRequestStatus,
+    FeeFollowUpStatus,
+    PaymentStatus,
+)
 from common.money import format_inr
 from common.pagination import paginate_queryset
 from common.permissions import (
@@ -60,7 +65,7 @@ from .forms import (
     FeeChangeReviewForm,
     ReversePaymentForm,
 )
-from .models import FeeChangeRequest, Payment, Receipt
+from .models import FeeChangeRequest, FeeFollowUp, Payment, Receipt
 from .receipt_pdf import ReceiptPdfError, render_receipt_pdf_bytes
 from .receipt_presentation import (
     build_receipt_presentation,
@@ -161,23 +166,32 @@ def fee_dues_list(request):
         attach_due_breakdowns(admissions)
 
     draft_by_admission = {}
+    open_followup_by_admission = {}
     if admissions:
         from common.choices import FeeScheduleStatus
 
         from .models import FeeSchedule
 
+        admission_ids = [a.pk for a in admissions]
         draft_rows = FeeSchedule.objects.filter(
-            admission_id__in=[a.pk for a in admissions],
+            admission_id__in=admission_ids,
             status=FeeScheduleStatus.DRAFT,
         ).order_by("admission_id", "-version", "-id")
         for schedule in draft_rows:
             draft_by_admission.setdefault(schedule.admission_id, schedule)
+        open_rows = FeeFollowUp.objects.filter(
+            admission_id__in=admission_ids,
+            status=FeeFollowUpStatus.OPEN,
+        ).only("id", "admission_id", "follow_up_number")
+        for follow_up in open_rows:
+            open_followup_by_admission.setdefault(follow_up.admission_id, follow_up)
     for admission in admissions:
         if hasattr(admission, "annotated_total_paid"):
             admission.finance = financial_summary_from_annotation(admission)
         else:
             admission.finance = admission_financial_summary(admission)
         admission.draft_schedule = draft_by_admission.get(admission.pk)
+        admission.open_fee_followup = open_followup_by_admission.get(admission.pk)
         if not hasattr(admission, "due_breakdown"):
             attach_due_breakdowns([admission])
 

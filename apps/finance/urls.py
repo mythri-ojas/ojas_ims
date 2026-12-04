@@ -1,5 +1,11 @@
 from django.urls import path
 
+from .fee_followup_views import (
+    fee_followup_create,
+    fee_followup_detail,
+    fee_followup_reassign,
+    fee_followup_update,
+)
 from .fee_schedule_views import (
     fee_schedule_activate,
     fee_schedule_configure,
@@ -107,5 +113,25 @@ urlpatterns = [
         "fee-change-requests/<int:pk>/reject/",
         fee_change_request_reject,
         name="fee_change_request_reject",
+    ),
+    path(
+        "admissions/<int:admission_pk>/fee-followup/create/",
+        fee_followup_create,
+        name="fee_followup_create",
+    ),
+    path(
+        "fee-followups/<int:pk>/",
+        fee_followup_detail,
+        name="fee_followup_detail",
+    ),
+    path(
+        "fee-followups/<int:pk>/reassign/",
+        fee_followup_reassign,
+        name="fee_followup_reassign",
+    ),
+    path(
+        "fee-followups/<int:pk>/update/",
+        fee_followup_update,
+        name="fee_followup_update",
     ),
 ]

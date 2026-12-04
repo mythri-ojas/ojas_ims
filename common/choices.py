@@ -185,3 +185,15 @@ class FeeFollowUpReopenReviewStatus(models.TextChoices):
 
     PENDING = "PENDING", "Pending"
     RESOLVED = "RESOLVED", "Resolved"
+
+
+class FeeFollowUpChangeEventType(models.TextChoices):
+    """Administrative metadata change evidence (P017-B3.2 / FC03). Not assignment history."""
+
+    CREATED_WITH_PAST_DATE = "CREATED_WITH_PAST_DATE", "Created with past next date"
+    PRIORITY_CHANGED = "PRIORITY_CHANGED", "Priority changed"
+    NEXT_DATE_CHANGED = "NEXT_DATE_CHANGED", "Next follow-up date changed"
+    PRIORITY_AND_NEXT_DATE_CHANGED = (
+        "PRIORITY_AND_NEXT_DATE_CHANGED",
+        "Priority and next follow-up date changed",
+    )

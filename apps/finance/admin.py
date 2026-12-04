@@ -4,6 +4,7 @@ from .models import (
     FeeChangeRequest,
     FeeFollowUp,
     FeeFollowUpAssignmentHistory,
+    FeeFollowUpChangeEvent,
     FeeFollowUpClosureRequest,
     FeeFollowUpInteraction,
     FeeFollowUpReopenReview,
@@ -432,6 +433,23 @@ class FeeFollowUpInteractionAdmin(_FeeFollowUpReadOnlyAdmin):
     )
     list_filter = ("outcome", "contact_method")
     search_fields = ("follow_up__follow_up_number", "remarks")
+
+
+@admin.register(FeeFollowUpChangeEvent)
+class FeeFollowUpChangeEventAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = (
+        "id",
+        "follow_up",
+        "event_type",
+        "previous_priority",
+        "new_priority",
+        "previous_next_follow_up_date",
+        "new_next_follow_up_date",
+        "changed_by",
+        "changed_at",
+    )
+    list_filter = ("event_type",)
+    search_fields = ("follow_up__follow_up_number", "reason")
 
 
 @admin.register(FeeFollowUpAssignmentHistory)

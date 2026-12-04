@@ -293,6 +293,14 @@
                                        href="{% url 'fee_schedule_configure' admission.pk %}">Configure Schedule</a>
                                     {% endif %}
                                 {% endif %}
+                                {% if can_create_fee_followup and not admission.open_fee_followup and admission.finance.outstanding > 0 %}
+                                <a class="btn btn-sm btn-outline-primary"
+                                   href="{% url 'fee_followup_create' admission.pk %}">Create Fee Follow-up</a>
+                                {% endif %}
+                                {% if can_view_fee_followups and admission.open_fee_followup %}
+                                <a class="btn btn-sm btn-outline-primary"
+                                   href="{% url 'fee_followup_detail' admission.open_fee_followup.pk %}">View Follow-up</a>
+                                {% endif %}
                             </div>
                         </td>
                     </tr>

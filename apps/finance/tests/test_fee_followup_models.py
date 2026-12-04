@@ -647,13 +647,10 @@ class FeeFollowUpFoundationTests(TestCase):
         from django.urls import NoReverseMatch
 
         self.assertFalse(schedule_activation_is_ready())
-        for name in (
-            "fee_followup_list",
-            "fee_followup_create",
-            "fee_followup_detail",
-        ):
-            with self.assertRaises(NoReverseMatch):
-                reverse(name)
+        with self.assertRaises(NoReverseMatch):
+            reverse("fee_followup_list")
+        reverse("fee_followup_create", kwargs={"admission_pk": self.admission.pk})
+        reverse("fee_followup_detail", kwargs={"pk": 1})
         # Permission foundation present; receptionist cannot view
         self.assertTrue(can_view_fee_followups(self.counsellor))
         self.assertTrue(can_view_fee_followups(self.finance))

@@ -4,10 +4,17 @@ from decimal import Decimal
 from django import forms
 from django.utils import timezone
 
+from apps.accounts.models import User
 from apps.batches.models import Batch
 from apps.courses.models import Course
-from common.choices import AdmissionPaymentStatus, FeeChangeRequestStatus, PaymentMode
+from common.choices import (
+    AdmissionPaymentStatus,
+    FeeChangeRequestStatus,
+    FeeFollowUpPriority,
+    PaymentMode,
+)
 
+from .fee_followups import eligible_owner_queryset, latest_assignment_history_id, latest_change_event_id
 from .services import normalize_external_reference, quantize_money
 
 
@@ -691,3 +698,140 @@ def build_installment_formset(data=None, *, initial=None, extra=1, min_num=1):
         min_num=min_num,
     )
     return factory(data=data, initial=initial, prefix="installments")
+
+
+def _mark_bound_field_errors(form):
+    if not form.is_bound:
+        return
+    for name, field in form.fields.items():
+        css = field.widget.attrs.get("class", "")
+        if form.errors.get(name):
+            if "is-invalid" not in css.split():
+                field.widget.attrs["class"] = f"{css} is-invalid".strip()
+            field.widget.attrs["aria-invalid"] = "true"
+
+
+class FeeFollowUpCreateForm(forms.Form):
+    assigned_to = forms.ModelChoiceField(
+        queryset=User.objects.none(),
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_followup_assigned_to"}),
+    )
+    priority = forms.ChoiceField(
+        choices=FeeFollowUpPriority.choices,
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_followup_priority"}),
+    )
+    next_follow_up_date = forms.DateField(
+        widget=forms.DateInput(
+            attrs={"class": "form-control", "type": "date", "id": "id_followup_next_date"}
+        ),
+    )
+    past_date_reason = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 2, "id": "id_followup_past_reason"}
+        ),
+    )
+
+    def __init__(self, *args, actor=None, admission=None, management_assign=False, **kwargs):
+        self.actor = actor
+        self.admission = admission
+        self.management_assign = bool(management_assign)
+        super().__init__(*args, **kwargs)
+        self.fields["priority"].widget.attrs["aria-required"] = "true"
+        self.fields["next_follow_up_date"].widget.attrs["aria-required"] = "true"
+        if self.management_assign:
+            self.fields["assigned_to"].queryset = eligible_owner_queryset()
+            self.fields["assigned_to"].widget.attrs["aria-required"] = "true"
+        else:
+            del self.fields["assigned_to"]
+        if not self.is_bound and not self.initial.get("next_follow_up_date"):
+            self.fields["next_follow_up_date"].initial = timezone.localdate()
+        _mark_bound_field_errors(self)
+
+    def clean_past_date_reason(self):
+        return (self.cleaned_data.get("past_date_reason") or "").strip()
+
+    def resolved_assigned_to(self):
+        if not self.is_valid():
+            return None
+        if self.management_assign:
+            return self.cleaned_data["assigned_to"]
+        return self.actor
+
+
+class FeeFollowUpReassignForm(forms.Form):
+    assigned_to = forms.ModelChoiceField(
+        queryset=User.objects.none(),
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_reassign_assigned_to"}),
+    )
+    reason = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 3, "id": "id_reassign_reason"}
+        ),
+    )
+    expected_assignment_history_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+
+    def __init__(self, *args, follow_up=None, **kwargs):
+        self.follow_up = follow_up
+        super().__init__(*args, **kwargs)
+        qs = eligible_owner_queryset()
+        if follow_up is not None and follow_up.assigned_to_id:
+            qs = qs.exclude(pk=follow_up.assigned_to_id)
+        self.fields["assigned_to"].queryset = qs
+        self.fields["assigned_to"].widget.attrs["aria-required"] = "true"
+        self.fields["reason"].widget.attrs["aria-required"] = "true"
+        if follow_up is not None and not self.is_bound:
+            self.fields["expected_assignment_history_id"].initial = (
+                latest_assignment_history_id(follow_up)
+            )
+        _mark_bound_field_errors(self)
+
+    def clean_reason(self):
+        reason = (self.cleaned_data.get("reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A reassignment reason is required.")
+        return reason
+
+
+class FeeFollowUpUpdateForm(forms.Form):
+    priority = forms.ChoiceField(
+        choices=FeeFollowUpPriority.choices,
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_update_priority"}),
+    )
+    next_follow_up_date = forms.DateField(
+        widget=forms.DateInput(
+            attrs={"class": "form-control", "type": "date", "id": "id_update_next_date"}
+        ),
+    )
+    past_date_reason = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 2, "id": "id_update_past_reason"}
+        ),
+    )
+    expected_change_event_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+
+    def __init__(self, *args, follow_up=None, **kwargs):
+        self.follow_up = follow_up
+        super().__init__(*args, **kwargs)
+        if follow_up is not None and not self.is_bound:
+            self.initial.setdefault("priority", follow_up.priority)
+            self.initial.setdefault("next_follow_up_date", follow_up.next_follow_up_date)
+            self.fields["expected_change_event_id"].initial = latest_change_event_id(
+                follow_up
+            )
+        self.fields["priority"].widget.attrs["aria-required"] = "true"
+        self.fields["next_follow_up_date"].widget.attrs["aria-required"] = "true"
+        _mark_bound_field_errors(self)
+
+    def clean_past_date_reason(self):
+        return (self.cleaned_data.get("past_date_reason") or "").strip()

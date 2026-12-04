@@ -1,7 +1,7 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
-**Tasks:** OjasIMS-R1-P017-A · **P017-B1…B2.5A ACCEPTED** · **P017-B2A ACCEPTED (local)** · **P017-B3.1 / B3.1A ACCEPTED (local)**
-**Status:** Architecture **COMPLETE** (C33–**C41**). Installment subsystem locally accepted under B2A; fee follow-up **database foundation** accepted under B3.1A; operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**) — authorization **NOT GRANTED**. Follow-up services/UI / dues dashboard KPIs remain **B3.2–B4** (**OD21**).
+**Tasks:** OjasIMS-R1-P017-A · **P017-B1…B2.5A ACCEPTED** · **P017-B2A ACCEPTED (local)** · **P017-B3.1 / B3.1A ACCEPTED (local)** · **P017-B3.2 / B3.2A ACCEPTED (local)**
+**Status:** Architecture **COMPLETE** (C33–**C41**). **B3.2 operations** (C42 / FC01–FC05): Fee Dues create/view follow-up links + follow-up workspace routes (create/detail/update/reassign); interactions/closure/tabs deferred **B3.3+**. Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**). Dues dashboard KPIs remain **B4** (**OD21**).
 **Branch context:** `feature_1` after P017-B2A `b4d51eb`; B3.1A evidence in `docs/verification/p017-b3-1/`.
 
 ---
@@ -588,7 +588,8 @@ P017-A creates **no** new app tests.
 | **P017-B2.5 / B2.5A** | Installment balances / due-today / overdue / aging (**OD01–OD22** / **C39**); `finance.0009` watermarks; Fee Dues cards/filters; admission/schedule installment views (**ACCEPTED**; activation still fail-closed) |
 | **P017-B2A** | Final installment lifecycle acceptance + activation readiness assessment (**ACCEPTED locally**; gate remains BLOCKED; PG concurrency NOT EXECUTED) |
 | **P017-B3.1 / B3.1A** | Fee follow-up database foundation (**C41** / FU01–FU12) — models/migration `0010` (**ACCEPTED**; no services/UI) |
-| **P017-B3.2+** | Follow-up creation/numbering/assignment/interaction/closure/workspace (not started) |
+| **P017-B3.2 / B3.2A** | Follow-up create/numbering/assignment/metadata + Fee Dues links (**ACCEPTED**; evidence `docs/verification/p017-b3-2/`) |
+| **P017-B3.3+** | Interactions, closure, reopen, workspace tabs (not started) |
 | **P017-B4** | Dashboard dues KPIs + action centre (not started) |
 | **P017-B4A** | End-to-end acceptance + checkpoint (after B4) |
 

@@ -20,6 +20,7 @@ from common.permissions import (
     can_request_fee_change,
     can_view_admissions,
     can_view_fee_change_requests,
+    can_view_fee_followups,
     role_required,
 )
 
@@ -350,9 +351,13 @@ def admission_detail(request, pk):
         and admission_has_financial_history(admission)
         and pending_fee_request is None
     )
+    from apps.finance.fee_followups import open_follow_up_for_admission
     from apps.finance.fee_schedules import schedule_display_context
 
     fee_schedule = schedule_display_context(admission, user=request.user)
+    open_fee_followup = None
+    if can_view_fee_followups(request.user):
+        open_fee_followup = open_follow_up_for_admission(admission)
     context = {
         "page_title": admission.admission_number,
         "admission": admission,
@@ -368,6 +373,7 @@ def admission_detail(request, pk):
         "pending_fee_request": pending_fee_request,
         "can_submit_fee_change": can_submit_fee_change,
         "fee_schedule": fee_schedule,
+        "open_fee_followup": open_fee_followup,
     }
     context.update(admission_permission_flags(request.user))
     return render(request, "admissions/admission_detail.html", context)

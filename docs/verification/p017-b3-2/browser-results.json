@@ -1,0 +1,276 @@
+{
+  "verification": "P017-B3.2 seven-width browser",
+  "date": "2026-12-04",
+  "preview": {
+    "settings": "docs/verification/p017-b3-2/preview_settings.py",
+    "host": "127.0.0.1:8792",
+    "database": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_b32_preview\\preview.sqlite3",
+    "neon_or_production": false
+  },
+  "widths": [
+    320,
+    375,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "overflow_failures": 0,
+  "pages": [
+    {
+      "slug": "fee-dues-list",
+      "path": "/finance/fee-dues/",
+      "actor": "b32_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b32-fee-dues-list-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b32-fee-dues-list-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b32-fee-dues-list-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b32-fee-dues-list-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b32-fee-dues-list-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b32-fee-dues-list-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b32-fee-dues-list-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "create-counsellor",
+      "path": "/finance/admissions/1/fee-followup/create/",
+      "actor": "b32_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b32-create-counsellor-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b32-create-counsellor-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b32-create-counsellor-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b32-create-counsellor-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b32-create-counsellor-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b32-create-counsellor-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b32-create-counsellor-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "create-manager",
+      "path": "/finance/admissions/1/fee-followup/create/",
+      "actor": "b32_mgr",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b32-create-manager-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b32-create-manager-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b32-create-manager-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b32-create-manager-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b32-create-manager-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b32-create-manager-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b32-create-manager-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "detail",
+      "path": "/finance/fee-followups/1/",
+      "actor": "b32_dir",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b32-detail-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b32-detail-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b32-detail-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b32-detail-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b32-detail-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b32-detail-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b32-detail-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "update",
+      "path": "/finance/fee-followups/1/update/",
+      "actor": "b32_mgr",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b32-update-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b32-update-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b32-update-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b32-update-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b32-update-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b32-update-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b32-update-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "reassign-inactive",
+      "path": "/finance/fee-followups/1/reassign/",
+      "actor": "b32_dir",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b32-reassign-inactive-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b32-reassign-inactive-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b32-reassign-inactive-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b32-reassign-inactive-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b32-reassign-inactive-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b32-reassign-inactive-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b32-reassign-inactive-1920.png",
+          "overflow": false
+        }
+      ]
+    }
+  ],
+  "console_errors": [],
+  "playwright": true
+}

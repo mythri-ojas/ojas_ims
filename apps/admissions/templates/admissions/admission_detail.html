@@ -23,6 +23,12 @@
         {% if can_submit_fee_change %}
         <a href="{% url 'fee_change_request_create' admission.pk %}" class="btn btn-outline-primary">Request Fee Change</a>
         {% endif %}
+        {% if can_create_fee_followup and not open_fee_followup and finance.outstanding > 0 and admission.status == "ACTIVE" %}
+        <a href="{% url 'fee_followup_create' admission.pk %}" class="btn btn-outline-primary">Create Fee Follow-up</a>
+        {% endif %}
+        {% if can_view_fee_followups and open_fee_followup %}
+        <a href="{% url 'fee_followup_detail' open_fee_followup.pk %}" class="btn btn-outline-secondary">View Fee Follow-up</a>
+        {% endif %}
         {% if can_view_fee_change_requests %}
         <a href="{% url 'fee_change_request_list' %}" class="btn btn-outline-secondary">Fee-change Requests</a>
         {% endif %}

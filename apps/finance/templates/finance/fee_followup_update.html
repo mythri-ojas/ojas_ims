@@ -1,0 +1,83 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Update {{ follow_up.follow_up_number }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Update Follow-up</h1>
+        <p class="text-secondary mb-0">
+            {{ follow_up.follow_up_number }} · {{ admission.admission_number }}
+        </p>
+    </div>
+    <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Back to Follow-up</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Admission finance</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Agreed fee</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-5">Valid paid</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-5">Outstanding</dt>
+                    <dd class="col-sm-7 tabular-nums fw-semibold">{{ summary.outstanding|inr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.expected_change_event_id }}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.priority.id_for_label }}">
+                                Priority <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                            <div class="invalid-feedback d-block">{{ form.priority.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.next_follow_up_date.id_for_label }}">
+                                Next follow-up date <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.next_follow_up_date }}
+                            {% if form.next_follow_up_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.next_follow_up_date.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.past_date_reason.id_for_label }}">
+                                Past date reason
+                            </label>
+                            {{ form.past_date_reason }}
+                            <p class="form-text">Required when moving the next date before today.</p>
+                            {% if form.past_date_reason.errors %}
+                            <div class="invalid-feedback d-block">{{ form.past_date_reason.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                        <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

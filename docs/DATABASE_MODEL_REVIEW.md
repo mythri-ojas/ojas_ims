@@ -82,6 +82,8 @@ P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID
 
 **P017-B3.1 / B3.1A ACCEPTED (C41):** Additive `finance.0010_fee_followup_foundation`. Models: `FeeFollowUp`, `FeeFollowUpInteraction`, `FeeFollowUpAssignmentHistory`, `FeeFollowUpClosureRequest`, `FeeFollowUpReopenReview`, `FeeFollowUpSequence`. Conditional unique one-OPEN-per-admission and one-PENDING-closure-per-follow-up. No mutable financial balances on follow-up rows. No historical follow-up backfill. Admin read-only. Evidence: `docs/verification/p017-b3-1/`.
 
+**P017-B3.2 / B3.2A ACCEPTED (C42):** Additive `finance.0011_fee_followup_change_event` — `FeeFollowUpChangeEvent` (append-only metadata evidence; FC03). Migration upgrade preserves financial + follow-up counts; zero fabricated change events. Evidence: `docs/verification/p017-b3-2/`.
+
 **P017 deferred:** operational activate (B2.5/B2A); overdue/due-today (B2.5); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`.
 
 ### finance.FeeChangeRequest

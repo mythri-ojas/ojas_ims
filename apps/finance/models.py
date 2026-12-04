@@ -7,6 +7,7 @@ from django.db import models
 
 from common.choices import (
     FeeChangeRequestStatus,
+    FeeFollowUpChangeEventType,
     FeeFollowUpClosureRequestStatus,
     FeeFollowUpClosureType,
     FeeFollowUpContactMethod,
@@ -1790,5 +1791,186 @@ class FeeFollowUpReopenReview(models.Model):
                 errors["status"] = (
                     "RESOLVED reopen reviews require resolved_by and resolved_at."
                 )
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeFollowUpChangeEvent(models.Model):
+    """Append-only administrative metadata change evidence (P017-B3.2 / FC03 / C42).
+
+    Not a financial ledger. Not assignment, interaction, closure, or reopen history.
+    """
+
+    follow_up = models.ForeignKey(
+        FeeFollowUp,
+        on_delete=models.PROTECT,
+        related_name="change_events",
+    )
+    event_type = models.CharField(
+        max_length=48,
+        choices=FeeFollowUpChangeEventType.choices,
+    )
+    previous_priority = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpPriority.choices,
+        blank=True,
+    )
+    new_priority = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpPriority.choices,
+        blank=True,
+    )
+    previous_next_follow_up_date = models.DateField(null=True, blank=True)
+    new_next_follow_up_date = models.DateField(null=True, blank=True)
+    reason = models.TextField(
+        blank=True,
+        help_text="Mandatory for past next-date events; optional otherwise.",
+    )
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_follow_up_change_events",
+    )
+    changed_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["changed_at", "id"]
+        verbose_name = "Fee follow-up change event"
+        verbose_name_plural = "Fee follow-up change events"
+        indexes = [
+            models.Index(fields=["follow_up", "changed_at"]),
+            models.Index(fields=["follow_up", "id"]),
+            models.Index(fields=["event_type", "changed_at"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    event_type__in=[
+                        FeeFollowUpChangeEventType.CREATED_WITH_PAST_DATE,
+                        FeeFollowUpChangeEventType.PRIORITY_CHANGED,
+                        FeeFollowUpChangeEventType.NEXT_DATE_CHANGED,
+                        FeeFollowUpChangeEventType.PRIORITY_AND_NEXT_DATE_CHANGED,
+                    ]
+                ),
+                name="finance_feefollowupchange_event_type_valid",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(
+                            event_type=FeeFollowUpChangeEventType.CREATED_WITH_PAST_DATE
+                        )
+                        & models.Q(previous_priority="")
+                        & models.Q(previous_next_follow_up_date__isnull=True)
+                        & ~models.Q(new_priority="")
+                        & models.Q(new_next_follow_up_date__isnull=False)
+                        & ~models.Q(reason="")
+                    )
+                    | (
+                        models.Q(event_type=FeeFollowUpChangeEventType.PRIORITY_CHANGED)
+                        & ~models.Q(previous_priority="")
+                        & ~models.Q(new_priority="")
+                        & models.Q(previous_next_follow_up_date__isnull=True)
+                        & models.Q(new_next_follow_up_date__isnull=True)
+                        & ~models.Q(previous_priority=models.F("new_priority"))
+                    )
+                    | (
+                        models.Q(
+                            event_type=FeeFollowUpChangeEventType.NEXT_DATE_CHANGED
+                        )
+                        & models.Q(previous_priority="")
+                        & models.Q(new_priority="")
+                        & models.Q(previous_next_follow_up_date__isnull=False)
+                        & models.Q(new_next_follow_up_date__isnull=False)
+                        & ~models.Q(
+                            previous_next_follow_up_date=models.F(
+                                "new_next_follow_up_date"
+                            )
+                        )
+                    )
+                    | (
+                        models.Q(
+                            event_type=FeeFollowUpChangeEventType.PRIORITY_AND_NEXT_DATE_CHANGED
+                        )
+                        & ~models.Q(previous_priority="")
+                        & ~models.Q(new_priority="")
+                        & models.Q(previous_next_follow_up_date__isnull=False)
+                        & models.Q(new_next_follow_up_date__isnull=False)
+                        & (
+                            ~models.Q(previous_priority=models.F("new_priority"))
+                            | ~models.Q(
+                                previous_next_follow_up_date=models.F(
+                                    "new_next_follow_up_date"
+                                )
+                            )
+                        )
+                    )
+                ),
+                name="finance_feefollowupchange_payload_consistent",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"ChangeEvent {self.event_type} follow_up={self.follow_up_id}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if not self.changed_by_id:
+            errors["changed_by"] = "Changed-by actor is required."
+        if not self.changed_at:
+            errors["changed_at"] = "Changed-at timestamp is required."
+        if self.event_type == FeeFollowUpChangeEventType.CREATED_WITH_PAST_DATE:
+            if not (self.reason or "").strip():
+                errors["reason"] = "A past next-follow-up date requires a reason."
+            if self.previous_priority or self.previous_next_follow_up_date is not None:
+                errors["event_type"] = (
+                    "Creation past-date events must not invent previous values."
+                )
+            if not self.new_priority or self.new_next_follow_up_date is None:
+                errors["event_type"] = (
+                    "Creation past-date events require new priority and next date."
+                )
+        elif self.event_type == FeeFollowUpChangeEventType.PRIORITY_CHANGED:
+            if not self.previous_priority or not self.new_priority:
+                errors["event_type"] = "Priority changes require previous and new values."
+            elif self.previous_priority == self.new_priority:
+                errors["event_type"] = "Priority change events require an actual change."
+            if (
+                self.previous_next_follow_up_date is not None
+                or self.new_next_follow_up_date is not None
+            ):
+                errors["event_type"] = (
+                    "Priority-only events must not carry next-date values."
+                )
+        elif self.event_type == FeeFollowUpChangeEventType.NEXT_DATE_CHANGED:
+            if (
+                self.previous_next_follow_up_date is None
+                or self.new_next_follow_up_date is None
+            ):
+                errors["event_type"] = (
+                    "Next-date changes require previous and new dates."
+                )
+            elif self.previous_next_follow_up_date == self.new_next_follow_up_date:
+                errors["event_type"] = "Next-date change events require an actual change."
+            if self.previous_priority or self.new_priority:
+                errors["event_type"] = (
+                    "Next-date-only events must not carry priority values."
+                )
+        elif self.event_type == FeeFollowUpChangeEventType.PRIORITY_AND_NEXT_DATE_CHANGED:
+            if not self.previous_priority or not self.new_priority:
+                errors["priority"] = "Combined changes require priority values."
+            if (
+                self.previous_next_follow_up_date is None
+                or self.new_next_follow_up_date is None
+            ):
+                errors["next_follow_up_date"] = (
+                    "Combined changes require next-date values."
+                )
+            elif (
+                self.previous_priority == self.new_priority
+                and self.previous_next_follow_up_date == self.new_next_follow_up_date
+            ):
+                errors["event_type"] = "Combined change events require an actual change."
         if errors:
             raise ValidationError(errors)

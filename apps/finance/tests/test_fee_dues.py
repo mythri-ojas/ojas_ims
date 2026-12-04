@@ -179,7 +179,7 @@ class FeeDuesWorkspaceTests(TestCase):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("fee_dues_list"))
         self.assertContains(response, adm.admission_number)
-        self.assertNotContains(response, "Follow-up")
+        self.assertContains(response, reverse("fee_followup_create", kwargs={"admission_pk": adm.pk}))
 
     def test_scenario_g_fee_decrease(self):
         adm = make_admission(
@@ -661,7 +661,7 @@ class FeeDuesWorkspaceTests(TestCase):
         self.client.force_login(self.admin)
         # B2.5 adds portfolio due aggregation + aging + per-page due breakdowns.
         # Budget is constant vs payment/admission row count for this fixture size.
-        with self.assertNumQueries(66):
+        with self.assertNumQueries(67):
             response = self.client.get(reverse("fee_dues_list"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["admissions"]), 5)
