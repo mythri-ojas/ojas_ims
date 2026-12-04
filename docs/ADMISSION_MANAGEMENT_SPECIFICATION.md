@@ -480,6 +480,8 @@ Do **not** implement in P014A. Dependencies for Payment Management:
 
 **P017-B2A (3 December 2026):** Consolidated installment acceptance; no admission template changes. Operational activation remains unavailable pending explicit authorization.
 
+**P017-B3.1 / B3.1A (3–4 December 2026):** Fee follow-up models reference `Admission` via PROTECT FK. No admission schema or template changes. No operational follow-up UI. Foundation ACCEPTED under C41.
+
 **P015-B2A (2 December 2026):** Acceptance confirmed atomic rollback, dual-permission initial payment, and B1 safeguards retained. Admission edit may still change batch after payment (capacity/eligibility only).
 
 **P015-B2F (2 December 2026 / C28):** `Payment.batch_at_payment` captures enrolment batch at post time. Batch transfer no longer moves historical collection attribution. Payment history shows payment-time batch vs current enrolment batch; null = unknown historical.

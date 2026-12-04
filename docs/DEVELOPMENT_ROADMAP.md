@@ -42,4 +42,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P017-B2.5 / B2.5A installment due/overdue — ACCEPTED** (C39; `docs/verification/p017-b2-5/`).
 
-**P017-B2A final installment acceptance — ACCEPTED (local).** Consolidated lifecycle A–F; migrations `0006–0009`; activation readiness assessed and **not granted**. Evidence: `docs/verification/p017-b2a/`. Operational ACTIVE remains fail-closed. Follow-ups remain **B3**; dashboard dues KPIs remain **B4**. Live MOT remains gated. PostgreSQL concurrency remains a release blocker.
+**P017-B2A final installment acceptance — ACCEPTED (local).** Evidence: `docs/verification/p017-b2a/`. Operational ACTIVE remains fail-closed.
+
+**P017-B3.1 / B3.1A fee follow-up DB foundation — ACCEPTED.** Migration `0010`; models + constraints + permission helpers; evidence `docs/verification/p017-b3-1/`. Services/UI deferred to B3.2+. Dashboard dues KPIs remain **B4**. Live MOT remains gated. PostgreSQL concurrency remains a release blocker.

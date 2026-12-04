@@ -416,7 +416,7 @@ class FeeScheduleModelTests(TestCase):
         self.assertEqual(inst.due_date, past)
         self.assertTrue(inst.past_due_date_reason)
 
-    def test_scenario_x_allocation_models_exist_followup_still_absent(self):
+    def test_scenario_x_allocation_models_exist_activation_still_blocked(self):
         from django.apps import apps
 
         from apps.finance.fee_schedules import schedule_activation_is_ready
@@ -428,7 +428,8 @@ class FeeScheduleModelTests(TestCase):
         # P017-B2.3 introduced allocation/baseline models; activation remains blocked.
         self.assertIn("PaymentAllocation", model_names)
         self.assertIn("FeeScheduleBaselinePayment", model_names)
-        self.assertNotIn("FeeFollowUp", model_names)
+        # P017-B3.1 introduced fee follow-up foundation models (no operational services).
+        self.assertIn("FeeFollowUp", model_names)
         self.assertFalse(schedule_activation_is_ready())
         self.assertTrue(can_configure_fee_schedules(self.counsellor))
         self.assertFalse(can_collect_payments(self.counsellor))

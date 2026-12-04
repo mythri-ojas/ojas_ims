@@ -1,8 +1,8 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
-**Tasks:** OjasIMS-R1-P017-A · **P017-B1…B2.5A ACCEPTED** · **P017-B2A ACCEPTED (local)**
-**Status:** Architecture **COMPLETE** (C33–**C40**). Installment subsystem locally accepted under B2A; operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**) — authorization **NOT GRANTED**. Follow-ups / dues dashboard KPIs remain **B3–B4** (**OD21**).
-**Branch context:** `feature_1` after P017-B2.5A `e7b58c8`; B2A evidence in `docs/verification/p017-b2a/`.
+**Tasks:** OjasIMS-R1-P017-A · **P017-B1…B2.5A ACCEPTED** · **P017-B2A ACCEPTED (local)** · **P017-B3.1 / B3.1A ACCEPTED (local)**
+**Status:** Architecture **COMPLETE** (C33–**C41**). Installment subsystem locally accepted under B2A; fee follow-up **database foundation** accepted under B3.1A; operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**) — authorization **NOT GRANTED**. Follow-up services/UI / dues dashboard KPIs remain **B3.2–B4** (**OD21**).
+**Branch context:** `feature_1` after P017-B2A `b4d51eb`; B3.1A evidence in `docs/verification/p017-b3-1/`.
 
 ---
 
@@ -587,7 +587,8 @@ P017-A creates **no** new app tests.
 | **P017-B2.4 / B2.4A** | Reconciliation RC01–RC16: allocation reverse Option A, review events, fee-change integration, review workspace, empty replacement drafts, activation foundation (**ACCEPTED**) |
 | **P017-B2.5 / B2.5A** | Installment balances / due-today / overdue / aging (**OD01–OD22** / **C39**); `finance.0009` watermarks; Fee Dues cards/filters; admission/schedule installment views (**ACCEPTED**; activation still fail-closed) |
 | **P017-B2A** | Final installment lifecycle acceptance + activation readiness assessment (**ACCEPTED locally**; gate remains BLOCKED; PG concurrency NOT EXECUTED) |
-| **P017-B3** | Fee follow-up models, workspace, outcomes, auto-close, reopened-balance policy (not started) |
+| **P017-B3.1 / B3.1A** | Fee follow-up database foundation (**C41** / FU01–FU12) — models/migration `0010` (**ACCEPTED**; no services/UI) |
+| **P017-B3.2+** | Follow-up creation/numbering/assignment/interaction/closure/workspace (not started) |
 | **P017-B4** | Dashboard dues KPIs + action centre (not started) |
 | **P017-B4A** | End-to-end acceptance + checkpoint (after B4) |
 

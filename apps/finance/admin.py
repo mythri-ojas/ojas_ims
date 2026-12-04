@@ -2,6 +2,12 @@ from django.contrib import admin
 
 from .models import (
     FeeChangeRequest,
+    FeeFollowUp,
+    FeeFollowUpAssignmentHistory,
+    FeeFollowUpClosureRequest,
+    FeeFollowUpInteraction,
+    FeeFollowUpReopenReview,
+    FeeFollowUpSequence,
     FeeInstallment,
     FeeSchedule,
     FeeScheduleBaselinePayment,
@@ -369,3 +375,113 @@ class FeeScheduleReviewEventAdmin(admin.ModelAdmin):
 
     def get_actions(self, request):
         return {}
+
+
+class _FeeFollowUpReadOnlyAdmin(admin.ModelAdmin):
+    """Diagnostic read-only — fee follow-up operations are service-only (B3.2+)."""
+
+    ordering = ("-id",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return [field.name for field in self.model._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(FeeFollowUp)
+class FeeFollowUpAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = (
+        "follow_up_number",
+        "admission",
+        "assigned_to",
+        "priority",
+        "status",
+        "next_follow_up_date",
+        "created_at",
+        "closed_at",
+    )
+    list_filter = ("status", "priority")
+    search_fields = (
+        "follow_up_number",
+        "admission__admission_number",
+        "admission__student_name",
+    )
+
+
+@admin.register(FeeFollowUpInteraction)
+class FeeFollowUpInteractionAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = (
+        "id",
+        "follow_up",
+        "outcome",
+        "contact_method",
+        "promised_payment_date",
+        "promised_payment_amount",
+        "recorded_by",
+        "recorded_at",
+    )
+    list_filter = ("outcome", "contact_method")
+    search_fields = ("follow_up__follow_up_number", "remarks")
+
+
+@admin.register(FeeFollowUpAssignmentHistory)
+class FeeFollowUpAssignmentHistoryAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = (
+        "id",
+        "follow_up",
+        "previous_assigned_to",
+        "new_assigned_to",
+        "assigned_by",
+        "assigned_at",
+    )
+    search_fields = ("follow_up__follow_up_number", "reason")
+
+
+@admin.register(FeeFollowUpClosureRequest)
+class FeeFollowUpClosureRequestAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = (
+        "id",
+        "follow_up",
+        "status",
+        "requested_by",
+        "requested_at",
+        "decided_by",
+        "decided_at",
+    )
+    list_filter = ("status",)
+    search_fields = ("follow_up__follow_up_number", "request_reason", "decision_reason")
+
+
+@admin.register(FeeFollowUpReopenReview)
+class FeeFollowUpReopenReviewAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = (
+        "id",
+        "admission",
+        "trigger_type",
+        "status",
+        "source_event_identity",
+        "triggered_at",
+        "resolved_at",
+    )
+    list_filter = ("trigger_type", "status")
+    search_fields = (
+        "admission__admission_number",
+        "source_event_identity",
+        "reason",
+    )
+
+
+@admin.register(FeeFollowUpSequence)
+class FeeFollowUpSequenceAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = ("year", "next_value", "created_at", "updated_at")
+    ordering = ("-year",)

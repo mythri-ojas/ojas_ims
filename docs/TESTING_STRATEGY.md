@@ -87,3 +87,5 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 **P017-B2.5 / B2.5A:** installment due/overdue/aging + Fee Dues classification + `0009` watermarks; full suite **519 passed**; fresh/upgrade `0009` + Scenario CM evidence under `docs/verification/p017-b2-5/`.
 
 **P017-B2A:** consolidated lifecycle A–F + activation guard; full suite **528 passed**; fresh/sequential `0006–0009` evidence under `docs/verification/p017-b2a/`. PostgreSQL concurrency plan documented, not executed.
+
+**P017-B3.1 / B3.1A:** fee follow-up model foundation tests (`test_fee_followup_models.py`, 18); A–BR matrix under `docs/verification/p017-b3-1/acceptance-matrix-a-br.md`; full suite **546 passed**; fresh/upgrade `0010` evidence under `docs/verification/p017-b3-1/`.

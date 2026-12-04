@@ -7,6 +7,14 @@ from django.db import models
 
 from common.choices import (
     FeeChangeRequestStatus,
+    FeeFollowUpClosureRequestStatus,
+    FeeFollowUpClosureType,
+    FeeFollowUpContactMethod,
+    FeeFollowUpInteractionOutcome,
+    FeeFollowUpPriority,
+    FeeFollowUpReopenReviewStatus,
+    FeeFollowUpReopenTriggerType,
+    FeeFollowUpStatus,
     FeeScheduleReviewEventStatus,
     FeeScheduleReviewEventType,
     FeeScheduleStatus,
@@ -1180,6 +1188,607 @@ class FeeScheduleReviewEvent(models.Model):
             if not self.resolved_by_id or not self.resolved_at:
                 errors["status"] = (
                     "RESOLVED review events require resolved_by and resolved_at."
+                )
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeFollowUpSequence(models.Model):
+    """Annual organization-wide FUP-YYYY-#### counter foundation (P017-B3.1 / FU10).
+
+    Allocation service is deferred to B3.2. Migration must not consume numbers.
+    Distinct from MOT ReceiptSequence.
+    """
+
+    year = models.PositiveIntegerField(unique=True)
+    next_value = models.PositiveBigIntegerField(
+        default=1,
+        help_text="Next integer to allocate for FUP-{year}-#### (padding ≥ 4).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Fee follow-up number sequence"
+        verbose_name_plural = "Fee follow-up number sequences"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(next_value__gte=1),
+                name="finance_feefollowupsequence_next_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(year__gte=2000),
+                name="finance_feefollowupsequence_year_plausible",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"FUP-{self.year} next={self.next_value}"
+
+
+class FeeFollowUp(models.Model):
+    """Admission fee collection follow-up task (P017-B3.1). Not a financial ledger."""
+
+    follow_up_number = models.CharField(max_length=32, unique=True, editable=False)
+    admission = models.ForeignKey(
+        "admissions.Admission",
+        on_delete=models.PROTECT,
+        related_name="fee_follow_ups",
+    )
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_follow_ups_assigned",
+    )
+    priority = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpPriority.choices,
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpStatus.choices,
+        default=FeeFollowUpStatus.OPEN,
+        db_index=True,
+    )
+    next_follow_up_date = models.DateField(
+        null=True,
+        blank=True,
+        help_text="Required while OPEN. Preserved historically when CLOSED.",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_follow_ups_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="fee_follow_ups_updated",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_follow_ups_closed",
+        help_text="Set for MANUAL_APPROVED closure; null for AUTOMATIC_SETTLEMENT.",
+    )
+    closure_type = models.CharField(
+        max_length=32,
+        choices=FeeFollowUpClosureType.choices,
+        blank=True,
+    )
+    closure_reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "Fee follow-up"
+        verbose_name_plural = "Fee follow-ups"
+        indexes = [
+            models.Index(fields=["status", "next_follow_up_date"]),
+            models.Index(fields=["assigned_to", "status"]),
+            models.Index(fields=["admission", "status"]),
+            models.Index(fields=["priority", "status"]),
+            models.Index(fields=["status", "closed_at"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["admission"],
+                condition=models.Q(status=FeeFollowUpStatus.OPEN),
+                name="finance_feefollowup_one_open_per_admission",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status=FeeFollowUpStatus.OPEN)
+                        & models.Q(next_follow_up_date__isnull=False)
+                        & models.Q(closed_at__isnull=True)
+                        & models.Q(closed_by__isnull=True)
+                        & models.Q(closure_type="")
+                        & models.Q(closure_reason="")
+                    )
+                    | (
+                        models.Q(status=FeeFollowUpStatus.CLOSED)
+                        & models.Q(closed_at__isnull=False)
+                        & ~models.Q(closure_type="")
+                        & ~models.Q(closure_reason="")
+                        & (
+                            (
+                                models.Q(
+                                    closure_type=FeeFollowUpClosureType.MANUAL_APPROVED
+                                )
+                                & models.Q(closed_by__isnull=False)
+                            )
+                            | (
+                                models.Q(
+                                    closure_type=FeeFollowUpClosureType.AUTOMATIC_SETTLEMENT
+                                )
+                                & models.Q(closed_by__isnull=True)
+                            )
+                        )
+                    )
+                ),
+                name="finance_feefollowup_lifecycle_metadata_consistent",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.follow_up_number} ({self.status})"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if not self.assigned_to_id:
+            errors["assigned_to"] = "An assigned staff member is required."
+        if self.status == FeeFollowUpStatus.OPEN:
+            if self.next_follow_up_date is None:
+                errors["next_follow_up_date"] = (
+                    "A next follow-up date is required while the task is open."
+                )
+            if (
+                self.closed_at
+                or self.closed_by_id
+                or (self.closure_type or "").strip()
+                or (self.closure_reason or "").strip()
+            ):
+                errors["status"] = "OPEN follow-ups cannot carry closure metadata."
+        elif self.status == FeeFollowUpStatus.CLOSED:
+            if not self.closed_at:
+                errors["closed_at"] = "Closed follow-ups require closed_at."
+            if not (self.closure_type or "").strip():
+                errors["closure_type"] = "Closed follow-ups require a closure type."
+            if not (self.closure_reason or "").strip():
+                errors["closure_reason"] = "Closed follow-ups require a closure reason."
+            if self.closure_type == FeeFollowUpClosureType.MANUAL_APPROVED:
+                if not self.closed_by_id:
+                    errors["closed_by"] = (
+                        "Manual approved closure requires a closure actor."
+                    )
+            elif self.closure_type == FeeFollowUpClosureType.AUTOMATIC_SETTLEMENT:
+                if self.closed_by_id:
+                    errors["closed_by"] = (
+                        "Automatic settlement closure must not invent a human actor."
+                    )
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeFollowUpInteraction(models.Model):
+    """Append-oriented communication history for a fee follow-up (P017-B3.1)."""
+
+    follow_up = models.ForeignKey(
+        FeeFollowUp,
+        on_delete=models.PROTECT,
+        related_name="interactions",
+    )
+    outcome = models.CharField(
+        max_length=32,
+        choices=FeeFollowUpInteractionOutcome.choices,
+    )
+    contact_method = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpContactMethod.choices,
+    )
+    remarks = models.TextField()
+    promised_payment_date = models.DateField(null=True, blank=True)
+    promised_payment_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        help_text="Optional promise amount — not collected money.",
+    )
+    next_follow_up_date = models.DateField(null=True, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_follow_up_interactions_recorded",
+    )
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["recorded_at", "id"]
+        verbose_name = "Fee follow-up interaction"
+        verbose_name_plural = "Fee follow-up interactions"
+        indexes = [
+            models.Index(fields=["follow_up", "recorded_at"]),
+            models.Index(fields=["outcome", "recorded_at"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(remarks=""),
+                name="finance_feefollowupinteraction_remarks_required",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(promised_payment_amount__isnull=True)
+                    | models.Q(promised_payment_amount__gte=Decimal("0.01"))
+                ),
+                name="finance_feefollowupinteraction_promise_amount_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    ~models.Q(outcome=FeeFollowUpInteractionOutcome.PROMISED_TO_PAY)
+                    | models.Q(promised_payment_date__isnull=False)
+                ),
+                name="finance_feefollowupinteraction_promise_date_required",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Interaction {self.outcome} on {self.follow_up_id}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if not (self.remarks or "").strip():
+            errors["remarks"] = "Remarks are required for every interaction."
+        if self.outcome == FeeFollowUpInteractionOutcome.PROMISED_TO_PAY:
+            if self.promised_payment_date is None:
+                errors["promised_payment_date"] = (
+                    "Promised to Pay requires a promised payment date."
+                )
+        else:
+            if self.promised_payment_date is not None:
+                errors["promised_payment_date"] = (
+                    "Promised payment date is only valid for Promised to Pay."
+                )
+            if self.promised_payment_amount is not None:
+                errors["promised_payment_amount"] = (
+                    "Promised payment amount is only valid for Promised to Pay."
+                )
+        if self.promised_payment_amount is not None:
+            if self.promised_payment_amount <= 0:
+                errors["promised_payment_amount"] = (
+                    "Promised amount must be strictly positive when supplied."
+                )
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeFollowUpAssignmentHistory(models.Model):
+    """Durable owner assignment / reassignment history (P017-B3.1 / FU02–FU03)."""
+
+    follow_up = models.ForeignKey(
+        FeeFollowUp,
+        on_delete=models.PROTECT,
+        related_name="assignment_history",
+    )
+    previous_assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_follow_up_assignments_previous",
+        help_text="Null for the initial assignment row.",
+    )
+    new_assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_follow_up_assignments_new",
+    )
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_follow_up_assignments_made",
+    )
+    assigned_at = models.DateTimeField()
+    reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["assigned_at", "id"]
+        verbose_name = "Fee follow-up assignment history"
+        verbose_name_plural = "Fee follow-up assignment history"
+        indexes = [
+            models.Index(fields=["follow_up", "assigned_at"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"Assign history follow_up={self.follow_up_id} → {self.new_assigned_to_id}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if not self.new_assigned_to_id:
+            errors["new_assigned_to"] = "New assigned owner is required."
+        if (
+            self.previous_assigned_to_id
+            and self.new_assigned_to_id
+            and self.previous_assigned_to_id == self.new_assigned_to_id
+        ):
+            errors["new_assigned_to"] = (
+                "New assigned owner must differ from the previous owner."
+            )
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeFollowUpClosureRequest(models.Model):
+    """Manual closure request foundation (P017-B3.1 / FU08). Saving does not close."""
+
+    follow_up = models.ForeignKey(
+        FeeFollowUp,
+        on_delete=models.PROTECT,
+        related_name="closure_requests",
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_follow_up_closure_requests_made",
+    )
+    requested_at = models.DateTimeField()
+    request_reason = models.TextField()
+    status = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpClosureRequestStatus.choices,
+        default=FeeFollowUpClosureRequestStatus.PENDING,
+        db_index=True,
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_follow_up_closure_requests_decided",
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-requested_at", "-id"]
+        verbose_name = "Fee follow-up closure request"
+        verbose_name_plural = "Fee follow-up closure requests"
+        indexes = [
+            models.Index(fields=["follow_up", "status"]),
+            models.Index(fields=["status", "requested_at"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["follow_up"],
+                condition=models.Q(status=FeeFollowUpClosureRequestStatus.PENDING),
+                name="finance_feefollowupclosurereq_one_pending_per_followup",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(request_reason=""),
+                name="finance_feefollowupclosurereq_reason_required",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status=FeeFollowUpClosureRequestStatus.PENDING)
+                        & models.Q(decided_by__isnull=True)
+                        & models.Q(decided_at__isnull=True)
+                        & models.Q(decision_reason="")
+                    )
+                    | (
+                        models.Q(
+                            status__in=[
+                                FeeFollowUpClosureRequestStatus.APPROVED,
+                                FeeFollowUpClosureRequestStatus.REJECTED,
+                            ]
+                        )
+                        & models.Q(decided_by__isnull=False)
+                        & models.Q(decided_at__isnull=False)
+                    )
+                ),
+                name="finance_feefollowupclosurereq_decision_metadata_consistent",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"ClosureRequest {self.status} follow_up={self.follow_up_id}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if not (self.request_reason or "").strip():
+            errors["request_reason"] = "A closure request reason is required."
+        if self.status == FeeFollowUpClosureRequestStatus.PENDING:
+            if (
+                self.decided_by_id
+                or self.decided_at
+                or (self.decision_reason or "").strip()
+            ):
+                errors["status"] = "PENDING requests cannot carry decision metadata."
+        elif self.status in (
+            FeeFollowUpClosureRequestStatus.APPROVED,
+            FeeFollowUpClosureRequestStatus.REJECTED,
+        ):
+            if not self.decided_by_id or not self.decided_at:
+                errors["status"] = (
+                    "Decided closure requests require decided_by and decided_at."
+                )
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeFollowUpReopenReview(models.Model):
+    """Management review when settled outstanding reopens (P017-B3.1 / FU09).
+
+    Distinct from FeeScheduleReviewEvent (installment reconciliation).
+    Outstanding snapshots are historical evidence only — not authoritative balances.
+    """
+
+    admission = models.ForeignKey(
+        "admissions.Admission",
+        on_delete=models.PROTECT,
+        related_name="fee_follow_up_reopen_reviews",
+    )
+    previous_closed_follow_up = models.ForeignKey(
+        FeeFollowUp,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="reopen_reviews_as_previous",
+    )
+    trigger_type = models.CharField(
+        max_length=32,
+        choices=FeeFollowUpReopenTriggerType.choices,
+    )
+    source_event_identity = models.CharField(
+        max_length=128,
+        unique=True,
+        help_text="Durable source key (e.g. PAY_REV:{payment_id}, FEE_INC:{fcr_id}).",
+    )
+    triggered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_follow_up_reopen_reviews_triggered",
+        help_text="Initiating actor when available; may be null for system-linked evidence.",
+    )
+    triggered_at = models.DateTimeField()
+    reason = models.TextField()
+    outstanding_before_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        help_text="Historical evidence of outstanding before the reopening event.",
+    )
+    outstanding_after_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        help_text="Historical evidence of outstanding after the reopening event.",
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpReopenReviewStatus.choices,
+        default=FeeFollowUpReopenReviewStatus.PENDING,
+        db_index=True,
+    )
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_follow_up_reopen_reviews_resolved",
+    )
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolution_reason = models.TextField(blank=True)
+    replacement_follow_up = models.ForeignKey(
+        FeeFollowUp,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="reopen_reviews_as_replacement",
+    )
+
+    class Meta:
+        ordering = ["-triggered_at", "-id"]
+        verbose_name = "Fee follow-up reopen review"
+        verbose_name_plural = "Fee follow-up reopen reviews"
+        indexes = [
+            models.Index(fields=["admission", "status"]),
+            models.Index(fields=["status", "triggered_at"]),
+            models.Index(fields=["trigger_type", "status"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(reason=""),
+                name="finance_feefollowupreopen_reason_required",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(source_event_identity=""),
+                name="finance_feefollowupreopen_source_required",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(outstanding_before_snapshot__gte=0)
+                    & models.Q(outstanding_after_snapshot__gte=0)
+                ),
+                name="finance_feefollowupreopen_snapshots_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status=FeeFollowUpReopenReviewStatus.PENDING)
+                        & models.Q(resolved_by__isnull=True)
+                        & models.Q(resolved_at__isnull=True)
+                        & models.Q(resolution_reason="")
+                        & models.Q(replacement_follow_up__isnull=True)
+                    )
+                    | (
+                        models.Q(status=FeeFollowUpReopenReviewStatus.RESOLVED)
+                        & models.Q(resolved_by__isnull=False)
+                        & models.Q(resolved_at__isnull=False)
+                    )
+                ),
+                name="finance_feefollowupreopen_resolution_metadata_consistent",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"ReopenReview {self.trigger_type} admission={self.admission_id} "
+            f"({self.status})"
+        )
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if not (self.reason or "").strip():
+            errors["reason"] = "A reopen review reason is required."
+        if not (self.source_event_identity or "").strip():
+            errors["source_event_identity"] = "A durable source-event identity is required."
+        if self.previous_closed_follow_up_id and self.admission_id:
+            if self.previous_closed_follow_up.admission_id != self.admission_id:
+                errors["previous_closed_follow_up"] = (
+                    "Previous closed follow-up must belong to the same admission."
+                )
+            if self.previous_closed_follow_up.status != FeeFollowUpStatus.CLOSED:
+                errors["previous_closed_follow_up"] = (
+                    "Previous follow-up reference must be CLOSED."
+                )
+        if self.replacement_follow_up_id and self.admission_id:
+            if self.replacement_follow_up.admission_id != self.admission_id:
+                errors["replacement_follow_up"] = (
+                    "Replacement follow-up must belong to the same admission."
+                )
+            if (
+                self.previous_closed_follow_up_id
+                and self.replacement_follow_up_id == self.previous_closed_follow_up_id
+            ):
+                errors["replacement_follow_up"] = (
+                    "Replacement follow-up cannot be the previous closed follow-up."
+                )
+        if self.status == FeeFollowUpReopenReviewStatus.PENDING:
+            if (
+                self.resolved_by_id
+                or self.resolved_at
+                or (self.resolution_reason or "").strip()
+                or self.replacement_follow_up_id
+            ):
+                errors["status"] = "PENDING reopen reviews cannot carry resolution metadata."
+        elif self.status == FeeFollowUpReopenReviewStatus.RESOLVED:
+            if not self.resolved_by_id or not self.resolved_at:
+                errors["status"] = (
+                    "RESOLVED reopen reviews require resolved_by and resolved_at."
                 )
         if errors:
             raise ValidationError(errors)

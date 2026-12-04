@@ -120,3 +120,68 @@ class FeeScheduleReviewEventStatus(models.TextChoices):
 
     OPEN = "OPEN", "Open"
     RESOLVED = "RESOLVED", "Resolved"
+
+
+class FeeFollowUpStatus(models.TextChoices):
+    """Lifecycle for FeeFollowUp tasks (P017-B3.1 / FU). Communication outcomes are separate."""
+
+    OPEN = "OPEN", "Open"
+    CLOSED = "CLOSED", "Closed"
+
+
+class FeeFollowUpPriority(models.TextChoices):
+    """Manual follow-up priority (FU04). Not derived from overdue aging."""
+
+    HIGH = "HIGH", "High"
+    MEDIUM = "MEDIUM", "Medium"
+    LOW = "LOW", "Low"
+
+
+class FeeFollowUpClosureType(models.TextChoices):
+    """How a CLOSED follow-up was closed (metadata only until B3.4 services)."""
+
+    MANUAL_APPROVED = "MANUAL_APPROVED", "Approved manual closure"
+    AUTOMATIC_SETTLEMENT = "AUTOMATIC_SETTLEMENT", "Automatic financial settlement"
+
+
+class FeeFollowUpInteractionOutcome(models.TextChoices):
+    """Communication outcomes (FU). CLOSED outcome is history-only via approved closure process."""
+
+    CONTACTED = "CONTACTED", "Contacted"
+    NOT_REACHABLE = "NOT_REACHABLE", "Not Reachable"
+    PROMISED_TO_PAY = "PROMISED_TO_PAY", "Promised to Pay"
+    RESCHEDULED = "RESCHEDULED", "Rescheduled"
+    DISPUTED = "DISPUTED", "Disputed"
+    CLOSED = "CLOSED", "Closed"
+
+
+class FeeFollowUpContactMethod(models.TextChoices):
+    """Manual contact methods (FU05). No external messaging integration."""
+
+    PHONE = "PHONE", "Phone"
+    WHATSAPP = "WHATSAPP", "WhatsApp"
+    EMAIL = "EMAIL", "Email"
+    IN_PERSON = "IN_PERSON", "In Person"
+    OTHER = "OTHER", "Other"
+
+
+class FeeFollowUpClosureRequestStatus(models.TextChoices):
+    """Closure request workflow status (FU08). PENDING does not close the task."""
+
+    PENDING = "PENDING", "Pending"
+    APPROVED = "APPROVED", "Approved"
+    REJECTED = "REJECTED", "Rejected"
+
+
+class FeeFollowUpReopenTriggerType(models.TextChoices):
+    """Financial events that reopen outstanding after settlement (FU09)."""
+
+    PAYMENT_REVERSAL = "PAYMENT_REVERSAL", "Payment reversal"
+    FEE_INCREASE = "FEE_INCREASE", "Fee increase"
+
+
+class FeeFollowUpReopenReviewStatus(models.TextChoices):
+    """Management review of reopened outstanding after settlement."""
+
+    PENDING = "PENDING", "Pending"
+    RESOLVED = "RESOLVED", "Resolved"

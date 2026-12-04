@@ -79,6 +79,17 @@ BUSINESS_TZ = ZoneInfo("Asia/Kolkata")
 )
 class P017B2ALifecycleAcceptanceTests(TestCase):
     def setUp(self):
+        # Freeze schedule draft "today" to AS_OF so past-due validation stays
+        # calendar-stable relative to the scenario's due dates (not wall clock).
+        from unittest import mock
+
+        self._business_today_patcher = mock.patch(
+            "apps.finance.fee_schedules._business_today",
+            return_value=AS_OF,
+        )
+        self._business_today_patcher.start()
+        self.addCleanup(self._business_today_patcher.stop)
+
         self.admin = make_user(username="b2a_admin", role=User.Role.ADMIN)
         self.director = make_user(username="b2a_dir", role=User.Role.DIRECTOR)
         self.counsellor = make_user(username="b2a_cou", role=User.Role.COUNSELLOR)

@@ -356,6 +356,101 @@ def can_resolve_fee_schedule_review(user) -> bool:
     return bool(role and role in FEE_SCHEDULE_REVIEW_RESOLVE_ROLES)
 
 
+# P017-B3.1 foundation only — no routes wired in B3.1.
+# Accountant in FU specs maps to User.Role.FINANCE in this codebase.
+FEE_FOLLOWUP_VIEW_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.COUNSELLOR,
+    User.Role.FINANCE,
+}
+
+FEE_FOLLOWUP_CREATE_ROLES = FEE_FOLLOWUP_VIEW_ROLES
+
+FEE_FOLLOWUP_ASSIGN_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+}
+
+FEE_FOLLOWUP_CLOSURE_DECIDE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+}
+
+FEE_FOLLOWUP_REOPEN_MANAGE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+}
+
+
+def can_view_fee_followups(user) -> bool:
+    """View fee follow-up tasks and history (FU03 viewing roles)."""
+    role = get_user_role(user)
+    return bool(role and role in FEE_FOLLOWUP_VIEW_ROLES)
+
+
+def can_create_fee_followup(user) -> bool:
+    """Create fee follow-up foundation records (FU01). Services deferred to B3.2."""
+    role = get_user_role(user)
+    return bool(role and role in FEE_FOLLOWUP_CREATE_ROLES)
+
+
+def can_assign_fee_followup(user) -> bool:
+    """Assign / reassign fee follow-up owners (management — FU03 / P017-A)."""
+    role = get_user_role(user)
+    return bool(role and role in FEE_FOLLOWUP_ASSIGN_ROLES)
+
+
+def can_update_assigned_fee_followup(user, follow_up=None) -> bool:
+    """Update an assigned follow-up: owner or management.
+
+    Operational enforcement belongs to B3.2+ services. Foundation helper only.
+    """
+    role = get_user_role(user)
+    if not role:
+        return False
+    if role in FEE_FOLLOWUP_ASSIGN_ROLES:
+        return True
+    if follow_up is None:
+        return role in FEE_FOLLOWUP_VIEW_ROLES
+    return bool(
+        getattr(user, "pk", None)
+        and getattr(follow_up, "assigned_to_id", None) == user.pk
+        and role in FEE_FOLLOWUP_VIEW_ROLES
+    )
+
+
+def can_record_fee_followup_interaction(user, follow_up=None) -> bool:
+    """Record interactions on an assigned follow-up (same scope as update)."""
+    return can_update_assigned_fee_followup(user, follow_up=follow_up)
+
+
+def can_request_fee_followup_closure(user, follow_up=None) -> bool:
+    """Submit a manual closure request (assigned staff or management)."""
+    return can_update_assigned_fee_followup(user, follow_up=follow_up)
+
+
+def can_decide_fee_followup_closure(user) -> bool:
+    """Approve or reject closure requests (Director/Admin/Manager — FU08)."""
+    role = get_user_role(user)
+    return bool(role and role in FEE_FOLLOWUP_CLOSURE_DECIDE_ROLES)
+
+
+def can_view_fee_followup_history(user) -> bool:
+    """View historical closed follow-ups and related evidence."""
+    return can_view_fee_followups(user)
+
+
+def can_manage_fee_followup_reopen_review(user) -> bool:
+    """Manage reopened-outstanding follow-up reviews (management — FU09)."""
+    role = get_user_role(user)
+    return bool(role and role in FEE_FOLLOWUP_REOPEN_MANAGE_ROLES)
+
+
 def role_required(check_func, *, message="You do not have permission for this action."):
     """Decorator: require login + a role check function returning True/False."""
 
