@@ -17,9 +17,9 @@ Provide a centralized operations overview for institute staff covering admission
 | 3 | Ongoing Batches | Live | `Batch.objects.filter(status=ONGOING).count()` | `/batches/?status=ongoing` |
 | 4 | New Enquiries | Live | `status = NEW` | Enquiry list `?status=NEW` |
 | 5 | Enquiry Follow-ups | Live | Enquiries with `next_follow_up_at <= now`, excluding Converted, Closed, Not Interested. Counts enquiries, not follow-up history rows. | `/enquiries/follow-ups/?category=due` (same due-now definition as P010) |
-| 6 | Dues Follow-ups | Unavailable | No payment / due model | None |
+| 6 | Dues Follow-ups | Live (P017-B4 / **DB03** / C47) | Distinct authorized OPEN fee follow-ups with `next_follow_up_date` on or before Asia/Kolkata business date (Overdue + Due Today). Excludes CLOSED and Upcoming. Counts follow-ups once even if also missed-promise. | Fee Dues `?tab=followups&fu_class=action_due` |
 
-Unavailable KPIs render an em dash and a short dependency reason. They never show a fabricated `0`.
+Unauthorized fee-follow-up viewers still see an unavailable Dues Follow-ups card (not a fabricated financial zero). Authorized empty populations show `0`.
 
 ## Sections
 
@@ -28,8 +28,9 @@ Unavailable KPIs render an em dash and a short dependency reason. They never sho
 | Latest Admissions | Live (P014) | Active admissions: student, course, batch, date (payments still unavailable) |
 | Course-wise Enquiries | Partial / live | Latest 10 enquiries by `-created_at`, `-id`. One course per enquiry. Preferred timings not stored (B2) → “Not captured”. |
 | Enquiry Follow-ups Due | Live | Same queryset as KPI 5, limited to 10 rows. Section “View due follow-ups” opens the P010 due filter. Row Follow-up actions open the enquiry detail modal (`?record_followup=1`), not the POST-only create URL. |
-| Action Centre | Unavailable | Needs admissions grouped by batch |
-| Today’s Collections | Unavailable | Needs finance payments, modes, and batch links |
+| Fee Dues & Follow-up Overview | Live (P017-B4 / C47) | Six financial summary cards + outstanding distribution + Follow-up Action Centre (eight metrics). Reuses Fee Dues helpers. Asia/Kolkata as-of date. Permission-gated (fee dues vs follow-up view roles). |
+| Action Centre | Unavailable | Needs admissions grouped by batch (distinct from Fee Follow-up Action Centre) |
+| Today’s Collections | Live (P015) | Valid POSTED collections + gross/adjustments/net for payment-view roles |
 
 ## Query logic
 
@@ -61,7 +62,7 @@ Today’s Collections (payment-view roles):
 - **Valid recorded collections (POSTED)** — total / cash / online from POSTED rows where `payment_date` = local today (C27 meaning unchanged). Batch-wise by `batch_at_payment` (C28); null snapshot = Unallocated Historical Collections.
 - **Gross / adjustments / net (C30)** — gross recorded by `payment_date` (includes later-reversed); reversal adjustments by actual `reversed_at` local day (mode + payment-time batch / unallocated); net = gross − adjustments (may be negative). Adjustments are accounting corrections, not refunds or expenses.
 
-Latest Admissions payment status uses valid POSTED net paid. Dedicated **Fee Dues** sidebar workspace is live (**P017-B1** / C34) and now includes scheduled due cards (**P017-B2.5** / C39 / **OD15**). Dashboard **Dues Follow-ups** KPI remains unavailable until **P017-B4** (**OD21** — Outstanding, Overdue, Due today, Pending Fee Admissions, Fee follow-ups). Do not populate the dashboard dues placeholder from outstanding admission counts. Do not count agreed fees, fee approvals, reverse adjustments, or MOT receipt rows as new collections (P016 receipts are documentation of Payment, not a second cash event). **P016-B4:** Receipt VOID does not create a second financial adjustment; only the payment reversal adjustment is counted. Profit labels blocked by B10.
+Latest Admissions payment status uses valid POSTED net paid. Dedicated **Fee Dues** sidebar workspace is live (**P017-B1** / C34) through unified tabs (**P017-B3.5** / C45). **P017-B4 / C47 / DB01–DB12:** Operations Dashboard Fee Dues overview reuses authoritative helpers (`pending_fee_base_queryset`, `aggregate_pending_summary`, `aggregate_portfolio_due_summary`, follow-up classification/count helpers). Distribution categories: Confirmed Overdue, Due Today, Upcoming, Unscheduled, Review Required — pending-population review amount reconciles to total outstanding. Do not invent a second financial engine. Do not count agreed fees, fee approvals, reverse adjustments, or MOT receipt rows as new collections (P016 receipts are documentation of Payment, not a second cash event). **P016-B4:** Receipt VOID does not create a second financial adjustment; only the payment reversal adjustment is counted. Profit labels blocked by B10.
 
 ## Acceptance criteria
 

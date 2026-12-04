@@ -2,7 +2,8 @@
 
 Enquiry, batch, and admission metrics use live queries. Finance collections
 and Latest Admissions payment status use P015-B2 payment services when the
-viewer is authorized.
+viewer is authorized. Fee Dues overview metrics reuse accepted P017 helpers
+via ``dashboard_fee_dues`` (P017-B4 / DB01–DB12).
 """
 
 from django.db.models import Count, Q
@@ -10,6 +11,7 @@ from django.urls import reverse
 
 from apps.admissions.models import Admission
 from apps.batches.models import Batch
+from apps.core.dashboard_fee_dues import build_fee_dues_dashboard_context
 from apps.enquiries.models import Enquiry
 from apps.finance.services import (
     annotate_financials,
@@ -97,6 +99,9 @@ def build_dashboard_context(user=None):
     ongoing_batches_url = f"{batch_list_url}?status=ongoing"
     active_admissions_url = f"{admission_list_url}?status=active"
 
+    fee_dues = build_fee_dues_dashboard_context(user)
+    dues_kpi = fee_dues["dues_follow_ups_kpi"]
+
     kpis = [
         {
             "key": "total_admissions",
@@ -158,17 +163,24 @@ def build_dashboard_context(user=None):
             "title": "Dues Follow-ups",
             "icon": "bi-wallet2",
             "tone": "danger",
-            "available": False,
-            "value": None,
-            "url": None,
-            "unavailable_reason": "Dues follow-up workspace is not implemented yet.",
+            "available": dues_kpi["available"],
+            "value": dues_kpi["value"],
+            "url": dues_kpi["url"],
+            "unavailable_reason": dues_kpi["unavailable_reason"],
             "dependency": "Finance dues follow-ups",
         },
     ]
 
-    # Query budget: base enquiry/admission queries + optional finance aggregates
-    # (valid POSTED, gross, reversals, batch groups).
+    # Query budget: base enquiry/admission/finance queries + Fee Dues overview.
+    # After B4A portfolio optimization, Fee Dues overview uses bounded batch
+    # queries (not per-admission N+1).
     query_budget = 14 if show_finance else 7
+    if fee_dues["fee_dues_overview_available"]:
+        # pending summary + bulk portfolio prefetch/aggregation
+        query_budget += 12
+    if fee_dues["fee_dues_followup_centre_available"]:
+        # date aggregate + missed-promise candidates + closure/reopen/review counts
+        query_budget += 8
 
     return {
         "page_title": "Operations Dashboard",
@@ -199,4 +211,16 @@ def build_dashboard_context(user=None):
         "followup_list_url": followup_list_url,
         "due_followups_url": due_followups_url,
         "dashboard_query_budget": query_budget,
+        "fee_dues_overview_available": fee_dues["fee_dues_overview_available"],
+        "fee_dues_followup_centre_available": fee_dues[
+            "fee_dues_followup_centre_available"
+        ],
+        "fee_dues_business_date": fee_dues["fee_dues_business_date"],
+        "fee_dues_as_of_label": fee_dues["fee_dues_as_of_label"],
+        "fee_dues_financial_cards": fee_dues["fee_dues_financial_cards"],
+        "fee_dues_distribution": fee_dues["fee_dues_distribution"],
+        "fee_dues_action_centre": fee_dues["fee_dues_action_centre"],
+        "fee_dues_followup_date_reconcile": fee_dues.get(
+            "fee_dues_followup_date_reconcile"
+        ),
     }

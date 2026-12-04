@@ -659,11 +659,9 @@ class FeeDuesWorkspaceTests(TestCase):
             )
             self._pay(adm, "1000.00", key=f"fd-eff-{i}")
         self.client.force_login(self.admin)
-        # B2.5 adds portfolio due aggregation + aging + per-page due breakdowns.
-        # B3.4 adds one constant PENDING reopen-review lookup (not N+1).
-        # B3.5 adds constant workspace metric counts (active FU / missed / closure / reopen).
+        # B4A: portfolio due aggregation uses bulk prefetch (no recon N+1).
         # Budget is constant vs payment/admission row count for this fixture size.
-        with self.assertNumQueries(71):
+        with self.assertNumQueries(21):
             response = self.client.get(reverse("fee_dues_list"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["admissions"]), 5)

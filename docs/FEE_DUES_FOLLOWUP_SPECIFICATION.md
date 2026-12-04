@@ -1,7 +1,7 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
 **Tasks:** OjasIMS-R1-P017-A · **P017-B1…B2.5A ACCEPTED** · **P017-B2A ACCEPTED (local)** · **P017-B3.1 / B3.1A ACCEPTED (local)** · **P017-B3.2 / B3.2A ACCEPTED (local)**
-**Status:** Architecture **COMPLETE** (C33–**C45**). **B3.1–B3.4A ACCEPTED**: foundation, ops, interactions/promises, closure/automatic settlement/reopen. **B3.5 IMPLEMENTED (uncommitted)**: unified Fee Dues workspace tabs/filters/summary/mobile (**WS01–WS12** / C45); B3A not yet authorized. Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**). Dues dashboard KPIs remain **B4** (**OD21**).
+**Status:** **P017 COMPLETE for Release 1 development (C33–C48).** Outstanding, installments, follow-ups, unified workspace, and dashboard integration accepted. Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**). Not production-ready.
 **Branch context:** `feature_1` after P017-B2A `b4d51eb`; B3.1A evidence in `docs/verification/p017-b3-1/`.
 
 ---
@@ -592,8 +592,8 @@ P017-A creates **no** new app tests.
 | **P017-B3.3 / B3.3A** | Interactions & payment promises (**ACCEPTED**; `0012`) |
 | **P017-B3.4 / B3.4A** | Closure / settlement / reopen (**ACCEPTED**; `0013` / C44) |
 | **P017-B3.5 / B3A** | Unified Fee Dues workspace (**WS01–WS12** / C45) + consolidated acceptance (**C46**) — **ACCEPTED** |
-| **P017-B4** | Dashboard dues KPIs + action centre (not started) |
-| **P017-B4A** | End-to-end acceptance + checkpoint (after B4) |
+| **P017-B4** | Dashboard dues KPIs + Follow-up Action Centre (**ACCEPTED** / C47) |
+| **P017-B4A** | Final consolidated acceptance + ORM correction (**ACCEPTED** / C48) |
 
 **Dependencies:** Approve Decision Register before B2/B3. B1 can start with outstanding listing using existing services only (no schedule model) after P017-A approval.
 

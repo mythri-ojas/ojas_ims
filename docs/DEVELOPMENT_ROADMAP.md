@@ -20,7 +20,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 12 | Enquiry-to-admission conversion | 6, 11 | Today, Converted is only an enquiry status. |
 | 13 | Initial fee collection | 11 | Done in P015-B1/B2 (C26/C27). |
 | 14 | Admission listing and details | 11 | Done in P014 (+ finance panels in P015). |
-| 15 | Outstanding dues | 13 | Derived net paid / outstanding live (P015). **P017-B1** Fee Dues listing live. Schedules/follow-ups/dashboard KPIs remain B2–B4. |
+| 15 | Outstanding dues | 13 | **P017 COMPLETE for R1** (C33–C48): Fee Dues workspace + dashboard. Activation/MOT still gated. |
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
@@ -52,4 +52,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P017-B3.4 / B3.4A closure & reopen — ACCEPTED (local).** Migration `0013` (CL01–CL23 / SR01–SR04 / TC01–TC07 / C44); evidence `docs/verification/p017-b3-4/`.
 
-**P017-B3.5 / B3A — ACCEPTED (local).** Unified Fee Dues workspace (**WS01–WS12** / C45) + consolidated follow-up acceptance (**C46**); evidence `docs/verification/p017-b3-5/` and `docs/verification/p017-b3a/`. No migration beyond `0013`. Fee Follow-up Management submodule complete for R1 development. Dashboard dues KPIs remain **B4**. Live MOT remains gated. PostgreSQL concurrency remains a release blocker.
+**P017-B3.5 / B3A — ACCEPTED (local).** Unified Fee Dues workspace (**WS01–WS12** / C45) + consolidated follow-up acceptance (**C46**); evidence `docs/verification/p017-b3-5/` and `docs/verification/p017-b3a/`. No migration beyond `0013`. Fee Follow-up Management submodule complete for R1 development.
+
+**P017 — COMPLETE for Release 1 development (C33–C48).** Outstanding, installments, follow-ups, unified workspace, and dashboard integration accepted. Evidence through `docs/verification/p017-b4a/`. Live MOT remains gated. PostgreSQL concurrency remains a release blocker. **Not production-ready.** P018 Expense Management requires separate authorization.

@@ -3,7 +3,7 @@
 **Tasks:** OjasIMS-R1-P015-A · P015-B1 · P015-B2 · P015-B2A · **P015-B2F**
 **Branch:** `feature_1`
 **P015-B2A HEAD:** `40cd679`
-**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted**. **P017-A…B3.4A** (C33–**C44**): schedules, dues, follow-up foundation/ops/interactions/closure/reopen. Authoritative Payment/Receipt ledger unchanged; follow-up models are not a second ledger. Payment/reversal/fee-change transactions evaluate follow-up lifecycle under admission lock. Operational ACTIVE activation still fail-closed. Workspace tabs remain B3.5; dashboard dues KPIs remain B4. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT or operational schedule activation.
+**Status:** **P015-B1–B4A accepted (C26–C30)**. MOT receipts: **C31** + **P016-B1A–B4A accepted**. **P017 COMPLETE for R1 development (C33–C48)**: schedules, dues, follow-ups, workspace, dashboard. Authoritative Payment/Receipt ledger unchanged. Operational ACTIVE activation still fail-closed. External MOT register **pending**. Refunds deferred. Not production-ready for live MOT or operational schedule activation.
 
 ## P015-B1 implementation notes (C26)
 

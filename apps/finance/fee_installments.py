@@ -24,12 +24,12 @@ from .fee_allocation import (
     remaining_installment_amount,
     valid_allocation_qs,
 )
-from .fee_reconciliation import (
-    build_reconciliation_summary,
-    confirmed_overdue_schedule_eligible,
-)
+from .fee_reconciliation import confirmed_overdue_schedule_eligible
 from .models import FeeInstallment, FeeSchedule, PaymentAllocation
 from .services import ZERO, admission_financial_summary, quantize_money
+
+# Sentinel: distinguish "schedule not supplied" from "no ACTIVE schedule".
+_SCHEDULE_UNSET = object()
 
 BUSINESS_TZ = ZoneInfo("Asia/Kolkata")
 
@@ -349,22 +349,69 @@ def build_installment_financial_view(
     )
 
 
+def _financial_summary_for_due(admission, summary: dict | None) -> dict:
+    """Prefer caller summary / list annotations over per-admission payment queries."""
+    if summary is not None:
+        return summary
+    if hasattr(admission, "annotated_total_paid") and hasattr(
+        admission, "annotated_outstanding"
+    ):
+        return {
+            "agreed_fee": quantize_money(admission.agreed_fee),
+            "total_paid": quantize_money(admission.annotated_total_paid),
+            "outstanding": quantize_money(admission.annotated_outstanding),
+        }
+    if hasattr(admission, "annotated_total_paid"):
+        paid = quantize_money(admission.annotated_total_paid)
+        return {
+            "agreed_fee": quantize_money(admission.agreed_fee),
+            "total_paid": paid,
+            "outstanding": quantize_money(admission.agreed_fee) - paid,
+        }
+    return admission_financial_summary(admission)
+
+
+def _recon_fields_from_due_views(
+    schedule: FeeSchedule | None,
+    views: list[InstallmentFinancialView],
+) -> tuple[Decimal, Decimal, Decimal]:
+    """Derive schedule recon display fields from installment views (no extra SQL).
+
+    Matches build_reconciliation_summary semantics for original / valid alloc /
+    remaining commitments without re-querying payments or allocations.
+    """
+    if schedule is None:
+        return ZERO, ZERO, ZERO
+    original = quantize_money(schedule.total_scheduled_amount)
+    if not views:
+        return original, ZERO, ZERO
+    valid_alloc = ZERO
+    remaining = ZERO
+    for view in views:
+        valid_alloc += view.paid_amount
+        remaining += max(view.remaining_amount, ZERO)
+    return original, quantize_money(valid_alloc), quantize_money(remaining)
+
+
 def build_admission_due_breakdown(
     admission,
     *,
     business_date: date | None = None,
-    schedule: FeeSchedule | None = None,
+    schedule=_SCHEDULE_UNSET,
     summary: dict | None = None,
 ) -> AdmissionDueBreakdown:
     as_of = business_today(as_of=business_date)
-    financial = summary or admission_financial_summary(admission)
+    financial = _financial_summary_for_due(admission, summary)
     agreed = quantize_money(financial["agreed_fee"])
     paid = quantize_money(financial["total_paid"])
     outstanding = quantize_money(financial["outstanding"])
     integrity = outstanding < ZERO
 
-    sched = schedule if schedule is not None else current_operational_schedule(admission)
-    recon = build_reconciliation_summary(admission, schedule=sched)
+    if schedule is _SCHEDULE_UNSET:
+        sched = current_operational_schedule(admission)
+    else:
+        # Explicit None means prefetch already established there is no ACTIVE schedule.
+        sched = schedule
 
     views: list[InstallmentFinancialView] = []
     confirmed_overdue = ZERO
@@ -378,13 +425,21 @@ def build_admission_due_breakdown(
     if sched is not None and sched.status == FeeScheduleStatus.ACTIVE:
         eligible = confirmed_overdue_schedule_eligible(sched)
         installments = list(sched.installments.all())
+        # Prefetch path supplies allocations; fall back safely if not prefetched.
+        prefetched_allocs = bool(
+            installments
+            and (
+                hasattr(installments[0], "_prefetched_objects_cache")
+                and "allocations" in getattr(installments[0], "_prefetched_objects_cache", {})
+            )
+        )
         for inst in installments:
             inst.schedule = sched
             view = build_installment_financial_view(
                 inst,
                 business_date=as_of,
                 schedule_eligible=eligible,
-                prefetched=True,
+                prefetched=prefetched_allocs,
             )
             views.append(view)
             if view.integrity_anomaly:
@@ -404,6 +459,11 @@ def build_admission_due_breakdown(
                 upcoming_count += 1
                 if next_upcoming is None or inst.due_date < next_upcoming:
                     next_upcoming = inst.due_date
+
+    original_scheduled, valid_alloc, remaining_scheduled = _recon_fields_from_due_views(
+        sched if (sched is not None and sched.status == FeeScheduleStatus.ACTIVE) else None,
+        views,
+    )
 
     review_required = bool(sched and sched.review_required)
     if review_required:
@@ -443,9 +503,9 @@ def build_admission_due_breakdown(
         actual_outstanding=outstanding,
         schedule=sched,
         schedule_version=getattr(sched, "version", None),
-        original_scheduled_amount=recon.original_scheduled_amount,
-        valid_installment_allocations=recon.valid_installment_allocations,
-        remaining_scheduled_commitments=recon.remaining_scheduled_commitments,
+        original_scheduled_amount=original_scheduled,
+        valid_installment_allocations=valid_alloc,
+        remaining_scheduled_commitments=remaining_scheduled,
         confirmed_overdue=confirmed_overdue,
         due_today=due_today,
         upcoming_scheduled=upcoming,
@@ -503,14 +563,19 @@ def attach_due_breakdowns(
     rows = prefetch_schedules_for_dues(admissions)
     out: list[AdmissionDueBreakdown] = []
     for admission in rows:
+        # Always pass resolved schedule (None = no ACTIVE schedule) to avoid
+        # a second current_operational_schedule lookup per admission.
         schedule = getattr(admission, "_dues_active_schedule", None)
-        if hasattr(admission, "annotated_total_paid") and hasattr(
-            admission, "annotated_outstanding"
-        ):
+        if hasattr(admission, "annotated_total_paid"):
+            paid = quantize_money(admission.annotated_total_paid)
+            if hasattr(admission, "annotated_outstanding"):
+                outstanding = quantize_money(admission.annotated_outstanding)
+            else:
+                outstanding = quantize_money(admission.agreed_fee) - paid
             summary = {
                 "agreed_fee": quantize_money(admission.agreed_fee),
-                "total_paid": quantize_money(admission.annotated_total_paid),
-                "outstanding": quantize_money(admission.annotated_outstanding),
+                "total_paid": paid,
+                "outstanding": outstanding,
             }
         else:
             summary = admission_financial_summary(admission)
@@ -566,11 +631,23 @@ def aggregate_portfolio_due_summary(
 
     from .fee_dues import review_required_schedule_queryset
 
-    review_qs = list(review_required_schedule_queryset())
+    # Full review-required population (includes zero-outstanding Fully Paid).
+    # Reuse pending breakdowns already computed; prefetch only the remainder.
+    review_rows = list(review_required_schedule_queryset())
     review_amt = ZERO
-    for admission in review_qs:
-        b = build_admission_due_breakdown(admission, business_date=as_of)
-        review_amt += b.review_required_outstanding
+    pending_review_breakdowns = {
+        b.admission_id: b for b in breakdowns if b.review_required
+    }
+    missing_review = []
+    for admission in review_rows:
+        existing = pending_review_breakdowns.get(admission.pk)
+        if existing is not None:
+            review_amt += existing.review_required_outstanding
+        else:
+            missing_review.append(admission)
+    if missing_review:
+        for b in attach_due_breakdowns(missing_review, business_date=as_of):
+            review_amt += b.review_required_outstanding
 
     return PortfolioDueSummary(
         confirmed_overdue=quantize_money(confirmed),
@@ -582,7 +659,7 @@ def aggregate_portfolio_due_summary(
         due_today_admission_count=due_adm,
         upcoming_admission_count=up_adm,
         unscheduled_admission_count=unsched_adm,
-        review_required_admission_count=len(review_qs),
+        review_required_admission_count=len(review_rows),
         aging=aging,
         total_actual_outstanding=quantize_money(total_outstanding),
     )

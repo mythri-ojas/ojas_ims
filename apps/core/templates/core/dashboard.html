@@ -57,6 +57,133 @@
         {% endfor %}
     </section>
 
+    {% if fee_dues_overview_available or fee_dues_followup_centre_available %}
+    <section class="ojas-content-card mb-4" aria-labelledby="fee-dues-overview-heading">
+        <div class="ojas-section-head">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="fee-dues-overview-heading">
+                    Fee Dues &amp; Follow-up Overview
+                </h2>
+                <p class="ojas-page-description mb-0">
+                    Outstanding fees, scheduled dues and collection priorities.
+                </p>
+            </div>
+            <p class="small text-muted mb-0" aria-label="Business date">
+                {{ fee_dues_as_of_label }}
+            </p>
+        </div>
+
+        {% if fee_dues_overview_available %}
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4"
+             aria-label="Fee dues financial summary">
+            {% for card in fee_dues_financial_cards %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+               href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                {% endif %}
+                <span class="visually-hidden">Open {{ card.label }} in Fee Dues</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if fee_dues_distribution %}
+        <div class="ojas-fee-dues-distribution mb-4"
+             aria-labelledby="fee-dues-distribution-heading">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+                <h3 class="h6 mb-0" id="fee-dues-distribution-heading">
+                    Outstanding Fee Distribution
+                </h3>
+                <p class="small text-muted mb-0">
+                    Total outstanding {{ fee_dues_distribution.total_display }}
+                </p>
+            </div>
+            {% if not fee_dues_distribution.reconciles %}
+            <div class="ojas-empty" role="status">
+                <p class="mb-1 fw-semibold">Distribution unavailable</p>
+                <p class="mb-0 small">
+                    Authoritative category totals do not reconcile to total outstanding.
+                    Review admissions with schedule anomalies in Fee Dues.
+                </p>
+            </div>
+            {% elif fee_dues_distribution.empty %}
+            <div class="ojas-empty" role="status">
+                <p class="mb-0">No outstanding fees to distribute.</p>
+            </div>
+            {% else %}
+            <div class="ojas-fee-dues-bar"
+                 role="img"
+                 aria-label="Outstanding fee distribution bar">
+                {% for segment in fee_dues_distribution.segments %}
+                {% if segment.amount %}
+                <a class="ojas-fee-dues-bar-segment ojas-fee-dues-bar-segment--{{ segment.tone }}"
+                   href="{{ segment.url }}"
+                   style="width: {{ segment.percent }}%;"
+                   title="{{ segment.label }}: {{ segment.display }} ({{ segment.percent }}%)">
+                    <span class="visually-hidden">
+                        {{ segment.label }} {{ segment.display }}, {{ segment.percent }} percent
+                    </span>
+                </a>
+                {% endif %}
+                {% endfor %}
+            </div>
+            <ul class="ojas-fee-dues-legend list-unstyled mb-0">
+                {% for segment in fee_dues_distribution.segments %}
+                <li>
+                    <a class="ojas-fee-dues-legend-link" href="{{ segment.url }}">
+                        <span class="ojas-fee-dues-swatch ojas-fee-dues-swatch--{{ segment.tone }}"
+                              aria-hidden="true"></span>
+                        <span class="ojas-fee-dues-legend-label">{{ segment.label }}</span>
+                        <span class="ojas-fee-dues-legend-value">
+                            {{ segment.display }}
+                            {% if not fee_dues_distribution.empty %}
+                            <span class="text-muted">({{ segment.percent }}%)</span>
+                            {% endif %}
+                        </span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endif %}
+
+        {% if fee_dues_followup_centre_available %}
+        <div aria-labelledby="fee-followup-action-heading">
+            <h3 class="h6 mb-2" id="fee-followup-action-heading">
+                Follow-up Action Centre
+            </h3>
+            <p class="ojas-page-description small mb-3">
+                Fee collection and follow-up priorities (distinct from enquiry follow-ups).
+            </p>
+            <div class="ojas-kpi-grid ojas-fee-dues-action-grid"
+                 aria-label="Fee follow-up action metrics">
+                {% for card in fee_dues_action_centre %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+                   href="{{ card.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                        <span class="ojas-kpi-title">{{ card.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                    {% if card.hint %}
+                    <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                    {% endif %}
+                    <span class="visually-hidden">Open {{ card.label }} in Fee Dues</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
     <div class="row g-4 mb-4">
         <div class="col-12 col-xl-6">
             <section class="ojas-content-card h-100" aria-labelledby="latest-admissions-heading">

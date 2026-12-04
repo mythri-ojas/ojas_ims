@@ -40,7 +40,7 @@ class DashboardMetricTests(TestCase):
         self.client.force_login(self.user)
 
     def test_empty_database_shows_zero_for_supported_enquiry_kpis(self):
-        context = build_dashboard_context()
+        context = build_dashboard_context(user=self.user)
         by_key = {kpi["key"]: kpi for kpi in context["kpis"]}
         self.assertTrue(by_key["total_enquiries"]["available"])
         self.assertEqual(by_key["total_enquiries"]["value"], 0)
@@ -50,16 +50,20 @@ class DashboardMetricTests(TestCase):
         self.assertEqual(by_key["total_admissions"]["value"], 0)
         self.assertTrue(by_key["ongoing_batches"]["available"])
         self.assertEqual(by_key["ongoing_batches"]["value"], 0)
-        self.assertFalse(by_key["dues_follow_ups"]["available"])
+        # Counsellor is authorized for fee follow-ups — empty population is zero.
+        self.assertTrue(by_key["dues_follow_ups"]["available"])
+        self.assertEqual(by_key["dues_follow_ups"]["value"], 0)
 
         html = self.client.get(reverse("dashboard")).content.decode()
         self.assertIn("No enquiries yet", html)
         self.assertIn("No admissions yet", html)
-        self.assertIn("Dues follow-up workspace is not implemented yet", html)
+        self.assertIn("Fee Dues &amp; Follow-up Overview", html)
+        self.assertIn("No outstanding fees to distribute", html)
         self.assertIn("No posted payments recorded", html)
         self.assertIn("Batch grouping unavailable", html)
         self.assertIn("₹0.00", html)
         self.assertNotIn("Module pending", html)
+        self.assertNotIn("Dues follow-up workspace is not implemented yet", html)
 
     def test_enquiry_counts_and_new_status_are_accurate(self):
         make_enquiry(
@@ -155,14 +159,12 @@ class DashboardMetricTests(TestCase):
         self.assertIn("Ongoing Batches", html)
         self.assertIn("Dues Follow-ups", html)
         self.assertIn(f'href="{reverse("batch_list")}?status=ongoing"', html)
-        # P017-B1 Fee Dues sidebar is live; dashboard Dues Follow-ups KPI stays unavailable.
+        # Single Fee Dues sidebar link retained; Dues Follow-ups KPI deep-links Action Due.
         self.assertIn(f'href="{reverse("fee_dues_list")}"', html)
         self.assertIn('data-nav="fee_dues"', html)
-        self.assertIn("ojas-kpi-card--unavailable", html)
-        self.assertNotIn(
-            f'href="{reverse("fee_dues_list")}" class="ojas-kpi-card',
-            html,
-        )
+        self.assertEqual(html.count('data-nav="fee_dues"'), 1)
+        self.assertIn("tab=followups", html)
+        self.assertIn("fu_class=action_due", html)
 
     def test_dashboard_query_budget_stays_bounded(self):
         make_enquiry(

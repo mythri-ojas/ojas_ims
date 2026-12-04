@@ -97,6 +97,7 @@ FU_CLASS_ACTIVE = "active"
 FU_CLASS_OVERDUE = "overdue"
 FU_CLASS_DUE_TODAY = "due_today"
 FU_CLASS_UPCOMING = "upcoming"
+FU_CLASS_ACTION_DUE = "action_due"
 FU_CLASS_MISSED = "missed_promises"
 FU_CLASS_CLOSED = "closed"
 
@@ -105,6 +106,7 @@ FOLLOWUP_CLASSIFICATION_CHOICES = (
     (FU_CLASS_OVERDUE, "Overdue"),
     (FU_CLASS_DUE_TODAY, "Due Today"),
     (FU_CLASS_UPCOMING, "Upcoming"),
+    (FU_CLASS_ACTION_DUE, "Action Due"),
     (FU_CLASS_MISSED, "Missed Promises"),
     (FU_CLASS_CLOSED, "Closed"),
 )
@@ -137,6 +139,7 @@ CLASSIFICATION_LABELS = {
     FU_CLASS_OVERDUE: "Overdue",
     FU_CLASS_DUE_TODAY: "Due today",
     FU_CLASS_UPCOMING: "Upcoming",
+    FU_CLASS_ACTION_DUE: "Action due",
     FU_CLASS_MISSED: "Missed promise",
     FU_CLASS_CLOSED: "Closed",
 }
@@ -1026,23 +1029,40 @@ def apply_followup_search_filters(queryset, filters, *, user):
     return queryset
 
 
-def followup_queryset_for_classification(fu_class: str):
-    today = business_today()
+def followup_queryset_for_classification(
+    fu_class: str, *, today: date | None = None
+):
+    as_of = today or business_today()
     if fu_class == FU_CLASS_CLOSED:
         return sort_closed_followups(closed_followup_queryset())
     base = open_followup_queryset()
     if fu_class == FU_CLASS_OVERDUE:
-        base = base.filter(next_follow_up_date__lt=today)
+        base = base.filter(next_follow_up_date__lt=as_of)
     elif fu_class == FU_CLASS_DUE_TODAY:
-        base = base.filter(next_follow_up_date=today)
+        base = base.filter(next_follow_up_date=as_of)
     elif fu_class == FU_CLASS_UPCOMING:
-        base = base.filter(next_follow_up_date__gt=today)
+        base = base.filter(next_follow_up_date__gt=as_of)
+    elif fu_class == FU_CLASS_ACTION_DUE:
+        # DB03 / DB07 — Overdue + Due Today OPEN follow-ups (read-only filter).
+        base = base.filter(next_follow_up_date__lte=as_of)
     elif fu_class == FU_CLASS_MISSED:
         # Candidates only — exact missed filter applied after enrichment.
         base = base.filter(
             payment_promises__lifecycle_status=FeeFollowUpPaymentPromiseLifecycle.CURRENT
         ).distinct()
     return sort_open_followups(base)
+
+
+def count_followups_for_classification(
+    fu_class: str, *, today: date | None = None
+) -> int:
+    """Distinct OPEN (or CLOSED) follow-ups for an accepted classification."""
+    return followup_queryset_for_classification(fu_class, today=today).count()
+
+
+def count_action_due_followups(*, today: date | None = None) -> int:
+    """Overdue + Due Today OPEN follow-ups (DB03 Dues Follow-ups KPI)."""
+    return count_followups_for_classification(FU_CLASS_ACTION_DUE, today=today)
 
 
 def followup_filters_querystring(filters) -> str:
@@ -1417,10 +1437,14 @@ __all__ = [
     "build_primary_summary_cards",
     "build_primary_workspace_metrics",
     "build_reopen_tab_context",
+    "FU_CLASS_ACTION_DUE",
+    "count_action_due_followups",
     "count_active_followups",
+    "count_followups_for_classification",
     "count_missed_promise_followups",
     "count_pending_closure_requests",
     "count_pending_reopened_reviews",
+    "followup_queryset_for_classification",
     "outstanding_has_active_filters",
     "outstanding_list_query_with_tab",
     "parse_fee_dues_filters",

@@ -663,3 +663,125 @@ a:hover {
     background: color-mix(in srgb, var(--ojas-text-secondary) 12%, transparent);
     color: var(--ojas-text-secondary);
 }
+
+.ojas-kpi-card--review .ojas-kpi-icon {
+    background: color-mix(in srgb, #7c3aed 12%, transparent);
+    color: #6d28d9;
+}
+
+.ojas-fee-dues-metric-grid,
+.ojas-fee-dues-action-grid {
+    margin-bottom: 0;
+}
+
+.ojas-fee-dues-distribution {
+    border-top: 1px solid var(--ojas-border);
+    padding-top: var(--ojas-space-4);
+}
+
+.ojas-fee-dues-bar {
+    display: flex;
+    width: 100%;
+    min-height: 1.25rem;
+    border-radius: var(--ojas-radius-md);
+    overflow: hidden;
+    background: var(--ojas-border);
+    margin-bottom: var(--ojas-space-3);
+}
+
+.ojas-fee-dues-bar-segment {
+    display: block;
+    min-width: 0.35rem;
+    height: 1.25rem;
+    text-decoration: none;
+}
+
+.ojas-fee-dues-bar-segment:focus-visible {
+    outline: 2px solid var(--ojas-brand-navy);
+    outline-offset: 2px;
+    z-index: 1;
+}
+
+.ojas-fee-dues-bar-segment--danger {
+    background: #dc2626;
+}
+
+.ojas-fee-dues-bar-segment--warning {
+    background: #b45309;
+}
+
+.ojas-fee-dues-bar-segment--info {
+    background: #0369a1;
+}
+
+.ojas-fee-dues-bar-segment--secondary {
+    background: #64748b;
+}
+
+.ojas-fee-dues-bar-segment--review {
+    background: #7c3aed;
+}
+
+.ojas-fee-dues-legend {
+    display: grid;
+    gap: 0.5rem 1rem;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+    .ojas-fee-dues-legend {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.ojas-fee-dues-legend-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+}
+
+.ojas-fee-dues-legend-link:hover,
+.ojas-fee-dues-legend-link:focus-visible {
+    color: var(--ojas-brand-navy);
+}
+
+.ojas-fee-dues-swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 0.15rem;
+    flex-shrink: 0;
+}
+
+.ojas-fee-dues-swatch--danger {
+    background: #dc2626;
+}
+
+.ojas-fee-dues-swatch--warning {
+    background: #b45309;
+}
+
+.ojas-fee-dues-swatch--info {
+    background: #0369a1;
+}
+
+.ojas-fee-dues-swatch--secondary {
+    background: #64748b;
+}
+
+.ojas-fee-dues-swatch--review {
+    background: #7c3aed;
+}
+
+.ojas-fee-dues-legend-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ojas-fee-dues-legend-value {
+    flex: 0 0 auto;
+    font-weight: 600;
+    white-space: nowrap;
+}
