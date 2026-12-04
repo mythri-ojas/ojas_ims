@@ -1,0 +1,70 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Correct interaction | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Correct interaction</h1>
+        <p class="text-secondary mb-0">{{ follow_up.follow_up_number }} · original interaction #{{ interaction.pk }}</p>
+    </div>
+    <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Back to detail</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Original record</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Method</dt>
+                    <dd class="col-sm-7">{{ interaction.get_contact_method_display }}</dd>
+                    <dt class="col-sm-5">Outcome</dt>
+                    <dd class="col-sm-7">{{ interaction.get_outcome_display }}</dd>
+                    <dt class="col-sm-5">Remarks</dt>
+                    <dd class="col-sm-7">{{ interaction.remarks }}</dd>
+                    <dt class="col-sm-5">Recorded</dt>
+                    <dd class="col-sm-7">{{ interaction.recorded_at|date:"d M Y H:i" }} · {{ interaction.recorded_by.username }}</dd>
+                </dl>
+                <p class="small text-secondary mt-3 mb-0">
+                    The original interaction stays unchanged. Corrections cannot change promised dates, amounts, or promise lifecycle.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.expected_latest_interaction_id }}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.corrected_contact_method.id_for_label }}">Corrected contact method</label>
+                        {{ form.corrected_contact_method }}
+                        {% if form.corrected_contact_method.errors %}<div class="invalid-feedback d-block">{{ form.corrected_contact_method.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.corrected_remarks.id_for_label }}">Corrected remarks</label>
+                        {{ form.corrected_remarks }}
+                        {% if form.corrected_remarks.errors %}<div class="invalid-feedback d-block">{{ form.corrected_remarks.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.correction_reason.id_for_label }}">Correction reason</label>
+                        {{ form.correction_reason }}
+                        {% if form.correction_reason.errors %}<div class="invalid-feedback d-block">{{ form.correction_reason.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="ojas-actions">
+                        <button type="submit" class="btn btn-primary">Save correction</button>
+                        <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

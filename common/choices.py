@@ -197,3 +197,14 @@ class FeeFollowUpChangeEventType(models.TextChoices):
         "PRIORITY_AND_NEXT_DATE_CHANGED",
         "Priority and next follow-up date changed",
     )
+
+
+class FeeFollowUpPaymentPromiseLifecycle(models.TextChoices):
+    """Applicability lifecycle for payment promises (P017-B3.3 / FP01–FP03).
+
+    Distinct from dynamic fulfillment classification (Pending / Missed / Fulfilled).
+    """
+
+    CURRENT = "CURRENT", "Current"
+    REPLACED = "REPLACED", "Replaced"
+    CANCELLED = "CANCELLED", "Cancelled"

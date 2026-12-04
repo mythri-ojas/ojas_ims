@@ -7,6 +7,9 @@ from .models import (
     FeeFollowUpChangeEvent,
     FeeFollowUpClosureRequest,
     FeeFollowUpInteraction,
+    FeeFollowUpInteractionCorrection,
+    FeeFollowUpPaymentPromise,
+    FeeFollowUpPromiseBaselinePayment,
     FeeFollowUpReopenReview,
     FeeFollowUpSequence,
     FeeInstallment,
@@ -430,9 +433,52 @@ class FeeFollowUpInteractionAdmin(_FeeFollowUpReadOnlyAdmin):
         "promised_payment_amount",
         "recorded_by",
         "recorded_at",
+        "idempotency_key",
     )
     list_filter = ("outcome", "contact_method")
-    search_fields = ("follow_up__follow_up_number", "remarks")
+    search_fields = ("follow_up__follow_up_number", "remarks", "idempotency_key")
+
+
+@admin.register(FeeFollowUpPaymentPromise)
+class FeeFollowUpPaymentPromiseAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = (
+        "id",
+        "follow_up",
+        "lifecycle_status",
+        "promised_payment_date",
+        "promised_payment_amount",
+        "created_by",
+        "created_at",
+        "cancelled_at",
+        "replaced_at",
+    )
+    list_filter = ("lifecycle_status",)
+    search_fields = ("follow_up__follow_up_number", "cancellation_reason")
+
+
+@admin.register(FeeFollowUpPromiseBaselinePayment)
+class FeeFollowUpPromiseBaselinePaymentAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = ("id", "promise", "payment", "captured_by", "captured_at")
+    search_fields = (
+        "promise__follow_up__follow_up_number",
+        "payment__payment_number",
+    )
+
+
+@admin.register(FeeFollowUpInteractionCorrection)
+class FeeFollowUpInteractionCorrectionAdmin(_FeeFollowUpReadOnlyAdmin):
+    list_display = (
+        "id",
+        "original_interaction",
+        "corrected_contact_method",
+        "corrected_by",
+        "corrected_at",
+    )
+    search_fields = (
+        "original_interaction__follow_up__follow_up_number",
+        "correction_reason",
+        "corrected_remarks",
+    )
 
 
 @admin.register(FeeFollowUpChangeEvent)

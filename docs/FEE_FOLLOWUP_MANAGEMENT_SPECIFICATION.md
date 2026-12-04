@@ -1,8 +1,8 @@
 # Fee Follow-up Management Specification (P017-B3)
 
-**Tasks:** OjasIMS-R1-P017-B3.1 (database foundation) · **P017-B3.2** (operations)
-**Status:** **B3.1 / B3.1A ACCEPTED** (migration `0010`, C41). **B3.2 / B3.2A ACCEPTED** — create/numbering/assignment/metadata services, `FeeFollowUpChangeEvent` / migration `0011` (C42 / FC01–FC05), limited UI routes + Fee Dues links. Interactions, closure, reopen, workspace tabs remain **B3.3+**.
-**Branch context:** Parent B3.1A `c9af986`; B3.2 evidence 4 December 2026 (`docs/verification/p017-b3-2/`).
+**Tasks:** OjasIMS-R1-P017-B3.1 (database foundation) · **P017-B3.2** (operations) · **P017-B3.3** (interactions & promises)
+**Status:** **B3.1 / B3.1A ACCEPTED** (migration `0010`, C41). **B3.2 / B3.2A ACCEPTED** (`0011`, C42). **P017-B3.3 implemented** — interactions, payment promises, baselines, corrections (`0012`, C43 / FP01–FP12); awaiting B3.3A acceptance. Closure/reopen/workspace remain **B3.4+**.
+**Branch context:** Parent B3.2A `dbe1dd4`; B3.3 evidence 4 December 2026 (`docs/verification/p017-b3-3/`).
 
 ---
 
@@ -38,6 +38,9 @@ Previously approved P017-A follow-up requirements (one active per admission, unl
 | `FeeFollowUpReopenReview` | Management review when settled outstanding reopens (≠ schedule review) |
 | `FeeFollowUpSequence` | Annual `year` + `next_value` for FUP numbering (allocated in B3.2) |
 | `FeeFollowUpChangeEvent` | Append-only priority / next-date / past-date-on-create evidence (B3.2 / FC03) |
+| `FeeFollowUpPaymentPromise` | CURRENT / REPLACED / CANCELLED promise lifecycle (B3.3 / FP01–FP03) |
+| `FeeFollowUpPromiseBaselinePayment` | Durable pre-promise Payment identities (B3.3 / FP04) |
+| `FeeFollowUpInteractionCorrection` | Append-only remarks/contact-method corrections (B3.3 / FP12) |
 
 Enquiry follow-ups are a separate workflow and are **not** reused.
 
@@ -79,8 +82,29 @@ Update/interact/request closure: assigned owner or management.
 
 Services in `apps/finance/fee_followups.py`: `create_fee_followup`, `reassign_fee_followup`, `update_fee_followup`, `allocate_followup_number`. Views/URLs: create, detail, update, reassign. Forms: `FeeFollowUpCreateForm`, `FeeFollowUpReassignForm`, `FeeFollowUpUpdateForm`.
 
+## 6b. Implemented in B3.3 (C43 / FP01–FP12)
+
+Services in `apps/finance/fee_followup_interactions.py`: `record_fee_followup_interaction`, `cancel_payment_promise`, `record_interaction_correction`, `calculate_promise_fulfillment` / `classify_payment_promise`, baseline capture. Views: record interaction, cancel promise, correct interaction. Forms: `FeeFollowUpInteractionForm`, `PaymentPromiseCancellationForm`, `FeeFollowUpInteractionCorrectionForm`. Migration `0012`. CLOSED outcome not selectable in B3.3. No outbound messaging. Dynamic fulfillment only; settlement timing may be unavailable without a financial event ledger.
+
+### FP01–FP12
+
+| ID | Decision |
+| --- | --- |
+| FP01 | One CURRENT applicable promise per follow-up |
+| FP02 | Replace current promise; preserve history |
+| FP03 | Authorized cancellation with mandatory reason |
+| FP04 | Accumulate eligible POSTED payments after durable baseline |
+| FP05 | Specified amount fulfilled by eligible paid ≥ amount OR outstanding = 0 |
+| FP06 | Unspecified amount fulfilled only by positive eligible payment |
+| FP07 | Dynamic Promise Missed after promised date if unfulfilled |
+| FP08 | Recalculate after reversal; preserve promise history |
+| FP09 | Distinguish on-time vs late payment fulfillment |
+| FP10 | Specified amount positive and ≤ outstanding at recording |
+| FP11 | Past promised dates allowed with mandatory reason |
+| FP12 | Interaction corrections append-only |
+
 ## 7. Deferred
 
-B3.3 interactions/promises; B3.4 closure + auto-close + reopen hooks; B3.5 workspace/tabs/classification. No Django signals on payments. Operational activation and live MOT remain blocked.
+B3.4 closure + auto-close + reopen hooks; B3.5 workspace/tabs/classification. No Django signals on payments. Operational activation and live MOT remain blocked.
 
-Evidence: `docs/verification/p017-b3-1/` (foundation), `docs/verification/p017-b3-2/` (operations).
+Evidence: `docs/verification/p017-b3-1/` (foundation), `docs/verification/p017-b3-2/` (operations), `docs/verification/p017-b3-3/` (interactions/promises).

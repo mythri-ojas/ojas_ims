@@ -33,6 +33,9 @@ from .models import (
     FeeFollowUp,
     FeeFollowUpAssignmentHistory,
     FeeFollowUpChangeEvent,
+    FeeFollowUpInteraction,
+    FeeFollowUpInteractionCorrection,
+    FeeFollowUpPaymentPromise,
     FeeFollowUpSequence,
 )
 from .services import net_paid, outstanding_balance, quantize_money
@@ -119,6 +122,33 @@ def get_authorized_followups(user):
                 queryset=FeeFollowUpChangeEvent.objects.select_related("changed_by").order_by(
                     "changed_at", "id"
                 ),
+            ),
+            Prefetch(
+                "interactions",
+                queryset=FeeFollowUpInteraction.objects.select_related(
+                    "recorded_by"
+                )
+                .prefetch_related(
+                    Prefetch(
+                        "corrections",
+                        queryset=FeeFollowUpInteractionCorrection.objects.select_related(
+                            "corrected_by"
+                        ).order_by("corrected_at", "id"),
+                    )
+                )
+                .order_by("recorded_at", "id"),
+            ),
+            Prefetch(
+                "payment_promises",
+                queryset=FeeFollowUpPaymentPromise.objects.select_related(
+                    "created_by",
+                    "cancelled_by",
+                    "replaced_by",
+                    "replaced_promise",
+                    "source_interaction",
+                )
+                .prefetch_related("baseline_payments")
+                .order_by("-created_at", "-id"),
             ),
         )
         .order_by("-created_at", "-id")

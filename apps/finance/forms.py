@@ -10,12 +10,26 @@ from apps.courses.models import Course
 from common.choices import (
     AdmissionPaymentStatus,
     FeeChangeRequestStatus,
+    FeeFollowUpContactMethod,
+    FeeFollowUpInteractionOutcome,
     FeeFollowUpPriority,
     PaymentMode,
 )
 
+from .fee_followup_interactions import (
+    get_current_payment_promise,
+    latest_interaction_id,
+)
 from .fee_followups import eligible_owner_queryset, latest_assignment_history_id, latest_change_event_id
 from .services import normalize_external_reference, quantize_money
+
+OPERATIONAL_INTERACTION_OUTCOMES = [
+    (FeeFollowUpInteractionOutcome.CONTACTED, "Contacted"),
+    (FeeFollowUpInteractionOutcome.NOT_REACHABLE, "Not Reachable"),
+    (FeeFollowUpInteractionOutcome.PROMISED_TO_PAY, "Promised to Pay"),
+    (FeeFollowUpInteractionOutcome.RESCHEDULED, "Rescheduled"),
+    (FeeFollowUpInteractionOutcome.DISPUTED, "Disputed"),
+]
 
 
 class InitialPaymentForm(forms.Form):
@@ -835,3 +849,256 @@ class FeeFollowUpUpdateForm(forms.Form):
 
     def clean_past_date_reason(self):
         return (self.cleaned_data.get("past_date_reason") or "").strip()
+
+
+class FeeFollowUpInteractionForm(forms.Form):
+    contact_method = forms.ChoiceField(
+        choices=FeeFollowUpContactMethod.choices,
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_interaction_method"}),
+    )
+    outcome = forms.ChoiceField(
+        choices=OPERATIONAL_INTERACTION_OUTCOMES,
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_interaction_outcome"}),
+    )
+    remarks = forms.CharField(
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 3, "id": "id_interaction_remarks"}
+        ),
+    )
+    next_follow_up_date = forms.DateField(
+        widget=forms.DateInput(
+            attrs={
+                "class": "form-control",
+                "type": "date",
+                "id": "id_interaction_next_date",
+            }
+        ),
+    )
+    past_next_date_reason = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 2,
+                "id": "id_interaction_past_next_reason",
+            }
+        ),
+    )
+    promised_payment_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(
+            attrs={
+                "class": "form-control",
+                "type": "date",
+                "id": "id_interaction_promised_date",
+            }
+        ),
+    )
+    promised_payment_amount = forms.DecimalField(
+        required=False,
+        min_value=Decimal("0.01"),
+        max_digits=10,
+        decimal_places=2,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "min": "0.01",
+                "step": "0.01",
+                "inputmode": "decimal",
+                "id": "id_interaction_promised_amount",
+            }
+        ),
+    )
+    past_promised_date_reason = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 2,
+                "id": "id_interaction_past_promise_reason",
+            }
+        ),
+    )
+    replace_current_promise = forms.BooleanField(
+        required=False,
+        widget=forms.CheckboxInput(
+            attrs={"class": "form-check-input", "id": "id_interaction_replace_promise"}
+        ),
+    )
+    expected_current_promise_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_assignment_history_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_change_event_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_latest_interaction_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    idempotency_key = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(attrs={"id": "id_interaction_idempotency_key"}),
+    )
+
+    def __init__(self, *args, follow_up=None, **kwargs):
+        self.follow_up = follow_up
+        super().__init__(*args, **kwargs)
+        for name in ("contact_method", "outcome", "remarks", "next_follow_up_date"):
+            self.fields[name].widget.attrs["aria-required"] = "true"
+        if follow_up is not None and not self.is_bound:
+            self.fields["next_follow_up_date"].initial = (
+                follow_up.next_follow_up_date or timezone.localdate()
+            )
+            current = get_current_payment_promise(follow_up)
+            self.fields["expected_current_promise_id"].initial = (
+                current.pk if current else None
+            )
+            self.fields["expected_assignment_history_id"].initial = (
+                latest_assignment_history_id(follow_up)
+            )
+            self.fields["expected_change_event_id"].initial = latest_change_event_id(
+                follow_up
+            )
+            self.fields["expected_latest_interaction_id"].initial = latest_interaction_id(
+                follow_up
+            )
+            self.fields["idempotency_key"].initial = uuid.uuid4().hex
+        elif not self.is_bound:
+            self.fields["idempotency_key"].initial = uuid.uuid4().hex
+        _mark_bound_field_errors(self)
+
+    def clean_remarks(self):
+        remarks = (self.cleaned_data.get("remarks") or "").strip()
+        if not remarks:
+            raise forms.ValidationError("Remarks are required for every interaction.")
+        return remarks
+
+    def clean_past_next_date_reason(self):
+        return (self.cleaned_data.get("past_next_date_reason") or "").strip()
+
+    def clean_past_promised_date_reason(self):
+        return (self.cleaned_data.get("past_promised_date_reason") or "").strip()
+
+    def clean_idempotency_key(self):
+        return (self.cleaned_data.get("idempotency_key") or "").strip()
+
+    def clean(self):
+        cleaned = super().clean()
+        outcome = cleaned.get("outcome")
+        if outcome == FeeFollowUpInteractionOutcome.PROMISED_TO_PAY:
+            if not cleaned.get("promised_payment_date"):
+                self.add_error(
+                    "promised_payment_date",
+                    "A promised payment date is required for Promised to Pay.",
+                )
+        else:
+            if cleaned.get("promised_payment_date"):
+                self.add_error(
+                    "promised_payment_date",
+                    "Promised payment date is only valid for Promised to Pay.",
+                )
+            if cleaned.get("promised_payment_amount") is not None:
+                self.add_error(
+                    "promised_payment_amount",
+                    "Promised payment amount is only valid for Promised to Pay.",
+                )
+        return cleaned
+
+
+class PaymentPromiseCancellationForm(forms.Form):
+    reason = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 3, "id": "id_cancel_promise_reason"}
+        ),
+    )
+    expected_current_promise_id = forms.IntegerField(
+        widget=forms.HiddenInput(),
+    )
+    expected_assignment_history_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+
+    def __init__(self, *args, follow_up=None, current_promise=None, **kwargs):
+        self.follow_up = follow_up
+        self.current_promise = current_promise
+        super().__init__(*args, **kwargs)
+        self.fields["reason"].widget.attrs["aria-required"] = "true"
+        if not self.is_bound:
+            if current_promise is not None:
+                self.fields["expected_current_promise_id"].initial = current_promise.pk
+            if follow_up is not None:
+                self.fields["expected_assignment_history_id"].initial = (
+                    latest_assignment_history_id(follow_up)
+                )
+        _mark_bound_field_errors(self)
+
+    def clean_reason(self):
+        reason = (self.cleaned_data.get("reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A cancellation reason is required.")
+        return reason
+
+
+class FeeFollowUpInteractionCorrectionForm(forms.Form):
+    corrected_contact_method = forms.ChoiceField(
+        required=False,
+        choices=[("", "— No change —")] + list(FeeFollowUpContactMethod.choices),
+        widget=forms.Select(
+            attrs={"class": "form-select", "id": "id_correction_contact_method"}
+        ),
+    )
+    corrected_remarks = forms.CharField(
+        required=False,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 3, "id": "id_correction_remarks"}
+        ),
+    )
+    correction_reason = forms.CharField(
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 2, "id": "id_correction_reason"}
+        ),
+    )
+    expected_latest_interaction_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+
+    def __init__(self, *args, interaction=None, follow_up=None, **kwargs):
+        self.interaction = interaction
+        self.follow_up = follow_up
+        super().__init__(*args, **kwargs)
+        self.fields["correction_reason"].widget.attrs["aria-required"] = "true"
+        if follow_up is not None and not self.is_bound:
+            self.fields["expected_latest_interaction_id"].initial = latest_interaction_id(
+                follow_up
+            )
+        _mark_bound_field_errors(self)
+
+    def clean_correction_reason(self):
+        reason = (self.cleaned_data.get("correction_reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A correction reason is required.")
+        return reason
+
+    def clean_corrected_remarks(self):
+        return (self.cleaned_data.get("corrected_remarks") or "").strip()
+
+    def clean(self):
+        cleaned = super().clean()
+        method = (cleaned.get("corrected_contact_method") or "").strip()
+        remarks = (cleaned.get("corrected_remarks") or "").strip()
+        if not method and not remarks:
+            raise forms.ValidationError(
+                "Provide a corrected contact method and/or corrected remarks."
+            )
+        return cleaned

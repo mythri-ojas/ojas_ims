@@ -1,9 +1,12 @@
 from django.urls import path
 
 from .fee_followup_views import (
+    fee_followup_cancel_promise,
+    fee_followup_correct_interaction,
     fee_followup_create,
     fee_followup_detail,
     fee_followup_reassign,
+    fee_followup_record_interaction,
     fee_followup_update,
 )
 from .fee_schedule_views import (
@@ -133,5 +136,20 @@ urlpatterns = [
         "fee-followups/<int:pk>/update/",
         fee_followup_update,
         name="fee_followup_update",
+    ),
+    path(
+        "fee-followups/<int:pk>/interactions/record/",
+        fee_followup_record_interaction,
+        name="fee_followup_record_interaction",
+    ),
+    path(
+        "fee-followups/<int:pk>/promises/cancel/",
+        fee_followup_cancel_promise,
+        name="fee_followup_cancel_promise",
+    ),
+    path(
+        "fee-followups/<int:pk>/interactions/<int:interaction_id>/correct/",
+        fee_followup_correct_interaction,
+        name="fee_followup_correct_interaction",
     ),
 ]

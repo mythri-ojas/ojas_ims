@@ -12,6 +12,7 @@ from common.choices import (
     FeeFollowUpClosureType,
     FeeFollowUpContactMethod,
     FeeFollowUpInteractionOutcome,
+    FeeFollowUpPaymentPromiseLifecycle,
     FeeFollowUpPriority,
     FeeFollowUpReopenReviewStatus,
     FeeFollowUpReopenTriggerType,
@@ -1412,6 +1413,13 @@ class FeeFollowUpInteraction(models.Model):
         related_name="fee_follow_up_interactions_recorded",
     )
     recorded_at = models.DateTimeField(auto_now_add=True)
+    idempotency_key = models.CharField(
+        max_length=64,
+        null=True,
+        blank=True,
+        unique=True,
+        help_text="Durable duplicate-submission token for interaction recording (P017-B3.3).",
+    )
 
     class Meta:
         ordering = ["recorded_at", "id"]
@@ -1972,5 +1980,329 @@ class FeeFollowUpChangeEvent(models.Model):
                 and self.previous_next_follow_up_date == self.new_next_follow_up_date
             ):
                 errors["event_type"] = "Combined change events require an actual change."
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeFollowUpPaymentPromise(models.Model):
+    """Applicable and historical payment promise lifecycle (P017-B3.3 / FP01–FP03).
+
+    Not a financial ledger. Dynamic fulfillment is calculated at read time.
+    """
+
+    follow_up = models.ForeignKey(
+        FeeFollowUp,
+        on_delete=models.PROTECT,
+        related_name="payment_promises",
+    )
+    source_interaction = models.OneToOneField(
+        FeeFollowUpInteraction,
+        on_delete=models.PROTECT,
+        related_name="payment_promise",
+    )
+    lifecycle_status = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpPaymentPromiseLifecycle.choices,
+        default=FeeFollowUpPaymentPromiseLifecycle.CURRENT,
+        db_index=True,
+    )
+    promised_payment_date = models.DateField()
+    promised_payment_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        help_text="Optional promised amount — not collected money.",
+    )
+    past_promised_date_reason = models.TextField(blank=True)
+    replaced_promise = models.ForeignKey(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="replaced_by_promises",
+    )
+    replaced_at = models.DateTimeField(null=True, blank=True)
+    replaced_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_followup_promises_replaced",
+    )
+    cancellation_reason = models.TextField(blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_followup_promises_cancelled",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_followup_promises_created",
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "Fee follow-up payment promise"
+        verbose_name_plural = "Fee follow-up payment promises"
+        indexes = [
+            models.Index(fields=["follow_up", "lifecycle_status"]),
+            models.Index(fields=["follow_up", "id"]),
+            models.Index(fields=["lifecycle_status", "promised_payment_date"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["follow_up"],
+                condition=models.Q(
+                    lifecycle_status=FeeFollowUpPaymentPromiseLifecycle.CURRENT
+                ),
+                name="finance_fupromise_one_current_per_followup",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(promised_payment_amount__isnull=True)
+                    | models.Q(promised_payment_amount__gte=Decimal("0.01"))
+                ),
+                name="finance_fupromise_amount_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(
+                            lifecycle_status=FeeFollowUpPaymentPromiseLifecycle.CURRENT
+                        )
+                        & models.Q(cancellation_reason="")
+                        & models.Q(cancelled_at__isnull=True)
+                        & models.Q(cancelled_by__isnull=True)
+                        & models.Q(replaced_at__isnull=True)
+                        & models.Q(replaced_by__isnull=True)
+                    )
+                    | (
+                        models.Q(
+                            lifecycle_status=FeeFollowUpPaymentPromiseLifecycle.REPLACED
+                        )
+                        & models.Q(cancellation_reason="")
+                        & models.Q(cancelled_at__isnull=True)
+                        & models.Q(cancelled_by__isnull=True)
+                        & models.Q(replaced_at__isnull=False)
+                        & models.Q(replaced_by__isnull=False)
+                    )
+                    | (
+                        models.Q(
+                            lifecycle_status=FeeFollowUpPaymentPromiseLifecycle.CANCELLED
+                        )
+                        & ~models.Q(cancellation_reason="")
+                        & models.Q(cancelled_at__isnull=False)
+                        & models.Q(cancelled_by__isnull=False)
+                        & models.Q(replaced_at__isnull=True)
+                        & models.Q(replaced_by__isnull=True)
+                    )
+                ),
+                name="finance_fupromise_lifecycle_metadata_consistent",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"Promise {self.pk} follow_up={self.follow_up_id} ({self.lifecycle_status})"
+        )
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            previous = FeeFollowUpPaymentPromise.objects.filter(pk=self.pk).first()
+            if previous:
+                self.follow_up_id = previous.follow_up_id
+                self.source_interaction_id = previous.source_interaction_id
+                self.promised_payment_date = previous.promised_payment_date
+                self.promised_payment_amount = previous.promised_payment_amount
+                self.past_promised_date_reason = previous.past_promised_date_reason
+                self.created_by_id = previous.created_by_id
+                if previous.lifecycle_status != FeeFollowUpPaymentPromiseLifecycle.CURRENT:
+                    self.lifecycle_status = previous.lifecycle_status
+                    self.replaced_promise_id = previous.replaced_promise_id
+                    self.replaced_at = previous.replaced_at
+                    self.replaced_by_id = previous.replaced_by_id
+                    self.cancellation_reason = previous.cancellation_reason
+                    self.cancelled_at = previous.cancelled_at
+                    self.cancelled_by_id = previous.cancelled_by_id
+                elif previous.lifecycle_status == FeeFollowUpPaymentPromiseLifecycle.CURRENT:
+                    # CURRENT may only move to REPLACED or CANCELLED with metadata.
+                    if self.lifecycle_status == FeeFollowUpPaymentPromiseLifecycle.CURRENT:
+                        self.replaced_promise_id = previous.replaced_promise_id
+                        self.replaced_at = previous.replaced_at
+                        self.replaced_by_id = previous.replaced_by_id
+                        self.cancellation_reason = previous.cancellation_reason
+                        self.cancelled_at = previous.cancelled_at
+                        self.cancelled_by_id = previous.cancelled_by_id
+        super().save(*args, **kwargs)
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if not self.follow_up_id:
+            errors["follow_up"] = "A follow-up is required."
+        if not self.source_interaction_id:
+            errors["source_interaction"] = "A source interaction is required."
+        elif self.source_interaction.outcome != FeeFollowUpInteractionOutcome.PROMISED_TO_PAY:
+            errors["source_interaction"] = (
+                "Payment promises require a Promised to Pay interaction."
+            )
+        elif (
+            self.source_interaction.follow_up_id
+            and self.follow_up_id
+            and self.source_interaction.follow_up_id != self.follow_up_id
+        ):
+            errors["source_interaction"] = (
+                "Source interaction must belong to the same follow-up."
+            )
+        if self.promised_payment_date is None:
+            errors["promised_payment_date"] = "A promised payment date is required."
+        if self.promised_payment_amount is not None and self.promised_payment_amount <= 0:
+            errors["promised_payment_amount"] = (
+                "Promised amount must be strictly positive when supplied."
+            )
+        if self.lifecycle_status == FeeFollowUpPaymentPromiseLifecycle.CANCELLED:
+            if not (self.cancellation_reason or "").strip():
+                errors["cancellation_reason"] = "A cancellation reason is required."
+            if not self.cancelled_by_id or not self.cancelled_at:
+                errors["lifecycle_status"] = (
+                    "Cancelled promises require cancelled_by and cancelled_at."
+                )
+        if self.lifecycle_status == FeeFollowUpPaymentPromiseLifecycle.REPLACED:
+            if not self.replaced_by_id or not self.replaced_at:
+                errors["lifecycle_status"] = (
+                    "Replaced promises require replaced_by and replaced_at."
+                )
+        if self.replaced_promise_id and self.replaced_promise_id == self.pk:
+            errors["replaced_promise"] = "A promise cannot replace itself."
+        if errors:
+            raise ValidationError(errors)
+
+
+class FeeFollowUpPromiseBaselinePayment(models.Model):
+    """Durable Payment identities existing when a promise was recorded (P017-B3.3 / FP04).
+
+    Identity boundary only — not a second collection ledger.
+    """
+
+    promise = models.ForeignKey(
+        FeeFollowUpPaymentPromise,
+        on_delete=models.PROTECT,
+        related_name="baseline_payments",
+    )
+    payment = models.ForeignKey(
+        Payment,
+        on_delete=models.PROTECT,
+        related_name="fee_followup_promise_baselines",
+    )
+    captured_at = models.DateTimeField(auto_now_add=True)
+    captured_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_followup_promise_baselines_captured",
+    )
+
+    class Meta:
+        ordering = ["promise_id", "payment_id"]
+        verbose_name = "Fee follow-up promise baseline payment"
+        verbose_name_plural = "Fee follow-up promise baseline payments"
+        indexes = [
+            models.Index(fields=["promise", "payment"]),
+            models.Index(fields=["payment"]),
+            models.Index(fields=["promise", "captured_at"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["promise", "payment"],
+                name="finance_fupromisebaseline_unique_promise_payment",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"PromiseBaseline promise={self.promise_id} payment={self.payment_id}"
+
+    def clean(self):
+        super().clean()
+        if self.promise_id and self.payment_id:
+            admission_id = self.promise.follow_up.admission_id
+            if self.payment.admission_id != admission_id:
+                raise ValidationError(
+                    {
+                        "payment": (
+                            "Baseline payment must belong to the same admission "
+                            "as the promise follow-up."
+                        )
+                    }
+                )
+
+
+class FeeFollowUpInteractionCorrection(models.Model):
+    """Append-only correction to communication fields (P017-B3.3 / FP12).
+
+    Does not mutate the original interaction or operative promises.
+    """
+
+    original_interaction = models.ForeignKey(
+        FeeFollowUpInteraction,
+        on_delete=models.PROTECT,
+        related_name="corrections",
+    )
+    corrected_contact_method = models.CharField(
+        max_length=16,
+        choices=FeeFollowUpContactMethod.choices,
+        blank=True,
+    )
+    corrected_remarks = models.TextField(blank=True)
+    correction_reason = models.TextField()
+    corrected_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="fee_followup_interaction_corrections",
+    )
+    corrected_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["corrected_at", "id"]
+        verbose_name = "Fee follow-up interaction correction"
+        verbose_name_plural = "Fee follow-up interaction corrections"
+        indexes = [
+            models.Index(fields=["original_interaction", "corrected_at"]),
+            models.Index(fields=["original_interaction", "id"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(correction_reason=""),
+                name="finance_fuinteractioncorrection_reason_required",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Correction interaction={self.original_interaction_id} id={self.pk}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if not (self.correction_reason or "").strip():
+            errors["correction_reason"] = "A correction reason is required."
+        method = (self.corrected_contact_method or "").strip()
+        remarks = (self.corrected_remarks or "").strip()
+        if not method and not remarks:
+            errors["corrected_remarks"] = (
+                "Provide a corrected contact method and/or corrected remarks."
+            )
+        if method:
+            valid = {c.value for c in FeeFollowUpContactMethod}
+            if method not in valid:
+                errors["corrected_contact_method"] = "Select a valid contact method."
+        if not self.corrected_by_id:
+            errors["corrected_by"] = "Correction actor is required."
+        if not self.corrected_at:
+            errors["corrected_at"] = "Correction timestamp is required."
         if errors:
             raise ValidationError(errors)
