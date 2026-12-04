@@ -12,6 +12,7 @@ from apps.admissions.models import Admission
 from common.choices import (
     AdmissionStatus,
     FeeChangeRequestStatus,
+    FeeFollowUpReopenReviewStatus,
     FeeFollowUpStatus,
     PaymentStatus,
 )
@@ -27,6 +28,7 @@ from common.permissions import (
     can_reverse_payments,
     can_view_fee_change_requests,
     can_view_fee_dues,
+    can_view_fee_followups,
     can_view_receipts,
     role_required,
 )
@@ -65,7 +67,7 @@ from .forms import (
     FeeChangeReviewForm,
     ReversePaymentForm,
 )
-from .models import FeeChangeRequest, FeeFollowUp, Payment, Receipt
+from .models import FeeChangeRequest, FeeFollowUp, FeeFollowUpReopenReview, Payment, Receipt
 from .receipt_pdf import ReceiptPdfError, render_receipt_pdf_bytes
 from .receipt_presentation import (
     build_receipt_presentation,
@@ -185,6 +187,13 @@ def fee_dues_list(request):
         ).only("id", "admission_id", "follow_up_number")
         for follow_up in open_rows:
             open_followup_by_admission.setdefault(follow_up.admission_id, follow_up)
+    pending_reopen_by_admission = {}
+    if admissions and can_view_fee_followups(request.user):
+        for review in FeeFollowUpReopenReview.objects.filter(
+            admission_id__in=admission_ids,
+            status=FeeFollowUpReopenReviewStatus.PENDING,
+        ).only("id", "admission_id"):
+            pending_reopen_by_admission.setdefault(review.admission_id, review)
     for admission in admissions:
         if hasattr(admission, "annotated_total_paid"):
             admission.finance = financial_summary_from_annotation(admission)
@@ -192,6 +201,7 @@ def fee_dues_list(request):
             admission.finance = admission_financial_summary(admission)
         admission.draft_schedule = draft_by_admission.get(admission.pk)
         admission.open_fee_followup = open_followup_by_admission.get(admission.pk)
+        admission.pending_reopen_review = pending_reopen_by_admission.get(admission.pk)
         if not hasattr(admission, "due_breakdown"):
             attach_due_breakdowns([admission])
 

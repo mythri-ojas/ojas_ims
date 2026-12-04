@@ -7,13 +7,19 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from apps.admissions.models import Admission
-from common.choices import FeeFollowUpPaymentPromiseLifecycle, FeeFollowUpStatus
+from common.choices import (
+    FeeFollowUpClosureRequestStatus,
+    FeeFollowUpPaymentPromiseLifecycle,
+    FeeFollowUpStatus,
+)
 from common.money import format_inr
 from common.permissions import (
     admission_permission_flags,
     can_assign_fee_followup,
     can_create_fee_followup,
+    can_decide_fee_followup_closure,
     can_record_fee_followup_interaction,
+    can_request_fee_followup_closure,
     can_update_assigned_fee_followup,
     can_view_admissions,
     can_view_fee_followups,
@@ -33,6 +39,7 @@ from .fee_followups import (
     get_authorized_followups,
     latest_assignment_history_id,
     latest_change_event_id,
+    open_follow_up_for_admission,
     reassign_fee_followup,
     update_fee_followup,
     validate_followup_admission,
@@ -93,13 +100,46 @@ def _follow_up_context(follow_up, *, user):
         for p in follow_up.payment_promises.all()
         if p.lifecycle_status != FeeFollowUpPaymentPromiseLifecycle.CURRENT
     ]
+    pending_closure_request = (
+        follow_up.closure_requests.filter(status=FeeFollowUpClosureRequestStatus.PENDING)
+        .select_related("requested_by")
+        .first()
+    )
+    closure_request_history = list(
+        follow_up.closure_requests.select_related(
+            "requested_by", "decided_by", "withdrawn_by"
+        ).order_by("-requested_at", "-id")
+    )
+    is_open = follow_up.status == FeeFollowUpStatus.OPEN
+    can_request_closure = (
+        is_open
+        and pending_closure_request is None
+        and can_request_fee_followup_closure(user, follow_up=follow_up)
+    )
+    can_decide_closure = (
+        is_open
+        and pending_closure_request is not None
+        and can_decide_fee_followup_closure(user)
+        and pending_closure_request.requested_by_id != getattr(user, "pk", None)
+    )
+    can_withdraw_pending = bool(
+        pending_closure_request
+        and pending_closure_request.requested_by_id == getattr(user, "pk", None)
+        and can_request_fee_followup_closure(user, follow_up=follow_up)
+    )
+    can_create_after_close = (
+        follow_up.status == FeeFollowUpStatus.CLOSED
+        and summary["outstanding"] > quantize_money("0.00")
+        and can_create_fee_followup(user)
+        and open_follow_up_for_admission(admission) is None
+    )
     return {
         "follow_up": follow_up,
         "admission": admission,
         "summary": summary,
         "format_inr": format_inr,
         "inactive_owner": inactive_owner,
-        "show_settlement_deferred_notice": (
+        "show_zero_outstanding_open_notice": (
             follow_up.status == FeeFollowUpStatus.OPEN and outstanding_zero
         ),
         "can_reassign": (
@@ -118,6 +158,12 @@ def _follow_up_context(follow_up, *, user):
         "interactions": list(follow_up.interactions.all()),
         "assignment_history": list(follow_up.assignment_history.all()),
         "change_events": list(follow_up.change_events.all()),
+        "pending_closure_request": pending_closure_request,
+        "closure_request_history": closure_request_history,
+        "can_request_closure": can_request_closure,
+        "can_decide_closure": can_decide_closure,
+        "can_withdraw_pending": can_withdraw_pending,
+        "can_create_after_close": can_create_after_close,
     }
 
 
@@ -198,7 +244,14 @@ def fee_followup_create(request, admission_pk):
 )
 @require_http_methods(["GET"])
 def fee_followup_detail(request, pk):
-    follow_up = _get_follow_up_for_user(request.user, pk)
+    follow_up = get_object_or_404(
+        get_authorized_followups(request.user).select_related(
+            "closed_by",
+            "closure_financial_actor",
+            "approved_closure_request",
+        ),
+        pk=pk,
+    )
     context = _follow_up_context(follow_up, user=request.user)
     context["page_title"] = follow_up.follow_up_number
     context.update(admission_permission_flags(request.user))

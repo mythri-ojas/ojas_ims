@@ -14,6 +14,9 @@ from common.choices import (
     FeeFollowUpInteractionOutcome,
     FeeFollowUpPaymentPromiseLifecycle,
     FeeFollowUpPriority,
+    FeeFollowUpPromiseFulfillmentBasis,
+    FeeFollowUpPromiseFulfillmentLabel,
+    FeeFollowUpReopenResolutionType,
     FeeFollowUpReopenReviewStatus,
     FeeFollowUpReopenTriggerType,
     FeeFollowUpStatus,
@@ -1286,6 +1289,49 @@ class FeeFollowUp(models.Model):
         blank=True,
     )
     closure_reason = models.TextField(blank=True)
+    agreed_fee_at_closure = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Historical agreed fee at closure (CL16). Null on OPEN and legacy CLOSED.",
+    )
+    valid_paid_at_closure = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Historical valid POSTED paid at closure (CL16).",
+    )
+    outstanding_at_closure = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Historical outstanding at closure (CL16). May be positive for manual close.",
+    )
+    closure_source_event_identity = models.CharField(
+        max_length=128,
+        blank=True,
+        default="",
+        help_text="Durable financial source for automatic closure (e.g. PAY:{id}).",
+    )
+    closure_financial_actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_follow_ups_closure_financial",
+        help_text="Responsible financial transaction actor for automatic closure (CL09/TC03).",
+    )
+    approved_closure_request = models.OneToOneField(
+        "FeeFollowUpClosureRequest",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="approved_follow_up_closure",
+        help_text="Originating APPROVED closure request for manual closure.",
+    )
 
     class Meta:
         ordering = ["-created_at", "-id"]
@@ -1297,6 +1343,8 @@ class FeeFollowUp(models.Model):
             models.Index(fields=["admission", "status"]),
             models.Index(fields=["priority", "status"]),
             models.Index(fields=["status", "closed_at"]),
+            models.Index(fields=["closure_type", "closed_at"]),
+            models.Index(fields=["closure_source_event_identity"]),
         ]
         constraints = [
             models.UniqueConstraint(
@@ -1313,6 +1361,12 @@ class FeeFollowUp(models.Model):
                         & models.Q(closed_by__isnull=True)
                         & models.Q(closure_type="")
                         & models.Q(closure_reason="")
+                        & models.Q(agreed_fee_at_closure__isnull=True)
+                        & models.Q(valid_paid_at_closure__isnull=True)
+                        & models.Q(outstanding_at_closure__isnull=True)
+                        & models.Q(closure_source_event_identity="")
+                        & models.Q(closure_financial_actor__isnull=True)
+                        & models.Q(approved_closure_request__isnull=True)
                     )
                     | (
                         models.Q(status=FeeFollowUpStatus.CLOSED)
@@ -1337,10 +1391,79 @@ class FeeFollowUp(models.Model):
                 ),
                 name="finance_feefollowup_lifecycle_metadata_consistent",
             ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(agreed_fee_at_closure__isnull=True)
+                        & models.Q(valid_paid_at_closure__isnull=True)
+                        & models.Q(outstanding_at_closure__isnull=True)
+                    )
+                    | (
+                        models.Q(agreed_fee_at_closure__isnull=False)
+                        & models.Q(valid_paid_at_closure__isnull=False)
+                        & models.Q(outstanding_at_closure__isnull=False)
+                        & models.Q(agreed_fee_at_closure__gte=0)
+                        & models.Q(valid_paid_at_closure__gte=0)
+                        & models.Q(outstanding_at_closure__gte=0)
+                        & models.Q(
+                            outstanding_at_closure=(
+                                models.F("agreed_fee_at_closure")
+                                - models.F("valid_paid_at_closure")
+                            )
+                        )
+                    )
+                ),
+                name="finance_feefollowup_closure_snapshots_consistent",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(agreed_fee_at_closure__isnull=True)
+                    | (
+                        models.Q(
+                            closure_type=FeeFollowUpClosureType.MANUAL_APPROVED
+                        )
+                        & models.Q(approved_closure_request__isnull=False)
+                        & models.Q(closed_by__isnull=False)
+                        & models.Q(closure_source_event_identity="")
+                        & models.Q(closure_financial_actor__isnull=True)
+                    )
+                    | (
+                        models.Q(
+                            closure_type=FeeFollowUpClosureType.AUTOMATIC_SETTLEMENT
+                        )
+                        & models.Q(approved_closure_request__isnull=True)
+                        & models.Q(closed_by__isnull=True)
+                        & ~models.Q(closure_source_event_identity="")
+                        & models.Q(closure_financial_actor__isnull=False)
+                        & models.Q(outstanding_at_closure=Decimal("0.00"))
+                    )
+                ),
+                name="finance_feefollowup_complete_closure_package",
+            ),
         ]
 
     def __str__(self) -> str:
         return f"{self.follow_up_number} ({self.status})"
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            previous = FeeFollowUp.objects.filter(pk=self.pk).first()
+            if previous and previous.status == FeeFollowUpStatus.CLOSED:
+                # Terminal CLOSED rows: freeze closure evidence (TC07).
+                self.status = previous.status
+                self.closed_at = previous.closed_at
+                self.closed_by_id = previous.closed_by_id
+                self.closure_type = previous.closure_type
+                self.closure_reason = previous.closure_reason
+                self.agreed_fee_at_closure = previous.agreed_fee_at_closure
+                self.valid_paid_at_closure = previous.valid_paid_at_closure
+                self.outstanding_at_closure = previous.outstanding_at_closure
+                self.closure_source_event_identity = previous.closure_source_event_identity
+                self.closure_financial_actor_id = previous.closure_financial_actor_id
+                self.approved_closure_request_id = previous.approved_closure_request_id
+                self.follow_up_number = previous.follow_up_number
+                self.admission_id = previous.admission_id
+        super().save(*args, **kwargs)
 
     def clean(self):
         super().clean()
@@ -1357,6 +1480,12 @@ class FeeFollowUp(models.Model):
                 or self.closed_by_id
                 or (self.closure_type or "").strip()
                 or (self.closure_reason or "").strip()
+                or self.agreed_fee_at_closure is not None
+                or self.valid_paid_at_closure is not None
+                or self.outstanding_at_closure is not None
+                or (self.closure_source_event_identity or "").strip()
+                or self.closure_financial_actor_id
+                or self.approved_closure_request_id
             ):
                 errors["status"] = "OPEN follow-ups cannot carry closure metadata."
         elif self.status == FeeFollowUpStatus.CLOSED:
@@ -1376,6 +1505,63 @@ class FeeFollowUp(models.Model):
                     errors["closed_by"] = (
                         "Automatic settlement closure must not invent a human actor."
                     )
+            # New-style complete package validation (services must always supply).
+            has_any_snapshot = (
+                self.agreed_fee_at_closure is not None
+                or self.valid_paid_at_closure is not None
+                or self.outstanding_at_closure is not None
+            )
+            if has_any_snapshot:
+                if (
+                    self.agreed_fee_at_closure is None
+                    or self.valid_paid_at_closure is None
+                    or self.outstanding_at_closure is None
+                ):
+                    errors["outstanding_at_closure"] = (
+                        "Complete closure requires all three financial snapshots."
+                    )
+                else:
+                    agreed = self.agreed_fee_at_closure
+                    paid = self.valid_paid_at_closure
+                    out = self.outstanding_at_closure
+                    if agreed < 0 or paid < 0 or out < 0:
+                        errors["outstanding_at_closure"] = (
+                            "Closure financial snapshots cannot be negative."
+                        )
+                    elif out != agreed - paid:
+                        errors["outstanding_at_closure"] = (
+                            "Outstanding at closure must equal agreed fee minus valid paid."
+                        )
+                    if self.closure_type == FeeFollowUpClosureType.MANUAL_APPROVED:
+                        if not self.approved_closure_request_id:
+                            errors["approved_closure_request"] = (
+                                "Manual closure requires the approved closure request."
+                            )
+                        if (self.closure_source_event_identity or "").strip():
+                            errors["closure_source_event_identity"] = (
+                                "Manual closure must not carry an automatic source identity."
+                            )
+                        if self.closure_financial_actor_id:
+                            errors["closure_financial_actor"] = (
+                                "Manual closure must not carry a financial actor."
+                            )
+                    elif self.closure_type == FeeFollowUpClosureType.AUTOMATIC_SETTLEMENT:
+                        if not (self.closure_source_event_identity or "").strip():
+                            errors["closure_source_event_identity"] = (
+                                "Automatic closure requires a durable source identity."
+                            )
+                        if not self.closure_financial_actor_id:
+                            errors["closure_financial_actor"] = (
+                                "Automatic closure requires the financial actor."
+                            )
+                        if self.approved_closure_request_id:
+                            errors["approved_closure_request"] = (
+                                "Automatic closure must not link an approved request."
+                            )
+                        if out != Decimal("0.00"):
+                            errors["outstanding_at_closure"] = (
+                                "Automatic closure requires zero outstanding."
+                            )
         if errors:
             raise ValidationError(errors)
 
@@ -1539,7 +1725,7 @@ class FeeFollowUpAssignmentHistory(models.Model):
 
 
 class FeeFollowUpClosureRequest(models.Model):
-    """Manual closure request foundation (P017-B3.1 / FU08). Saving does not close."""
+    """Manual closure request (P017-B3.1 / B3.4 / FU08 / CL01–CL05). Saving does not close."""
 
     follow_up = models.ForeignKey(
         FeeFollowUp,
@@ -1554,7 +1740,7 @@ class FeeFollowUpClosureRequest(models.Model):
     requested_at = models.DateTimeField()
     request_reason = models.TextField()
     status = models.CharField(
-        max_length=16,
+        max_length=32,
         choices=FeeFollowUpClosureRequestStatus.choices,
         default=FeeFollowUpClosureRequestStatus.PENDING,
         db_index=True,
@@ -1568,6 +1754,28 @@ class FeeFollowUpClosureRequest(models.Model):
     )
     decided_at = models.DateTimeField(null=True, blank=True)
     decision_reason = models.TextField(blank=True)
+    withdrawn_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_follow_up_closure_requests_withdrawn",
+    )
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    withdrawal_reason = models.TextField(blank=True)
+    superseded_at = models.DateTimeField(null=True, blank=True)
+    supersession_source_event_identity = models.CharField(
+        max_length=128,
+        blank=True,
+        default="",
+    )
+    idempotency_key = models.CharField(
+        max_length=64,
+        null=True,
+        blank=True,
+        unique=True,
+        help_text="Optional durable duplicate-submission token.",
+    )
 
     class Meta:
         ordering = ["-requested_at", "-id"]
@@ -1576,6 +1784,7 @@ class FeeFollowUpClosureRequest(models.Model):
         indexes = [
             models.Index(fields=["follow_up", "status"]),
             models.Index(fields=["status", "requested_at"]),
+            models.Index(fields=["status", "superseded_at"]),
         ]
         constraints = [
             models.UniqueConstraint(
@@ -1594,6 +1803,11 @@ class FeeFollowUpClosureRequest(models.Model):
                         & models.Q(decided_by__isnull=True)
                         & models.Q(decided_at__isnull=True)
                         & models.Q(decision_reason="")
+                        & models.Q(withdrawn_by__isnull=True)
+                        & models.Q(withdrawn_at__isnull=True)
+                        & models.Q(withdrawal_reason="")
+                        & models.Q(superseded_at__isnull=True)
+                        & models.Q(supersession_source_event_identity="")
                     )
                     | (
                         models.Q(
@@ -1604,6 +1818,39 @@ class FeeFollowUpClosureRequest(models.Model):
                         )
                         & models.Q(decided_by__isnull=False)
                         & models.Q(decided_at__isnull=False)
+                        & models.Q(withdrawn_by__isnull=True)
+                        & models.Q(withdrawn_at__isnull=True)
+                        & models.Q(withdrawal_reason="")
+                        & models.Q(superseded_at__isnull=True)
+                        & models.Q(supersession_source_event_identity="")
+                        & (
+                            ~models.Q(status=FeeFollowUpClosureRequestStatus.REJECTED)
+                            | ~models.Q(decision_reason="")
+                        )
+                    )
+                    | (
+                        models.Q(status=FeeFollowUpClosureRequestStatus.WITHDRAWN)
+                        & models.Q(withdrawn_by__isnull=False)
+                        & models.Q(withdrawn_at__isnull=False)
+                        & ~models.Q(withdrawal_reason="")
+                        & models.Q(decided_by__isnull=True)
+                        & models.Q(decided_at__isnull=True)
+                        & models.Q(decision_reason="")
+                        & models.Q(superseded_at__isnull=True)
+                        & models.Q(supersession_source_event_identity="")
+                    )
+                    | (
+                        models.Q(
+                            status=FeeFollowUpClosureRequestStatus.SUPERSEDED_BY_SETTLEMENT
+                        )
+                        & models.Q(superseded_at__isnull=False)
+                        & ~models.Q(supersession_source_event_identity="")
+                        & models.Q(decided_by__isnull=True)
+                        & models.Q(decided_at__isnull=True)
+                        & models.Q(decision_reason="")
+                        & models.Q(withdrawn_by__isnull=True)
+                        & models.Q(withdrawn_at__isnull=True)
+                        & models.Q(withdrawal_reason="")
                     )
                 ),
                 name="finance_feefollowupclosurereq_decision_metadata_consistent",
@@ -1612,6 +1859,28 @@ class FeeFollowUpClosureRequest(models.Model):
 
     def __str__(self) -> str:
         return f"ClosureRequest {self.status} follow_up={self.follow_up_id}"
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            previous = FeeFollowUpClosureRequest.objects.filter(pk=self.pk).first()
+            if previous and previous.status != FeeFollowUpClosureRequestStatus.PENDING:
+                self.follow_up_id = previous.follow_up_id
+                self.requested_by_id = previous.requested_by_id
+                self.requested_at = previous.requested_at
+                self.request_reason = previous.request_reason
+                self.status = previous.status
+                self.decided_by_id = previous.decided_by_id
+                self.decided_at = previous.decided_at
+                self.decision_reason = previous.decision_reason
+                self.withdrawn_by_id = previous.withdrawn_by_id
+                self.withdrawn_at = previous.withdrawn_at
+                self.withdrawal_reason = previous.withdrawal_reason
+                self.superseded_at = previous.superseded_at
+                self.supersession_source_event_identity = (
+                    previous.supersession_source_event_identity
+                )
+                self.idempotency_key = previous.idempotency_key
+        super().save(*args, **kwargs)
 
     def clean(self):
         super().clean()
@@ -1623,8 +1892,13 @@ class FeeFollowUpClosureRequest(models.Model):
                 self.decided_by_id
                 or self.decided_at
                 or (self.decision_reason or "").strip()
+                or self.withdrawn_by_id
+                or self.withdrawn_at
+                or (self.withdrawal_reason or "").strip()
+                or self.superseded_at
+                or (self.supersession_source_event_identity or "").strip()
             ):
-                errors["status"] = "PENDING requests cannot carry decision metadata."
+                errors["status"] = "PENDING requests cannot carry terminal metadata."
         elif self.status in (
             FeeFollowUpClosureRequestStatus.APPROVED,
             FeeFollowUpClosureRequestStatus.REJECTED,
@@ -1632,6 +1906,28 @@ class FeeFollowUpClosureRequest(models.Model):
             if not self.decided_by_id or not self.decided_at:
                 errors["status"] = (
                     "Decided closure requests require decided_by and decided_at."
+                )
+            if (
+                self.status == FeeFollowUpClosureRequestStatus.REJECTED
+                and not (self.decision_reason or "").strip()
+            ):
+                errors["decision_reason"] = "A rejection reason is required."
+        elif self.status == FeeFollowUpClosureRequestStatus.WITHDRAWN:
+            if (
+                not self.withdrawn_by_id
+                or not self.withdrawn_at
+                or not (self.withdrawal_reason or "").strip()
+            ):
+                errors["status"] = (
+                    "Withdrawn requests require withdrawn_by, withdrawn_at, "
+                    "and withdrawal_reason."
+                )
+        elif self.status == FeeFollowUpClosureRequestStatus.SUPERSEDED_BY_SETTLEMENT:
+            if not self.superseded_at or not (
+                self.supersession_source_event_identity or ""
+            ).strip():
+                errors["status"] = (
+                    "Superseded requests require superseded_at and source identity."
                 )
         if errors:
             raise ValidationError(errors)
@@ -1707,6 +2003,32 @@ class FeeFollowUpReopenReview(models.Model):
         blank=True,
         related_name="reopen_reviews_as_replacement",
     )
+    resolution_type = models.CharField(
+        max_length=48,
+        choices=FeeFollowUpReopenResolutionType.choices,
+        blank=True,
+        default="",
+        help_text="TC01: max_length 48 fits EXISTING_OPEN_FOLLOWUP_ACKNOWLEDGED.",
+    )
+    settlement_source_event_identity = models.CharField(
+        max_length=128,
+        blank=True,
+        default="",
+    )
+    settlement_financial_actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="fee_follow_up_reopen_reviews_settled",
+        help_text="Responsible financial actor for automatic settlement (TC03).",
+    )
+    resolution_idempotency_key = models.CharField(
+        max_length=64,
+        null=True,
+        blank=True,
+        unique=True,
+    )
 
     class Meta:
         ordering = ["-triggered_at", "-id"]
@@ -1716,6 +2038,8 @@ class FeeFollowUpReopenReview(models.Model):
             models.Index(fields=["admission", "status"]),
             models.Index(fields=["status", "triggered_at"]),
             models.Index(fields=["trigger_type", "status"]),
+            models.Index(fields=["resolution_type", "status"]),
+            models.Index(fields=["settlement_source_event_identity"]),
         ]
         constraints = [
             models.CheckConstraint(
@@ -1741,11 +2065,57 @@ class FeeFollowUpReopenReview(models.Model):
                         & models.Q(resolved_at__isnull=True)
                         & models.Q(resolution_reason="")
                         & models.Q(replacement_follow_up__isnull=True)
+                        & models.Q(resolution_type="")
+                        & models.Q(settlement_source_event_identity="")
+                        & models.Q(settlement_financial_actor__isnull=True)
+                    )
+                    | (
+                        # Legacy RESOLVED without resolution_type (CL22/TC07).
+                        models.Q(status=FeeFollowUpReopenReviewStatus.RESOLVED)
+                        & models.Q(resolution_type="")
+                        & models.Q(resolved_by__isnull=False)
+                        & models.Q(resolved_at__isnull=False)
+                        & models.Q(settlement_source_event_identity="")
+                        & models.Q(settlement_financial_actor__isnull=True)
                     )
                     | (
                         models.Q(status=FeeFollowUpReopenReviewStatus.RESOLVED)
+                        & models.Q(
+                            resolution_type__in=[
+                                FeeFollowUpReopenResolutionType.NEW_FOLLOWUP_CREATED,
+                                FeeFollowUpReopenResolutionType.EXISTING_OPEN_FOLLOWUP_ACKNOWLEDGED,
+                            ]
+                        )
                         & models.Q(resolved_by__isnull=False)
                         & models.Q(resolved_at__isnull=False)
+                        & ~models.Q(resolution_reason="")
+                        & models.Q(replacement_follow_up__isnull=False)
+                        & models.Q(settlement_source_event_identity="")
+                        & models.Q(settlement_financial_actor__isnull=True)
+                    )
+                    | (
+                        models.Q(status=FeeFollowUpReopenReviewStatus.RESOLVED)
+                        & models.Q(
+                            resolution_type=FeeFollowUpReopenResolutionType.RESOLVED_WITHOUT_FOLLOWUP
+                        )
+                        & models.Q(resolved_by__isnull=False)
+                        & models.Q(resolved_at__isnull=False)
+                        & ~models.Q(resolution_reason="")
+                        & models.Q(replacement_follow_up__isnull=True)
+                        & models.Q(settlement_source_event_identity="")
+                        & models.Q(settlement_financial_actor__isnull=True)
+                    )
+                    | (
+                        models.Q(status=FeeFollowUpReopenReviewStatus.RESOLVED)
+                        & models.Q(
+                            resolution_type=FeeFollowUpReopenResolutionType.AUTOMATICALLY_SETTLED
+                        )
+                        & models.Q(resolved_by__isnull=True)
+                        & models.Q(resolved_at__isnull=False)
+                        & ~models.Q(resolution_reason="")
+                        & models.Q(replacement_follow_up__isnull=True)
+                        & ~models.Q(settlement_source_event_identity="")
+                        & models.Q(settlement_financial_actor__isnull=False)
                     )
                 ),
                 name="finance_feefollowupreopen_resolution_metadata_consistent",
@@ -1792,15 +2162,86 @@ class FeeFollowUpReopenReview(models.Model):
                 or self.resolved_at
                 or (self.resolution_reason or "").strip()
                 or self.replacement_follow_up_id
+                or (self.resolution_type or "").strip()
+                or (self.settlement_source_event_identity or "").strip()
+                or self.settlement_financial_actor_id
             ):
                 errors["status"] = "PENDING reopen reviews cannot carry resolution metadata."
         elif self.status == FeeFollowUpReopenReviewStatus.RESOLVED:
-            if not self.resolved_by_id or not self.resolved_at:
-                errors["status"] = (
-                    "RESOLVED reopen reviews require resolved_by and resolved_at."
-                )
+            rtype = (self.resolution_type or "").strip()
+            if not self.resolved_at:
+                errors["resolved_at"] = "RESOLVED reopen reviews require resolved_at."
+            if not rtype:
+                # Legacy branch: human resolver required.
+                if not self.resolved_by_id:
+                    errors["status"] = (
+                        "Legacy RESOLVED reviews require resolved_by and resolved_at."
+                    )
+            elif rtype == FeeFollowUpReopenResolutionType.AUTOMATICALLY_SETTLED:
+                if self.resolved_by_id:
+                    errors["resolved_by"] = (
+                        "Automatic settlement must not invent a human resolver."
+                    )
+                if not self.settlement_financial_actor_id:
+                    errors["settlement_financial_actor"] = (
+                        "Automatic settlement requires the financial actor."
+                    )
+                if not (self.settlement_source_event_identity or "").strip():
+                    errors["settlement_source_event_identity"] = (
+                        "Automatic settlement requires a durable source identity."
+                    )
+                if not (self.resolution_reason or "").strip():
+                    errors["resolution_reason"] = (
+                        "Automatic settlement requires a system resolution reason."
+                    )
+            else:
+                if not self.resolved_by_id:
+                    errors["resolved_by"] = "Management resolution requires resolved_by."
+                if not (self.resolution_reason or "").strip():
+                    errors["resolution_reason"] = (
+                        "A resolution reason is required for management resolution."
+                    )
+                if rtype in (
+                    FeeFollowUpReopenResolutionType.NEW_FOLLOWUP_CREATED,
+                    FeeFollowUpReopenResolutionType.EXISTING_OPEN_FOLLOWUP_ACKNOWLEDGED,
+                ):
+                    if not self.replacement_follow_up_id:
+                        errors["replacement_follow_up"] = (
+                            "This resolution path requires a follow-up reference."
+                        )
+                elif rtype == FeeFollowUpReopenResolutionType.RESOLVED_WITHOUT_FOLLOWUP:
+                    if self.replacement_follow_up_id:
+                        errors["replacement_follow_up"] = (
+                            "Resolve-without-follow-up cannot reference a follow-up."
+                        )
         if errors:
             raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            previous = FeeFollowUpReopenReview.objects.filter(pk=self.pk).first()
+            if previous and previous.status == FeeFollowUpReopenReviewStatus.RESOLVED:
+                self.admission_id = previous.admission_id
+                self.previous_closed_follow_up_id = previous.previous_closed_follow_up_id
+                self.trigger_type = previous.trigger_type
+                self.source_event_identity = previous.source_event_identity
+                self.triggered_by_id = previous.triggered_by_id
+                self.triggered_at = previous.triggered_at
+                self.reason = previous.reason
+                self.outstanding_before_snapshot = previous.outstanding_before_snapshot
+                self.outstanding_after_snapshot = previous.outstanding_after_snapshot
+                self.status = previous.status
+                self.resolved_by_id = previous.resolved_by_id
+                self.resolved_at = previous.resolved_at
+                self.resolution_reason = previous.resolution_reason
+                self.replacement_follow_up_id = previous.replacement_follow_up_id
+                self.resolution_type = previous.resolution_type
+                self.settlement_source_event_identity = (
+                    previous.settlement_source_event_identity
+                )
+                self.settlement_financial_actor_id = previous.settlement_financial_actor_id
+                self.resolution_idempotency_key = previous.resolution_idempotency_key
+        super().save(*args, **kwargs)
 
 
 class FeeFollowUpChangeEvent(models.Model):
@@ -2001,7 +2442,7 @@ class FeeFollowUpPaymentPromise(models.Model):
         related_name="payment_promise",
     )
     lifecycle_status = models.CharField(
-        max_length=16,
+        max_length=32,
         choices=FeeFollowUpPaymentPromiseLifecycle.choices,
         default=FeeFollowUpPaymentPromiseLifecycle.CURRENT,
         db_index=True,
@@ -2040,6 +2481,32 @@ class FeeFollowUpPaymentPromise(models.Model):
         blank=True,
         related_name="fee_followup_promises_cancelled",
     )
+    ended_by_closure_at = models.DateTimeField(null=True, blank=True)
+    closure_eligible_paid_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    closure_remaining_promise_snapshot = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    closure_fulfillment_label = models.CharField(
+        max_length=32,
+        choices=FeeFollowUpPromiseFulfillmentLabel.choices,
+        blank=True,
+        default="",
+    )
+    closure_fulfillment_basis = models.CharField(
+        max_length=32,
+        choices=FeeFollowUpPromiseFulfillmentBasis.choices,
+        blank=True,
+        default="",
+    )
+    closure_fulfillment_on_time = models.BooleanField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -2055,6 +2522,7 @@ class FeeFollowUpPaymentPromise(models.Model):
             models.Index(fields=["follow_up", "lifecycle_status"]),
             models.Index(fields=["follow_up", "id"]),
             models.Index(fields=["lifecycle_status", "promised_payment_date"]),
+            models.Index(fields=["lifecycle_status", "ended_by_closure_at"]),
         ]
         constraints = [
             models.UniqueConstraint(
@@ -2082,6 +2550,12 @@ class FeeFollowUpPaymentPromise(models.Model):
                         & models.Q(cancelled_by__isnull=True)
                         & models.Q(replaced_at__isnull=True)
                         & models.Q(replaced_by__isnull=True)
+                        & models.Q(ended_by_closure_at__isnull=True)
+                        & models.Q(closure_eligible_paid_snapshot__isnull=True)
+                        & models.Q(closure_remaining_promise_snapshot__isnull=True)
+                        & models.Q(closure_fulfillment_label="")
+                        & models.Q(closure_fulfillment_basis="")
+                        & models.Q(closure_fulfillment_on_time__isnull=True)
                     )
                     | (
                         models.Q(
@@ -2092,6 +2566,12 @@ class FeeFollowUpPaymentPromise(models.Model):
                         & models.Q(cancelled_by__isnull=True)
                         & models.Q(replaced_at__isnull=False)
                         & models.Q(replaced_by__isnull=False)
+                        & models.Q(ended_by_closure_at__isnull=True)
+                        & models.Q(closure_eligible_paid_snapshot__isnull=True)
+                        & models.Q(closure_remaining_promise_snapshot__isnull=True)
+                        & models.Q(closure_fulfillment_label="")
+                        & models.Q(closure_fulfillment_basis="")
+                        & models.Q(closure_fulfillment_on_time__isnull=True)
                     )
                     | (
                         models.Q(
@@ -2102,6 +2582,40 @@ class FeeFollowUpPaymentPromise(models.Model):
                         & models.Q(cancelled_by__isnull=False)
                         & models.Q(replaced_at__isnull=True)
                         & models.Q(replaced_by__isnull=True)
+                        & models.Q(ended_by_closure_at__isnull=True)
+                        & models.Q(closure_eligible_paid_snapshot__isnull=True)
+                        & models.Q(closure_remaining_promise_snapshot__isnull=True)
+                        & models.Q(closure_fulfillment_label="")
+                        & models.Q(closure_fulfillment_basis="")
+                        & models.Q(closure_fulfillment_on_time__isnull=True)
+                    )
+                    | (
+                        models.Q(
+                            lifecycle_status=FeeFollowUpPaymentPromiseLifecycle.ENDED_BY_FOLLOWUP_CLOSURE
+                        )
+                        & models.Q(cancellation_reason="")
+                        & models.Q(cancelled_at__isnull=True)
+                        & models.Q(cancelled_by__isnull=True)
+                        & models.Q(replaced_at__isnull=True)
+                        & models.Q(replaced_by__isnull=True)
+                        & models.Q(ended_by_closure_at__isnull=False)
+                        & models.Q(closure_eligible_paid_snapshot__isnull=False)
+                        & models.Q(closure_eligible_paid_snapshot__gte=0)
+                        & ~models.Q(closure_fulfillment_label="")
+                        & ~models.Q(closure_fulfillment_basis="")
+                        & (
+                            (
+                                models.Q(promised_payment_amount__isnull=True)
+                                & models.Q(closure_remaining_promise_snapshot__isnull=True)
+                            )
+                            | (
+                                models.Q(promised_payment_amount__isnull=False)
+                                & models.Q(
+                                    closure_remaining_promise_snapshot__isnull=False
+                                )
+                                & models.Q(closure_remaining_promise_snapshot__gte=0)
+                            )
+                        )
                     )
                 ),
                 name="finance_fupromise_lifecycle_metadata_consistent",
@@ -2131,8 +2645,25 @@ class FeeFollowUpPaymentPromise(models.Model):
                     self.cancellation_reason = previous.cancellation_reason
                     self.cancelled_at = previous.cancelled_at
                     self.cancelled_by_id = previous.cancelled_by_id
+                    self.ended_by_closure_at = previous.ended_by_closure_at
+                    self.closure_eligible_paid_snapshot = (
+                        previous.closure_eligible_paid_snapshot
+                    )
+                    self.closure_remaining_promise_snapshot = (
+                        previous.closure_remaining_promise_snapshot
+                    )
+                    self.closure_fulfillment_label = previous.closure_fulfillment_label
+                    self.closure_fulfillment_basis = previous.closure_fulfillment_basis
+                    self.closure_fulfillment_on_time = previous.closure_fulfillment_on_time
                 elif previous.lifecycle_status == FeeFollowUpPaymentPromiseLifecycle.CURRENT:
-                    # CURRENT may only move to REPLACED or CANCELLED with metadata.
+                    allowed = {
+                        FeeFollowUpPaymentPromiseLifecycle.CURRENT,
+                        FeeFollowUpPaymentPromiseLifecycle.REPLACED,
+                        FeeFollowUpPaymentPromiseLifecycle.CANCELLED,
+                        FeeFollowUpPaymentPromiseLifecycle.ENDED_BY_FOLLOWUP_CLOSURE,
+                    }
+                    if self.lifecycle_status not in allowed:
+                        self.lifecycle_status = previous.lifecycle_status
                     if self.lifecycle_status == FeeFollowUpPaymentPromiseLifecycle.CURRENT:
                         self.replaced_promise_id = previous.replaced_promise_id
                         self.replaced_at = previous.replaced_at
@@ -2140,6 +2671,18 @@ class FeeFollowUpPaymentPromise(models.Model):
                         self.cancellation_reason = previous.cancellation_reason
                         self.cancelled_at = previous.cancelled_at
                         self.cancelled_by_id = previous.cancelled_by_id
+                        self.ended_by_closure_at = previous.ended_by_closure_at
+                        self.closure_eligible_paid_snapshot = (
+                            previous.closure_eligible_paid_snapshot
+                        )
+                        self.closure_remaining_promise_snapshot = (
+                            previous.closure_remaining_promise_snapshot
+                        )
+                        self.closure_fulfillment_label = previous.closure_fulfillment_label
+                        self.closure_fulfillment_basis = previous.closure_fulfillment_basis
+                        self.closure_fulfillment_on_time = (
+                            previous.closure_fulfillment_on_time
+                        )
         super().save(*args, **kwargs)
 
     def clean(self):

@@ -1,0 +1,177 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Reopened outstanding review | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Reopened outstanding review</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'fee_dues_list' %}" class="btn btn-outline-secondary">Fee Dues</a>
+        <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-secondary">Admission</a>
+        {% if review.previous_closed_follow_up_id %}
+        <a href="{% url 'fee_followup_detail' review.previous_closed_follow_up_id %}" class="btn btn-outline-secondary">Prior closed follow-up</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Trigger</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">
+                        {% if review.status == "PENDING" %}
+                        <span class="ojas-status ojas-status--warning">Pending</span>
+                        {% else %}
+                        <span class="ojas-status ojas-status--neutral">Resolved</span>
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Trigger type</dt>
+                    <dd class="col-sm-7">{{ review.get_trigger_type_display }}</dd>
+                    <dt class="col-sm-5">Triggered at</dt>
+                    <dd class="col-sm-7">{{ review.triggered_at|date:"d M Y H:i" }}</dd>
+                    {% if review.triggered_by_id %}
+                    <dt class="col-sm-5">Triggered by</dt>
+                    <dd class="col-sm-7">{{ review.triggered_by.username }}</dd>
+                    {% endif %}
+                    <dt class="col-sm-5">Reason</dt>
+                    <dd class="col-sm-7">{{ review.reason }}</dd>
+                    <dt class="col-sm-5">Outstanding before</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ review.outstanding_before_snapshot|inr }}</dd>
+                    <dt class="col-sm-5">Outstanding after</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ review.outstanding_after_snapshot|inr }}</dd>
+                    <dt class="col-sm-5">Current outstanding</dt>
+                    <dd class="col-sm-7 fw-semibold tabular-nums">{{ summary.outstanding|inr }}</dd>
+                    {% if review.source_event_identity %}
+                    <dt class="col-sm-5">Source event</dt>
+                    <dd class="col-sm-7"><code class="small">{{ review.source_event_identity }}</code></dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Resolution</h2>
+                {% if review.status == "RESOLVED" %}
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Type</dt>
+                    <dd class="col-sm-7">{{ review.get_resolution_type_display }}</dd>
+                    <dt class="col-sm-5">Resolved at</dt>
+                    <dd class="col-sm-7">{{ review.resolved_at|date:"d M Y H:i" }}</dd>
+                    {% if review.resolved_by_id %}
+                    <dt class="col-sm-5">Resolved by</dt>
+                    <dd class="col-sm-7">{{ review.resolved_by.username }}</dd>
+                    {% endif %}
+                    <dt class="col-sm-5">Reason</dt>
+                    <dd class="col-sm-7">{{ review.resolution_reason }}</dd>
+                    {% if review.replacement_follow_up_id %}
+                    <dt class="col-sm-5">Follow-up</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'fee_followup_detail' review.replacement_follow_up_id %}">
+                            {{ review.replacement_follow_up.follow_up_number }}
+                        </a>
+                    </dd>
+                    {% endif %}
+                </dl>
+                {% elif can_resolve and resolve_form %}
+                <p class="small text-secondary">Choose how to handle outstanding that reopened after settlement.</p>
+                <form method="post" action="{% url 'fee_followup_reopen_review_resolve' review.pk %}" novalidate id="reopen-resolve-form">
+                    {% csrf_token %}
+                    {{ resolve_form.expected_review_id }}
+                    {{ resolve_form.idempotency_key }}
+                    {% if resolve_form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ resolve_form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ resolve_form.resolution_path.id_for_label }}">Resolution path</label>
+                        {{ resolve_form.resolution_path }}
+                        {% if resolve_form.resolution_path.errors %}
+                        <div class="invalid-feedback d-block">{{ resolve_form.resolution_path.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ resolve_form.reason.id_for_label }}">
+                            Resolution reason <span class="text-danger" aria-hidden="true">*</span>
+                        </label>
+                        {{ resolve_form.reason }}
+                        {% if resolve_form.reason.errors %}
+                        <div class="invalid-feedback d-block">{{ resolve_form.reason.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    <div id="reopen-fields-new" class="d-none border-top pt-3 mb-3">
+                        {% if resolve_form.assigned_to %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ resolve_form.assigned_to.id_for_label }}">Assigned to</label>
+                            {{ resolve_form.assigned_to }}
+                            {% if resolve_form.assigned_to.errors %}
+                            <div class="invalid-feedback d-block">{{ resolve_form.assigned_to.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ resolve_form.priority.id_for_label }}">Priority</label>
+                            {{ resolve_form.priority }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ resolve_form.next_follow_up_date.id_for_label }}">Next follow-up date</label>
+                            {{ resolve_form.next_follow_up_date }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ resolve_form.past_date_reason.id_for_label }}">Past date reason (if needed)</label>
+                            {{ resolve_form.past_date_reason }}
+                        </div>
+                    </div>
+                    <div id="reopen-fields-existing" class="d-none border-top pt-3 mb-3">
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ resolve_form.existing_follow_up_id.id_for_label }}">Open follow-up</label>
+                            {{ resolve_form.existing_follow_up_id }}
+                            {% if resolve_form.existing_follow_up_id.errors %}
+                            <div class="invalid-feedback d-block">{{ resolve_form.existing_follow_up_id.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        {% if open_follow_up %}
+                        <p class="small text-secondary mb-0">Current open task: {{ open_follow_up.follow_up_number }}</p>
+                        {% else %}
+                        <p class="small text-warning mb-0">No open follow-up exists — choose another path.</p>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Resolve review</button>
+                </form>
+                {% else %}
+                <p class="text-muted mb-0">This review is awaiting management resolution.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if can_resolve and resolve_form %}
+<script>
+(function () {
+    var path = document.getElementById("id_reopen_resolution_path");
+    var blockNew = document.getElementById("reopen-fields-new");
+    var blockExisting = document.getElementById("reopen-fields-existing");
+    if (!path || !blockNew || !blockExisting) return;
+    function sync() {
+        var v = path.value;
+        blockNew.classList.toggle("d-none", v !== "new");
+        blockExisting.classList.toggle("d-none", v !== "existing");
+    }
+    path.addEventListener("change", sync);
+    sync();
+})();
+</script>
+{% endif %}
+
+{% endblock %}

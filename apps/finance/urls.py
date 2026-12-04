@@ -1,5 +1,13 @@
 from django.urls import path
 
+from .fee_followup_lifecycle_views import (
+    fee_followup_closure_approve,
+    fee_followup_closure_reject,
+    fee_followup_closure_request,
+    fee_followup_closure_withdraw,
+    fee_followup_reopen_review_detail,
+    fee_followup_reopen_review_resolve,
+)
 from .fee_followup_views import (
     fee_followup_cancel_promise,
     fee_followup_correct_interaction,
@@ -151,5 +159,35 @@ urlpatterns = [
         "fee-followups/<int:pk>/interactions/<int:interaction_id>/correct/",
         fee_followup_correct_interaction,
         name="fee_followup_correct_interaction",
+    ),
+    path(
+        "fee-followups/<int:pk>/closure/request/",
+        fee_followup_closure_request,
+        name="fee_followup_closure_request",
+    ),
+    path(
+        "fee-followups/<int:pk>/closure/approve/",
+        fee_followup_closure_approve,
+        name="fee_followup_closure_approve",
+    ),
+    path(
+        "fee-followups/<int:pk>/closure/reject/",
+        fee_followup_closure_reject,
+        name="fee_followup_closure_reject",
+    ),
+    path(
+        "fee-followups/<int:pk>/closure/withdraw/",
+        fee_followup_closure_withdraw,
+        name="fee_followup_closure_withdraw",
+    ),
+    path(
+        "fee-followup-reopen-reviews/<int:pk>/",
+        fee_followup_reopen_review_detail,
+        name="fee_followup_reopen_review_detail",
+    ),
+    path(
+        "fee-followup-reopen-reviews/<int:pk>/resolve/",
+        fee_followup_reopen_review_resolve,
+        name="fee_followup_reopen_review_resolve",
     ),
 ]

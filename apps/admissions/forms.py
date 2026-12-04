@@ -224,6 +224,47 @@ class AdmissionForm(forms.ModelForm):
                     "batch",
                     "Selected batch course must match the linked enquiry course.",
                 )
+        if (
+            self.instance.pk
+            and not getattr(self, "_fee_locked", False)
+            and self.user
+            and self.user.is_authenticated
+        ):
+            new_fee = cleaned.get("agreed_fee")
+            if new_fee is not None:
+                from apps.finance.services import quantize_money
+
+                current_fee = quantize_money(self.instance.agreed_fee)
+                if quantize_money(new_fee) != current_fee:
+                    from apps.finance.fee_followup_lifecycle import (
+                        assert_direct_agreed_fee_edit_allowed,
+                    )
+
+                    try:
+                        assert_direct_agreed_fee_edit_allowed(
+                            self.instance,
+                            new_fee,
+                            user=self.user,
+                        )
+                    except DjangoValidationError as exc:
+                        if getattr(exc, "message_dict", None):
+                            for key, messages in exc.message_dict.items():
+                                field = (
+                                    key
+                                    if key in self.fields
+                                    else "agreed_fee"
+                                )
+                                self.add_error(
+                                    field,
+                                    messages[0] if messages else str(exc),
+                                )
+                        else:
+                            self.add_error(
+                                "agreed_fee",
+                                exc.messages[0]
+                                if getattr(exc, "messages", None)
+                                else exc,
+                            )
         return cleaned
 
     def save(self, commit=True):

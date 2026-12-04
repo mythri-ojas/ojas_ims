@@ -33,6 +33,7 @@ from .models import (
     FeeFollowUp,
     FeeFollowUpAssignmentHistory,
     FeeFollowUpChangeEvent,
+    FeeFollowUpClosureRequest,
     FeeFollowUpInteraction,
     FeeFollowUpInteractionCorrection,
     FeeFollowUpPaymentPromise,
@@ -149,6 +150,14 @@ def get_authorized_followups(user):
                 )
                 .prefetch_related("baseline_payments")
                 .order_by("-created_at", "-id"),
+            ),
+            Prefetch(
+                "closure_requests",
+                queryset=FeeFollowUpClosureRequest.objects.select_related(
+                    "requested_by",
+                    "decided_by",
+                    "withdrawn_by",
+                ).order_by("-requested_at", "-id"),
             ),
         )
         .order_by("-created_at", "-id")

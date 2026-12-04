@@ -13,14 +13,17 @@ from common.choices import (
     FeeFollowUpContactMethod,
     FeeFollowUpInteractionOutcome,
     FeeFollowUpPriority,
+    FeeFollowUpStatus,
     PaymentMode,
 )
+from common.permissions import can_assign_fee_followup
 
 from .fee_followup_interactions import (
     get_current_payment_promise,
     latest_interaction_id,
 )
 from .fee_followups import eligible_owner_queryset, latest_assignment_history_id, latest_change_event_id
+from .models import FeeFollowUp
 from .services import normalize_external_reference, quantize_money
 
 OPERATIONAL_INTERACTION_OUTCOMES = [
@@ -1101,4 +1104,340 @@ class FeeFollowUpInteractionCorrectionForm(forms.Form):
             raise forms.ValidationError(
                 "Provide a corrected contact method and/or corrected remarks."
             )
+        return cleaned
+
+
+FEE_FOLLOWUP_CLOSURE_FRESHNESS_FIELDS = (
+    "expected_assignment_history_id",
+    "expected_change_event_id",
+    "expected_interaction_id",
+    "expected_current_promise_id",
+)
+
+
+def _set_closure_freshness_initial(form, follow_up):
+    if follow_up is None or form.is_bound:
+        return
+    current_promise = get_current_payment_promise(follow_up)
+    form.fields["expected_assignment_history_id"].initial = latest_assignment_history_id(
+        follow_up
+    )
+    form.fields["expected_change_event_id"].initial = latest_change_event_id(follow_up)
+    form.fields["expected_interaction_id"].initial = latest_interaction_id(follow_up)
+    form.fields["expected_current_promise_id"].initial = (
+        current_promise.pk if current_promise else None
+    )
+
+
+REOPEN_RESOLUTION_PATH_NEW = "new"
+REOPEN_RESOLUTION_PATH_EXISTING = "existing"
+REOPEN_RESOLUTION_PATH_WITHOUT = "without"
+
+REOPEN_RESOLUTION_PATH_CHOICES = [
+    (REOPEN_RESOLUTION_PATH_NEW, "Create a new follow-up"),
+    (
+        REOPEN_RESOLUTION_PATH_EXISTING,
+        "Acknowledge an existing open follow-up",
+    ),
+    (REOPEN_RESOLUTION_PATH_WITHOUT, "Resolve without creating a follow-up"),
+]
+
+
+class FeeFollowUpClosureRequestForm(forms.Form):
+    reason = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 3, "id": "id_closure_request_reason"}
+        ),
+    )
+    expected_assignment_history_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_change_event_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_interaction_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_current_promise_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    idempotency_key = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(attrs={"id": "id_closure_request_idempotency_key"}),
+    )
+
+    def __init__(self, *args, follow_up=None, **kwargs):
+        self.follow_up = follow_up
+        super().__init__(*args, **kwargs)
+        self.fields["reason"].widget.attrs["aria-required"] = "true"
+        if not self.is_bound:
+            self.fields["idempotency_key"].initial = uuid.uuid4().hex
+        _set_closure_freshness_initial(self, follow_up)
+        _mark_bound_field_errors(self)
+
+    def clean_reason(self):
+        reason = (self.cleaned_data.get("reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A closure request reason is required.")
+        return reason
+
+    def clean_idempotency_key(self):
+        return (self.cleaned_data.get("idempotency_key") or "").strip()
+
+
+class FeeFollowUpClosureApprovalForm(forms.Form):
+    decision_reason = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 2, "id": "id_closure_approval_remarks"}
+        ),
+    )
+    expected_request_id = forms.IntegerField(widget=forms.HiddenInput())
+    expected_assignment_history_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_change_event_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_interaction_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_current_promise_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    shown_outstanding = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control tabular-nums",
+                "id": "id_closure_shown_outstanding",
+                "readonly": "readonly",
+                "tabindex": "-1",
+            }
+        ),
+    )
+
+    def __init__(self, *args, follow_up=None, closure_request=None, **kwargs):
+        self.follow_up = follow_up
+        self.closure_request = closure_request
+        super().__init__(*args, **kwargs)
+        if closure_request is not None and not self.is_bound:
+            self.fields["expected_request_id"].initial = closure_request.pk
+        _set_closure_freshness_initial(self, follow_up)
+        _mark_bound_field_errors(self)
+
+    def clean_decision_reason(self):
+        return (self.cleaned_data.get("decision_reason") or "").strip()
+
+
+class FeeFollowUpClosureRejectionForm(forms.Form):
+    decision_reason = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 3, "id": "id_closure_reject_reason"}
+        ),
+    )
+    expected_request_id = forms.IntegerField(widget=forms.HiddenInput())
+    expected_assignment_history_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_change_event_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_interaction_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_current_promise_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+
+    def __init__(self, *args, follow_up=None, closure_request=None, **kwargs):
+        self.follow_up = follow_up
+        self.closure_request = closure_request
+        super().__init__(*args, **kwargs)
+        self.fields["decision_reason"].widget.attrs["aria-required"] = "true"
+        if closure_request is not None and not self.is_bound:
+            self.fields["expected_request_id"].initial = closure_request.pk
+        _set_closure_freshness_initial(self, follow_up)
+        _mark_bound_field_errors(self)
+
+    def clean_decision_reason(self):
+        reason = (self.cleaned_data.get("decision_reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A rejection reason is required.")
+        return reason
+
+
+class FeeFollowUpClosureWithdrawalForm(forms.Form):
+    withdrawal_reason = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 3, "id": "id_closure_withdraw_reason"}
+        ),
+    )
+    expected_request_id = forms.IntegerField(widget=forms.HiddenInput())
+    expected_assignment_history_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_change_event_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_interaction_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    expected_current_promise_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+
+    def __init__(self, *args, follow_up=None, closure_request=None, **kwargs):
+        self.follow_up = follow_up
+        self.closure_request = closure_request
+        super().__init__(*args, **kwargs)
+        self.fields["withdrawal_reason"].widget.attrs["aria-required"] = "true"
+        if closure_request is not None and not self.is_bound:
+            self.fields["expected_request_id"].initial = closure_request.pk
+        _set_closure_freshness_initial(self, follow_up)
+        _mark_bound_field_errors(self)
+
+    def clean_withdrawal_reason(self):
+        reason = (self.cleaned_data.get("withdrawal_reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A withdrawal reason is required.")
+        return reason
+
+
+class FeeFollowUpReopenResolutionForm(forms.Form):
+    resolution_path = forms.ChoiceField(
+        choices=REOPEN_RESOLUTION_PATH_CHOICES,
+        widget=forms.Select(
+            attrs={"class": "form-select", "id": "id_reopen_resolution_path"}
+        ),
+    )
+    reason = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 3, "id": "id_reopen_resolution_reason"}
+        ),
+    )
+    assigned_to = forms.ModelChoiceField(
+        required=False,
+        queryset=User.objects.none(),
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_reopen_assigned_to"}),
+    )
+    priority = forms.ChoiceField(
+        required=False,
+        choices=FeeFollowUpPriority.choices,
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_reopen_priority"}),
+    )
+    next_follow_up_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(
+            attrs={"class": "form-control", "type": "date", "id": "id_reopen_next_date"}
+        ),
+    )
+    past_date_reason = forms.CharField(
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"class": "form-control", "rows": 2, "id": "id_reopen_past_reason"}
+        ),
+    )
+    existing_follow_up_id = forms.ModelChoiceField(
+        required=False,
+        queryset=FeeFollowUp.objects.none(),
+        label="Existing open follow-up",
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_reopen_existing_fu"}),
+    )
+    expected_review_id = forms.IntegerField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+    idempotency_key = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(attrs={"id": "id_reopen_idempotency_key"}),
+    )
+
+    def __init__(self, *args, review=None, actor=None, **kwargs):
+        self.review = review
+        self.actor = actor
+        self.management_assign = bool(actor and can_assign_fee_followup(actor))
+        super().__init__(*args, **kwargs)
+        self.fields["reason"].widget.attrs["aria-required"] = "true"
+        self.fields["resolution_path"].widget.attrs["aria-required"] = "true"
+        if review is not None:
+            self.fields["existing_follow_up_id"].queryset = FeeFollowUp.objects.filter(
+                admission_id=review.admission_id,
+                status=FeeFollowUpStatus.OPEN,
+            ).order_by("-created_at", "-id")
+        if self.management_assign:
+            self.fields["assigned_to"].queryset = eligible_owner_queryset()
+            self.fields["assigned_to"].widget.attrs["aria-required"] = "true"
+        else:
+            del self.fields["assigned_to"]
+        if not self.is_bound:
+            self.fields["idempotency_key"].initial = uuid.uuid4().hex
+            self.fields["priority"].initial = FeeFollowUpPriority.MEDIUM
+            self.fields["next_follow_up_date"].initial = timezone.localdate()
+            if review is not None:
+                self.fields["expected_review_id"].initial = review.pk
+        _mark_bound_field_errors(self)
+
+    def resolved_assigned_to(self):
+        if not self.is_valid():
+            return None
+        if self.management_assign:
+            return self.cleaned_data["assigned_to"]
+        return self.actor
+
+    def clean_reason(self):
+        reason = (self.cleaned_data.get("reason") or "").strip()
+        if not reason:
+            raise forms.ValidationError("A resolution reason is required.")
+        return reason
+
+    def clean_past_date_reason(self):
+        return (self.cleaned_data.get("past_date_reason") or "").strip()
+
+    def clean_idempotency_key(self):
+        return (self.cleaned_data.get("idempotency_key") or "").strip()
+
+    def clean(self):
+        cleaned = super().clean()
+        path = cleaned.get("resolution_path")
+        if path == REOPEN_RESOLUTION_PATH_NEW:
+            if "assigned_to" in self.fields and not cleaned.get("assigned_to"):
+                self.add_error("assigned_to", "Select who will own the new follow-up.")
+            if not cleaned.get("priority"):
+                self.add_error("priority", "Priority is required for a new follow-up.")
+            if not cleaned.get("next_follow_up_date"):
+                self.add_error(
+                    "next_follow_up_date",
+                    "Next follow-up date is required for a new follow-up.",
+                )
+        elif path == REOPEN_RESOLUTION_PATH_EXISTING:
+            if not cleaned.get("existing_follow_up_id"):
+                self.add_error(
+                    "existing_follow_up_id",
+                    "Select the open follow-up to acknowledge.",
+                )
         return cleaned

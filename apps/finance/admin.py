@@ -521,9 +521,18 @@ class FeeFollowUpClosureRequestAdmin(_FeeFollowUpReadOnlyAdmin):
         "requested_at",
         "decided_by",
         "decided_at",
+        "withdrawn_by",
+        "withdrawn_at",
+        "idempotency_key",
     )
     list_filter = ("status",)
-    search_fields = ("follow_up__follow_up_number", "request_reason", "decision_reason")
+    search_fields = (
+        "follow_up__follow_up_number",
+        "request_reason",
+        "decision_reason",
+        "withdrawal_reason",
+        "idempotency_key",
+    )
 
 
 @admin.register(FeeFollowUpReopenReview)
@@ -536,6 +545,9 @@ class FeeFollowUpReopenReviewAdmin(_FeeFollowUpReadOnlyAdmin):
         "source_event_identity",
         "triggered_at",
         "resolved_at",
+        "resolution_type",
+        "resolved_by",
+        "replacement_follow_up",
     )
     list_filter = ("trigger_type", "status")
     search_fields = (

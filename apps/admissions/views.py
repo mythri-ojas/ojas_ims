@@ -352,12 +352,15 @@ def admission_detail(request, pk):
         and pending_fee_request is None
     )
     from apps.finance.fee_followups import open_follow_up_for_admission
+    from apps.finance.fee_followup_lifecycle import pending_reopen_review_for
     from apps.finance.fee_schedules import schedule_display_context
 
     fee_schedule = schedule_display_context(admission, user=request.user)
     open_fee_followup = None
+    pending_reopen_review = None
     if can_view_fee_followups(request.user):
         open_fee_followup = open_follow_up_for_admission(admission)
+        pending_reopen_review = pending_reopen_review_for(admission)
     context = {
         "page_title": admission.admission_number,
         "admission": admission,
@@ -374,6 +377,7 @@ def admission_detail(request, pk):
         "can_submit_fee_change": can_submit_fee_change,
         "fee_schedule": fee_schedule,
         "open_fee_followup": open_fee_followup,
+        "pending_reopen_review": pending_reopen_review,
     }
     context.update(admission_permission_flags(request.user))
     return render(request, "admissions/admission_detail.html", context)
@@ -407,16 +411,64 @@ def admission_update(request, pk):
             from apps.finance.services import admission_has_financial_history
 
             with transaction.atomic():
+                locked_admission = (
+                    type(admission)
+                    .objects.select_for_update(of=("self",))
+                    .get(pk=admission.pk)
+                )
                 updated = form.save(commit=False)
                 updated.admission_number = original_number
                 updated.status = original_status
                 updated.enquiry_id = original_enquiry_id
                 updated.course = updated.batch.course
                 updated.standard_fee_at_admission = original_snapshot
-                if admission_has_financial_history(admission):
+                if admission_has_financial_history(locked_admission):
                     updated.agreed_fee = original_agreed_fee
+                fee_changed = updated.agreed_fee != locked_admission.agreed_fee
+                if fee_changed:
+                    from apps.finance.fee_followup_lifecycle import (
+                        assert_direct_agreed_fee_edit_allowed,
+                    )
+
+                    assert_direct_agreed_fee_edit_allowed(
+                        locked_admission,
+                        updated.agreed_fee,
+                        user=request.user,
+                    )
                 updated.updated_by = request.user
-                updated.save()
+                updated.pk = locked_admission.pk
+                if fee_changed and not admission_has_financial_history(locked_admission):
+                    from apps.finance.services import net_paid, quantize_money
+                    from django.utils import timezone as tz
+
+                    paid_before = net_paid(locked_admission)
+                    outstanding_before = quantize_money(
+                        locked_admission.agreed_fee - paid_before
+                    )
+                    new_fee = quantize_money(updated.agreed_fee)
+                    outstanding_after = quantize_money(new_fee - paid_before)
+                    triggered_at = tz.now()
+                    source_identity = (
+                        f"DIRECT_FEE:{locked_admission.pk}:"
+                        f"{quantize_money(locked_admission.agreed_fee)}:"
+                        f"{new_fee}:{triggered_at.isoformat()}"
+                    )
+                    updated.save()
+                    locked_admission.refresh_from_db()
+                    from apps.finance.fee_followup_lifecycle import (
+                        evaluate_fee_followup_financial_transition,
+                    )
+
+                    evaluate_fee_followup_financial_transition(
+                        admission=locked_admission,
+                        outstanding_before=outstanding_before,
+                        outstanding_after=outstanding_after,
+                        source_event_identity=source_identity,
+                        financial_actor=request.user,
+                        reason="Direct agreed fee updated on admission form.",
+                    )
+                else:
+                    updated.save()
             messages.success(request, f"Admission “{original_number}” updated.")
             return redirect("admission_detail", pk=admission.pk)
     else:

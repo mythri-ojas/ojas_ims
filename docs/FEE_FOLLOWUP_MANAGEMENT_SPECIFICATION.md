@@ -1,8 +1,8 @@
 # Fee Follow-up Management Specification (P017-B3)
 
-**Tasks:** OjasIMS-R1-P017-B3.1 (database foundation) · **P017-B3.2** (operations) · **P017-B3.3** (interactions & promises)
-**Status:** **B3.1 / B3.1A ACCEPTED** (migration `0010`, C41). **B3.2 / B3.2A ACCEPTED** (`0011`, C42). **P017-B3.3 implemented** — interactions, payment promises, baselines, corrections (`0012`, C43 / FP01–FP12); awaiting B3.3A acceptance. Closure/reopen/workspace remain **B3.4+**.
-**Branch context:** Parent B3.2A `dbe1dd4`; B3.3 evidence 4 December 2026 (`docs/verification/p017-b3-3/`).
+**Tasks:** OjasIMS-R1-P017-B3.1 (database foundation) · **P017-B3.2** (operations) · **P017-B3.3** (interactions & promises) · **P017-B3.4** (closure & reopen)
+**Status:** **B3.1–B3.4A ACCEPTED** (`0010`–`0013`, C41–C44). Closure/automatic settlement/reopen complete for R1 development. Workspace tabs remain **B3.5**.
+**Branch context:** Parent B3.3A `d783f03`; B3.4A evidence 4 December 2026 (`docs/verification/p017-b3-4/`).
 
 ---
 
@@ -103,8 +103,16 @@ Services in `apps/finance/fee_followup_interactions.py`: `record_fee_followup_in
 | FP11 | Past promised dates allowed with mandatory reason |
 | FP12 | Interaction corrections append-only |
 
+## 6c. Implemented in B3.4 (C44 / CL01–CL23 / SR01–SR04 / TC01–TC07)
+
+Services in `apps/finance/fee_followup_lifecycle.py`: closure request/approve/reject/withdraw; automatic settlement closure; promise `ENDED_BY_FOLLOWUP_CLOSURE`; reopen create/resolve/auto-settle; `evaluate_fee_followup_financial_transition` hooked into payment, reversal, and fee-change approval. Direct admission fee gates under admission lock (SR01–SR04 / TC05). Migration `0013`. Domain rows are durable evidence; `emit_fee_followup_audit` remains log-only. No new financial event model.
+
+### CL01–CL23 (summary)
+
+Manual closure request (owner/management); no self-approval (CL02) or self-rejection (CL18); mandatory rejection/withdrawal reasons; pending does not freeze operations; settlement supersedes pending requests; closure financial snapshots; distinct promise end on closure; automatic close on outstanding zero with durable source + financial actor; reopen on zero→positive with source dedup; three management resolution paths with mandatory reasons (CL20); automatic review settlement; legacy CLOSED without snapshots preserved (CL22); previous CLOSED selection by `closed_at`, `id` (CL23).
+
 ## 7. Deferred
 
-B3.4 closure + auto-close + reopen hooks; B3.5 workspace/tabs/classification. No Django signals on payments. Operational activation and live MOT remain blocked.
+B3.5 workspace/tabs/classification. No Django signals as sole lifecycle mechanism. Operational activation and live MOT remain blocked. PostgreSQL concurrency verification remains a release blocker.
 
-Evidence: `docs/verification/p017-b3-1/` (foundation), `docs/verification/p017-b3-2/` (operations), `docs/verification/p017-b3-3/` (interactions/promises).
+Evidence: `docs/verification/p017-b3-1/` (foundation), `docs/verification/p017-b3-2/` (operations), `docs/verification/p017-b3-3/` (interactions/promises), `docs/verification/p017-b3-4/` (closure/reopen).

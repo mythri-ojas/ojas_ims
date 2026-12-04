@@ -166,11 +166,13 @@ class FeeFollowUpContactMethod(models.TextChoices):
 
 
 class FeeFollowUpClosureRequestStatus(models.TextChoices):
-    """Closure request workflow status (FU08). PENDING does not close the task."""
+    """Closure request workflow status (FU08 / CL04–CL05). PENDING does not close the task."""
 
     PENDING = "PENDING", "Pending"
     APPROVED = "APPROVED", "Approved"
     REJECTED = "REJECTED", "Rejected"
+    WITHDRAWN = "WITHDRAWN", "Withdrawn"
+    SUPERSEDED_BY_SETTLEMENT = "SUPERSEDED_BY_SETTLEMENT", "Superseded by settlement"
 
 
 class FeeFollowUpReopenTriggerType(models.TextChoices):
@@ -187,6 +189,18 @@ class FeeFollowUpReopenReviewStatus(models.TextChoices):
     RESOLVED = "RESOLVED", "Resolved"
 
 
+class FeeFollowUpReopenResolutionType(models.TextChoices):
+    """How a reopened outstanding review was resolved (P017-B3.4 / CL12–CL14)."""
+
+    NEW_FOLLOWUP_CREATED = "NEW_FOLLOWUP_CREATED", "New follow-up created"
+    EXISTING_OPEN_FOLLOWUP_ACKNOWLEDGED = (
+        "EXISTING_OPEN_FOLLOWUP_ACKNOWLEDGED",
+        "Existing open follow-up acknowledged",
+    )
+    RESOLVED_WITHOUT_FOLLOWUP = "RESOLVED_WITHOUT_FOLLOWUP", "Resolved without follow-up"
+    AUTOMATICALLY_SETTLED = "AUTOMATICALLY_SETTLED", "Automatically settled"
+
+
 class FeeFollowUpChangeEventType(models.TextChoices):
     """Administrative metadata change evidence (P017-B3.2 / FC03). Not assignment history."""
 
@@ -200,7 +214,7 @@ class FeeFollowUpChangeEventType(models.TextChoices):
 
 
 class FeeFollowUpPaymentPromiseLifecycle(models.TextChoices):
-    """Applicability lifecycle for payment promises (P017-B3.3 / FP01–FP03).
+    """Applicability lifecycle for payment promises (P017-B3.3 / FP01–FP03 / CL07).
 
     Distinct from dynamic fulfillment classification (Pending / Missed / Fulfilled).
     """
@@ -208,3 +222,29 @@ class FeeFollowUpPaymentPromiseLifecycle(models.TextChoices):
     CURRENT = "CURRENT", "Current"
     REPLACED = "REPLACED", "Replaced"
     CANCELLED = "CANCELLED", "Cancelled"
+    ENDED_BY_FOLLOWUP_CLOSURE = (
+        "ENDED_BY_FOLLOWUP_CLOSURE",
+        "Ended by follow-up closure",
+    )
+
+
+class FeeFollowUpPromiseFulfillmentLabel(models.TextChoices):
+    """Closure-time promise fulfillment position labels (P017-B3.4 / TC04)."""
+
+    PENDING = "PENDING", "Pending"
+    PARTIAL = "PARTIAL", "Partial"
+    FULFILLED = "FULFILLED", "Fulfilled"
+    MISSED = "MISSED", "Missed"
+    SETTLEMENT_TIMING_UNAVAILABLE = (
+        "SETTLEMENT_TIMING_UNAVAILABLE",
+        "Settlement timing unavailable",
+    )
+
+
+class FeeFollowUpPromiseFulfillmentBasis(models.TextChoices):
+    """Closure-time fulfillment basis codes (P017-B3.4 / TC04)."""
+
+    PAYMENT_THRESHOLD = "PAYMENT_THRESHOLD", "Payment threshold"
+    OUTSTANDING_ZERO = "OUTSTANDING_ZERO", "Outstanding zero"
+    UNSPECIFIED_FIRST_PAYMENT = "UNSPECIFIED_FIRST_PAYMENT", "Unspecified first payment"
+    NONE = "NONE", "None"

@@ -551,7 +551,12 @@ class FeeFollowUpInteractionTests(TestCase):
         self.assertTrue(calc["is_fulfilled"])
         self.assertEqual(calc["fulfillment_basis"], "settlement")
         fu.refresh_from_db()
-        self.assertEqual(fu.status, FeeFollowUpStatus.OPEN)
+        self.assertEqual(fu.status, FeeFollowUpStatus.CLOSED)
+        promise.refresh_from_db()
+        self.assertEqual(
+            promise.lifecycle_status,
+            FeeFollowUpPaymentPromiseLifecycle.ENDED_BY_FOLLOWUP_CLOSURE,
+        )
 
         adm2 = self._admission(agreed="8000.00", paid="1000.00", name="Unspec settle")
         fu2 = self._open_followup(adm2)

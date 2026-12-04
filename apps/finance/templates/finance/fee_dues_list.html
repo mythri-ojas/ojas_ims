@@ -301,6 +301,10 @@
                                 <a class="btn btn-sm btn-outline-primary"
                                    href="{% url 'fee_followup_detail' admission.open_fee_followup.pk %}">View Follow-up</a>
                                 {% endif %}
+                                {% if can_view_fee_followups and admission.pending_reopen_review %}
+                                <a class="btn btn-sm btn-outline-warning"
+                                   href="{% url 'fee_followup_reopen_review_detail' admission.pending_reopen_review.pk %}">Reopen Review</a>
+                                {% endif %}
                             </div>
                         </td>
                     </tr>

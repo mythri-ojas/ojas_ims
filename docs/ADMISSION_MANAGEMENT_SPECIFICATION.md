@@ -236,6 +236,8 @@ If business requires admission+payment together, approve **P014-F** and B6 in th
 
 **P015-B3 implemented:** After payment history exists, direct `agreed_fee` edits stay locked. Counsellors submit `FeeChangeRequest`; Admin/Director approve or reject. Pending requests do not change balances. Approval revises `agreed_fee` through `apply_agreed_fee_from_approval` only. See `docs/FINANCE_PAYMENT_SPECIFICATION.md` §16.
 
+**P017-B3.4 / B3.4A (C44 / SR01–SR04 / TC05):** Direct admission-form fee edits that would move outstanding **0→positive** are rejected; require FeeChangeRequest (eligibility expanded for no-payment-history zero-outstanding cases). Direct pre-payment reductions that would settle outstanding to zero while an OPEN follow-up **or** PENDING reopened review exists are rejected; require FeeChangeRequest. Gates run under admission lock in authoritative services/forms.
+
 ---
 
 ## 10. Cancellation (B9)

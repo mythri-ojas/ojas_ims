@@ -84,9 +84,11 @@ P016-B1A / C31 + **P016-B2A** + **P016-B3** presentation + **P016-B4** auto-VOID
 
 **P017-B3.2 / B3.2A ACCEPTED (C42):** Additive `finance.0011_fee_followup_change_event` — `FeeFollowUpChangeEvent` (append-only metadata evidence; FC03). Migration upgrade preserves financial + follow-up counts; zero fabricated change events. Evidence: `docs/verification/p017-b3-2/`.
 
-**P017-B3.3 (C43):** Additive `finance.0012_fee_followup_promise_baseline_and_corrections` — `FeeFollowUpPaymentPromise` (CURRENT/REPLACED/CANCELLED), `FeeFollowUpPromiseBaselinePayment`, `FeeFollowUpInteractionCorrection`, `FeeFollowUpInteraction.idempotency_key`. No historical promise/baseline backfill. Fulfillment remains calculated. Evidence: `docs/verification/p017-b3-3/`.
+**P017-B3.3 / B3.3A (C43):** Additive `finance.0012_fee_followup_promise_baseline_and_corrections` — `FeeFollowUpPaymentPromise` (CURRENT/REPLACED/CANCELLED), `FeeFollowUpPromiseBaselinePayment`, `FeeFollowUpInteractionCorrection`, `FeeFollowUpInteraction.idempotency_key`. No historical promise/baseline backfill. Fulfillment remains calculated. Evidence: `docs/verification/p017-b3-3/`.
 
-**P017 deferred:** operational activate (B2.5/B2A); overdue/due-today (B2.5); `FeeFollowUp` + `FeeFollowUpInteraction` (B3) — see `docs/FEE_DUES_FOLLOWUP_SPECIFICATION.md`.
+**P017-B3.4 / B3.4A (C44):** Additive `finance.0013_fee_followup_closure_reopen_lifecycle` — extends existing follow-up models only (22 fields; 0 CreateModel; 0 data migration). Closure snapshots + automatic source/actor; closure request WITHDRAWN/SUPERSEDED_BY_SETTLEMENT; promise `ENDED_BY_FOLLOWUP_CLOSURE` evidence; reopen `resolution_type` (max_length 48) + automatic settlement actor/source. Legacy CLOSED without snapshots preserved (CL22). No financial event ledger. Evidence: `docs/verification/p017-b3-4/`.
+
+**P017 deferred:** operational activate; B3.5 workspace/tabs; dashboard dues KPIs (B4). B19/P021 raw-SQL/`QuerySet.update` immutability remains open.
 
 ### finance.FeeChangeRequest
 

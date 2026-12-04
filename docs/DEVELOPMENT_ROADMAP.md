@@ -46,4 +46,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P017-B3.1 / B3.1A fee follow-up DB foundation — ACCEPTED.** Migration `0010`; models + constraints + permission helpers; evidence `docs/verification/p017-b3-1/`.
 
-**P017-B3.2 / B3.2A fee follow-up operations — ACCEPTED.** Migration `0011`; create/reassign/update services + limited UI routes; evidence `docs/verification/p017-b3-2/`. Interactions/closure/workspace deferred **B3.3+**. Dashboard dues KPIs remain **B4**. Live MOT remains gated. PostgreSQL concurrency remains a release blocker.
+**P017-B3.2 / B3.2A fee follow-up operations — ACCEPTED.** Migration `0011`; create/reassign/update services + limited UI routes; evidence `docs/verification/p017-b3-2/`.
+
+**P017-B3.3 / B3.3A interactions & promises — ACCEPTED.** Migration `0012`; evidence `docs/verification/p017-b3-3/`.
+
+**P017-B3.4 / B3.4A closure & reopen — ACCEPTED (local).** Migration `0013` (CL01–CL23 / SR01–SR04 / TC01–TC07 / C44); evidence `docs/verification/p017-b3-4/`. Workspace tabs remain **B3.5**. Dashboard dues KPIs remain **B4**. Live MOT remains gated. PostgreSQL concurrency remains a release blocker.

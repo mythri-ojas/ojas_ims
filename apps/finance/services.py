@@ -354,6 +354,30 @@ def record_payment(
                             "already received outside the system, reconcile manually "
                             "before retrying."
                         ) from exc
+                paid_after = net_paid(locked)
+                outstanding_after = outstanding_balance(locked, paid=paid_after)
+                try:
+                    from .fee_followup_lifecycle import (
+                        evaluate_fee_followup_financial_transition,
+                        payment_source_identity,
+                    )
+
+                    evaluate_fee_followup_financial_transition(
+                        admission=locked,
+                        outstanding_before=outstanding,
+                        outstanding_after=outstanding_after,
+                        source_event_identity=payment_source_identity(payment.pk),
+                        financial_actor=user,
+                        reason=(remarks or "").strip()
+                        or f"Payment {payment.payment_number}",
+                    )
+                except ValidationError:
+                    raise
+                except Exception as exc:
+                    raise ValidationError(
+                        "Payment could not be recorded because fee follow-up "
+                        "lifecycle evaluation failed. No payment was saved."
+                    ) from exc
                 return payment
         except IntegrityError as exc:
             last_error = exc
@@ -793,6 +817,29 @@ def reverse_payment(*, payment, user, reason: str) -> Payment:
                 "failed. No payment, receipt, or allocation changes were saved."
             ) from exc
 
+        outstanding_after = outstanding_balance(admission)
+        try:
+            from .fee_followup_lifecycle import (
+                evaluate_fee_followup_financial_transition,
+                payment_reversal_source_identity,
+            )
+
+            evaluate_fee_followup_financial_transition(
+                admission=admission,
+                outstanding_before=outstanding_before,
+                outstanding_after=outstanding_after,
+                source_event_identity=payment_reversal_source_identity(locked.pk),
+                financial_actor=user,
+                reason=clean_reason,
+            )
+        except ValidationError:
+            raise
+        except Exception as exc:
+            raise ValidationError(
+                "Payment could not be reversed because fee follow-up "
+                "lifecycle evaluation failed. No payment changes were saved."
+            ) from exc
+
         logger.info(
             "payment_reversal payment=%s admission=%s actor_id=%s "
             "receipt=%s from=POSTED to=REVERSED",
@@ -939,9 +986,35 @@ def create_fee_change_request(
         )
         if locked.status != AdmissionStatus.ACTIVE:
             raise ValidationError("Fee changes are not allowed for cancelled admissions.")
-        if not admission_has_financial_history(locked):
+        from common.choices import FeeFollowUpReopenReviewStatus, FeeFollowUpStatus
+
+        from .models import FeeFollowUp, FeeFollowUpReopenReview
+
+        paid_locked = net_paid(locked)
+        try:
+            outstanding_locked = outstanding_balance(locked, paid=paid_locked)
+        except ValidationError as exc:
             raise ValidationError(
-                "Fee-change requests apply after payment history exists. "
+                "This admission has a financial integrity issue; fee-change "
+                "requests cannot be submitted."
+            ) from exc
+        has_open_followup = FeeFollowUp.objects.filter(
+            admission_id=locked.pk,
+            status=FeeFollowUpStatus.OPEN,
+        ).exists()
+        has_pending_reopen = FeeFollowUpReopenReview.objects.filter(
+            admission_id=locked.pk,
+            status=FeeFollowUpReopenReviewStatus.PENDING,
+        ).exists()
+        if not (
+            admission_has_financial_history(locked)
+            or outstanding_locked <= ZERO
+            or has_open_followup
+            or has_pending_reopen
+        ):
+            raise ValidationError(
+                "Fee-change requests apply after payment history exists, when "
+                "outstanding is zero, or while follow-up workflow is active. "
                 "Edit the agreed fee on the admission form before the first payment."
             )
         if pending_fee_change_for(locked):
@@ -1067,6 +1140,36 @@ def approve_fee_change_request(
             raise ValidationError(
                 "Fee-change approval could not complete because schedule "
                 "reconciliation failed. No fee or review changes were saved."
+            ) from exc
+
+        outstanding_before = quantize_money(agreed_before - paid)
+        outstanding_after = outstanding_balance(admission, paid=paid)
+        try:
+            from .fee_followup_lifecycle import (
+                evaluate_fee_followup_financial_transition,
+                fee_change_source_identity,
+                fee_increase_source_identity,
+            )
+
+            if proposed < agreed_before:
+                source_identity = fee_change_source_identity(locked_request.pk)
+            else:
+                source_identity = fee_increase_source_identity(locked_request.pk)
+
+            evaluate_fee_followup_financial_transition(
+                admission=admission,
+                outstanding_before=outstanding_before,
+                outstanding_after=outstanding_after,
+                source_event_identity=source_identity,
+                financial_actor=reviewer,
+                reason=locked_request.reason,
+            )
+        except ValidationError:
+            raise
+        except Exception as exc:
+            raise ValidationError(
+                "Fee-change approval could not complete because follow-up "
+                "lifecycle evaluation failed. No fee changes were saved."
             ) from exc
 
         # Derived payment status must remain consistent after fee revision.

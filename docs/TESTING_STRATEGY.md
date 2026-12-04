@@ -93,3 +93,5 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 **P017-B3.2 / B3.2A:** operations acceptance (`test_fee_followup_operations.py`, 29; A–EZ matrix); fresh/upgrade `0011` + seven-width browser under `docs/verification/p017-b3-2/`; full suite **575 collected / 575 passed** (`config.settings.test`).
 
 **P017-B3.3 / B3.3A:** interactions/promises (`test_fee_followup_interactions.py`, 19; A–HG + ADD-01…08); fresh/upgrade `0012` + 77 seven-width screenshots under `docs/verification/p017-b3-3/`; full suite **594 collected / 594 passed** (`config.settings.test`). PostgreSQL concurrency plan-only.
+
+**P017-B3.4 / B3.4A:** closure/reopen (`test_fee_followup_lifecycle*.py`; A–JZ + TC01–TC07 + E2E A–N + mandatory §11 chain); fresh/upgrade `0013` + 98 seven-width screenshots under `docs/verification/p017-b3-4/`; full suite **655 collected / 655 passed** (`config.settings.test`). PostgreSQL concurrency plan-only.

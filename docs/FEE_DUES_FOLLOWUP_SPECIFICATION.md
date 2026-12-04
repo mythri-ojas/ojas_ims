@@ -1,7 +1,7 @@
 # Fee Dues, Installment Scheduling and Follow-up Specification (P017)
 
 **Tasks:** OjasIMS-R1-P017-A · **P017-B1…B2.5A ACCEPTED** · **P017-B2A ACCEPTED (local)** · **P017-B3.1 / B3.1A ACCEPTED (local)** · **P017-B3.2 / B3.2A ACCEPTED (local)**
-**Status:** Architecture **COMPLETE** (C33–**C41**). **B3.2 operations** (C42 / FC01–FC05): Fee Dues create/view follow-up links + follow-up workspace routes (create/detail/update/reassign); interactions/closure/tabs deferred **B3.3+**. Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**). Dues dashboard KPIs remain **B4** (**OD21**).
+**Status:** Architecture **COMPLETE** (C33–**C44**). **B3.1–B3.4A ACCEPTED**: foundation, ops, interactions/promises, closure/automatic settlement/reopen. Workspace tabs remain **B3.5**. Operational ACTIVE activation remains **fail-closed** (RC16 / **OD22**). Dues dashboard KPIs remain **B4** (**OD21**).
 **Branch context:** `feature_1` after P017-B2A `b4d51eb`; B3.1A evidence in `docs/verification/p017-b3-1/`.
 
 ---
