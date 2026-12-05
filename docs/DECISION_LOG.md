@@ -85,7 +85,7 @@ Entries are one of: **Confirmed** (already in the product or explicitly set by t
 | P17 | Done in P015-B1 as C26: overpayment rejected under admission lock. |
 | P18 | Done in P015-B1 as C26 for payment collection: Accountant duties use existing `FINANCE`. Broader B15 role renaming remains open. |
 | P018-PLACE | **Resolved by C50/C51 (D-P018-01):** Expense Category Master lives in `apps.finance`. Dedicated `apps.expenses` not used for B1. |
-| P018-CENTRE | Introduce a minimal durable Centre master + scope membership to satisfy EX18 before P018-B2; do not treat branding `centre_label` as authorization (D-P018-05 / C50). **Architecture proposed under P018-CF-A / C52** (D-CF-01…32). **Not implemented.** |
+| P018-CENTRE | Introduce a minimal durable Centre master + scope membership to satisfy EX18 before P018-B2; do not treat branding `centre_label` as authorization (D-P018-05 / C50). **Implemented under C52–C54** (D-CF-01…32 accepted; `core.Centre` + `UserCentreMembership`; selection/session revalidation). Expense transactions remain out of scope until P018-B2. |
 | P018-REIMB | Employee-funded reimbursement and cash-advance ledgers need separate approval before schema (D-P018-16/17). Not implemented. |
 
 ## Pending business decisions
