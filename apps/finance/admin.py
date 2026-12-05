@@ -5,6 +5,8 @@ from .models import (
     ExpenseApprovalHistory,
     ExpenseAttachment,
     ExpenseCategory,
+    ExpensePayment,
+    ExpensePaymentSequence,
     ExpenseSequence,
     FeeChangeRequest,
     FeeFollowUp,
@@ -661,6 +663,30 @@ class ExpenseApprovalHistoryAdmin(_ExpenseReadOnlyAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(ExpensePaymentSequence)
+class ExpensePaymentSequenceAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("year", "next_value", "created_at", "updated_at")
+    ordering = ("-year",)
+    readonly_fields = ("year", "next_value", "created_at", "updated_at")
+
+
+@admin.register(ExpensePayment)
+class ExpensePaymentAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "payment_number",
+        "expense",
+        "amount",
+        "payment_date",
+        "mode",
+        "status",
+        "payment_kind",
+    )
+    list_filter = ("status", "mode", "payment_kind")
+    search_fields = ("payment_number", "expense_number_snapshot")
+    readonly_fields = [f.name for f in ExpensePayment._meta.fields]
+    ordering = ("-payment_date", "-id")
 
 
 @admin.register(ExpenseAttachment)

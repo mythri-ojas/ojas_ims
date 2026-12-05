@@ -170,6 +170,8 @@ Batch numbers follow C24/B5. Admission numbers follow C25/B7. Do not generate re
 
 **P018-B2 / B2A ACCEPTED (C56):** Additive `finance.0015_expense_creation_foundation`. **`ExpenseSequence`**, **`Expense`**, **`ExpenseAttachment`** — as in B2A evidence `docs/verification/p018-b2a/`.
 
-**P018-B3 / B3A ACCEPTED (C58):** Additive `finance.0016_expense_approval_foundation`. **`Expense`** — denorm `approved_*`, `rejected_*`, `cancelled_*`, `submission_version`; full approval lifecycle. **`ExpenseApprovalHistory`** — append-only events (SUBMIT/WITHDRAW/APPROVE/REJECT/REOPEN/CANCEL), snapshots, unique idempotency key. No `ExpensePayment`. Evidence: `docs/verification/p018-b3a/`. Latest approved finance migration: **`0016`**.
+**P018-B3 / B3A ACCEPTED (C58):** Additive `finance.0016_expense_approval_foundation`. **`Expense`** — denorm `approved_*`, `rejected_*`, `cancelled_*`, `submission_version`; full approval lifecycle. **`ExpenseApprovalHistory`** — append-only events (SUBMIT/WITHDRAW/APPROVE/REJECT/REOPEN/CANCEL), snapshots, unique idempotency key. Evidence: `docs/verification/p018-b3a/`.
 
-**Still proposed only:** `ExpenseApprovalHistory`, `ExpensePayment`, `RecurringExpense`, optional occurrence. Latest approved finance migration: **`0015`**.
+**P018-B4 / B4A ACCEPTED (C60):** Additive `finance.0017_expense_payment_foundation`. **`ExpensePaymentSequence`** — annual `EXPPAY-YYYY-####` allocator. **`ExpensePayment`** — POSTED/REVERSED; modes CASH/UPI/BANK_TRANSFER/CARD; retrospective flag; Director reversal metadata; no FK to student `Payment`. **`ExpenseAttachment.expense_payment`** optional FK. Derived payment classification not persisted. Evidence: `docs/verification/p018-b4a/`. Latest approved finance migration: **`0017`**.
+
+**Still proposed only:** `RecurringExpense`, optional occurrence, amendment entities (D-P018-13 deferred).

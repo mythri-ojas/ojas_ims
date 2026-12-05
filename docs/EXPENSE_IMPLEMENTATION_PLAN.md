@@ -1,6 +1,6 @@
 # Expense Implementation Plan (P018)
 
-**Status:** P018-A (C49). B1/B1A (C50–C51). CF (C52–C54). **P018-B2/B2A ACCEPTED (C55–C56).** **P018-B3/B3A ACCEPTED (C57–C58).** Migration `finance.0016_expense_approval_foundation`; suite **794**; browser **84/0**; matrix **160/160**. **Next: P018-B4** (payments). D-P018-13 deferred. Durable object storage remains production blocker.
+**Status:** P018-A (C49). B1/B1A (C50–C51). CF (C52–C54). **P018-B2/B2A ACCEPTED (C55–C56).** **P018-B3/B3A ACCEPTED (C57–C58).** **P018-B4/B4A ACCEPTED (C59–C60).** Migration `finance.0017_expense_payment_foundation`; services `expense_payments.py`; suite **814**; browser **112/0**; matrix **200/200**. **Next: P018-B5** (recurring). D-P018-13 deferred. Advances/refunds/recovery deferred. Durable object storage remains production blocker.
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 
 ---
@@ -14,8 +14,8 @@
 | **P018-B1** | Expense Category Master | Yes | Explicit auth |
 | **P018-B2** | Expense creation + supporting documents | Yes | **ACCEPTED (C56)** |
 | **P018-B3** | Approval & rejection | Yes | **ACCEPTED (C58)** |
-| **P018-B4** | Payments & reversal | Yes | **Next — not started** |
-| **P018-B5** | Recurring tracking | Yes | After B2 (can parallel after B3 with care) |
+| **P018-B4** | Payments & reversal | Yes | **ACCEPTED (C60)** |
+| **P018-B5** | Recurring tracking | Yes | **Next — not started** |
 | **P018-B6** | Register, search, filters, reports | Limited | After B4 |
 | **P018-B7** | Expense dashboard integration | No/minimal | After B6 |
 | **P018-BA** | Consolidated acceptance + Git checkpoint | No | After B7 |
@@ -69,14 +69,15 @@ Do **not** silently add phases beyond B0 foundation when centre/retrospective ar
 - **Acceptance:** `docs/verification/p018-b3a/` — matrix **160/160**; E2E A–N; suite **794**; browser **84/0**.
 - **Stop observed:** No `ExpensePayment`.
 
-### P018-B4 — Payments & reversal
+### P018-B4 — Payments & reversal — **ACCEPTED (P018-B4A / C60)**
 
-- **Objective:** EX08–EX10, EX16; separate payment dimension.
+- **Objective:** EX08–EX10, EX16, EX07 retrospective; separate payment dimension — **done**.
 - **Dependencies:** B3 (approved expenses).
-- **Schema:** ExpensePayment (+ sequence if approved).
-- **Services:** record payment; reverse; outstanding calc; idempotency.
-- **Acceptance:** Scenarios A–D, F, J; overpay blocked; no student Payment reuse.
-- **Stop:** No exports (EX22).
+- **Schema:** `finance.0017_expense_payment_foundation` — `ExpensePaymentSequence`, `ExpensePayment`; optional `ExpenseAttachment.expense_payment` FK.
+- **Services:** `apps/finance/expense_payments.py` — record payment; Director full reverse; outstanding calc; idempotency.
+- **Decisions:** C59 (D-P018-07, 15–18, 22–23, 26; advances deferred).
+- **Acceptance:** `docs/verification/p018-b4a/` — matrix **200/200**; suite **814**; browser **112/0**.
+- **Stop observed:** No B5 recurring; no exports (EX22).
 
 ### P018-B5 — Recurring
 
@@ -175,6 +176,6 @@ Recommendations are **not approved**.
 
 ## 5. Checkpoint summary
 
-**B1/B1A** accepted (C50–C51). **CF** complete (C54). **B2/B2A** accepted (C56). **B3** requires separate authorization — approval/rejection/history; do not implement payment posting in B3 except retaining B2 retrospective metadata.
+**B1/B1A** accepted (C50–C51). **CF** complete (C54). **B2/B2A** accepted (C56). **B3/B3A** accepted (C58). **B4/B4A** accepted (C60). **Next:** P018-B5 recurring — not started.
 
 **Production:** local private attachment storage in dev/test only; **durable object storage** still required before operational go-live (C55 D-P018-20).

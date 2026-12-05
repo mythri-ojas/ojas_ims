@@ -57,9 +57,13 @@
                     <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
                     {{ filter_form.q }}
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
                     {{ filter_form.status }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.payment_status.id_for_label }}">Payment</label>
+                    {{ filter_form.payment_status }}
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="{{ filter_form.centre.id_for_label }}">Centre</label>

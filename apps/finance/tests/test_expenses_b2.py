@@ -240,8 +240,9 @@ class ExpensePermissionTests(ExpenseB2BaseTests):
         self.assertEqual(response.status_code, 200)
 
 
-class ExpenseNoPaymentModelTests(ExpenseB2BaseTests):
-    def test_no_expense_payment_model(self):
+class ExpensePaymentModelTests(ExpenseB2BaseTests):
+    def test_expense_payment_model_present(self):
         import apps.finance.models as finance_models
 
-        self.assertFalse(hasattr(finance_models, "ExpensePayment"))
+        self.assertTrue(hasattr(finance_models, "ExpensePayment"))
+        self.assertTrue(hasattr(finance_models, "ExpensePaymentSequence"))

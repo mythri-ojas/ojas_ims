@@ -2,11 +2,13 @@
 
 from urllib.parse import urlencode
 
-from django.db.models import Q
+from django.db.models import DecimalField, F, OuterRef, Q, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
 
 from .expense_categories import SEARCH_MAX_LENGTH
 from .expenses import get_scoped_expenses
 from .forms_expenses import ExpenseListFilterForm
+from .models import Expense, ExpensePayment
 
 PAGE_SIZE_CHOICES = (10, 20, 50)
 DEFAULT_PAGE_SIZE = 20
@@ -16,6 +18,7 @@ def _normalize_raw_get(request):
     raw = {
         "q": request.GET.get("q", ""),
         "status": request.GET.get("status", ""),
+        "payment_status": request.GET.get("payment_status", ""),
         "centre": request.GET.get("centre", ""),
         "page_size": request.GET.get("page_size", str(DEFAULT_PAGE_SIZE)),
     }
@@ -51,6 +54,11 @@ def parse_expense_filters(request):
     filters = {
         "q": q,
         "status": cleaned.get("status", raw["status"]) if is_valid else raw["status"],
+        "payment_status": (
+            cleaned.get("payment_status", raw.get("payment_status", ""))
+            if is_valid
+            else raw.get("payment_status", "")
+        ),
         "centre": centre,
         "page_size": (
             cleaned.get("page_size", DEFAULT_PAGE_SIZE)
@@ -66,9 +74,29 @@ def parse_expense_filters(request):
     return form, filters
 
 
+def _annotate_paid_amount(queryset):
+    paid_subq = (
+        ExpensePayment.objects.filter(
+            expense_id=OuterRef("pk"),
+            status=ExpensePayment.Status.POSTED,
+        )
+        .values("expense_id")
+        .annotate(total=Sum("amount"))
+        .values("total")[:1]
+    )
+    return queryset.annotate(
+        paid_amount=Coalesce(
+            Subquery(paid_subq),
+            Value(0),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+    )
+
+
 def apply_expense_filters(queryset, filters):
     search = (filters.get("q") or "").strip()
     status = filters.get("status") or ""
+    payment_status = (filters.get("payment_status") or "").strip()
     centre = filters.get("centre")
     if search:
         queryset = queryset.filter(
@@ -80,12 +108,24 @@ def apply_expense_filters(queryset, filters):
         queryset = queryset.filter(approval_status=status)
     if centre:
         queryset = queryset.filter(centre_id=centre.pk)
+    if payment_status:
+        queryset = _annotate_paid_amount(queryset)
+        approved = Expense.ApprovalStatus.APPROVED
+        if payment_status == "UNPAID":
+            queryset = queryset.filter(approval_status=approved, paid_amount=0)
+        elif payment_status == "PARTIALLY_PAID":
+            queryset = queryset.filter(approval_status=approved).filter(
+                paid_amount__gt=0,
+                paid_amount__lt=F("amount"),
+            )
+        elif payment_status == "FULLY_PAID":
+            queryset = queryset.filter(approval_status=approved, paid_amount__gte=F("amount"))
     return queryset.order_by("-expense_date", "-id")
 
 
 def filters_querystring(filters):
     items = []
-    for key in ("q", "status", "page_size"):
+    for key in ("q", "status", "payment_status", "page_size"):
         value = filters.get(key, "")
         if value in ("", None):
             continue
@@ -99,7 +139,12 @@ def filters_querystring(filters):
 
 
 def has_active_filters(filters):
-    return bool(filters.get("q") or filters.get("status") or filters.get("centre"))
+    return bool(
+        filters.get("q")
+        or filters.get("status")
+        or filters.get("payment_status")
+        or filters.get("centre")
+    )
 
 
 def filtered_expenses(user, filters):

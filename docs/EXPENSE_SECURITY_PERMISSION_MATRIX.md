@@ -1,6 +1,6 @@
 # Expense Security & Permission Matrix (P018-A)
 
-**Status:** B1 category + **B2/B2A creation helpers (C56)** + **B3/B3A approval helpers (C58)** in `common.permissions`: view/create/submit/access/edit draft; **approve/reject/withdraw/reopen/cancel** (centre scope; self-decision block C57/D-P018-14). Upload/download via expense access rules. **Pay / reverse — B4 (not started).** Verified matrix **160/160** (`docs/verification/p018-b3a/`).
+**Status:** B1 category + **B2/B2A creation (C56)** + **B3/B3A approval (C58)** + **B4/B4A pay/reverse (C60)** in `common.permissions`: view/create/submit/access/edit draft; approve/reject/withdraw/reopen/cancel (centre scope; self-decision block C57/D-P018-14); **record payment / Director reverse** (centre scope). Upload/download via expense access rules. Verified matrix **200/200** (`docs/verification/p018-b4a/`); B3 baseline **160/160** (`docs/verification/p018-b3a/`).
 **Approved anchors:** EX03, EX04, EX06, EX08, EX16, EX18, EX21 / C49; category roles C50.
 **Repository role fact:** Accountant ⇒ existing `User.Role.FINANCE` (C26).
 
@@ -64,7 +64,7 @@ Creating does **not** grant access to all organization expense records.
 
 **Implemented (C57 / D-P018-14):** block approve/reject when actor is `created_by`, `submitted_by`, or `incurred_by`. Withdraw allowed for creator/submitter (not self-reject).
 
-**Future (B4):** retrospective payment recorder conflicts — TBD when payments ship.
+**B4 (C59):** pay/reverse use centre scope + role helpers; retrospective EX07 paths use `is_retrospective` + proof rules; no student `Payment` reuse.
 
 **Single eligible approver is creator:** deny approval; escalate operationally outside the system; **no automatic override**.
 
@@ -74,9 +74,9 @@ Creating does **not** grant access to all organization expense records.
 
 ### Repository fact (CF + B2)
 
-`core.Centre` + `UserCentreMembership` + selection helpers exist. **B2/B3** apply centre scope on list/detail/create/edit/submit/attachments and approval actions (`can_access_expense` + approval helpers). Pay/reverse scope at B4.
+`core.Centre` + `UserCentreMembership` + selection helpers exist. **B2/B3/B4** apply centre scope on list/detail/create/edit/submit/attachments, approval, and payment actions (`can_access_expense` + approval/payment helpers).
 
-### Enforcement points (B2/B3 live; pay/reverse at B4)
+### Enforcement points (B2/B3/B4 live)
 
 | Surface | Scope rule |
 | --- | --- |
@@ -118,7 +118,7 @@ File storage: DB rollback does not remove uploaded blobs — compensate or quara
 
 | Layer | Status |
 | --- | --- |
-| Expense / payment / approval history rows | Authoritative durable evidence (proposed) |
+| Expense / approval / payment history rows | Authoritative durable evidence (approval + payment **implemented** B3A/B4A) |
 | `emit_*_audit` style logs | Secondary; not transactional audit table |
 | `apps.audit` | Empty stub — B19 / P021 unchanged |
 

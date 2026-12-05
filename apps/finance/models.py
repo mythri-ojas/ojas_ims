@@ -3136,6 +3136,13 @@ class ExpenseAttachment(models.Model):
         on_delete=models.PROTECT,
         related_name="attachments",
     )
+    expense_payment = models.ForeignKey(
+        "ExpensePayment",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="attachments",
+    )
     document_type = models.CharField(max_length=20, choices=DocumentType.choices)
     file = models.FileField(
         upload_to="expenses/%Y/%m/",
@@ -3211,3 +3218,135 @@ class ExpenseApprovalHistory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.expense_id} {self.event_type} v{self.submission_version}"
+
+
+class ExpensePaymentSequence(models.Model):
+    """Annual EXPPAY-YYYY-#### counter (P018-B4 / D-P018-07)."""
+
+    year = models.PositiveIntegerField(unique=True)
+    next_value = models.PositiveBigIntegerField(
+        default=1,
+        help_text="Next integer to allocate for EXPPAY-{year}-#### (padding ≥ 4).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Expense payment number sequence"
+        verbose_name_plural = "Expense payment number sequences"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(next_value__gte=1),
+                name="finance_exppayseq_next_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(year__gte=2000),
+                name="finance_exppayseq_year_plausible",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"EXPPAY-{self.year} next={self.next_value}"
+
+
+class ExpensePayment(models.Model):
+    """Posted settlement / retrospective / reimbursement for an approved expense (P018-B4)."""
+
+    class Mode(models.TextChoices):
+        CASH = "CASH", "Cash"
+        UPI = "UPI", "UPI"
+        BANK_TRANSFER = "BANK_TRANSFER", "Bank transfer"
+        CARD = "CARD", "Card"
+
+    class PaymentKind(models.TextChoices):
+        VENDOR_SETTLEMENT = "VENDOR_SETTLEMENT", "Vendor settlement"
+        RETROSPECTIVE_ORG = "RETROSPECTIVE_ORG", "Retrospective organization payment"
+        REIMBURSEMENT = "REIMBURSEMENT", "Employee reimbursement"
+
+    class SourceOfFunds(models.TextChoices):
+        ORG_CASH = "ORG_CASH", "Organization cash"
+        ORG_BANK = "ORG_BANK", "Organization bank"
+        EMPLOYEE_PERSONAL = "EMPLOYEE_PERSONAL", "Employee personal"
+
+    class Status(models.TextChoices):
+        POSTED = "POSTED", "Posted"
+        REVERSED = "REVERSED", "Reversed"
+
+    payment_number = models.CharField(max_length=32, unique=True)
+    expense = models.ForeignKey(
+        Expense,
+        on_delete=models.PROTECT,
+        related_name="payments",
+    )
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    payment_date = models.DateField(db_index=True)
+    mode = models.CharField(max_length=20, choices=Mode.choices)
+    transaction_reference = models.CharField(max_length=64, blank=True, default="")
+    recipient = models.CharField(max_length=200, blank=True, default="")
+    payment_kind = models.CharField(
+        max_length=24,
+        choices=PaymentKind.choices,
+        default=PaymentKind.VENDOR_SETTLEMENT,
+    )
+    source_of_funds = models.CharField(
+        max_length=20,
+        choices=SourceOfFunds.choices,
+        blank=True,
+        default="",
+    )
+    status = models.CharField(
+        max_length=12,
+        choices=Status.choices,
+        default=Status.POSTED,
+        db_index=True,
+    )
+    remarks = models.TextField(blank=True, default="")
+    backdate_reason = models.TextField(blank=True, default="")
+    is_retrospective = models.BooleanField(default=False)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expense_payments_recorded",
+    )
+    recorded_at = models.DateTimeField(auto_now_add=True)
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    reversed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expense_payments_reversed",
+    )
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reversal_reason = models.TextField(blank=True, default="")
+    expense_number_snapshot = models.CharField(max_length=32)
+    centre_id_snapshot = models.PositiveIntegerField()
+    centre_code_snapshot = models.CharField(max_length=16)
+    centre_name_snapshot = models.CharField(max_length=120)
+    approved_amount_snapshot = models.DecimalField(max_digits=12, decimal_places=2)
+
+    class Meta:
+        ordering = ["-payment_date", "-id"]
+        verbose_name = "Expense payment"
+        verbose_name_plural = "Expense payments"
+        indexes = [
+            models.Index(fields=["payment_date"]),
+            models.Index(fields=["status"]),
+            models.Index(fields=["expense", "status"]),
+            models.Index(fields=["status", "payment_date"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=Decimal("0.01")),
+                name="finance_exppay_amount_positive",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.payment_number} ({self.amount})"

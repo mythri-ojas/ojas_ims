@@ -623,6 +623,49 @@ def can_cancel_expense(user, expense) -> bool:
     return can_access_expense(user, expense)
 
 
+# P018-B4 Expense payments (D-P018-07..23 / C59).
+EXPENSE_PAYMENT_RECORD_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.FINANCE,
+}
+
+EXPENSE_PAYMENT_REVERSE_ROLES = {
+    User.Role.DIRECTOR,
+}
+
+
+def can_view_expense_payments(user) -> bool:
+    return can_view_expenses(user)
+
+
+def can_record_expense_payments(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in EXPENSE_PAYMENT_RECORD_ROLES)
+
+
+def can_reverse_expense_payments(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in EXPENSE_PAYMENT_REVERSE_ROLES)
+
+
+def can_record_expense_payment(user, expense) -> bool:
+    if expense is None or not can_record_expense_payments(user):
+        return False
+    return can_access_expense(user, expense)
+
+
+def can_reverse_expense_payment(user, payment) -> bool:
+    from apps.finance.models import ExpensePayment
+
+    if payment is None or not can_reverse_expense_payments(user):
+        return False
+    expense = payment.expense
+    if not can_access_expense(user, expense):
+        return False
+    return payment.status == ExpensePayment.Status.POSTED
+
+
 def expense_permission_flags(user) -> dict:
     return {
         "can_view_expenses": can_view_expenses(user),
@@ -632,6 +675,9 @@ def expense_permission_flags(user) -> dict:
         "can_approve_expenses": can_approve_expenses(user),
         "can_reject_expenses": can_reject_expenses(user),
         "can_cancel_approved_expenses": can_cancel_approved_expense(user),
+        "can_view_expense_payments": can_view_expense_payments(user),
+        "can_record_expense_payments": can_record_expense_payments(user),
+        "can_reverse_expense_payments": can_reverse_expense_payments(user),
     }
 
 

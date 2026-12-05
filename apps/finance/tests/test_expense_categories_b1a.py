@@ -164,13 +164,13 @@ class ExpenseCategoryAcceptanceExtrasTests(TestCase):
         self.assertIn("ExpenseSequence", model_names)
         self.assertIn("ExpenseAttachment", model_names)
         self.assertIn("ExpenseApprovalHistory", model_names)
+        self.assertIn("ExpensePayment", model_names)
+        self.assertIn("ExpensePaymentSequence", model_names)
         for banned in (
             "Location",
             "Branch",
             "Campus",
             "UserCentre",
-            "ExpensePayment",
-            "ExpensePaymentSequence",
             "RecurringExpense",
             "RecurringExpenseOccurrence",
         ):

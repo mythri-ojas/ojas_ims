@@ -1,9 +1,9 @@
 # Expense Management Specification (P018-A)
 
 **Task:** OjasIMS-R1-P018-A
-**Status:** Architecture (C49). Expense Category Master accepted (C50–C51). **P018-B2/B2A accepted (C55–C56).** **P018-B3/B3A accepted (C57–C58):** withdraw, approve, reject, reopen, cancel unpaid approved (`finance.0016`); `ExpenseApprovalHistory` + denorm approval fields + `submission_version`; self-decision block (creator/submitter/incurred_by). **EX07 partial** (no `ExpensePayment`). Payment/reversal **B4 (not started)**. D-P018-13 amendments deferred. Durable object storage remains a production blocker (C55 D-P018-20).
-**Approved decisions:** EX01–EX22 recorded as **C49**; D-P018-01…05 via **C50**; B2 register via **C55** (do not contradict C55 ID meanings).
-**Evidence:** `docs/verification/p018-a/`, `docs/verification/p018-b1/`, `docs/verification/p018-b1a/`, `docs/verification/p018-b2a/`
+**Status:** Architecture (C49). Expense Category Master accepted (C50–C51). **P018-B2/B2A accepted (C55–C56).** **P018-B3/B3A accepted (C57–C58).** **P018-B4/B4A accepted (C59–C60):** `ExpensePayment` + `ExpensePaymentSequence` (`finance.0017`); `EXPPAY-YYYY-####`; partial payments; Director-only full reverse; EX07 retrospective + EMPLOYEE_FUNDED reimbursement path; advances deferred; cancel blocked when POSTED payments (D-P018-18). Derived UNPAID/PARTIALLY_PAID/FULLY_PAID/N_A not persisted. **P018-B5 not started.** D-P018-13 amendments deferred. Durable object storage remains a production blocker (C55 D-P018-20).
+**Approved decisions:** EX01–EX22 recorded as **C49**; D-P018-01…05 via **C50**; B2 register via **C55**; B4 payment register via **C59** (do not contradict C55/C59 ID meanings).
+**Evidence:** `docs/verification/p018-a/`, `docs/verification/p018-b1/`, `docs/verification/p018-b1a/`, `docs/verification/p018-b2a/`, `docs/verification/p018-b3a/`, `docs/verification/p018-b4a/`
 **Related:** `EXPENSE_DATA_MODEL_PROPOSAL.md`, `EXPENSE_SECURITY_PERMISSION_MATRIX.md`, `EXPENSE_IMPLEMENTATION_PLAN.md`
 
 This document distinguishes:
@@ -251,7 +251,7 @@ Proposed seed list is **operational**. Computer/IT equipment may be capital in a
 
 ## 8. Expense record architecture
 
-### Expense entity — **implemented (B2/B2A + B3/B3A approval fields; payment B4)**
+### Expense entity — **implemented (B2/B2A + B3/B3A approval + B4/B4A payment settlement)**
 
 Core (live): nullable `expense_number` until submit then immutable `EXP-YYYY-####`; category FK (+ snapshots); centre FK (+ snapshots); title, description, expense_date, vendor block, amount, optional due_date/GST fields, documents + missing reason, backdate reason; full `approval_status` lifecycle (DRAFT → `PENDING_APPROVAL` → APPROVED/REJECTED/CANCELLED per C57); denorm approval actors/reasons + `submission_version`; `funding_classification` (EX07 metadata only); actors/timestamps. See `EXPENSE_DATA_MODEL_PROPOSAL.md` §2.4–2.5.
 
@@ -297,7 +297,7 @@ Sidebar “Anantapuramu” is **not** authorization. See **D-P018-05** / **C50**
 
 ### Candidate states
 
-**B2/B3 implemented (C57–C58):** submit → `PENDING_APPROVAL`; withdraw → `DRAFT` (creator/submitter; mandatory reason; retain EXP); approve/reject (Dir/Admin; self-decision block); reopen `REJECTED` → `DRAFT` then resubmit (`submission_version`++); cancel unpaid `APPROVED` → `CANCELLED` (Dir/Admin; mandatory reason). **D-P018-13** approved amendments **deferred**. No `ExpensePayment`.
+**B2/B3 implemented (C57–C58):** submit → `PENDING_APPROVAL`; withdraw → `DRAFT` (creator/submitter; mandatory reason; retain EXP); approve/reject (Dir/Admin; self-decision block); reopen `REJECTED` → `DRAFT` then resubmit (`submission_version`++); cancel unpaid `APPROVED` → `CANCELLED` (Dir/Admin; mandatory reason; **blocked when POSTED payments** — C59/D-P018-18). **D-P018-13** approved amendments **deferred**. Payments: **B4 implemented (C60)**.
 
 ### Approved facts
 
@@ -341,9 +341,9 @@ Possible combinations include: approved unpaid; approved partial/full; pending a
 | ID | Scenario | R1 posture |
 | --- | --- | --- |
 | A | Organization already paid vendor | **Required** — proof + subsequent approval |
-| B | Employee paid personally (reimbursement) | **Architecture required; implementation Open D-P018-16** |
-| C | Organizational cash advance | **Open D-P018-17** |
-| D | Already-paid then rejected | **Open D-P018-18** — do not erase cash evidence |
+| B | Employee paid personally (reimbursement) | **B4:** reimbursement payment kind only (D-P018-16 / C59); settlement ledger deferred |
+| C | Organizational cash advance | **Deferred D-P018-17** |
+| D | Already-paid then rejected | **Retain POSTED outflow; reconcile via reporting** (D-P018-18 / C59) |
 
 Rules:
 
@@ -387,19 +387,19 @@ On expense: vendor_name (required); optional contact/phone/email; optional GSTIN
 
 ---
 
-## 16. Expense payments (EX08–EX10, EX16)
+## 16. Expense payments (EX08–EX10, EX16) — **implemented (B4 / C59–C60)**
 
-### Proposed `ExpensePayment` (separate from student `Payment`)
+### `ExpensePayment` (separate from student `Payment`)
 
-Immutable payment identity; expense FK; amount; payment_date; mode (Cash/UPI/Bank Transfer/Card); transaction reference; recipient; source_of_funds; status POSTED/REVERSED; recorded_by/at; idempotency_key; reversal metadata; optional attachment links.
+Live in `finance.0017`: `EXPPAY-YYYY-####`; expense FK; amount; payment_date (≤ Asia/Kolkata today); modes CASH/UPI/BANK_TRANSFER/CARD; transaction reference (required non-cash); status POSTED/REVERSED; recorded_by/at; idempotency_key; Director reversal metadata; `is_retrospective` for EX07; optional attachment links.
 
-### Payment numbering (Open D-P018-07)
+### Payment numbering (D-P018-07 / C59)
 
-EX02 covers expenses only. **Recommend** distinct `EXPPAY-YYYY-####` (or internal UUID + public number later). Do **not** reuse PAY or MOT sequences.
+Distinct `EXPPAY-YYYY-####` via `ExpensePaymentSequence`. Do **not** reuse PAY or MOT sequences.
 
 ### Modes (EX09)
 
-Non-cash: mandatory transaction reference (**proposed**, Open confirm D-P018-22). Cash voucher reference optional/open.
+Non-cash: mandatory transaction reference (D-P018-22 / C59). Cash voucher reference optional.
 
 ### Partial payments (EX10)
 
@@ -416,7 +416,7 @@ UNPAID / PARTIALLY_PAID / FULLY_PAID. Do not silently clamp negatives; surface o
 
 ### Reversal (EX16)
 
-Director only; mandatory reason; confirm; preserve original identity/amount/date/mode/reference; set REVERSED + actor/timestamp/reason. **Recommend full reversal only** for R1 (partial reverse Open D-P018-23). Distinguishes record correction vs vendor refund vs reimbursement recovery vs chargeback. Reversal does **not** recover external funds.
+Director only; mandatory reason; confirm; preserve original identity/amount/date/mode/reference; set REVERSED + actor/timestamp/reason. **Full reversal only R1** (D-P018-23 / C59). Distinguishes record correction vs vendor refund vs reimbursement recovery vs chargeback. Reversal does **not** recover external funds. **Implemented B4A.**
 
 ---
 

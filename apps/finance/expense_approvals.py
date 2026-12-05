@@ -364,10 +364,12 @@ def cancel_approved_expense(*, actor, expense: Expense, reason: str) -> Expense:
     locked = _lock_expense(expense)
     if locked.approval_status != Expense.ApprovalStatus.APPROVED:
         raise ValidationError("Only approved expenses can be cancelled.")
-    from apps import finance as finance_pkg
+    from .models import ExpensePayment
 
-    if hasattr(finance_pkg.models, "ExpensePayment"):
-        raise ValidationError("Paid expenses cannot be cancelled through this action.")
+    if locked.payments.filter(status=ExpensePayment.Status.POSTED).exists():
+        raise ValidationError(
+            "Cannot cancel an approved expense with posted payments."
+        )
     from_status = locked.approval_status
     version = locked.submission_version
     now = timezone.now()

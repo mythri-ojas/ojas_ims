@@ -1,0 +1,1015 @@
+{
+  "combinations": [
+    {
+      "screen": "register",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\register_320.png"
+    },
+    {
+      "screen": "register",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\register_375.png"
+    },
+    {
+      "screen": "register",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\register_390.png"
+    },
+    {
+      "screen": "register",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\register_768.png"
+    },
+    {
+      "screen": "register",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\register_1024.png"
+    },
+    {
+      "screen": "register",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\register_1440.png"
+    },
+    {
+      "screen": "register",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\register_1920.png"
+    },
+    {
+      "screen": "unpaid_detail",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\unpaid_detail_320.png"
+    },
+    {
+      "screen": "unpaid_detail",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\unpaid_detail_375.png"
+    },
+    {
+      "screen": "unpaid_detail",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\unpaid_detail_390.png"
+    },
+    {
+      "screen": "unpaid_detail",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\unpaid_detail_768.png"
+    },
+    {
+      "screen": "unpaid_detail",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\unpaid_detail_1024.png"
+    },
+    {
+      "screen": "unpaid_detail",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\unpaid_detail_1440.png"
+    },
+    {
+      "screen": "unpaid_detail",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\unpaid_detail_1920.png"
+    },
+    {
+      "screen": "partial_detail",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Partial paid | OjasIMS",
+      "screenshot": "screenshots\\partial_detail_320.png"
+    },
+    {
+      "screen": "partial_detail",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Partial paid | OjasIMS",
+      "screenshot": "screenshots\\partial_detail_375.png"
+    },
+    {
+      "screen": "partial_detail",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Partial paid | OjasIMS",
+      "screenshot": "screenshots\\partial_detail_390.png"
+    },
+    {
+      "screen": "partial_detail",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Partial paid | OjasIMS",
+      "screenshot": "screenshots\\partial_detail_768.png"
+    },
+    {
+      "screen": "partial_detail",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Partial paid | OjasIMS",
+      "screenshot": "screenshots\\partial_detail_1024.png"
+    },
+    {
+      "screen": "partial_detail",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Partial paid | OjasIMS",
+      "screenshot": "screenshots\\partial_detail_1440.png"
+    },
+    {
+      "screen": "partial_detail",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Partial paid | OjasIMS",
+      "screenshot": "screenshots\\partial_detail_1920.png"
+    },
+    {
+      "screen": "full_detail",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_detail_320.png"
+    },
+    {
+      "screen": "full_detail",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_detail_375.png"
+    },
+    {
+      "screen": "full_detail",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_detail_390.png"
+    },
+    {
+      "screen": "full_detail",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_detail_768.png"
+    },
+    {
+      "screen": "full_detail",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_detail_1024.png"
+    },
+    {
+      "screen": "full_detail",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_detail_1440.png"
+    },
+    {
+      "screen": "full_detail",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_detail_1920.png"
+    },
+    {
+      "screen": "record_form",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\record_form_320.png"
+    },
+    {
+      "screen": "record_form",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\record_form_375.png"
+    },
+    {
+      "screen": "record_form",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\record_form_390.png"
+    },
+    {
+      "screen": "record_form",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\record_form_768.png"
+    },
+    {
+      "screen": "record_form",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\record_form_1024.png"
+    },
+    {
+      "screen": "record_form",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\record_form_1440.png"
+    },
+    {
+      "screen": "record_form",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\record_form_1920.png"
+    },
+    {
+      "screen": "record_form_partial",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0002 | OjasIMS",
+      "screenshot": "screenshots\\record_form_partial_320.png"
+    },
+    {
+      "screen": "record_form_partial",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0002 | OjasIMS",
+      "screenshot": "screenshots\\record_form_partial_375.png"
+    },
+    {
+      "screen": "record_form_partial",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0002 | OjasIMS",
+      "screenshot": "screenshots\\record_form_partial_390.png"
+    },
+    {
+      "screen": "record_form_partial",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0002 | OjasIMS",
+      "screenshot": "screenshots\\record_form_partial_768.png"
+    },
+    {
+      "screen": "record_form_partial",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0002 | OjasIMS",
+      "screenshot": "screenshots\\record_form_partial_1024.png"
+    },
+    {
+      "screen": "record_form_partial",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0002 | OjasIMS",
+      "screenshot": "screenshots\\record_form_partial_1440.png"
+    },
+    {
+      "screen": "record_form_partial",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0002 | OjasIMS",
+      "screenshot": "screenshots\\record_form_partial_1920.png"
+    },
+    {
+      "screen": "reversed_detail",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\reversed_detail_320.png"
+    },
+    {
+      "screen": "reversed_detail",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\reversed_detail_375.png"
+    },
+    {
+      "screen": "reversed_detail",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\reversed_detail_390.png"
+    },
+    {
+      "screen": "reversed_detail",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\reversed_detail_768.png"
+    },
+    {
+      "screen": "reversed_detail",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\reversed_detail_1024.png"
+    },
+    {
+      "screen": "reversed_detail",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\reversed_detail_1440.png"
+    },
+    {
+      "screen": "reversed_detail",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\reversed_detail_1920.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_320.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_375.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_390.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_768.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1024.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1440.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Unpaid approved | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1920.png"
+    },
+    {
+      "screen": "filter_unpaid",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_unpaid_320.png"
+    },
+    {
+      "screen": "filter_unpaid",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_unpaid_375.png"
+    },
+    {
+      "screen": "filter_unpaid",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_unpaid_390.png"
+    },
+    {
+      "screen": "filter_unpaid",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_unpaid_768.png"
+    },
+    {
+      "screen": "filter_unpaid",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_unpaid_1024.png"
+    },
+    {
+      "screen": "filter_unpaid",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_unpaid_1440.png"
+    },
+    {
+      "screen": "filter_unpaid",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_unpaid_1920.png"
+    },
+    {
+      "screen": "filter_partial",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_partial_320.png"
+    },
+    {
+      "screen": "filter_partial",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_partial_375.png"
+    },
+    {
+      "screen": "filter_partial",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_partial_390.png"
+    },
+    {
+      "screen": "filter_partial",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_partial_768.png"
+    },
+    {
+      "screen": "filter_partial",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_partial_1024.png"
+    },
+    {
+      "screen": "filter_partial",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_partial_1440.png"
+    },
+    {
+      "screen": "filter_partial",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_partial_1920.png"
+    },
+    {
+      "screen": "filter_full",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_full_320.png"
+    },
+    {
+      "screen": "filter_full",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_full_375.png"
+    },
+    {
+      "screen": "filter_full",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_full_390.png"
+    },
+    {
+      "screen": "filter_full",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_full_768.png"
+    },
+    {
+      "screen": "filter_full",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_full_1024.png"
+    },
+    {
+      "screen": "filter_full",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_full_1440.png"
+    },
+    {
+      "screen": "filter_full",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\filter_full_1920.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_320.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_375.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_390.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_768.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_1024.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_1440.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_1920.png"
+    },
+    {
+      "screen": "categories",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_320.png"
+    },
+    {
+      "screen": "categories",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_375.png"
+    },
+    {
+      "screen": "categories",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_390.png"
+    },
+    {
+      "screen": "categories",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_768.png"
+    },
+    {
+      "screen": "categories",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_1024.png"
+    },
+    {
+      "screen": "categories",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_1440.png"
+    },
+    {
+      "screen": "categories",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_1920.png"
+    },
+    {
+      "screen": "validation_form",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\validation_form_320.png"
+    },
+    {
+      "screen": "validation_form",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\validation_form_375.png"
+    },
+    {
+      "screen": "validation_form",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\validation_form_390.png"
+    },
+    {
+      "screen": "validation_form",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\validation_form_768.png"
+    },
+    {
+      "screen": "validation_form",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\validation_form_1024.png"
+    },
+    {
+      "screen": "validation_form",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\validation_form_1440.png"
+    },
+    {
+      "screen": "validation_form",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Record payment \u2014 EXP-2026-0001 | OjasIMS",
+      "screenshot": "screenshots\\validation_form_1920.png"
+    },
+    {
+      "screen": "full_no_pay",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_no_pay_320.png"
+    },
+    {
+      "screen": "full_no_pay",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_no_pay_375.png"
+    },
+    {
+      "screen": "full_no_pay",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_no_pay_390.png"
+    },
+    {
+      "screen": "full_no_pay",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_no_pay_768.png"
+    },
+    {
+      "screen": "full_no_pay",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_no_pay_1024.png"
+    },
+    {
+      "screen": "full_no_pay",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_no_pay_1440.png"
+    },
+    {
+      "screen": "full_no_pay",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Fully paid | OjasIMS",
+      "screenshot": "screenshots\\full_no_pay_1920.png"
+    },
+    {
+      "screen": "director_reverse_view",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\director_reverse_view_320.png"
+    },
+    {
+      "screen": "director_reverse_view",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\director_reverse_view_375.png"
+    },
+    {
+      "screen": "director_reverse_view",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\director_reverse_view_390.png"
+    },
+    {
+      "screen": "director_reverse_view",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\director_reverse_view_768.png"
+    },
+    {
+      "screen": "director_reverse_view",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\director_reverse_view_1024.png"
+    },
+    {
+      "screen": "director_reverse_view",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\director_reverse_view_1440.png"
+    },
+    {
+      "screen": "director_reverse_view",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Reversal host | OjasIMS",
+      "screenshot": "screenshots\\director_reverse_view_1920.png"
+    }
+  ],
+  "console_errors": [],
+  "overflow_count": 0,
+  "total": 112
+}

@@ -16,7 +16,10 @@ from common.permissions import (
     can_create_expenses,
     can_decide_expense,
     can_edit_expense_draft,
+    can_record_expense_payment,
+    can_record_expense_payments,
     can_reopen_rejected_expense,
+    can_reverse_expense_payment,
     can_submit_expenses,
     can_view_expenses,
     can_withdraw_expense,
@@ -50,13 +53,23 @@ from .expenses import (
     submit_expense,
     update_expense_draft,
 )
+from .expense_payments import (
+    derive_payment_status,
+    expense_payment_summary_stats,
+    outstanding_payable,
+    record_expense_payment,
+    reverse_expense_payment,
+    valid_paid_amount,
+)
 from .forms_expenses import (
     ExpenseAttachmentForm,
     ExpenseDecisionForm,
     ExpenseDraftForm,
+    ExpensePaymentForm,
+    ExpensePaymentReverseForm,
     ExpenseReasonForm,
 )
-from .models import Expense, ExpenseAttachment
+from .models import Expense, ExpenseAttachment, ExpensePayment
 
 
 def _expense_instance_to_initial(expense: Expense) -> dict:
@@ -97,6 +110,7 @@ def _list_context(request):
     page_obj = paginate_queryset(request, queryset, per_page=page_size)
     stats = expense_summary_stats(request.user)
     approval_stats = expense_approval_summary_stats(request.user)
+    payment_stats = expense_payment_summary_stats(request.user)
     list_url = reverse("expense_list")
     pending_url = reverse("expense_pending_list")
     context = {
@@ -111,6 +125,7 @@ def _list_context(request):
         "page_size_choices": PAGE_SIZE_CHOICES,
         "stats": stats,
         "approval_stats": approval_stats,
+        "payment_stats": payment_stats,
         "pending_approvals_url": pending_url,
         "summary_cards": [
             {
@@ -154,10 +169,19 @@ def _list_context(request):
                 "key": "approved",
                 "label": "Approved",
                 "value": approval_stats["approved_count"] or 0,
-                "hint": "Awaiting payment (B4)",
+                "hint": "Approved expenses",
                 "url": f"{list_url}?status=APPROVED",
                 "icon": "bi-check-circle",
                 "tone": "success",
+            },
+            {
+                "key": "unpaid_approved",
+                "label": "Unpaid approved",
+                "value": payment_stats["unpaid_approved_count"] or 0,
+                "hint": "Approved, no payment posted",
+                "url": f"{list_url}?status=APPROVED&payment_status=UNPAID",
+                "icon": "bi-wallet2",
+                "tone": "warning",
             },
             {
                 "key": "rejected",
@@ -236,19 +260,37 @@ def expense_create(request):
 @role_required(can_view_expenses, message="You do not have permission to view expenses.")
 def expense_detail(request, pk):
     expense = get_object_or_404(
-        get_scoped_expenses(request.user).prefetch_related("approval_history"),
+        get_scoped_expenses(request.user).prefetch_related(
+            "approval_history",
+            "payments",
+            "payments__recorded_by",
+            "payments__reversed_by",
+        ),
         pk=pk,
     )
     attachment_form = ExpenseAttachmentForm()
     history = expense.approval_history.select_related("actor").order_by("acted_at", "id")
+    payments = list(
+        expense.payments.select_related("recorded_by", "reversed_by").order_by(
+            "-payment_date", "-id"
+        )
+    )
+    paid_amount = valid_paid_amount(expense)
+    outstanding = outstanding_payable(expense)
+    payment_status = derive_payment_status(expense)
     context = {
         "page_title": expense.title,
         "expense": expense,
         "attachments": expense.attachments.filter(is_active=True),
         "attachment_form": attachment_form,
         "approval_history": history,
+        "payments": payments,
+        "paid_amount": paid_amount,
+        "outstanding_amount": outstanding,
+        "payment_status": payment_status,
         "decision_form": ExpenseDecisionForm(),
         "reason_form": ExpenseReasonForm(),
+        "payment_reverse_form": ExpensePaymentReverseForm(),
         "can_edit": can_edit_expense_draft(request.user, expense),
         "can_submit": can_submit_expenses(request.user)
         and expense.approval_status == Expense.ApprovalStatus.DRAFT
@@ -258,6 +300,10 @@ def expense_detail(request, pk):
         "can_withdraw": can_withdraw_expense(request.user, expense),
         "can_reopen": can_reopen_rejected_expense(request.user, expense),
         "can_cancel": can_cancel_expense(request.user, expense),
+        "can_record_payment": can_record_expense_payment(request.user, expense)
+        and expense.approval_status == Expense.ApprovalStatus.APPROVED
+        and outstanding is not None
+        and outstanding > 0,
     }
     context.update(expense_permission_flags(request.user))
     return render(request, "finance/expense_detail.html", context)
@@ -524,6 +570,79 @@ def expense_cancel(request, pk):
             reason=form.cleaned_data["reason"],
         )
         messages.success(request, "Approved expense cancelled.")
+    except ValidationError as exc:
+        _validation_messages(request, exc)
+    return redirect("expense_detail", pk=pk)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def expense_payment_create(request, pk):
+    expense = get_object_or_404(get_scoped_expenses(request.user), pk=pk)
+    if not can_record_expense_payment(request.user, expense):
+        messages.error(request, "You cannot record a payment for this expense.")
+        raise PermissionDenied("You cannot record a payment for this expense.")
+    outstanding = outstanding_payable(expense)
+    if expense.approval_status != Expense.ApprovalStatus.APPROVED or outstanding is None or outstanding <= 0:
+        messages.error(request, "This expense cannot accept further payments.")
+        return redirect("expense_detail", pk=pk)
+    if request.method == "POST":
+        form = ExpensePaymentForm(request.POST, expense=expense)
+        if form.is_valid():
+            try:
+                idempotency_key = (request.POST.get("idempotency_key") or "").strip() or None
+                payment = record_expense_payment(
+                    actor=request.user,
+                    expense=expense,
+                    amount=form.cleaned_data["amount"],
+                    payment_date=form.cleaned_data["payment_date"],
+                    mode=form.cleaned_data["mode"],
+                    transaction_reference=form.cleaned_data.get("transaction_reference") or "",
+                    remarks=form.cleaned_data.get("remarks") or "",
+                    backdate_reason=form.cleaned_data.get("backdate_reason") or "",
+                    recipient=form.cleaned_data.get("recipient") or "",
+                    idempotency_key=idempotency_key,
+                )
+                messages.success(
+                    request, f"Payment {payment.payment_number} recorded."
+                )
+                return redirect("expense_detail", pk=pk)
+            except ValidationError as exc:
+                _validation_messages(request, exc)
+    else:
+        form = ExpensePaymentForm(
+            expense=expense,
+            initial={"amount": outstanding},
+        )
+    context = {
+        "page_title": f"Record payment — {expense.expense_number}",
+        "expense": expense,
+        "form": form,
+        "outstanding_amount": outstanding,
+    }
+    context.update(expense_permission_flags(request.user))
+    return render(request, "finance/expense_payment_form.html", context)
+
+
+@login_required
+@require_http_methods(["POST"])
+def expense_payment_reverse(request, pk, payment_id):
+    expense = get_object_or_404(get_scoped_expenses(request.user), pk=pk)
+    payment = get_object_or_404(ExpensePayment, pk=payment_id, expense_id=expense.pk)
+    if not can_reverse_expense_payment(request.user, payment):
+        messages.error(request, "You cannot reverse this payment.")
+        raise PermissionDenied("You cannot reverse this payment.")
+    form = ExpensePaymentReverseForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "A reversal reason is required.")
+        return redirect("expense_detail", pk=pk)
+    try:
+        reverse_expense_payment(
+            actor=request.user,
+            payment=payment,
+            reason=form.cleaned_data["reason"],
+        )
+        messages.success(request, f"Payment {payment.payment_number} reversed.")
     except ValidationError as exc:
         _validation_messages(request, exc)
     return redirect("expense_detail", pk=pk)

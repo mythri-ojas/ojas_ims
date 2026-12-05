@@ -40,6 +40,8 @@ from .expense_views import (
     expense_cancel,
     expense_create,
     expense_detail,
+    expense_payment_create,
+    expense_payment_reverse,
     expense_edit,
     expense_list,
     expense_pending_list,
@@ -74,6 +76,16 @@ urlpatterns = [
     path("expenses/<int:pk>/withdraw/", expense_withdraw, name="expense_withdraw"),
     path("expenses/<int:pk>/reopen/", expense_reopen, name="expense_reopen"),
     path("expenses/<int:pk>/cancel/", expense_cancel, name="expense_cancel"),
+    path(
+        "expenses/<int:pk>/payments/record/",
+        expense_payment_create,
+        name="expense_payment_create",
+    ),
+    path(
+        "expenses/<int:pk>/payments/<int:payment_id>/reverse/",
+        expense_payment_reverse,
+        name="expense_payment_reverse",
+    ),
     path(
         "expenses/<int:pk>/attachments/upload/",
         expense_attachment_upload,

@@ -1,6 +1,6 @@
 # Expense Data Model Proposal (P018-A)
 
-**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment`** (`finance.0015`, C55–C56). **`ExpenseApprovalHistory` + approval denorm fields** (`finance.0016`, C57–C58). `core.Centre` + membership (C54). **Still proposed only:** `ExpensePayment`, recurring/amendment entities (D-P018-13 deferred).
+**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment`** (`finance.0015`, C55–C56). **`ExpenseApprovalHistory` + approval denorm fields** (`finance.0016`, C57–C58). **`ExpensePaymentSequence`, `ExpensePayment`**; optional `ExpenseAttachment.expense_payment` FK (`finance.0017`, C59–C60). `core.Centre` + membership (C54). **Still proposed only:** recurring/amendment entities (D-P018-13 deferred).
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 **Approved business IDs:** EX01–EX22 / C49; D-P018-01…05 / C50
 
@@ -53,7 +53,7 @@ Detailed proposal moved to `docs/CENTRE_DATA_MODEL_PROPOSAL.md` (C52). Summary:
 | Uniques | Unique year (org-wide) |
 | Anti-pattern | Do not use count()/max() alone |
 
-### 2.4 Expense — **Implemented (P018-B2 `finance.0015` + B3 `finance.0016`; payment fields B4)**
+### 2.4 Expense — **Implemented (P018-B2 `finance.0015` + B3 `finance.0016` + B4 derived pay state)**
 
 | Field | Type | Null | Notes |
 | --- | --- | --- | --- |
@@ -106,11 +106,11 @@ Append-only: expense FK PROTECT; `event_type` (SUBMIT/WITHDRAW/APPROVE/REJECT/RE
 
 No silent overwrite; pairs with denorm fields on `Expense`.
 
-### 2.6 ExpensePayment — Proposed
+### 2.6 ExpensePayment — **Implemented (P018-B4 / `finance.0017`, C59–C60)**
 
 | Field | Notes |
 | --- | --- |
-| payment_number or public_id | **Open D-P018-07** — recommend `EXPPAY-YYYY-####` |
+| payment_number or public_id | **`EXPPAY-YYYY-####`** (D-P018-07 / C59) |
 | expense | FK PROTECT |
 | amount | Decimal(12,2) > 0 |
 | payment_date | Date (≠ expense_date) |
@@ -128,13 +128,13 @@ No silent overwrite; pairs with denorm fields on `Expense`.
 
 **Do not** FK to student `Payment`.
 
-### 2.7 ExpensePaymentSequence — Candidate
+### 2.7 ExpensePaymentSequence — **Implemented (P018-B4 / `finance.0017`, C59)**
 
-Annual EXPPAY counter if public numbering approved.
+Annual EXPPAY counter; `select_for_update` allocation pattern.
 
 ### 2.8 ExpenseAttachment — **Implemented (P018-B2 / C55 D-P018-19/20/21)**
 
-`expense` FK PROTECT; `document_type`; private `file`; `original_filename`; `content_type`; `byte_size`; `uploaded_by`/`at`; `is_active`. PDF/JPEG/PNG/WebP ≤5MB; max 10 per expense. **No** `expense_payment` FK yet (B4). **Storage:** private local filesystem in test/dev; **durable object storage production blocker** (D-P018-20).
+`expense` FK PROTECT; optional **`expense_payment`** FK (B4 proof links); `document_type`; private `file`; `original_filename`; `content_type`; `byte_size`; `uploaded_by`/`at`; `is_active`. PDF/JPEG/PNG/WebP ≤5MB; max 10 per expense. **Storage:** private local filesystem in test/dev; **durable object storage production blocker** (D-P018-20).
 
 ### 2.9 RecurringExpense — Proposed (EX13)
 
@@ -180,7 +180,7 @@ erDiagram
     %% ExpenseChangeHistory, ReimbursementSettlement, ExpensePaymentSequence
 ```
 
-**Legend:** **Implemented:** `ExpenseCategory`, `Centre`, `ExpenseSequence`, `Expense`, `ExpenseAttachment` (B2A), `ExpenseApprovalHistory` (B3A). **Proposed:** payments, recurring, reimbursement.
+**Legend:** **Implemented:** `ExpenseCategory`, `Centre`, `ExpenseSequence`, `Expense`, `ExpenseAttachment` (B2A), `ExpenseApprovalHistory` (B3A), `ExpensePaymentSequence`, `ExpensePayment` (B4A). **Proposed:** recurring, reimbursement settlement entities.
 
 ---
 
@@ -281,4 +281,4 @@ Requires separate approval — not assumed.
 
 - Does not replace migration truth for **implemented** B1/B2 models (`0014`/`0015`) — verify `apps.finance.models` when in doubt.
 - No seed categories.
-- Payment/recurring nodes in §3 diagram remain **proposed** until B4+ acceptance (approval history **implemented** B3A).
+- Payment nodes **implemented** B4A (`0017`). Recurring/reimbursement nodes remain **proposed** until B5+ acceptance.

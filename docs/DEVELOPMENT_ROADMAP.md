@@ -24,7 +24,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
-| 19 | Institute expenses | 4 | **P018-B1/B1A + CF + B2/B2A + B3/B3A COMPLETE (C50–C58)**. Next: **P018-B4** payments (not started). |
+| 19 | Institute expenses | 4 | **P018-B1/B1A + CF + B2/B2A + B3/B3A + B4/B4A COMPLETE (C50–C60)**. Next: **P018-B5** recurring (not started). |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
@@ -64,4 +64,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P018-B2 / B2A — Expense draft/create/submit + attachments ACCEPTED (C55–C56).** `finance.0015`; evidence `docs/verification/p018-b2a/`.
 
-**P018-B3 / B3A — Expense approval ACCEPTED (C57–C58).** `finance.0016_expense_approval_foundation`; `ExpenseApprovalHistory`; withdraw/approve/reject/reopen/cancel unpaid approved; self-decision block. Suite **794**; browser **84/0**; matrix **160/160**; evidence `docs/verification/p018-b3a/`. **P018-B4 not started.** No `ExpensePayment`. Durable object storage remains production blocker.
+**P018-B3 / B3A — Expense approval ACCEPTED (C57–C58).** `finance.0016_expense_approval_foundation`; evidence `docs/verification/p018-b3a/`.
+
+**P018-B4 / B4A — Expense payments ACCEPTED (C59–C60).** `finance.0017_expense_payment_foundation`; `ExpensePaymentSequence` + `ExpensePayment`; partial payments; EX07 retrospective + reimbursement; Director full reverse; suite **814**; browser **112/0**; matrix **200/200**; evidence `docs/verification/p018-b4a/`. **P018-B5 not started.** Advances/refunds/recovery deferred. Durable object storage remains production blocker.

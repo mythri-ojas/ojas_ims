@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django import forms
 
-from apps.finance.models import Expense, ExpenseAttachment
+from apps.finance.models import Expense, ExpenseAttachment, ExpensePayment
 
 STATUS_FILTER_VALUES = (
     "",
@@ -155,11 +155,62 @@ class ExpenseReasonForm(forms.Form):
         return value
 
 
+PAYMENT_STATUS_FILTER_VALUES = (
+    "",
+    "UNPAID",
+    "PARTIALLY_PAID",
+    "FULLY_PAID",
+)
+
+
+class ExpensePaymentForm(forms.Form):
+    amount = forms.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0.01"))
+    payment_date = forms.DateField(
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        input_formats=["%Y-%m-%d"],
+    )
+    mode = forms.ChoiceField(choices=ExpensePayment.Mode.choices)
+    transaction_reference = forms.CharField(max_length=64, required=False)
+    recipient = forms.CharField(max_length=200, required=False)
+    remarks = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}))
+    backdate_reason = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}))
+
+    def __init__(self, *args, expense=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.expense = expense
+        from apps.finance.fee_followups import business_today
+
+        if not self.initial.get("payment_date"):
+            self.fields["payment_date"].initial = business_today()
+        for field in self.fields.values():
+            if isinstance(field.widget, forms.Select):
+                field.widget.attrs.setdefault("class", "form-select")
+            else:
+                field.widget.attrs.setdefault("class", "form-control")
+
+
+class ExpensePaymentReverseForm(forms.Form):
+    reason = forms.CharField(widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}))
+
+    def clean_reason(self):
+        value = (self.cleaned_data.get("reason") or "").strip()
+        if not value:
+            raise forms.ValidationError("A reversal reason is required.")
+        return value
+
+
 class ExpenseListFilterForm(forms.Form):
     q = forms.CharField(required=False, max_length=120)
     status = forms.ChoiceField(
         required=False,
         choices=[(s, s.replace("_", " ").title() if s else "All statuses") for s in STATUS_FILTER_VALUES],
+    )
+    payment_status = forms.ChoiceField(
+        required=False,
+        choices=[
+            (s, s.replace("_", " ").title() if s else "All payment statuses")
+            for s in PAYMENT_STATUS_FILTER_VALUES
+        ],
     )
     centre = forms.ModelChoiceField(queryset=None, required=False)
     page_size = forms.ChoiceField(

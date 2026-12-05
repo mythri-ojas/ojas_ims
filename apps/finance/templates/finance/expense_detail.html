@@ -53,6 +53,9 @@
             Cancel approval
         </button>
         {% endif %}
+        {% if can_record_payment %}
+        <a href="{% url 'expense_payment_create' expense.pk %}" class="btn btn-primary">Record payment</a>
+        {% endif %}
     </div>
 </div>
 
@@ -70,6 +73,14 @@
                     <dd class="col-sm-8 tabular-nums">{{ expense.expense_date|date:"d M Y" }}</dd>
                     <dt class="col-sm-4">Amount</dt>
                     <dd class="col-sm-8 fw-semibold tabular-nums">{{ expense.amount|inr }}</dd>
+                    <dt class="col-sm-4">Payment status</dt>
+                    <dd class="col-sm-8">{{ payment_status|default:"N/A" }}</dd>
+                    {% if expense.approval_status == "APPROVED" %}
+                    <dt class="col-sm-4">Paid</dt>
+                    <dd class="col-sm-8 tabular-nums">{{ paid_amount|inr }}</dd>
+                    <dt class="col-sm-4">Outstanding</dt>
+                    <dd class="col-sm-8 tabular-nums">{{ outstanding_amount|inr }}</dd>
+                    {% endif %}
                     <dt class="col-sm-4">Vendor</dt>
                     <dd class="col-sm-8">{{ expense.vendor_name }}</dd>
                     <dt class="col-sm-4">Funding</dt>
@@ -143,6 +154,71 @@
         </div>
     </div>
 </div>
+
+{% if payments %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Payments</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Date</th>
+                        <th class="text-end">Amount</th>
+                        <th>Mode</th>
+                        <th>Kind</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pay in payments %}
+                    <tr>
+                        <td class="tabular-nums">{{ pay.payment_number }}</td>
+                        <td class="tabular-nums">{{ pay.payment_date|date:"d M Y" }}</td>
+                        <td class="text-end tabular-nums">{{ pay.amount|inr }}</td>
+                        <td>{{ pay.get_mode_display }}</td>
+                        <td>{{ pay.get_payment_kind_display }}</td>
+                        <td>{{ pay.get_status_display }}</td>
+                        <td class="text-end">
+                            {% if can_reverse_expense_payments and pay.status == "POSTED" %}
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#reversePaymentModal{{ pay.pk }}">
+                                Reverse
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% for pay in payments %}
+{% if can_reverse_expense_payments and pay.status == "POSTED" %}
+<div class="modal fade" id="reversePaymentModal{{ pay.pk }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'expense_payment_reverse' expense.pk pay.pk %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title h5">Reverse {{ pay.payment_number }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="id_reverse_reason_{{ pay.pk }}">Reason <span class="text-danger">*</span></label>
+                <textarea name="reason" id="id_reverse_reason_{{ pay.pk }}" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-danger">Reverse payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endif %}
 
 {% if approval_history %}
 <div class="ojas-content-card card border-0 mt-4">

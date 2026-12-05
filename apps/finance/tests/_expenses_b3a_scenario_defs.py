@@ -29,7 +29,7 @@ def build_b3_scenarios():
             finance_models = finance_pkg.models
         return finance_models
 
-    add("no ExpensePayment model", lambda ctx: ctx.assert_false(hasattr(fm(), "ExpensePayment")))
+    add("ExpensePayment model present", lambda ctx: ctx.assert_true(hasattr(fm(), "ExpensePayment")))
     add(
         "ExpenseApprovalHistory model present",
         lambda ctx: ctx.assert_true(hasattr(fm(), "ExpenseApprovalHistory")),

@@ -108,4 +108,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P018-B2 / B2A ACCEPTED (C56):** `test_expenses_b2.py` + `test_expenses_b2a_acceptance.py`; pack `docs/verification/p018-b2a/` — matrix **150/150**, E2E A–L, suite **776**, browser **70/0**.
 
-**P018-B3 / B3A ACCEPTED (C58):** `test_expenses_b3.py` + `test_expenses_b3a_acceptance.py`; pack `docs/verification/p018-b3a/` — matrix **160/160**, E2E A–N, full suite **794 passed**, browser **84/0**, console **0**. No `ExpensePayment`; payment scenarios deferred to B4. PostgreSQL concurrency plan documented, not executed.
+**P018-B3 / B3A ACCEPTED (C58):** `test_expenses_b3.py` + `test_expenses_b3a_acceptance.py`; pack `docs/verification/p018-b3a/` — matrix **160/160**, E2E A–N, full suite **794 passed**, browser **84/0**, console **0**. PostgreSQL concurrency plan documented, not executed.
+
+**P018-B4 / B4A ACCEPTED (C60):** `test_expenses_b4.py` + `test_expenses_b4a_acceptance.py`; pack `docs/verification/p018-b4a/` — matrix **200/200**, payment E2E (partial pay, reverse, EX07 retrospective, reimbursement classification), full suite **814 passed**, browser **112/0**, console **0**. Advances/refunds/recovery scenarios deferred. **P018-B5 not started.**

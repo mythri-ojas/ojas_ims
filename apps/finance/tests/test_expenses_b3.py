@@ -205,10 +205,10 @@ class ExpenseApprovalServiceTests(ExpenseB3BaseTests):
                 **_draft_kwargs(amount=Decimal("1.00"), title="Changed"),
             )
 
-    def test_no_expense_payment_model(self):
+    def test_expense_payment_model_available(self):
         from apps import finance as finance_pkg
 
-        self.assertFalse(hasattr(finance_pkg.models, "ExpensePayment"))
+        self.assertTrue(hasattr(finance_pkg.models, "ExpensePayment"))
 
 
 class ExpenseApprovalHttpTests(ExpenseB3BaseTests):
