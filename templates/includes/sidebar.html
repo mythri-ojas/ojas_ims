@@ -9,7 +9,7 @@
 {% nav_current "expenses" as expenses_current %}
 {% nav_current "centres" as centres_current %}
 {% user_can_view_fee_dues request.user as show_fee_dues %}
-{% user_can_view_expense_categories request.user as show_expenses %}
+{% user_can_view_expenses request.user as show_expenses %}
 {% user_can_view_centres request.user as show_centres %}
 {% get_branding as branding %}
 <aside id="appSidebar" class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-labelledby="appBrandName">
@@ -98,7 +98,7 @@
                 {% endif %}
                 {% if show_expenses %}
                 <li>
-                    <a href="{% url 'expense_category_list' %}"
+                    <a href="{% url 'expense_list' %}"
                        class="sidebar-link{% if expenses_current %} is-active{% endif %}"
                        data-nav="expenses"
                        data-sidebar-tooltip="Expenses"

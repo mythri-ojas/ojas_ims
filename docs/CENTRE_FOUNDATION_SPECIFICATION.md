@@ -164,17 +164,16 @@ Users without centre membership retain existing module access; **centre-dependen
 
 ---
 
-## 7. Future Expense integration (not implemented)
+## 7. Expense integration contract — **exercised by P018-B2/B2A (C56)**
 
-When P018-B2 is authorized:
+**P018-B2** implements this contract against live `Expense` rows (`finance.0015`):
 
 - `Expense.centre` FK → Centre with **`on_delete=PROTECT`**
-- Store **`centre_name_snapshot`** and recommend **`centre_code_snapshot`**
-- Preserve **`Expense.category` PROTECT** + **`category_name_snapshot`** (C50/C51)
+- **`centre_name_snapshot`** + **`centre_code_snapshot`**
+- **`Expense.category` PROTECT** + **`category_name_snapshot`** (+ code snapshot) (C50/C51)
 - Centre association required; inactive centre not eligible for new expenses
-- Centre mutability after submit/approve is Open D-CF-27
-- Authorization checked on create, approve, pay, reverse
-- Historical access after membership revocation is Open D-CF-09/19
+- Authorization on create/edit/submit/view/attachments via centre scope helpers (**approve/pay/reverse — B3/B4, not started**)
+- Open: D-CF-27 centre mutability after submit/approve; D-CF-09/19 historical access after membership revocation
 
 ---
 

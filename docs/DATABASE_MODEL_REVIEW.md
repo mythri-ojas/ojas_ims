@@ -166,6 +166,8 @@ Batch numbers follow C24/B5. Admission numbers follow C25/B7. Do not generate re
 
 **P018-B1 / B1A ACCEPTED (C50–C51):** `finance.ExpenseCategory` via additive `finance.0014_expense_category` — name (CI unique), optional unique code, description, `is_active`, actor FKs, timestamps. No seeds. Soft deactivate only. No Expense transaction models.
 
-**P018-CF / C54 implemented:** `core.Centre` (`0001_centre`) + `core.UserCentreMembership` (`0002_user_centre_membership`). No Expense transaction models. No financial backfill.
+**P018-CF / C54 implemented:** `core.Centre` (`0001_centre`) + `core.UserCentreMembership` (`0002_user_centre_membership`). No financial backfill.
 
-**Still proposed only:** `ExpenseSequence`, `Expense`, `ExpenseApprovalHistory`, `ExpensePayment`, `ExpenseAttachment`, `RecurringExpense`, optional occurrence, Centre master. Latest finance migration after B1: **`0014`**.
+**P018-B2 / B2A ACCEPTED (C56):** Additive `finance.0015_expense_creation_foundation`. **`ExpenseSequence`** — annual `EXP` counter (`year` unique, `next_value`; allocate on submit via `select_for_update`). **`Expense`** — nullable `expense_number` until submit; `centre`/`category` FK **PROTECT** + name/code snapshots; vendor/tax/document/backdate fields; `approval_status` (B2: DRAFT → `PENDING_APPROVAL` only); `funding_classification` (EX07 claim metadata; no payment rows). **`ExpenseAttachment`** — private `file`, type/size metadata, `is_active`; PDF/JPEG/PNG/WebP ≤5MB, max 10. Admin read-only pattern. No `ExpensePayment` / approval history. Evidence: `docs/verification/p018-b2a/`.
+
+**Still proposed only:** `ExpenseApprovalHistory`, `ExpensePayment`, `RecurringExpense`, optional occurrence. Latest approved finance migration: **`0015`**.

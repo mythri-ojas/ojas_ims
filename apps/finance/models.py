@@ -6,6 +6,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 
+from apps.finance.private_storage import private_expense_storage
 from common.choices import (
     FeeChangeRequestStatus,
     FeeFollowUpChangeEventType,
@@ -2900,3 +2901,239 @@ class ExpenseCategory(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ExpenseSequence(models.Model):
+    """Annual EXP-YYYY-#### counter (P018-B2 / D-P018-06)."""
+
+    year = models.PositiveIntegerField(unique=True)
+    next_value = models.PositiveBigIntegerField(
+        default=1,
+        help_text="Next integer to allocate for EXP-{year}-#### (padding ≥ 4).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Expense number sequence"
+        verbose_name_plural = "Expense number sequences"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(next_value__gte=1),
+                name="finance_expensesequence_next_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(year__gte=2000),
+                name="finance_expensesequence_year_plausible",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"EXP-{self.year} next={self.next_value}"
+
+
+class Expense(models.Model):
+    """Operational expense draft/submit foundation (P018-B2)."""
+
+    class ApprovalStatus(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        PENDING_APPROVAL = "PENDING_APPROVAL", "Pending approval"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    class FundingClassification(models.TextChoices):
+        ORG_OBLIGATION = "ORG_OBLIGATION", "Organization obligation"
+        ORG_ALREADY_PAID = "ORG_ALREADY_PAID", "Already paid by organization"
+        EMPLOYEE_FUNDED = "EMPLOYEE_FUNDED", "Employee funded (claim metadata)"
+
+    expense_number = models.CharField(max_length=32, null=True, blank=True, unique=True)
+    centre = models.ForeignKey(
+        "core.Centre",
+        on_delete=models.PROTECT,
+        related_name="expenses",
+    )
+    centre_code_snapshot = models.CharField(max_length=16)
+    centre_name_snapshot = models.CharField(max_length=120)
+    category = models.ForeignKey(
+        ExpenseCategory,
+        on_delete=models.PROTECT,
+        related_name="expenses",
+    )
+    category_name_snapshot = models.CharField(max_length=120)
+    category_code_snapshot = models.CharField(max_length=32, blank=True, default="")
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True, default="")
+    expense_date = models.DateField(db_index=True)
+    due_date = models.DateField(null=True, blank=True)
+    vendor_name = models.CharField(max_length=200)
+    vendor_contact = models.CharField(max_length=200, blank=True, default="")
+    vendor_phone = models.CharField(max_length=20, blank=True, default="")
+    vendor_email = models.EmailField(blank=True, default="")
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    supplier_gstin = models.CharField(max_length=15, blank=True, default="")
+    invoice_number = models.CharField(max_length=64, blank=True, default="")
+    invoice_date = models.DateField(null=True, blank=True)
+    taxable_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    cgst_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    sgst_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    igst_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    other_charges = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    invoice_total = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    documents_available = models.BooleanField(default=False)
+    missing_document_reason = models.TextField(blank=True, default="")
+    backdated_reason = models.TextField(blank=True, default="")
+    approval_status = models.CharField(
+        max_length=20,
+        choices=ApprovalStatus.choices,
+        default=ApprovalStatus.DRAFT,
+        db_index=True,
+    )
+    funding_classification = models.CharField(
+        max_length=20,
+        choices=FundingClassification.choices,
+        default=FundingClassification.ORG_OBLIGATION,
+    )
+    is_capital = models.BooleanField(default=False)
+    incurred_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expenses_incurred",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expenses_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expenses_updated",
+    )
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expenses_submitted",
+    )
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-expense_date", "-id"]
+        verbose_name = "Expense"
+        verbose_name_plural = "Expenses"
+        indexes = [
+            models.Index(fields=["expense_date"]),
+            models.Index(fields=["approval_status"]),
+            models.Index(fields=["centre"]),
+            models.Index(fields=["category"]),
+            models.Index(fields=["vendor_name"]),
+            models.Index(fields=["approval_status", "expense_date"]),
+            models.Index(fields=["created_by"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=Decimal("0.01")),
+                name="finance_expense_amount_positive",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        label = self.expense_number or f"draft#{self.pk}"
+        return f"{label} — {self.title}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        tax_fields = (
+            self.taxable_amount,
+            self.cgst_amount,
+            self.sgst_amount,
+            self.igst_amount,
+            self.other_charges,
+        )
+        any_tax = any(v is not None for v in tax_fields) or self.invoice_total is not None
+        if any_tax:
+            taxable = self.taxable_amount or Decimal("0.00")
+            cgst = self.cgst_amount or Decimal("0.00")
+            sgst = self.sgst_amount or Decimal("0.00")
+            igst = self.igst_amount or Decimal("0.00")
+            other = self.other_charges or Decimal("0.00")
+            parts_sum = taxable + cgst + sgst + igst + other
+            if parts_sum != self.amount:
+                errors["amount"] = (
+                    "Taxable amount plus CGST, SGST, IGST, and other charges "
+                    "must equal the expense amount."
+                )
+            if self.invoice_total is not None and self.invoice_total != self.amount:
+                errors["invoice_total"] = "Invoice total must equal the expense amount."
+        if errors:
+            raise ValidationError(errors)
+
+
+class ExpenseAttachment(models.Model):
+    """Supporting document for an expense (P018-B2)."""
+
+    class DocumentType(models.TextChoices):
+        INVOICE = "INVOICE", "Invoice"
+        PAYMENT_PROOF = "PAYMENT_PROOF", "Payment proof"
+        OTHER = "OTHER", "Other"
+
+    expense = models.ForeignKey(
+        Expense,
+        on_delete=models.PROTECT,
+        related_name="attachments",
+    )
+    document_type = models.CharField(max_length=20, choices=DocumentType.choices)
+    file = models.FileField(
+        upload_to="expenses/%Y/%m/",
+        storage=private_expense_storage,
+    )
+    original_filename = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=100)
+    byte_size = models.PositiveBigIntegerField()
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expense_attachments_uploaded",
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-uploaded_at", "-id"]
+        verbose_name = "Expense attachment"
+        verbose_name_plural = "Expense attachments"
+        indexes = [
+            models.Index(fields=["expense", "is_active"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.original_filename} ({self.document_type})"

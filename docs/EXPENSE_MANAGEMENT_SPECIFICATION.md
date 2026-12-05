@@ -1,9 +1,9 @@
 # Expense Management Specification (P018-A)
 
 **Task:** OjasIMS-R1-P018-A
-**Status:** Architecture (C49). Expense Category Master implemented and accepted (C50–C51). Expense transactions not implemented.
-**Approved decisions:** EX01–EX22 recorded as **C49**; D-P018-01…05 via **C50**.
-**Evidence:** `docs/verification/p018-a/`, `docs/verification/p018-b1/`, `docs/verification/p018-b1a/`
+**Status:** Architecture (C49). Expense Category Master accepted (C50–C51). **P018-B2/B2A accepted (C55–C56):** draft/create/submit, `EXP` on submit, DRAFT→`PENDING_APPROVAL` only; centre/category PROTECT + snapshots; private attachments (PDF/JPEG/PNG/WebP ≤5MB, max 10). **EX07 partial** (claim metadata + proof attachments; no `ExpensePayment`). Approval, payment, reversal still **future (B3+)**. Durable object storage remains a production blocker (C55 D-P018-20).
+**Approved decisions:** EX01–EX22 recorded as **C49**; D-P018-01…05 via **C50**; B2 register via **C55** (do not contradict C55 ID meanings).
+**Evidence:** `docs/verification/p018-a/`, `docs/verification/p018-b1/`, `docs/verification/p018-b1a/`, `docs/verification/p018-b2a/`
 **Related:** `EXPENSE_DATA_MODEL_PROPOSAL.md`, `EXPENSE_SECURITY_PERMISSION_MATRIX.md`, `EXPENSE_IMPLEMENTATION_PLAN.md`
 
 This document distinguishes:
@@ -218,10 +218,10 @@ Director + Admin manage categories; Manager + Accountant (`FINANCE`) view only; 
 
 Activation/deactivation only — no hard delete. Inactive categories remain reserved for uniqueness and for future historical expenses (snapshot name and/or PROTECT FK + display name snapshot).
 
-### Mandatory P018-B2 integration requirements (not implemented in B1)
+### Mandatory P018-B2 integration requirements — **implemented (C55–C56 / `finance.0015`)**
 
-- Future `Expense.category` must reference `ExpenseCategory` with **`on_delete=PROTECT`**.
-- Future `Expense` must store **`category_name_snapshot`** (or subsequently approved equivalent) at create/submit time.
+- `Expense.category` references `ExpenseCategory` with **`on_delete=PROTECT`**; **`category_name_snapshot`** (+ code snapshot) at create/submit.
+- `Expense.centre` references `core.Centre` with **`on_delete=PROTECT`**; **`centre_name_snapshot`** (+ code snapshot).
 - Inactive categories must **not** be selectable for **new** expenses.
 - Historical expenses retain their original category representation; renaming a category must **not** rewrite historical snapshots.
 - No historical expense backfill is authorized in B1.
@@ -251,9 +251,9 @@ Proposed seed list is **operational**. Computer/IT equipment may be capital in a
 
 ## 8. Expense record architecture
 
-### Proposed Expense entity (not implemented)
+### Expense entity — **implemented (B2/B2A; approval/payment fields reserved for B3/B4)**
 
-Core: immutable `expense_number`, category FK (+ name snapshot), centre association, title, description, expense_date, vendor_name, optional vendor_contact, amount Decimal(12,2), optional due_date, optional GSTIN/invoice/tax fields, document availability + missing reason, backdate reason, approval_status, created/updated actors/timestamps.
+Core (live): nullable `expense_number` until submit then immutable `EXP-YYYY-####`; category FK (+ snapshots); centre FK (+ snapshots); title, description, expense_date, vendor block, amount, optional due_date/GST fields, documents + missing reason, backdate reason, `approval_status` (submit sets **`PENDING_APPROVAL`** only — no approve/reject yet), `funding_classification` (EX07/employee-funded claim metadata only), actors/timestamps. See `EXPENSE_DATA_MODEL_PROPOSAL.md` §2.4.
 
 ### Immutability (proposed)
 
@@ -281,32 +281,23 @@ Core: immutable `expense_number`, category FK (+ name snapshot), centre associat
 | Scope | Organization-wide uniqueness (**proposed** until centre scope approved) |
 | Allocation | Counter row + `select_for_update` (FUP/MOT pattern); never `count()+1` / `max()+1` alone |
 | Immutability | No reuse after committed creation |
-| Timing | **Open D-P018-06** — recommend allocate at **submission** (drafts may omit public number) or allocate at first save with DRAFT still numbered — requires approval |
-
-Do not allocate numbers during architecture assessment.
+| Timing | **Resolved (C55 / D-P018-06):** allocate at **submit**; drafts omit public number until then (`ExpenseSequence` + `select_for_update`). |
 
 ---
 
 ## 10. Centre and location (EX18)
 
-**Gap:** no durable centre architecture.
+**Repository fact (P018-CF / C54 + P018-B2):** `core.Centre` + membership scope helpers exist; **B2** enforces `Expense.centre` **PROTECT** + centre name/code snapshots. Branding label remains non-authoritative.
 
-| Approach | Notes |
-| --- | --- |
-| Reuse existing | **Impossible** — branding string only |
-| Minimal Centre master | **Recommended prerequisite** before multi-centre enforcement |
-| Single default centre row | Acceptable interim if business confirms one operational centre for R1 |
-
-Sidebar “Anantapuramu” is **not** authorization. Do not hardcode Anantapuramu as the only future location. See **D-P018-05** / **C50**. Centre Foundation architecture is proposed under **P018-CF-A / C52** (`docs/CENTRE_FOUNDATION_SPECIFICATION.md`); implementation and D-CF approvals are still required before **P018-B2**.
+Sidebar “Anantapuramu” is **not** authorization. See **D-P018-05** / **C50** and `docs/CENTRE_FOUNDATION_SPECIFICATION.md` §7 (integration contract exercised by B2).
 
 ---
 
 ## 11. Approval lifecycle (EX05, EX04, EX06)
 
-### Candidate states (proposed)
+### Candidate states
 
-`DRAFT` → `PENDING_APPROVAL` → `APPROVED` | `REJECTED`
-Optional `CANCELLED` — **Open D-P018-12** (not in EX01–EX22).
+**B2 implemented:** `DRAFT` → `PENDING_APPROVAL` on submit only. **`APPROVED` / `REJECTED` / withdraw / cancel** — **B3 (not started)**. Optional `CANCELLED` — **Open D-P018-12**.
 
 ### Approved facts
 

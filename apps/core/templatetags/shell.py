@@ -46,6 +46,14 @@ NAV_SECTIONS = {
         "fee_dues_list",
     },
     "expenses": {
+        "expense_list",
+        "expense_create",
+        "expense_detail",
+        "expense_edit",
+        "expense_submit",
+        "expense_attachment_upload",
+        "expense_attachment_download",
+        "expense_attachment_remove",
         "expense_category_list",
         "expense_category_create",
         "expense_category_update",
@@ -105,6 +113,13 @@ def user_can_view_expense_categories(user):
     from common.permissions import can_view_expense_categories
 
     return can_view_expense_categories(user)
+
+
+@register.simple_tag
+def user_can_view_expenses(user):
+    from common.permissions import can_view_expenses
+
+    return can_view_expenses(user)
 
 
 @register.simple_tag

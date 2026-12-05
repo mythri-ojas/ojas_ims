@@ -106,6 +106,18 @@ STATICFILES_DIRS = [
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# P018-B2 expense attachment limits (D-P018-19).
+EXPENSE_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024
+EXPENSE_ATTACHMENT_MAX_FILES = 10
+EXPENSE_ATTACHMENT_ALLOWED_CONTENT_TYPES = frozenset(
+    {
+        "application/pdf",
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+    }
+)
+
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",

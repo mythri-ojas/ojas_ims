@@ -343,7 +343,7 @@ class ExpenseCategoryNavTests(TestCase):
         self.client.force_login(director)
         home = self.client.get(reverse("dashboard"))
         self.assertContains(home, 'data-nav="expenses"')
-        self.assertContains(home, reverse("expense_category_list"))
+        self.assertContains(home, reverse("expense_list"))
         self.client.force_login(counsellor)
         home2 = self.client.get(reverse("dashboard"))
         self.assertNotContains(home2, 'data-nav="expenses"')

@@ -1,6 +1,6 @@
 # Expense Security & Permission Matrix (P018-A)
 
-**Status:** Architecture plus B1 category permissions implemented (`can_view_expense_categories` / `can_manage_expense_categories`). Expense transaction permissions remain future work.
+**Status:** B1 category permissions + **B2/B2A expense helpers live (C56)** in `common.permissions`: `can_view_expenses`, `can_create_expenses`, `can_submit_expenses`, `can_access_expense`, `can_edit_expense_draft` (centre scope via membership/selection). Upload/download attachments enforced through expense access + draft/edit rules. **Approve / pay / reverse / withdraw** permissions still future (B3/B4).
 **Approved anchors:** EX03, EX04, EX06, EX08, EX16, EX18, EX21 / C49; category roles C50.
 **Repository role fact:** Accountant ⇒ existing `User.Role.FINANCE` (C26).
 
@@ -79,11 +79,11 @@ Creating does **not** grant access to all organization expense records.
 
 ## 5. Centre / record scope (EX18)
 
-### Repository gap
+### Repository fact (CF + B2)
 
-No Centre model; no user↔centre assignment; no admission centre ownership; no permission scope helpers. Branding label ≠ security.
+`core.Centre` + `UserCentreMembership` + selection helpers exist. **B2** applies centre scope on expense list/detail/create/edit/submit/attachments (`can_access_expense`). Non-centre-scoped modules unchanged. Approve/pay/reverse scope rules apply when B3/B4 ship.
 
-### Proposed enforcement points
+### Enforcement points (B2 live; remainder at B3/B4)
 
 | Surface | Scope rule |
 | --- | --- |
@@ -92,22 +92,15 @@ No Centre model; no user↔centre assignment; no admission centre ownership; no 
 | Detail / attachments | 404/403 if centre outside scope |
 | Approve / pay / reverse / edit | Re-check scope under row lock |
 
-### Interim until Centre Foundation (D-P018-05 / C50: org-wide categories now; Centre before B2)
-
-1. Introduce minimal Centre master + user centre membership, **or**
-2. Explicit single-centre R1 mode with one active centre and org-wide roles until membership exists.
-
-Do not hardcode Anantapuramu as sole future location.
+D-P018-30 resolved (C55): view expenses = create roles (Director/Admin/Manager/`FINANCE`), scoped. Org-wide reports still open (D-P018-31 / B6).
 
 ---
 
-## 6. Attachment access
+## 6. Attachment access — **B2 implemented**
 
-- Authenticated download views only.
-- Same expense view permission + centre scope.
-- No public MEDIA URLs for financial documents.
-- Validate content type/size server-side.
-- Storage credentials never logged.
+- Authenticated private download views; no public MEDIA URLs.
+- Same `can_access_expense` + centre scope as parent expense.
+- Server-side type/size limits (D-P018-19). **No malware scanning in R1** — residual risk; production needs durable private storage (D-P018-20).
 
 ---
 

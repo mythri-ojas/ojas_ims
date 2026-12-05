@@ -32,7 +32,7 @@ Status labels:
 | Admissions | Partial | P014 CRUD + P015-B1 fee summary + P015-B2 optional initial payment (Admin/Director). Cancel blocked when payment history exists. Fee-change history on detail (P015-B3). |
 | Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles); optional initial payment when authorized (C27). |
 | Fees, payments, dues, receipts | Partial | P015 complete (C26–C30). **P016 COMPLETE (B1–B4A)**. **P017 COMPLETE for R1 development (C33–C48)**: outstanding, installments, follow-ups, unified workspace, dashboard integration. Operational ACTIVE activation still fail-closed. Live MOT cutover still gated. External MOT register **pending**. No refunds. Not production-ready. |
-| Expenses and faculty salary | Partial | **P018-B1/B1A ACCEPTED (C50–C51).** **P018-CF COMPLETE (C52–C54):** Centre + membership in `apps.core` (`0001`/`0002`); suite **748**. Expense transactions (P018-B2) / P019 salary not started. |
+| Expenses and faculty salary | Partial | **P018-B1/B1A ACCEPTED (C50–C51).** **P018-CF COMPLETE (C52–C54).** **P018-B2/B2A ACCEPTED (C55–C56):** centre-scoped expense draft/create/submit + private attachments (`finance.0015`); suite **776**; browser **70/0**. Approval/payments (B3/B4) and P019 salary not started. Evidence: `docs/verification/p018-b2a/`. |
 | Revenue dashboard | Not started | Prototype only. |
 | Certificates | Stub | Empty app. Not approved to build. |
 | Reports | Stub | Empty app. |

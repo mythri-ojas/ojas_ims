@@ -24,7 +24,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
-| 19 | Institute expenses | 4 | **P018-B1/B1A + P018-CF COMPLETE (C50–C54)**. Next: P018-B2 after separate authorization. |
+| 19 | Institute expenses | 4 | **P018-B1/B1A + CF + B2/B2A COMPLETE (C50–C56)**. Next: **P018-B3** approval (not started). |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
@@ -60,4 +60,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P018-B1 / B1A — Expense Category Master ACCEPTED (C50–C51).** `ExpenseCategory` + `finance.0014`; suite **727**; evidence `docs/verification/p018-b1/` and `docs/verification/p018-b1a/`.
 
-**P018-CF — Centre Foundation COMPLETE (C52–C54).** `apps.core` Centre + UserCentreMembership; scope helpers; selection; suite **748**; evidence `docs/verification/p018-cf-ba/`. **P018-B2 not started** — requires separate overall authorization.
+**P018-CF — Centre Foundation COMPLETE (C52–C54).** `apps.core` Centre + UserCentreMembership; scope helpers; selection; suite **748**; evidence `docs/verification/p018-cf-ba/`.
+
+**P018-B2 / B2A — Expense draft/create/submit + attachments ACCEPTED (C55–C56).** `ExpenseSequence`, `Expense`, `ExpenseAttachment` via `finance.0015_expense_creation_foundation`; EXP on submit; centre/category PROTECT + snapshots; EX07 metadata only (no `ExpensePayment`). Suite **776**; browser **70/0** overflow; matrix **150/150**; evidence `docs/verification/p018-b2a/`. **P018-B3 not started.** Durable object storage remains production blocker.

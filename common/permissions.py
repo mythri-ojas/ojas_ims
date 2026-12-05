@@ -486,6 +486,70 @@ def expense_category_permission_flags(user) -> dict:
     }
 
 
+# P018-B2 Expense creation (D-P018-30 / D-P018-09).
+EXPENSE_VIEW_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.FINANCE,
+}
+
+EXPENSE_CREATE_ROLES = EXPENSE_VIEW_ROLES
+
+EXPENSE_DRAFT_ADMIN_EDIT_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+
+
+def can_view_expenses(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in EXPENSE_VIEW_ROLES)
+
+
+def can_create_expenses(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in EXPENSE_CREATE_ROLES)
+
+
+def can_submit_expenses(user) -> bool:
+    return can_create_expenses(user)
+
+
+def can_access_expense(user, expense) -> bool:
+    if expense is None or not can_view_expenses(user):
+        return False
+    from apps.core.centre_memberships import can_access_centre
+
+    return can_access_centre(
+        user, expense.centre, allow_inactive_historical=True
+    )
+
+
+def can_edit_expense_draft(user, expense) -> bool:
+    from apps.finance.models import Expense
+
+    if expense is None:
+        return False
+    if expense.approval_status != Expense.ApprovalStatus.DRAFT:
+        return False
+    if not can_access_expense(user, expense):
+        return False
+    role = get_user_role(user)
+    if role and role in EXPENSE_DRAFT_ADMIN_EDIT_ROLES:
+        return True
+    return expense.created_by_id == getattr(user, "pk", None)
+
+
+def expense_permission_flags(user) -> dict:
+    return {
+        "can_view_expenses": can_view_expenses(user),
+        "can_create_expenses": can_create_expenses(user),
+        "can_submit_expenses": can_submit_expenses(user),
+        "can_manage_expense_categories": can_manage_expense_categories(user),
+    }
+
+
 # P018-CF Centre Foundation (D-CF-07/10/11 auto-accepted):
 # Director + Admin manage/view Centre Master with org-wide authority.
 CENTRE_VIEW_ROLES = {

@@ -1,0 +1,156 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{% if is_edit %}Edit expense{% else %}New expense{% endif %} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{% if is_edit %}Edit expense draft{% else %}New expense{% endif %}</h1>
+        <p class="text-secondary mb-0">Expense number (EXP-YYYY-####) is assigned on submit.</p>
+    </div>
+    <a href="{% if expense %}{% url 'expense_detail' expense.pk %}{% else %}{% url 'expense_list' %}{% endif %}"
+       class="btn btn-outline-secondary">Back</a>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <h2 class="h6 text-uppercase text-secondary mb-3">Core details</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.centre.id_for_label }}">Centre *</label>
+                    {{ form.centre }}
+                    {% if form.centre.errors %}<div class="invalid-feedback d-block">{{ form.centre.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.category.id_for_label }}">Category *</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}<div class="invalid-feedback d-block">{{ form.category.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.title.id_for_label }}">Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="invalid-feedback d-block">{{ form.title.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.expense_date.id_for_label }}">Expense date *</label>
+                    {{ form.expense_date }}
+                    {% if form.expense_date.errors %}<div class="invalid-feedback d-block">{{ form.expense_date.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.due_date.id_for_label }}">Due date</label>
+                    {{ form.due_date }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.amount.id_for_label }}">Amount *</label>
+                    {{ form.amount }}
+                    {% if form.amount.errors %}<div class="invalid-feedback d-block">{{ form.amount.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.backdated_reason.id_for_label }}">Backdated reason</label>
+                    {{ form.backdated_reason }}
+                    <p class="form-text">Required when expense date is before today.</p>
+                </div>
+            </div>
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Vendor</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.vendor_name.id_for_label }}">Vendor name *</label>
+                    {{ form.vendor_name }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.vendor_contact.id_for_label }}">Contact person</label>
+                    {{ form.vendor_contact }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.vendor_phone.id_for_label }}">Phone</label>
+                    {{ form.vendor_phone }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.vendor_email.id_for_label }}">Email</label>
+                    {{ form.vendor_email }}
+                </div>
+            </div>
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Invoice &amp; tax</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.supplier_gstin.id_for_label }}">Supplier GSTIN</label>
+                    {{ form.supplier_gstin }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.invoice_number.id_for_label }}">Invoice number</label>
+                    {{ form.invoice_number }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.invoice_date.id_for_label }}">Invoice date</label>
+                    {{ form.invoice_date }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.taxable_amount.id_for_label }}">Taxable amount</label>
+                    {{ form.taxable_amount }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ form.cgst_amount.id_for_label }}">CGST</label>
+                    {{ form.cgst_amount }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ form.sgst_amount.id_for_label }}">SGST</label>
+                    {{ form.sgst_amount }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ form.igst_amount.id_for_label }}">IGST</label>
+                    {{ form.igst_amount }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ form.other_charges.id_for_label }}">Other</label>
+                    {{ form.other_charges }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.invoice_total.id_for_label }}">Invoice total</label>
+                    {{ form.invoice_total }}
+                </div>
+            </div>
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Classification</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.funding_classification.id_for_label }}">Funding</label>
+                    {{ form.funding_classification }}
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check">
+                        {{ form.is_capital }}
+                        <label class="form-check-label" for="{{ form.is_capital.id_for_label }}">Capital expense</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.incurred_by.id_for_label }}">Incurred by</label>
+                    {{ form.incurred_by }}
+                </div>
+                <div class="col-12">
+                    <div class="form-check mb-2">
+                        {{ form.documents_available }}
+                        <label class="form-check-label" for="{{ form.documents_available.id_for_label }}">Documents available elsewhere</label>
+                    </div>
+                    <label class="form-label" for="{{ form.missing_document_reason.id_for_label }}">Missing document reason</label>
+                    {{ form.missing_document_reason }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save draft</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -154,21 +154,25 @@ class ExpenseCategoryAcceptanceExtrasTests(TestCase):
         self.assertNotIn("normalized_name", concrete)
 
     def test_acc_no_expense_transaction_models(self):
-        """Centre Foundation may add Centre/membership; expense money models stay future."""
+        """P018-B2 adds Expense draft/attachment; payments/recurring/approvals stay future."""
         from django.apps import apps
 
         model_names = {m.__name__ for m in apps.get_models()}
         self.assertIn("Centre", model_names)
         self.assertIn("UserCentreMembership", model_names)
+        self.assertIn("Expense", model_names)
+        self.assertIn("ExpenseSequence", model_names)
+        self.assertIn("ExpenseAttachment", model_names)
         for banned in (
             "Location",
             "Branch",
             "Campus",
             "UserCentre",
-            "Expense",
             "ExpensePayment",
-            "ExpenseAttachment",
+            "ExpensePaymentSequence",
+            "ExpenseApprovalHistory",
             "RecurringExpense",
+            "RecurringExpenseOccurrence",
         ):
             self.assertNotIn(banned, model_names)
 

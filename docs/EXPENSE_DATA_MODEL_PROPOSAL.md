@@ -1,6 +1,6 @@
 # Expense Data Model Proposal (P018-A)
 
-**Status:** ExpenseCategory implemented (`finance.0014`, C50–C51). Remaining Expense* / Centre entities are still proposals only.
+**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment` implemented** (`finance.0015`, C55–C56). `core.Centre` + membership (C54). **Still proposed only:** `ExpenseApprovalHistory`, `ExpensePayment`, recurring/amendment entities.
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 **Approved business IDs:** EX01–EX22 / C49; D-P018-01…05 / C50
 
@@ -40,12 +40,10 @@ Detailed proposal moved to `docs/CENTRE_DATA_MODEL_PROPOSAL.md` (C52). Summary:
 | --- | --- |
 | Purpose | Durable location for expense association and scope |
 | Fields | `code`, `name`, `is_active`, timestamps, audit actors |
-| Status | **Does not exist today** — branding label only |
-| Note | May be introduced in a foundation task before multi-centre expenses |
+| Status | **Implemented (P018-CF / C54)** — see `CENTRE_DATA_MODEL_PROPOSAL.md` |
+| Note | B2 consumes centre PROTECT + snapshots per C55 |
 
-Until Centre Foundation is implemented and accepted, P018-B2 remains blocked. Initial centre creation/bootstrap is Open **D-CF-25/26** (recommend empty master + Dir/Admin bootstrap; no automatic Bengaluru).
-
-### 2.3 ExpenseSequence — Proposed (EX02)
+### 2.3 ExpenseSequence — **Implemented (P018-B2 / `finance.0015`, EX02 / C55)**
 
 | Aspect | Proposal |
 | --- | --- |
@@ -55,7 +53,7 @@ Until Centre Foundation is implemented and accepted, P018-B2 remains blocked. In
 | Uniques | Unique year (org-wide) |
 | Anti-pattern | Do not use count()/max() alone |
 
-### 2.4 Expense — Proposed
+### 2.4 Expense — **Implemented (P018-B2 / `finance.0015`; B3/B4 lifecycle fields reserved)**
 
 | Field | Type | Null | Notes |
 | --- | --- | --- | --- |
@@ -132,11 +130,9 @@ No silent overwrite. Prefer events over mutating a single request row alone (may
 
 Annual EXPPAY counter if public numbering approved.
 
-### 2.8 ExpenseAttachment — Proposed
+### 2.8 ExpenseAttachment — **Implemented (P018-B2 / C55 D-P018-19/20/21)**
 
-expense FK; optional expense_payment FK; document_type; original_filename; stored_name; content_type; byte_size; storage_backend/key; uploaded_by/at; is_superseded; superseded_by self-FK optional.
-
-**Storage:** private; not under public static. Backend open (D-P018-20).
+`expense` FK PROTECT; `document_type`; private `file`; `original_filename`; `content_type`; `byte_size`; `uploaded_by`/`at`; `is_active`. PDF/JPEG/PNG/WebP ≤5MB; max 10 per expense. **No** `expense_payment` FK yet (B4). **Storage:** private local filesystem in test/dev; **durable object storage production blocker** (D-P018-20).
 
 ### 2.9 RecurringExpense — Proposed (EX13)
 
@@ -182,7 +178,7 @@ erDiagram
     %% ExpenseChangeHistory, ReimbursementSettlement, ExpensePaymentSequence
 ```
 
-**Legend:** All nodes except existing `User` are **proposed/unapproved**. `Centre` is a **gap** today.
+**Legend:** **Implemented:** `ExpenseCategory`, `Centre`, `ExpenseSequence`, `Expense`, `ExpenseAttachment` (through B2A). **Proposed:** approval history, payments, recurring, reimbursement.
 
 ---
 
@@ -281,7 +277,6 @@ Requires separate approval — not assumed.
 
 ## 7. Explicit non-goals for this document
 
-- No model code, admin registration, or migrations.
+- Does not replace migration truth for **implemented** B1/B2 models (`0014`/`0015`) — verify `apps.finance.models` when in doubt.
 - No seed categories.
-- No allocation of EXP numbers.
-- No claim that ER diagram exists in the database.
+- Payment/history/recurring nodes in §3 diagram remain **proposed** until B3+ acceptance.

@@ -1,7 +1,10 @@
 from django.contrib import admin
 
 from .models import (
+    Expense,
+    ExpenseAttachment,
     ExpenseCategory,
+    ExpenseSequence,
     FeeChangeRequest,
     FeeFollowUp,
     FeeFollowUpAssignmentHistory,
@@ -601,3 +604,54 @@ class ExpenseCategoryAdmin(admin.ModelAdmin):
 
     def get_actions(self, request):
         return {}
+
+
+class _ExpenseReadOnlyAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
+@admin.register(ExpenseSequence)
+class ExpenseSequenceAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("year", "next_value", "created_at", "updated_at")
+    ordering = ("-year",)
+    readonly_fields = ("year", "next_value", "created_at", "updated_at")
+
+
+@admin.register(Expense)
+class ExpenseAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "expense_number",
+        "title",
+        "approval_status",
+        "centre",
+        "amount",
+        "expense_date",
+    )
+    list_filter = ("approval_status",)
+    search_fields = ("expense_number", "title", "vendor_name")
+    readonly_fields = [f.name for f in Expense._meta.fields]
+    ordering = ("-expense_date", "-id")
+
+
+@admin.register(ExpenseAttachment)
+class ExpenseAttachmentAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "expense",
+        "document_type",
+        "original_filename",
+        "byte_size",
+        "is_active",
+        "uploaded_at",
+    )
+    readonly_fields = [f.name for f in ExpenseAttachment._meta.fields]
+    ordering = ("-uploaded_at", "-id")

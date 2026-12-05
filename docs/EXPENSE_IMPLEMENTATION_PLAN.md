@@ -1,6 +1,6 @@
 # Expense Implementation Plan (P018)
 
-**Status:** P018-A accepted (C49). P018-B1 / B1A accepted (C50–C51). Centre Foundation and P018-B2+ not started.
+**Status:** P018-A accepted (C49). B1/B1A (C50–C51). CF complete (C52–C54). **P018-B2 / B2A ACCEPTED (C55–C56).** Suite **776**; browser **70/0** overflow; matrix **150/150**. **Next: P018-B3** (approval/rejection). B4+ not started. Durable object storage remains production blocker.
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 
 ---
@@ -12,8 +12,8 @@
 | **P018-A** | Architecture & business specification | No | Complete when docs accepted |
 | **P018-B0** *(proposed foundation if needed)* | Minimal Centre master / scope helpers | Yes | Only if D-P018-05 requires it before B1 |
 | **P018-B1** | Expense Category Master | Yes | Explicit auth |
-| **P018-B2** | Expense creation + supporting documents | Yes | After B1 (+ Centre if required) |
-| **P018-B3** | Approval & rejection | Maybe history only | After B2 |
+| **P018-B2** | Expense creation + supporting documents | Yes | **ACCEPTED (C56)** |
+| **P018-B3** | Approval & rejection | Maybe history only | **Next — not started** |
 | **P018-B4** | Payments & reversal | Yes | After B3 |
 | **P018-B5** | Recurring tracking | Yes | After B2 (can parallel after B3 with care) |
 | **P018-B6** | Register, search, filters, reports | Limited | After B4 |
@@ -52,15 +52,14 @@ Do **not** silently add phases beyond B0 foundation when centre/retrospective ar
 - **Stop:** No Expense model; centre foundation required before B2.
 - Evidence: `docs/verification/p018-b1/`.
 
-### P018-B2 — Creation & documents
+### P018-B2 — Creation & documents — **ACCEPTED (P018-B2A / C56)**
 
-- **Objective:** Expense create/edit draft; attachments; vendor/GST optional; backdate reason; already-paid proof fields.
-- **Dependencies:** B1; Centre association path; storage decision for uploads (or fail-closed local-only for isolated tests).
-- **Approved:** EX02, EX03, EX07, EX11, EX12, EX14, EX15, EX18, EX19.
-- **Schema:** Expense, ExpenseSequence, ExpenseAttachment (+ funding fields as approved).
-- **Services:** create/update draft; submit; number allocate; attachment store.
-- **Acceptance:** Numbering concurrency-safe; EX11/EX07 validation; no PAY reuse.
-- **Stop:** No approve/pay UI beyond stubs if any.
+- **Objective:** Expense create/edit draft; submit → `PENDING_APPROVAL`; `EXP` on submit; attachments; vendor/GST optional; backdate reason; EX07 claim metadata (no `ExpensePayment`).
+- **Dependencies:** B1 + Centre Foundation (complete).
+- **Schema:** `Expense`, `ExpenseSequence`, `ExpenseAttachment` — migration `finance.0015_expense_creation_foundation`.
+- **Acceptance:** `docs/verification/p018-b2a/` — matrix **150/150**; E2E A–L; suite **776**; browser **70/0** overflow.
+- **Decisions:** C55 + C56 (see `DECISION_LOG.md` — preserve C55 ID meanings).
+- **Stop observed:** No approve/pay routes; no `ExpensePayment`.
 
 ### P018-B3 — Approval & rejection
 
@@ -175,14 +174,8 @@ Recommendations are **not approved**.
 
 ---
 
-## 5. P018-B1 readiness / completion
+## 5. Checkpoint summary
 
-**P018-B1 implemented and P018-B1A accepted (C50–C51).**
+**B1/B1A** accepted (C50–C51). **CF** complete (C54). **B2/B2A** accepted (C56). **B3** requires separate authorization — approval/rejection/history; do not implement payment posting in B3 except retaining B2 retrospective metadata.
 
-**Before P018-B2, require:**
-
-1. Separate Centre Foundation design and approval (EX18 / D-P018-05 path).
-2. Explicit authorization for Expense transaction schema and UI.
-3. Storage / attachment decisions needed for documents (D-P018-19/20) before uploads go live.
-
-Until then: **STOP**. Do not create models or migrations.
+**Production:** local private attachment storage in dev/test only; **durable object storage** still required before operational go-live (C55 D-P018-20).

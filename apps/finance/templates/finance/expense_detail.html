@@ -1,0 +1,107 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}{{ expense.title }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ expense.title }}</h1>
+        <p class="text-secondary mb-0">
+            {{ expense.expense_number|default:"Draft" }} · {{ expense.get_approval_status_display }}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary">All expenses</a>
+        {% if can_edit %}
+        <a href="{% url 'expense_edit' expense.pk %}" class="btn btn-outline-primary">Edit draft</a>
+        {% endif %}
+        {% if can_submit %}
+        <form method="post" action="{% url 'expense_submit' expense.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" onclick="return confirm('Submit this expense for approval?');">
+                Submit for approval
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Summary</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Centre</dt>
+                    <dd class="col-sm-8">{{ expense.centre_code_snapshot }} — {{ expense.centre_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Category</dt>
+                    <dd class="col-sm-8">{{ expense.category_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Expense date</dt>
+                    <dd class="col-sm-8 tabular-nums">{{ expense.expense_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Amount</dt>
+                    <dd class="col-sm-8 fw-semibold tabular-nums">{{ expense.amount|inr }}</dd>
+                    <dt class="col-sm-4">Vendor</dt>
+                    <dd class="col-sm-8">{{ expense.vendor_name }}</dd>
+                    <dt class="col-sm-4">Funding</dt>
+                    <dd class="col-sm-8">{{ expense.get_funding_classification_display }}</dd>
+                    {% if expense.backdated_reason %}
+                    <dt class="col-sm-4">Backdated reason</dt>
+                    <dd class="col-sm-8 text-break">{{ expense.backdated_reason }}</dd>
+                    {% endif %}
+                    {% if expense.description %}
+                    <dt class="col-sm-4">Description</dt>
+                    <dd class="col-sm-8 text-break">{{ expense.description }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0 mb-4">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Attachments</h2>
+                {% if attachments %}
+                <ul class="list-group list-group-flush mb-3">
+                    {% for att in attachments %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div>
+                            <span class="fw-semibold">{{ att.original_filename }}</span>
+                            <span class="text-muted small d-block">{{ att.get_document_type_display }}</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'expense_attachment_download' expense.pk att.pk %}" class="btn btn-sm btn-outline-secondary">Download</a>
+                            {% if can_edit %}
+                            <form method="post" action="{% url 'expense_attachment_remove' expense.pk att.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary">No attachments yet.</p>
+                {% endif %}
+                {% if can_edit %}
+                <form method="post" action="{% url 'expense_attachment_upload' expense.pk %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label" for="{{ attachment_form.document_type.id_for_label }}">Type</label>
+                        {{ attachment_form.document_type }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="{{ attachment_form.file.id_for_label }}">File</label>
+                        {{ attachment_form.file }}
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">Upload</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

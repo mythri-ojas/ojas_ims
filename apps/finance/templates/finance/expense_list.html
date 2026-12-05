@@ -1,0 +1,139 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Expenses | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Expenses</h1>
+        <p class="text-secondary mb-0">Create, track, and submit centre-scoped expense drafts.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if can_manage_expense_categories %}
+        <a href="{% url 'expense_category_list' %}" class="btn btn-outline-secondary">Categories</a>
+        {% endif %}
+        {% if can_create_expenses %}
+        <a href="{% url 'expense_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> New expense
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="ojas-kpi-grid mb-4" aria-label="Expense summary">
+    {% for card in summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+            <span class="ojas-kpi-title">{{ card.label }}</span>
+        </div>
+        <p class="ojas-kpi-value mb-1 tabular-nums">
+            {% if card.money %}{{ card.value|inr }}{% else %}{{ card.value }}{% endif %}
+        </p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </a>
+    {% endfor %}
+</section>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'expense_list' %}" class="ojas-enquiry-filters">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Expense register</h2>
+                <div class="ojas-actions">
+                    <button type="submit" class="btn btn-primary">Apply filters</button>
+                    <a href="{% url 'expense_list' %}" class="btn btn-light">Clear</a>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+                    {{ filter_form.status }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ filter_form.centre.id_for_label }}">Centre</label>
+                    {{ filter_form.centre }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
+                    {{ filter_form.page_size }}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        {% if expenses %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Number</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Centre</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Vendor</th>
+                        <th scope="col">Date</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td class="tabular-nums">{{ expense.expense_number|default:"—" }}</td>
+                        <td class="fw-semibold text-break">{{ expense.title }}</td>
+                        <td>{{ expense.centre_code_snapshot }}</td>
+                        <td>{{ expense.category_name_snapshot }}</td>
+                        <td class="text-break">{{ expense.vendor_name }}</td>
+                        <td class="tabular-nums">{{ expense.expense_date|date:"d M Y" }}</td>
+                        <td class="text-end tabular-nums">{{ expense.amount|inr }}</td>
+                        <td>{{ expense.get_approval_status_display }}</td>
+                        <td>
+                            <a href="{% url 'expense_detail' expense.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <p class="mb-0 text-secondary small">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ result_count }} expenses
+            </p>
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav aria-label="Expense pagination">
+                <ul class="pagination mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if list_query %}{{ list_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if list_query %}{{ list_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="text-secondary mb-0">No expenses match your filters.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
