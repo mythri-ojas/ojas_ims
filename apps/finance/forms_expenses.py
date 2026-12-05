@@ -128,6 +128,33 @@ class ExpenseAttachmentForm(forms.Form):
     file = forms.FileField(widget=forms.FileInput(attrs={"class": "form-control"}))
 
 
+class ExpenseDecisionForm(forms.Form):
+    remarks = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        label="Remarks",
+    )
+
+
+class ExpenseReasonForm(forms.Form):
+    reason = forms.CharField(
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        label="Reason",
+    )
+
+    def __init__(self, *args, require_reason: bool = True, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.require_reason = require_reason
+        if not require_reason:
+            self.fields["reason"].required = False
+
+    def clean_reason(self):
+        value = (self.cleaned_data.get("reason") or "").strip()
+        if self.require_reason and not value:
+            raise forms.ValidationError("A reason is required.")
+        return value
+
+
 class ExpenseListFilterForm(forms.Form):
     q = forms.CharField(required=False, max_length=120)
     status = forms.ChoiceField(

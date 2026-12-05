@@ -106,4 +106,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P018-CF:** `apps/core/test_centres.py` + `test_centre_memberships.py`; ARC/CF packs under `docs/verification/p018-cf-*/`; suite **748 passed**.
 
-**P018-B2 / B2A ACCEPTED (C56):** `apps/finance/tests/test_expenses_b2.py` + `test_expenses_b2a_acceptance.py`; acceptance pack `docs/verification/p018-b2a/` — **150-scenario permission/lifecycle matrix** (`P018-B2A_MATRIX.md`), E2E A–L, full suite **776 passed**, browser **70** combinations / **0** overflow. Approval/payment scenarios deferred to B3/B4. PostgreSQL concurrency plan documented, not executed.
+**P018-B2 / B2A ACCEPTED (C56):** `test_expenses_b2.py` + `test_expenses_b2a_acceptance.py`; pack `docs/verification/p018-b2a/` — matrix **150/150**, E2E A–L, suite **776**, browser **70/0**.
+
+**P018-B3 / B3A ACCEPTED (C58):** `test_expenses_b3.py` + `test_expenses_b3a_acceptance.py`; pack `docs/verification/p018-b3a/` — matrix **160/160**, E2E A–N, full suite **794 passed**, browser **84/0**, console **0**. No `ExpensePayment`; payment scenarios deferred to B4. PostgreSQL concurrency plan documented, not executed.

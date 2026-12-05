@@ -38,7 +38,16 @@ def build_b2_scenarios():
 
     # --- Architecture & safety ---
     add("no ExpensePayment model", lambda ctx: ctx.assert_false(hasattr(fm(), "ExpensePayment")))
-    add("no expense approve URL", lambda ctx: ctx.assert_raises(NoReverseMatch, reverse, "expense_approve"))
+    add(
+        "expense approve URL resolves",
+        lambda ctx: ctx.assert_regex(
+            reverse("expense_approve", kwargs={"pk": 1}), r"/expenses/1/approve/"
+        ),
+    )
+    add(
+        "ExpenseApprovalHistory model present",
+        lambda ctx: ctx.assert_true(hasattr(fm(), "ExpenseApprovalHistory")),
+    )
     add("no expense pay URL", lambda ctx: ctx.assert_raises(NoReverseMatch, reverse, "expense_pay"))
     add("Expense in finance app", lambda ctx: ctx.assert_equal(Expense._meta.app_label, "finance"))
     add("ExpenseSequence in finance app", lambda ctx: ctx.assert_equal(ExpenseSequence._meta.app_label, "finance"))

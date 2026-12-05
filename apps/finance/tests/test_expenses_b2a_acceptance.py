@@ -35,7 +35,14 @@ from apps.finance.expenses import (
     update_expense_draft,
 )
 from apps.finance.fee_followups import business_today
-from apps.finance.models import Expense, ExpenseAttachment, ExpenseCategory, ExpenseSequence, Payment
+from apps.finance.models import (
+    Expense,
+    ExpenseApprovalHistory,
+    ExpenseAttachment,
+    ExpenseCategory,
+    ExpenseSequence,
+    Payment,
+)
 from apps.finance.tests._expenses_b2a_scenario_defs import build_b2_scenarios
 
 B2_SCENARIOS = build_b2_scenarios()
@@ -56,6 +63,7 @@ class ExpenseB2Context:
         self.client = Client()
 
     def clear_expense_rows(self):
+        ExpenseApprovalHistory.objects.all().delete()
         ExpenseAttachment.objects.all().delete()
         Expense.objects.all().delete()
         ExpenseSequence.objects.all().delete()

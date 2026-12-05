@@ -1,6 +1,6 @@
 # Expense Security & Permission Matrix (P018-A)
 
-**Status:** B1 category permissions + **B2/B2A expense helpers live (C56)** in `common.permissions`: `can_view_expenses`, `can_create_expenses`, `can_submit_expenses`, `can_access_expense`, `can_edit_expense_draft` (centre scope via membership/selection). Upload/download attachments enforced through expense access + draft/edit rules. **Approve / pay / reverse / withdraw** permissions still future (B3/B4).
+**Status:** B1 category + **B2/B2A creation helpers (C56)** + **B3/B3A approval helpers (C58)** in `common.permissions`: view/create/submit/access/edit draft; **approve/reject/withdraw/reopen/cancel** (centre scope; self-decision block C57/D-P018-14). Upload/download via expense access rules. **Pay / reverse — B4 (not started).** Verified matrix **160/160** (`docs/verification/p018-b3a/`).
 **Approved anchors:** EX03, EX04, EX06, EX08, EX16, EX18, EX21 / C49; category roles C50.
 **Repository role fact:** Accountant ⇒ existing `User.Role.FINANCE` (C26).
 
@@ -43,7 +43,7 @@ Legend: **Y** = approved by EX*; **R** = recommended (open); **N** = deny; **—
 | Record reimbursement settlement | R | R | N | R | N | N | N |
 | View student fee payments | existing | existing | existing view roles | existing | existing | existing | existing |
 
-Category manage/view roles resolved by **C50 (D-P018-02)**. Still open for later phases: D-P018-30 (expense view), D-P018-31 (org reports), D-P018-07…13 (draft/submit/withdraw/cancel/amend).
+Category manage/view roles resolved by **C50 (D-P018-02)**. B3 transitions **C57** (D-P018-10…12, 14); **D-P018-13** amendments deferred. Still open: D-P018-31 (org reports).
 
 ---
 
@@ -62,16 +62,9 @@ Creating does **not** grant access to all organization expense records.
 
 ## 4. Self-approval & conflicts
 
-**Minimum (Approved EX06):** `approver_id != expense.created_by_id`.
+**Implemented (C57 / D-P018-14):** block approve/reject when actor is `created_by`, `submitted_by`, or `incurred_by`. Withdraw allowed for creator/submitter (not self-reject).
 
-**Recommended additional checks (Open D-P018-14):**
-
-| Identity | Restrict from approving? |
-| --- | --- |
-| Submitter | Recommended Yes if different from creator |
-| Amendment actor of pending version | Recommended Yes |
-| incurred_by | Recommended Yes if captured |
-| Retrospective payment recorder | Discuss — at least creator remains blocked |
+**Future (B4):** retrospective payment recorder conflicts — TBD when payments ship.
 
 **Single eligible approver is creator:** deny approval; escalate operationally outside the system; **no automatic override**.
 
@@ -81,9 +74,9 @@ Creating does **not** grant access to all organization expense records.
 
 ### Repository fact (CF + B2)
 
-`core.Centre` + `UserCentreMembership` + selection helpers exist. **B2** applies centre scope on expense list/detail/create/edit/submit/attachments (`can_access_expense`). Non-centre-scoped modules unchanged. Approve/pay/reverse scope rules apply when B3/B4 ship.
+`core.Centre` + `UserCentreMembership` + selection helpers exist. **B2/B3** apply centre scope on list/detail/create/edit/submit/attachments and approval actions (`can_access_expense` + approval helpers). Pay/reverse scope at B4.
 
-### Enforcement points (B2 live; remainder at B3/B4)
+### Enforcement points (B2/B3 live; pay/reverse at B4)
 
 | Surface | Scope rule |
 | --- | --- |

@@ -11,10 +11,15 @@ from django.views.decorators.http import require_http_methods
 from common.pagination import paginate_queryset
 from common.permissions import (
     can_access_expense,
+    can_approve_expenses,
+    can_cancel_expense,
     can_create_expenses,
+    can_decide_expense,
     can_edit_expense_draft,
+    can_reopen_rejected_expense,
     can_submit_expenses,
     can_view_expenses,
+    can_withdraw_expense,
     expense_permission_flags,
     role_required,
 )
@@ -27,6 +32,15 @@ from .expense_listing import (
     has_active_filters,
     parse_expense_filters,
 )
+from .expense_approvals import (
+    approve_expense,
+    cancel_approved_expense,
+    expense_approval_summary_stats,
+    get_pending_approvals,
+    reject_expense,
+    reopen_rejected_expense,
+    withdraw_expense,
+)
 from .expenses import (
     add_expense_attachment,
     create_expense_draft,
@@ -36,7 +50,12 @@ from .expenses import (
     submit_expense,
     update_expense_draft,
 )
-from .forms_expenses import ExpenseAttachmentForm, ExpenseDraftForm
+from .forms_expenses import (
+    ExpenseAttachmentForm,
+    ExpenseDecisionForm,
+    ExpenseDraftForm,
+    ExpenseReasonForm,
+)
 from .models import Expense, ExpenseAttachment
 
 
@@ -77,7 +96,9 @@ def _list_context(request):
     page_size = filters.get("page_size") or DEFAULT_PAGE_SIZE
     page_obj = paginate_queryset(request, queryset, per_page=page_size)
     stats = expense_summary_stats(request.user)
+    approval_stats = expense_approval_summary_stats(request.user)
     list_url = reverse("expense_list")
+    pending_url = reverse("expense_pending_list")
     context = {
         "page_title": "Expenses",
         "expenses": page_obj.object_list,
@@ -89,6 +110,8 @@ def _list_context(request):
         "result_count": page_obj.paginator.count,
         "page_size_choices": PAGE_SIZE_CHOICES,
         "stats": stats,
+        "approval_stats": approval_stats,
+        "pending_approvals_url": pending_url,
         "summary_cards": [
             {
                 "key": "total",
@@ -120,12 +143,30 @@ def _list_context(request):
             {
                 "key": "pending_amount",
                 "label": "Pending amount",
-                "value": stats["pending_amount"],
+                "value": approval_stats["pending_amount"],
                 "hint": "Submitted, not approved",
-                "url": f"{list_url}?status=PENDING_APPROVAL",
+                "url": pending_url,
                 "icon": "bi-currency-rupee",
                 "tone": "warning",
                 "money": True,
+            },
+            {
+                "key": "approved",
+                "label": "Approved",
+                "value": approval_stats["approved_count"] or 0,
+                "hint": "Awaiting payment (B4)",
+                "url": f"{list_url}?status=APPROVED",
+                "icon": "bi-check-circle",
+                "tone": "success",
+            },
+            {
+                "key": "rejected",
+                "label": "Rejected",
+                "value": approval_stats["rejected_count"] or 0,
+                "hint": "May reopen to draft",
+                "url": f"{list_url}?status=REJECTED",
+                "icon": "bi-x-circle",
+                "tone": "danger",
             },
         ],
     }
@@ -137,6 +178,27 @@ def _list_context(request):
 @role_required(can_view_expenses, message="You do not have permission to view expenses.")
 def expense_list(request):
     return render(request, "finance/expense_list.html", _list_context(request))
+
+
+@login_required
+@role_required(
+    can_approve_expenses,
+    message="You do not have permission to view pending expense approvals.",
+)
+def expense_pending_list(request):
+    queryset = get_pending_approvals(request.user)
+    page_size = DEFAULT_PAGE_SIZE
+    page_obj = paginate_queryset(request, queryset, per_page=page_size)
+    approval_stats = expense_approval_summary_stats(request.user)
+    context = {
+        "page_title": "Pending expense approvals",
+        "expenses": page_obj.object_list,
+        "page_obj": page_obj,
+        "result_count": page_obj.paginator.count,
+        "approval_stats": approval_stats,
+    }
+    context.update(expense_permission_flags(request.user))
+    return render(request, "finance/expense_pending_list.html", context)
 
 
 @login_required
@@ -173,17 +235,29 @@ def expense_create(request):
 @login_required
 @role_required(can_view_expenses, message="You do not have permission to view expenses.")
 def expense_detail(request, pk):
-    expense = get_object_or_404(get_scoped_expenses(request.user), pk=pk)
+    expense = get_object_or_404(
+        get_scoped_expenses(request.user).prefetch_related("approval_history"),
+        pk=pk,
+    )
     attachment_form = ExpenseAttachmentForm()
+    history = expense.approval_history.select_related("actor").order_by("acted_at", "id")
     context = {
         "page_title": expense.title,
         "expense": expense,
         "attachments": expense.attachments.filter(is_active=True),
         "attachment_form": attachment_form,
+        "approval_history": history,
+        "decision_form": ExpenseDecisionForm(),
+        "reason_form": ExpenseReasonForm(),
         "can_edit": can_edit_expense_draft(request.user, expense),
         "can_submit": can_submit_expenses(request.user)
         and expense.approval_status == Expense.ApprovalStatus.DRAFT
         and can_edit_expense_draft(request.user, expense),
+        "can_approve": can_decide_expense(request.user, expense),
+        "can_reject": can_decide_expense(request.user, expense),
+        "can_withdraw": can_withdraw_expense(request.user, expense),
+        "can_reopen": can_reopen_rejected_expense(request.user, expense),
+        "can_cancel": can_cancel_expense(request.user, expense),
     }
     context.update(expense_permission_flags(request.user))
     return render(request, "finance/expense_detail.html", context)
@@ -320,4 +394,136 @@ def expense_attachment_remove(request, pk, attachment_id):
         messages.success(request, "Attachment removed.")
     except ValidationError as exc:
         messages.error(request, str(exc))
+    return redirect("expense_detail", pk=pk)
+
+
+def _validation_messages(request, exc: ValidationError):
+    if hasattr(exc, "message_dict"):
+        for msgs in exc.message_dict.values():
+            for msg in msgs:
+                messages.error(request, msg)
+    elif hasattr(exc, "messages"):
+        for msg in exc.messages:
+            messages.error(request, msg)
+    else:
+        messages.error(request, str(exc))
+
+
+@login_required
+@require_http_methods(["POST"])
+def expense_approve(request, pk):
+    expense = get_object_or_404(Expense, pk=pk)
+    if not can_decide_expense(request.user, expense):
+        messages.error(request, "You cannot approve this expense.")
+        raise PermissionDenied("You cannot approve this expense.")
+    form = ExpenseDecisionForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Could not approve: check the form.")
+        return redirect("expense_detail", pk=pk)
+    try:
+        idempotency_key = (request.POST.get("idempotency_key") or "").strip() or None
+        approve_expense(
+            actor=request.user,
+            expense=expense,
+            remarks=form.cleaned_data.get("remarks") or "",
+            idempotency_key=idempotency_key,
+        )
+        messages.success(request, "Expense approved.")
+    except ValidationError as exc:
+        _validation_messages(request, exc)
+    return redirect("expense_detail", pk=pk)
+
+
+@login_required
+@require_http_methods(["POST"])
+def expense_reject(request, pk):
+    expense = get_object_or_404(Expense, pk=pk)
+    if not can_decide_expense(request.user, expense):
+        messages.error(request, "You cannot reject this expense.")
+        raise PermissionDenied("You cannot reject this expense.")
+    form = ExpenseReasonForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "A rejection reason is required.")
+        return redirect("expense_detail", pk=pk)
+    try:
+        idempotency_key = (request.POST.get("idempotency_key") or "").strip() or None
+        reject_expense(
+            actor=request.user,
+            expense=expense,
+            reason=form.cleaned_data["reason"],
+            idempotency_key=idempotency_key,
+        )
+        messages.success(request, "Expense rejected.")
+    except ValidationError as exc:
+        _validation_messages(request, exc)
+    return redirect("expense_detail", pk=pk)
+
+
+@login_required
+@require_http_methods(["POST"])
+def expense_withdraw(request, pk):
+    expense = get_object_or_404(Expense, pk=pk)
+    if not can_withdraw_expense(request.user, expense):
+        messages.error(request, "You cannot withdraw this expense.")
+        raise PermissionDenied("You cannot withdraw this expense.")
+    form = ExpenseReasonForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "A withdrawal reason is required.")
+        return redirect("expense_detail", pk=pk)
+    try:
+        withdraw_expense(
+            actor=request.user,
+            expense=expense,
+            reason=form.cleaned_data["reason"],
+        )
+        messages.success(request, "Expense withdrawn to draft.")
+    except ValidationError as exc:
+        _validation_messages(request, exc)
+    return redirect("expense_detail", pk=pk)
+
+
+@login_required
+@require_http_methods(["POST"])
+def expense_reopen(request, pk):
+    expense = get_object_or_404(Expense, pk=pk)
+    if not can_reopen_rejected_expense(request.user, expense):
+        messages.error(request, "You cannot reopen this expense.")
+        raise PermissionDenied("You cannot reopen this expense.")
+    form = ExpenseReasonForm(request.POST, require_reason=False)
+    if form.is_valid():
+        reason = form.cleaned_data.get("reason") or ""
+    else:
+        reason = ""
+    try:
+        reopen_rejected_expense(
+            actor=request.user,
+            expense=expense,
+            reason=reason,
+        )
+        messages.success(request, "Expense reopened to draft.")
+    except ValidationError as exc:
+        _validation_messages(request, exc)
+    return redirect("expense_detail", pk=pk)
+
+
+@login_required
+@require_http_methods(["POST"])
+def expense_cancel(request, pk):
+    expense = get_object_or_404(Expense, pk=pk)
+    if not can_cancel_expense(request.user, expense):
+        messages.error(request, "You cannot cancel this expense.")
+        raise PermissionDenied("You cannot cancel this expense.")
+    form = ExpenseReasonForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "A cancellation reason is required.")
+        return redirect("expense_detail", pk=pk)
+    try:
+        cancel_approved_expense(
+            actor=request.user,
+            expense=expense,
+            reason=form.cleaned_data["reason"],
+        )
+        messages.success(request, "Approved expense cancelled.")
+    except ValidationError as exc:
+        _validation_messages(request, exc)
     return redirect("expense_detail", pk=pk)

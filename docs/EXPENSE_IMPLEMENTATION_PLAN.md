@@ -1,6 +1,6 @@
 # Expense Implementation Plan (P018)
 
-**Status:** P018-A accepted (C49). B1/B1A (C50–C51). CF complete (C52–C54). **P018-B2 / B2A ACCEPTED (C55–C56).** Suite **776**; browser **70/0** overflow; matrix **150/150**. **Next: P018-B3** (approval/rejection). B4+ not started. Durable object storage remains production blocker.
+**Status:** P018-A (C49). B1/B1A (C50–C51). CF (C52–C54). **P018-B2/B2A ACCEPTED (C55–C56).** **P018-B3/B3A ACCEPTED (C57–C58).** Migration `finance.0016_expense_approval_foundation`; suite **794**; browser **84/0**; matrix **160/160**. **Next: P018-B4** (payments). D-P018-13 deferred. Durable object storage remains production blocker.
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 
 ---
@@ -13,8 +13,8 @@
 | **P018-B0** *(proposed foundation if needed)* | Minimal Centre master / scope helpers | Yes | Only if D-P018-05 requires it before B1 |
 | **P018-B1** | Expense Category Master | Yes | Explicit auth |
 | **P018-B2** | Expense creation + supporting documents | Yes | **ACCEPTED (C56)** |
-| **P018-B3** | Approval & rejection | Maybe history only | **Next — not started** |
-| **P018-B4** | Payments & reversal | Yes | After B3 |
+| **P018-B3** | Approval & rejection | Yes | **ACCEPTED (C58)** |
+| **P018-B4** | Payments & reversal | Yes | **Next — not started** |
 | **P018-B5** | Recurring tracking | Yes | After B2 (can parallel after B3 with care) |
 | **P018-B6** | Register, search, filters, reports | Limited | After B4 |
 | **P018-B7** | Expense dashboard integration | No/minimal | After B6 |
@@ -61,14 +61,13 @@ Do **not** silently add phases beyond B0 foundation when centre/retrospective ar
 - **Decisions:** C55 + C56 (see `DECISION_LOG.md` — preserve C55 ID meanings).
 - **Stop observed:** No approve/pay routes; no `ExpensePayment`.
 
-### P018-B3 — Approval & rejection
+### P018-B3 — Approval & rejection — **ACCEPTED (P018-B3A / C58)**
 
-- **Objective:** Lifecycle EX04–EX06; history.
-- **Dependencies:** B2.
-- **Schema:** ExpenseApprovalHistory (and/or request model).
-- **Services:** submit/withdraw/approve/reject with locks + self-approval block.
-- **Acceptance:** Scenarios E (self-approval); rejection history durable.
-- **Stop:** No payment posting except storing retrospective evidence already in B2.
+- **Objective:** Lifecycle EX04–EX06; withdraw/reopen/cancel unpaid approved; append-only history — **done**.
+- **Schema:** `finance.0016_expense_approval_foundation` — `ExpenseApprovalHistory`; denorm approval fields; `submission_version`.
+- **Decisions:** C57 (D-P018-10…12, 14; D-P018-13 deferred).
+- **Acceptance:** `docs/verification/p018-b3a/` — matrix **160/160**; E2E A–N; suite **794**; browser **84/0**.
+- **Stop observed:** No `ExpensePayment`.
 
 ### P018-B4 — Payments & reversal
 

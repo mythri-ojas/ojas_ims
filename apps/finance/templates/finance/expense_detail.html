@@ -25,6 +25,34 @@
             </button>
         </form>
         {% endif %}
+        {% if can_withdraw %}
+        <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#expenseWithdrawModal">
+            Withdraw
+        </button>
+        {% endif %}
+        {% if can_approve %}
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#expenseApproveModal">
+            Approve
+        </button>
+        {% endif %}
+        {% if can_reject %}
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#expenseRejectModal">
+            Reject
+        </button>
+        {% endif %}
+        {% if can_reopen %}
+        <form method="post" action="{% url 'expense_reopen' expense.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary" onclick="return confirm('Reopen this expense to draft?');">
+                Reopen to draft
+            </button>
+        </form>
+        {% endif %}
+        {% if can_cancel %}
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#expenseCancelModal">
+            Cancel approval
+        </button>
+        {% endif %}
     </div>
 </div>
 
@@ -53,6 +81,18 @@
                     {% if expense.description %}
                     <dt class="col-sm-4">Description</dt>
                     <dd class="col-sm-8 text-break">{{ expense.description }}</dd>
+                    {% endif %}
+                    {% if expense.submission_version %}
+                    <dt class="col-sm-4">Submission</dt>
+                    <dd class="col-sm-8">Version {{ expense.submission_version }}</dd>
+                    {% endif %}
+                    {% if expense.rejection_reason %}
+                    <dt class="col-sm-4">Rejection reason</dt>
+                    <dd class="col-sm-8 text-break">{{ expense.rejection_reason }}</dd>
+                    {% endif %}
+                    {% if expense.cancellation_reason %}
+                    <dt class="col-sm-4">Cancellation reason</dt>
+                    <dd class="col-sm-8 text-break">{{ expense.cancellation_reason }}</dd>
                     {% endif %}
                 </dl>
             </div>
@@ -103,5 +143,118 @@
         </div>
     </div>
 </div>
+
+{% if approval_history %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Approval history</h2>
+        <ul class="list-group list-group-flush">
+            {% for row in approval_history %}
+            <li class="list-group-item px-0">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <span class="fw-semibold">{{ row.get_event_type_display }}</span>
+                    <span class="text-muted small tabular-nums">{{ row.acted_at|date:"d M Y H:i" }}</span>
+                </div>
+                <p class="text-secondary small mb-1">
+                    {{ row.from_status }} → {{ row.to_status }} · v{{ row.submission_version }}
+                    {% if row.actor %} · {{ row.actor.get_full_name|default:row.actor.username }}{% endif %}
+                </p>
+                {% if row.reason %}
+                <p class="mb-0 text-break">{{ row.reason }}</p>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% if can_approve %}
+<div class="modal fade" id="expenseApproveModal" tabindex="-1" aria-labelledby="expenseApproveModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'expense_approve' expense.pk %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="expenseApproveModalLabel">Approve expense</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="id_approve_remarks">Remarks (optional)</label>
+                <textarea name="remarks" id="id_approve_remarks" class="form-control" rows="3">{{ decision_form.remarks.value|default:"" }}</textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-success">Approve</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if can_reject %}
+<div class="modal fade" id="expenseRejectModal" tabindex="-1" aria-labelledby="expenseRejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'expense_reject' expense.pk %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="expenseRejectModalLabel">Reject expense</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="id_reject_reason">Reason <span class="text-danger">*</span></label>
+                <textarea name="reason" id="id_reject_reason" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-danger">Reject</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if can_withdraw %}
+<div class="modal fade" id="expenseWithdrawModal" tabindex="-1" aria-labelledby="expenseWithdrawModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'expense_withdraw' expense.pk %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="expenseWithdrawModalLabel">Withdraw submission</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="id_withdraw_reason">Reason <span class="text-danger">*</span></label>
+                <textarea name="reason" id="id_withdraw_reason" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-warning">Withdraw to draft</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if can_cancel %}
+<div class="modal fade" id="expenseCancelModal" tabindex="-1" aria-labelledby="expenseCancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="{% url 'expense_cancel' expense.pk %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="expenseCancelModalLabel">Cancel approved expense</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="id_cancel_reason">Reason <span class="text-danger">*</span></label>
+                <textarea name="reason" id="id_cancel_reason" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-danger">Cancel expense</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
 
 {% endblock %}

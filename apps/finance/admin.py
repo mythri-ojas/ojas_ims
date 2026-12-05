@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     Expense,
+    ExpenseApprovalHistory,
     ExpenseAttachment,
     ExpenseCategory,
     ExpenseSequence,
@@ -641,6 +642,25 @@ class ExpenseAdmin(_ExpenseReadOnlyAdmin):
     search_fields = ("expense_number", "title", "vendor_name")
     readonly_fields = [f.name for f in Expense._meta.fields]
     ordering = ("-expense_date", "-id")
+
+
+@admin.register(ExpenseApprovalHistory)
+class ExpenseApprovalHistoryAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "expense",
+        "event_type",
+        "from_status",
+        "to_status",
+        "submission_version",
+        "actor",
+        "acted_at",
+    )
+    list_filter = ("event_type",)
+    readonly_fields = [f.name for f in ExpenseApprovalHistory._meta.fields]
+    ordering = ("-acted_at", "-id")
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(ExpenseAttachment)

@@ -3040,6 +3040,33 @@ class Expense(models.Model):
         related_name="expenses_submitted",
     )
     submitted_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expenses_approved",
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    rejected_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expenses_rejected",
+    )
+    rejected_at = models.DateTimeField(null=True, blank=True)
+    rejection_reason = models.TextField(blank=True, default="")
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expenses_cancelled",
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.TextField(blank=True, default="")
+    submission_version = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -3137,3 +3164,50 @@ class ExpenseAttachment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.original_filename} ({self.document_type})"
+
+
+class ExpenseApprovalHistory(models.Model):
+    """Immutable approval lifecycle events for an expense (P018-B3)."""
+
+    class EventType(models.TextChoices):
+        SUBMIT = "SUBMIT", "Submit"
+        WITHDRAW = "WITHDRAW", "Withdraw"
+        APPROVE = "APPROVE", "Approve"
+        REJECT = "REJECT", "Reject"
+        REOPEN = "REOPEN", "Reopen"
+        CANCEL = "CANCEL", "Cancel"
+
+    expense = models.ForeignKey(
+        Expense,
+        on_delete=models.PROTECT,
+        related_name="approval_history",
+    )
+    event_type = models.CharField(max_length=20, choices=EventType.choices)
+    from_status = models.CharField(max_length=20)
+    to_status = models.CharField(max_length=20)
+    submission_version = models.PositiveIntegerField()
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expense_approval_actions",
+    )
+    acted_at = models.DateTimeField(auto_now_add=True)
+    reason = models.TextField(blank=True, default="")
+    amount_snapshot = models.DecimalField(max_digits=12, decimal_places=2)
+    centre_id_snapshot = models.PositiveIntegerField(null=True, blank=True)
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["acted_at", "id"]
+        verbose_name = "Expense approval history"
+        verbose_name_plural = "Expense approval histories"
+        indexes = [
+            models.Index(fields=["expense", "acted_at"]),
+            models.Index(fields=["expense", "submission_version"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.expense_id} {self.event_type} v{self.submission_version}"

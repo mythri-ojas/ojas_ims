@@ -541,12 +541,97 @@ def can_edit_expense_draft(user, expense) -> bool:
     return expense.created_by_id == getattr(user, "pk", None)
 
 
+# P018-B3 Expense approval (D-P018-10..14 / C57).
+EXPENSE_APPROVE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+
+
+def can_approve_expenses(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in EXPENSE_APPROVE_ROLES)
+
+
+def can_reject_expenses(user) -> bool:
+    return can_approve_expenses(user)
+
+
+def can_withdraw_expense(user, expense) -> bool:
+    from apps.finance.models import Expense
+
+    if expense is None:
+        return False
+    if expense.approval_status != Expense.ApprovalStatus.PENDING_APPROVAL:
+        return False
+    if not can_access_expense(user, expense):
+        return False
+    actor_id = getattr(user, "pk", None)
+    if actor_id is None:
+        return False
+    return actor_id in (expense.created_by_id, expense.submitted_by_id)
+
+
+def can_reopen_rejected_expense(user, expense) -> bool:
+    from apps.finance.models import Expense
+
+    if expense is None:
+        return False
+    if expense.approval_status != Expense.ApprovalStatus.REJECTED:
+        return False
+    if not can_access_expense(user, expense):
+        return False
+    role = get_user_role(user)
+    if role and role in EXPENSE_APPROVE_ROLES:
+        return True
+    actor_id = getattr(user, "pk", None)
+    return actor_id in (expense.created_by_id, expense.submitted_by_id)
+
+
+def can_cancel_approved_expense(user) -> bool:
+    return can_approve_expenses(user)
+
+
+def can_decide_expense(user, expense) -> bool:
+    if expense is None or not can_approve_expenses(user):
+        return False
+    if not can_access_expense(user, expense):
+        return False
+    from apps.finance.models import Expense
+
+    if expense.approval_status != Expense.ApprovalStatus.PENDING_APPROVAL:
+        return False
+    actor_id = getattr(user, "pk", None)
+    if actor_id is None:
+        return False
+    if actor_id in (
+        expense.created_by_id,
+        expense.submitted_by_id,
+        expense.incurred_by_id,
+    ):
+        return False
+    return True
+
+
+def can_cancel_expense(user, expense) -> bool:
+    from apps.finance.models import Expense
+
+    if expense is None or not can_cancel_approved_expense(user):
+        return False
+    if expense.approval_status != Expense.ApprovalStatus.APPROVED:
+        return False
+    return can_access_expense(user, expense)
+
+
 def expense_permission_flags(user) -> dict:
     return {
         "can_view_expenses": can_view_expenses(user),
         "can_create_expenses": can_create_expenses(user),
         "can_submit_expenses": can_submit_expenses(user),
         "can_manage_expense_categories": can_manage_expense_categories(user),
+        "can_approve_expenses": can_approve_expenses(user),
+        "can_reject_expenses": can_reject_expenses(user),
+        "can_cancel_approved_expenses": can_cancel_approved_expense(user),
     }
 
 

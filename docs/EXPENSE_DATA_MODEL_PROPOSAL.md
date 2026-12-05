@@ -1,6 +1,6 @@
 # Expense Data Model Proposal (P018-A)
 
-**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment` implemented** (`finance.0015`, C55–C56). `core.Centre` + membership (C54). **Still proposed only:** `ExpenseApprovalHistory`, `ExpensePayment`, recurring/amendment entities.
+**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment`** (`finance.0015`, C55–C56). **`ExpenseApprovalHistory` + approval denorm fields** (`finance.0016`, C57–C58). `core.Centre` + membership (C54). **Still proposed only:** `ExpensePayment`, recurring/amendment entities (D-P018-13 deferred).
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 **Approved business IDs:** EX01–EX22 / C49; D-P018-01…05 / C50
 
@@ -53,7 +53,7 @@ Detailed proposal moved to `docs/CENTRE_DATA_MODEL_PROPOSAL.md` (C52). Summary:
 | Uniques | Unique year (org-wide) |
 | Anti-pattern | Do not use count()/max() alone |
 
-### 2.4 Expense — **Implemented (P018-B2 / `finance.0015`; B3/B4 lifecycle fields reserved)**
+### 2.4 Expense — **Implemented (P018-B2 `finance.0015` + B3 `finance.0016`; payment fields B4)**
 
 | Field | Type | Null | Notes |
 | --- | --- | --- | --- |
@@ -85,8 +85,10 @@ Detailed proposal moved to `docs/CENTRE_DATA_MODEL_PROPOSAL.md` (C52). Summary:
 | incurred_by | FK User | null | Optional conflict identity |
 | created_by / updated_by | FK User | null | |
 | submitted_at / submitted_by | | null | |
-| approved_at / approved_by | | null | Terminal approval actors may also live only in history |
-| rejected_at / rejection_reason | | | |
+| approved_at / approved_by | | null | **B3 denorm** (+ history) |
+| rejected_at / rejected_by / rejection_reason | | | **B3** |
+| cancelled_at / cancelled_by / cancellation_reason | | | **B3** (unpaid approved cancel) |
+| submission_version | PositiveInt | no | **B3** — incremented on submit/resubmit |
 | recurring_occurrence | FK | null | Optional link |
 | created_at / updated_at | DateTime | | |
 
@@ -98,11 +100,11 @@ Detailed proposal moved to `docs/CENTRE_DATA_MODEL_PROPOSAL.md` (C52). Summary:
 
 **Service invariants:** EX05 approval required before ordinary org payments; EX06 no self-approve; payments cannot exceed approved payable for org obligations.
 
-### 2.5 ExpenseApprovalHistory — Proposed
+### 2.5 ExpenseApprovalHistory — **Implemented (P018-B3 / `finance.0016`, C57–C58)**
 
-Append-only: expense FK PROTECT; from_status; to_status; actor; at; reason; amount_snapshot; idempotency_key unique; optional evidence JSON.
+Append-only: expense FK PROTECT; `event_type` (SUBMIT/WITHDRAW/APPROVE/REJECT/REOPEN/CANCEL); from_status; to_status; `submission_version`; actor; acted_at; reason; amount_snapshot; centre_id_snapshot; unique idempotency_key; metadata JSON.
 
-No silent overwrite. Prefer events over mutating a single request row alone (may combine with request pattern like FeeChangeRequest — **open**).
+No silent overwrite; pairs with denorm fields on `Expense`.
 
 ### 2.6 ExpensePayment — Proposed
 
@@ -178,7 +180,7 @@ erDiagram
     %% ExpenseChangeHistory, ReimbursementSettlement, ExpensePaymentSequence
 ```
 
-**Legend:** **Implemented:** `ExpenseCategory`, `Centre`, `ExpenseSequence`, `Expense`, `ExpenseAttachment` (through B2A). **Proposed:** approval history, payments, recurring, reimbursement.
+**Legend:** **Implemented:** `ExpenseCategory`, `Centre`, `ExpenseSequence`, `Expense`, `ExpenseAttachment` (B2A), `ExpenseApprovalHistory` (B3A). **Proposed:** payments, recurring, reimbursement.
 
 ---
 
@@ -279,4 +281,4 @@ Requires separate approval — not assumed.
 
 - Does not replace migration truth for **implemented** B1/B2 models (`0014`/`0015`) — verify `apps.finance.models` when in doubt.
 - No seed categories.
-- Payment/history/recurring nodes in §3 diagram remain **proposed** until B3+ acceptance.
+- Payment/recurring nodes in §3 diagram remain **proposed** until B4+ acceptance (approval history **implemented** B3A).

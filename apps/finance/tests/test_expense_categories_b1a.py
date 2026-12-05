@@ -154,7 +154,7 @@ class ExpenseCategoryAcceptanceExtrasTests(TestCase):
         self.assertNotIn("normalized_name", concrete)
 
     def test_acc_no_expense_transaction_models(self):
-        """P018-B2 adds Expense draft/attachment; payments/recurring/approvals stay future."""
+        """Expense draft/B3 approval history allowed; payment/recurring models remain future."""
         from django.apps import apps
 
         model_names = {m.__name__ for m in apps.get_models()}
@@ -163,6 +163,7 @@ class ExpenseCategoryAcceptanceExtrasTests(TestCase):
         self.assertIn("Expense", model_names)
         self.assertIn("ExpenseSequence", model_names)
         self.assertIn("ExpenseAttachment", model_names)
+        self.assertIn("ExpenseApprovalHistory", model_names)
         for banned in (
             "Location",
             "Branch",
@@ -170,7 +171,6 @@ class ExpenseCategoryAcceptanceExtrasTests(TestCase):
             "UserCentre",
             "ExpensePayment",
             "ExpensePaymentSequence",
-            "ExpenseApprovalHistory",
             "RecurringExpense",
             "RecurringExpenseOccurrence",
         ):

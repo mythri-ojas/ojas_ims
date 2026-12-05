@@ -33,14 +33,20 @@ from .expense_category_views import (
     expense_category_update,
 )
 from .expense_views import (
+    expense_approve,
     expense_attachment_download,
     expense_attachment_remove,
     expense_attachment_upload,
+    expense_cancel,
     expense_create,
     expense_detail,
     expense_edit,
     expense_list,
+    expense_pending_list,
+    expense_reject,
+    expense_reopen,
     expense_submit,
+    expense_withdraw,
 )
 from .views import (
     collect_payment,
@@ -58,10 +64,16 @@ from .views import (
 
 urlpatterns = [
     path("expenses/", expense_list, name="expense_list"),
+    path("expenses/pending/", expense_pending_list, name="expense_pending_list"),
     path("expenses/new/", expense_create, name="expense_create"),
     path("expenses/<int:pk>/", expense_detail, name="expense_detail"),
     path("expenses/<int:pk>/edit/", expense_edit, name="expense_edit"),
     path("expenses/<int:pk>/submit/", expense_submit, name="expense_submit"),
+    path("expenses/<int:pk>/approve/", expense_approve, name="expense_approve"),
+    path("expenses/<int:pk>/reject/", expense_reject, name="expense_reject"),
+    path("expenses/<int:pk>/withdraw/", expense_withdraw, name="expense_withdraw"),
+    path("expenses/<int:pk>/reopen/", expense_reopen, name="expense_reopen"),
+    path("expenses/<int:pk>/cancel/", expense_cancel, name="expense_cancel"),
     path(
         "expenses/<int:pk>/attachments/upload/",
         expense_attachment_upload,

@@ -337,16 +337,42 @@ def submit_expense(*, actor, expense: Expense, business_date: date | None = None
         today=today,
     )
     _validate_submit_readiness(locked)
-    number = allocate_expense_number(when=today)
-    locked.expense_number = number
+    from_status = locked.approval_status
+    locked_number = (locked.expense_number or "").strip()
+    if locked_number:
+        locked.submission_version = int(locked.submission_version or 0) + 1
+        _clear_submit_denorm(locked)
+    else:
+        locked.expense_number = allocate_expense_number(when=today)
+        locked.submission_version = 1
     locked.approval_status = Expense.ApprovalStatus.PENDING_APPROVAL
     locked.submitted_by = actor
     locked.submitted_at = timezone.now()
     locked.updated_by = actor
     locked.full_clean()
     locked.save()
+    from .expense_approvals import record_submit_history
+
+    record_submit_history(
+        actor=actor,
+        expense=locked,
+        from_status=from_status,
+        submission_version=locked.submission_version,
+    )
     emit_expense_audit(event="submitted", expense=locked, user=actor)
     return locked
+
+
+def _clear_submit_denorm(expense: Expense) -> None:
+    """Clear approval/rejection denormalized fields when resubmitting from draft."""
+    expense.approved_by = None
+    expense.approved_at = None
+    expense.rejected_by = None
+    expense.rejected_at = None
+    expense.rejection_reason = ""
+    expense.cancelled_by = None
+    expense.cancelled_at = None
+    expense.cancellation_reason = ""
 
 
 def _detect_file_kind(head: bytes) -> str | None:
