@@ -142,7 +142,7 @@ Reuse existing apps:
 | Fee change governance | Proposed `finance.FeeChangeRequest` |
 | Official receipts | Proposed `finance.Receipt` in **P016** (dependency B6) |
 | Dues follow-ups / daily collections UI | Derive from Payment + Admission; full Action Centre deferred to P020 unless pulled in |
-| Expenses / faculty payout | Stay out (P019 / B4 / B10) |
+| Expenses / faculty payout | **P018-A/C49** architecture + **P018-B1/B1A C50–C51** Category Master accepted; expense transactions/payments not implemented. Do not reuse student `Payment`/MOT for expense outflows. Faculty payout stays **P019** (EX20). See `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`. |
 
 ```text
 Course 1──* Admission 1──* Payment

@@ -6,7 +6,9 @@
 {% nav_current "batches" as batches_current %}
 {% nav_current "admissions" as admissions_current %}
 {% nav_current "fee_dues" as fee_dues_current %}
+{% nav_current "expenses" as expenses_current %}
 {% user_can_view_fee_dues request.user as show_fee_dues %}
+{% user_can_view_expense_categories request.user as show_expenses %}
 {% get_branding as branding %}
 <aside id="appSidebar" class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-labelledby="appBrandName">
     <div class="app-sidebar-top">
@@ -89,6 +91,18 @@
                        {% if fee_dues_current %}aria-current="{{ fee_dues_current }}"{% endif %}>
                         <i class="bi bi-wallet2" aria-hidden="true"></i>
                         <span class="sidebar-label">Fee Dues</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if show_expenses %}
+                <li>
+                    <a href="{% url 'expense_category_list' %}"
+                       class="sidebar-link{% if expenses_current %} is-active{% endif %}"
+                       data-nav="expenses"
+                       data-sidebar-tooltip="Expenses"
+                       {% if expenses_current %}aria-current="{{ expenses_current }}"{% endif %}>
+                        <i class="bi bi-cash-stack" aria-hidden="true"></i>
+                        <span class="sidebar-label">Expenses</span>
                     </a>
                 </li>
                 {% endif %}

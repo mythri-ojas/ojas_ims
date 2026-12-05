@@ -1,0 +1,58 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ page_title }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">{{ page_title }}</h1>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <dl class="row mb-4">
+            <dt class="col-sm-3">Category name</dt>
+            <dd class="col-sm-9">{{ category.name }}</dd>
+            <dt class="col-sm-3">Category code</dt>
+            <dd class="col-sm-9">
+                {% if category.code %}<code>{{ category.code }}</code>{% else %}—{% endif %}
+            </dd>
+            <dt class="col-sm-3">Current status</dt>
+            <dd class="col-sm-9">
+                {% if category.is_active %}
+                <span class="ojas-status ojas-status--success">Active</span>
+                {% else %}
+                <span class="ojas-status ojas-status--neutral">Inactive</span>
+                {% endif %}
+            </dd>
+        </dl>
+
+        {% if action == "deactivate" %}
+        <p class="mb-4">
+            Deactivating this category will prevent its use for new expenses once expense creation
+            is available. Existing category history will be preserved.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-outline-secondary">Confirm deactivation</button>
+                <a href="{% url 'expense_category_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+        {% else %}
+        <p class="mb-4">
+            Reactivating this category restores the same record for future expense selection.
+            No new category identity is created.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-outline-success">Confirm reactivation</button>
+                <a href="{% url 'expense_category_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models.functions import Lower
 
 from common.choices import (
     FeeChangeRequestStatus,
@@ -2849,3 +2850,53 @@ class FeeFollowUpInteractionCorrection(models.Model):
             errors["corrected_at"] = "Correction timestamp is required."
         if errors:
             raise ValidationError(errors)
+
+
+class ExpenseCategory(models.Model):
+    """Organization-wide operational expense category master (P018-B1 / EX01)."""
+
+    name = models.CharField(max_length=120)
+    code = models.CharField(max_length=32, null=True, blank=True)
+    description = models.TextField(blank=True, default="")
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expense_categories_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expense_categories_updated",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+        verbose_name = "Expense category"
+        verbose_name_plural = "Expense categories"
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                name="finance_expensecategory_name_ci_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["code"],
+                condition=models.Q(code__isnull=False),
+                name="finance_expensecategory_code_uniq",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["is_active", "name"],
+                name="finance_expcat_active_name_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name

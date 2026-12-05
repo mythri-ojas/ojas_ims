@@ -1,0 +1,18 @@
+P018-B1A full isolated regression (config.settings.test / SQLite memory)
+
+P017-B4A baseline: 690 passed
+P018-B1 reported: 712 passed (690 + 22 category tests)
+P018-B1A collected: 727
+P018-B1A passed: 727
+Failed: 0
+Skipped: 0
+Errors: 0
+
+Category tests:
+- apps/finance/tests/test_expense_categories.py: 22
+- apps/finance/tests/test_expense_categories_b1a.py: 15
+
+Commands:
+- .venv\Scripts\pytest.exe -q
+- .venv\Scripts\python.exe manage.py check --settings=config.settings.test → OK
+- .venv\Scripts\python.exe manage.py makemigrations --check --dry-run --settings=config.settings.test → No changes detected

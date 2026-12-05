@@ -32,7 +32,7 @@ Status labels:
 | Admissions | Partial | P014 CRUD + P015-B1 fee summary + P015-B2 optional initial payment (Admin/Director). Cancel blocked when payment history exists. Fee-change history on detail (P015-B3). |
 | Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles); optional initial payment when authorized (C27). |
 | Fees, payments, dues, receipts | Partial | P015 complete (C26–C30). **P016 COMPLETE (B1–B4A)**. **P017 COMPLETE for R1 development (C33–C48)**: outstanding, installments, follow-ups, unified workspace, dashboard integration. Operational ACTIVE activation still fail-closed. Live MOT cutover still gated. External MOT register **pending**. No refunds. Not production-ready. |
-| Expenses and faculty salary | Not started | Prototype only. |
+| Expenses and faculty salary | Partial | **P018-A** architecture (C49). **P018-B1 / B1A ACCEPTED (C50–C51):** `ExpenseCategory` + `finance.0014`, categories UI/nav, no seeds; suite **727**. Expense transactions / centre foundation / P019 salary not started. |
 | Revenue dashboard | Not started | Prototype only. |
 | Certificates | Stub | Empty app. Not approved to build. |
 | Reports | Stub | Empty app. |
@@ -180,6 +180,10 @@ P017-B3.5 / B3A (4 December 2026): Unified Fee Dues workspace + consolidated acc
 P017-B4 (4 December 2026): Fee Dues dashboard integration (**DB01–DB12** / **C47**). Assembler `apps/core/dashboard_fee_dues.py`; Action Due follow-up filter; no migration (`0013` latest). Full suite **689 passed** (+12). Browser: 8×7 = **56** combinations, **0** overflow. Evidence: `docs/verification/p017-b4/`.
 
 P017-B4A acceptance (4 December 2026): Final consolidated P017 acceptance (**C48**). ORM N+1 eliminated in shared due/portfolio helpers (dashboard 25 queries at N=10…1000; Fee Dues list 71→21). Full suite **690 passed**. Browser re-verified 56/0. Local checkpoint authorized; **not pushed**. P017 complete for R1 development. Do not start P018 until authorized. Not production-ready.
+
+P018-A (4 December 2026): Expense Management **architecture only**. Verified P017-B4A checkpoint `b230f9d` (690 passed; ORM gate 25 queries at N=10…1000). Recorded **C49** (EX01–EX22). Created `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`, `EXPENSE_DATA_MODEL_PROPOSAL.md`, `EXPENSE_SECURITY_PERMISSION_MATRIX.md`, `EXPENSE_IMPLEMENTATION_PLAN.md`; evidence `docs/verification/p018-a/`. No expense models, migrations, routes, templates, seeds, or payments. Centre master gap documented (EX18). Recommend finance-app placement (not approved for code). P018-B1 not started.
+
+P018-B1 (5 December 2026): Expense Category Master under **C50**. Migration `finance.0014_expense_category`; services/forms/views/templates; Expenses sidebar; permissions Dir/Admin manage, Manager/Finance view; suite **712 passed**; browser 56/0; category list ORM 4–5 queries at N=0…1000. No production seeds. No Expense transactions. Centre foundation deferred to before B2. Evidence: `docs/verification/p018-b1/`. Uncommitted with P018-A docs.
 
 P013A acceptance (1 December 2026): `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` OK. Fresh isolated upgrade path applied `courses.0003` seed backfill (PY/JA/FS/SE/SP/MS/TA/CL) then `batches.0001_initial` with relationships preserved. Full suite: **138 passed**, 0 failed, 0 skipped. SQLite collision retries and IntegrityError retry path covered; PostgreSQL concurrent-create uniqueness remains a remaining verification requirement (not claimed from SQLite alone). Browser checks used throwaway SQLite `D:/ojas_ims_preview_p013a.sqlite3` on `127.0.0.1:8774`. Viewports: 320, 375, 390, 768, 1024, 1440, 1920 including list, Start New Batch, Edit Batch, faculty load, validation 400, dashboard Ongoing Batches KPI, admissions placeholder. Screenshots: `docs/verification/p013/`. P012A remained a separate commit (`ef66115`).
 

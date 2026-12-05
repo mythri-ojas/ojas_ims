@@ -161,3 +161,9 @@ Placement if this is later approved:
 - Institute legal text in `core`, not on these transactional tables.
 
 Batch numbers follow C24/B5. Admission numbers follow C25/B7. Do not generate receipt numbers until B6 is decided. Do not copy the prototype’s JavaScript formulas into the database.
+
+## P018 expense schema
+
+**P018-B1 / B1A ACCEPTED (C50–C51):** `finance.ExpenseCategory` via additive `finance.0014_expense_category` — name (CI unique), optional unique code, description, `is_active`, actor FKs, timestamps. No seeds. Soft deactivate only. No Centre/Expense transaction models.
+
+**Still proposed only:** `ExpenseSequence`, `Expense`, `ExpenseApprovalHistory`, `ExpensePayment`, `ExpenseAttachment`, `RecurringExpense`, optional occurrence, Centre master. Latest finance migration after B1: **`0014`**.

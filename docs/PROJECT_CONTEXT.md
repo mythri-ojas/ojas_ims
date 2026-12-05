@@ -22,7 +22,7 @@ Deliver institute operations in small, approved increments:
 - A consistent, responsive staff interface using the official brand.
 - Enquiry capture and follow-up, already started in Django.
 - Course and faculty masters, batches, admissions, and fee collection.
-- Receipts, dues, later payments, expenses, faculty sharing, and dashboards.
+- Receipts, dues, later payments, expenses (P018-A/C49 + Category Master P018-B1/B1A C50–C51; expense transactions not started), faculty sharing (P019), and dashboards.
 - User administration, audit history, automated tests, and a controlled production deploy.
 
 Attendance, faculty self-service, HR payroll, LMS, online exams, GST filing integrations, a mobile app, and automated WhatsApp, SMS, or email are outside Release 1, as already stated in `README.md`. Certificates exist as an empty app and are not approved for implementation yet.

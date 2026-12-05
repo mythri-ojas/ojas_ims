@@ -828,11 +828,17 @@ class FeeInstallmentAggregationAndDuesTests(TestCase):
         self.assertEqual(rem_sched5 - b5.actual_outstanding, _m("1000.00"))
 
         # Event 6 — synthetic replacement + activation (verification-only)
+        # past_due_date_reason required when due_date < Asia/Kolkata business today
+        # (calendar-stable after 2026-12-04 AS_OF dates used earlier in this scenario).
         draft = prepare_review_replacement_schedule(
             admission=adm,
             user=self.director,
             installments=[
-                {"amount": _m("2000.00"), "due_date": date(2026, 12, 4)},
+                {
+                    "amount": _m("2000.00"),
+                    "due_date": date(2026, 12, 4),
+                    "past_due_date_reason": "E2E calendar-stable past due installment",
+                },
                 {"amount": _m("2000.00"), "due_date": date(2026, 12, 20)},
             ],
             revision_reason="E2E six-event replacement",

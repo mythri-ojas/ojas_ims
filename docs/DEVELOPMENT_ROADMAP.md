@@ -24,7 +24,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
-| 19 | Institute expenses | 4 | No model. |
+| 19 | Institute expenses | 4 | **P018-A (C49) + P018-B1/B1A ACCEPTED (C50–C51)** Category Master. Centre foundation before B2. |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
@@ -54,4 +54,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P017-B3.5 / B3A — ACCEPTED (local).** Unified Fee Dues workspace (**WS01–WS12** / C45) + consolidated follow-up acceptance (**C46**); evidence `docs/verification/p017-b3-5/` and `docs/verification/p017-b3a/`. No migration beyond `0013`. Fee Follow-up Management submodule complete for R1 development.
 
-**P017 — COMPLETE for Release 1 development (C33–C48).** Outstanding, installments, follow-ups, unified workspace, and dashboard integration accepted. Evidence through `docs/verification/p017-b4a/`. Live MOT remains gated. PostgreSQL concurrency remains a release blocker. **Not production-ready.** P018 Expense Management requires separate authorization.
+**P017 — COMPLETE for Release 1 development (C33–C48).** Outstanding, installments, follow-ups, unified workspace, and dashboard integration accepted. Evidence through `docs/verification/p017-b4a/`. Live MOT remains gated. PostgreSQL concurrency remains a release blocker. **Not production-ready.**
+
+**P018-A — Expense Management architecture COMPLETE (docs only / C49 EX01–EX22).** Evidence: `docs/verification/p018-a/`.
+
+**P018-B1 / B1A — Expense Category Master ACCEPTED (C50–C51).** `ExpenseCategory` + `finance.0014`; categories workspace via Expenses sidebar; suite **727**; evidence `docs/verification/p018-b1/` and `docs/verification/p018-b1a/`. Centre foundation remains before **P018-B2**. Do not start B2 until authorized.

@@ -1,0 +1,55 @@
+{
+  "fresh": {
+    "expensecategory_count": 0,
+    "columns": [
+      "code",
+      "created_at",
+      "created_by_id",
+      "description",
+      "id",
+      "is_active",
+      "name",
+      "updated_at",
+      "updated_by_id"
+    ],
+    "constraints_or_indexes": [
+      "__primary__",
+      "finance_expcat_active_name_idx",
+      "finance_expensecategory_code_uniq",
+      "finance_expensecategory_created_by_id_b6e9923a",
+      "finance_expensecategory_name_ci_uniq",
+      "finance_expensecategory_updated_by_id_f1489cc4",
+      "fk_0",
+      "fk_1"
+    ]
+  },
+  "upgrade": {
+    "admission_preserved": true,
+    "payment_preserved": true,
+    "payment_number": "PAY-2026-0001",
+    "receipt_count": 0,
+    "seed_categories": 0,
+    "columns": [
+      "code",
+      "created_at",
+      "created_by_id",
+      "description",
+      "id",
+      "is_active",
+      "name",
+      "updated_at",
+      "updated_by_id"
+    ],
+    "constraints_or_indexes": [
+      "__primary__",
+      "finance_expcat_active_name_idx",
+      "finance_expensecategory_code_uniq",
+      "finance_expensecategory_created_by_id_b6e9923a",
+      "finance_expensecategory_name_ci_uniq",
+      "finance_expensecategory_updated_by_id_f1489cc4",
+      "fk_0",
+      "fk_1"
+    ]
+  },
+  "db": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_ims_p018b1a_migrate.sqlite3"
+}

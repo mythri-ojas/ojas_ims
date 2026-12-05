@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import (
+    ExpenseCategory,
     FeeChangeRequest,
     FeeFollowUp,
     FeeFollowUpAssignmentHistory,
@@ -561,3 +562,42 @@ class FeeFollowUpReopenReviewAdmin(_FeeFollowUpReadOnlyAdmin):
 class FeeFollowUpSequenceAdmin(_FeeFollowUpReadOnlyAdmin):
     list_display = ("year", "next_value", "created_at", "updated_at")
     ordering = ("-year",)
+
+
+@admin.register(ExpenseCategory)
+class ExpenseCategoryAdmin(admin.ModelAdmin):
+    """Read-only diagnostic admin — mutations go through staff UI services."""
+
+    list_display = (
+        "name",
+        "code",
+        "is_active",
+        "updated_at",
+        "created_by",
+        "updated_by",
+    )
+    list_filter = ("is_active",)
+    search_fields = ("name", "code", "description")
+    readonly_fields = (
+        "name",
+        "code",
+        "description",
+        "is_active",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+    )
+    ordering = ("name", "id")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_staff
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}

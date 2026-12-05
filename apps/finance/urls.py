@@ -25,6 +25,13 @@ from .fee_schedule_views import (
     fee_schedule_review_detail,
     fee_schedule_review_prepare,
 )
+from .expense_category_views import (
+    expense_category_create,
+    expense_category_deactivate,
+    expense_category_list,
+    expense_category_reactivate,
+    expense_category_update,
+)
 from .views import (
     collect_payment,
     fee_change_request_approve,
@@ -40,6 +47,31 @@ from .views import (
 )
 
 urlpatterns = [
+    path(
+        "expenses/categories/",
+        expense_category_list,
+        name="expense_category_list",
+    ),
+    path(
+        "expenses/categories/create/",
+        expense_category_create,
+        name="expense_category_create",
+    ),
+    path(
+        "expenses/categories/<int:pk>/edit/",
+        expense_category_update,
+        name="expense_category_update",
+    ),
+    path(
+        "expenses/categories/<int:pk>/deactivate/",
+        expense_category_deactivate,
+        name="expense_category_deactivate",
+    ),
+    path(
+        "expenses/categories/<int:pk>/reactivate/",
+        expense_category_reactivate,
+        name="expense_category_reactivate",
+    ),
     path(
         "fee-dues/",
         fee_dues_list,

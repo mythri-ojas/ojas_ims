@@ -454,6 +454,38 @@ def can_manage_fee_followup_reopen_review(user) -> bool:
     return bool(role and role in FEE_FOLLOWUP_REOPEN_MANAGE_ROLES)
 
 
+# P018-B1 Expense Category Master (C49 / D-P018-02):
+# Director + Admin manage; Manager + Accountant(FINANCE) view only.
+EXPENSE_CATEGORY_VIEW_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.FINANCE,
+}
+
+EXPENSE_CATEGORY_MANAGE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+
+
+def can_view_expense_categories(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in EXPENSE_CATEGORY_VIEW_ROLES)
+
+
+def can_manage_expense_categories(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in EXPENSE_CATEGORY_MANAGE_ROLES)
+
+
+def expense_category_permission_flags(user) -> dict:
+    return {
+        "can_view_expense_categories": can_view_expense_categories(user),
+        "can_manage_expense_categories": can_manage_expense_categories(user),
+    }
+
+
 def role_required(check_func, *, message="You do not have permission for this action."):
     """Decorator: require login + a role check function returning True/False."""
 

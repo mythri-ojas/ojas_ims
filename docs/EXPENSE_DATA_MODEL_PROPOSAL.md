@@ -1,0 +1,285 @@
+# Expense Data Model Proposal (P018-A)
+
+**Status:** ExpenseCategory implemented (`finance.0014`, C50–C51). Remaining Expense* / Centre entities are still proposals only.
+**Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
+**Approved business IDs:** EX01–EX22 / C49; D-P018-01…05 / C50
+
+Entities below are labeled **Implemented**, **Proposed**, **Candidate (unapproved)**, or **Reuse existing**.
+
+---
+
+## 1. Placement
+
+**Home (resolved C50 / D-P018-01):** `apps.finance`. Dedicated `apps.expenses` was not selected for B1.
+
+Do not reuse `finance.Payment`, `Receipt`, or MOT/`PAY` sequences for expense outflows.
+
+---
+
+## 2. Model inventory
+
+### 2.1 ExpenseCategory — **Implemented (P018-B1 / C50)**
+
+| Aspect | Proposal |
+| --- | --- |
+| Purpose | Dynamic operational category master |
+| Fields | `name` Char(120); optional `code` Char(32); `description` Text blank; `is_active` Bool default True; `created_by`/`updated_by` FK User SET_NULL; timestamps |
+| Nullability | name required; code optional |
+| Relationships | 1:N Expense |
+| Deletion | Soft deactivate only; PROTECT from Expense |
+| Uniques | Org-wide CI unique name (**Resolved D-P018-03 / C50**); optional unique code when set |
+| Indexes | `(is_active, name)` |
+| Immutability | Name may change; expenses should retain `category_name_snapshot` |
+| History | Inactive remain reportable |
+
+### 2.2 Centre — Candidate prerequisite (EX18 / D-P018-05)
+
+| Aspect | Proposal |
+| --- | --- |
+| Purpose | Durable location for expense association and scope |
+| Fields | `code`, `name`, `is_active`, timestamps, audit actors |
+| Status | **Does not exist today** — branding label only |
+| Note | May be introduced in a foundation task before multi-centre expenses |
+
+Until Centre exists, R1 may bind expenses to a single seeded centre row **only if approved**.
+
+### 2.3 ExpenseSequence — Proposed (EX02)
+
+| Aspect | Proposal |
+| --- | --- |
+| Purpose | Annual concurrency-safe EXP allocator |
+| Fields | `year` PositiveInt; `next_number` PositiveInt; optional `key` |
+| Pattern | Mirror `FeeFollowUpSequence` + `select_for_update` |
+| Uniques | Unique year (org-wide) |
+| Anti-pattern | Do not use count()/max() alone |
+
+### 2.4 Expense — Proposed
+
+| Field | Type | Null | Notes |
+| --- | --- | --- | --- |
+| expense_number | Char(32) | no | `EXP-YYYY-####` unique immutable |
+| category | FK Category PROTECT | no | |
+| category_name_snapshot | Char(120) | no | Historical display |
+| centre | FK Centre PROTECT | no* | *requires Centre; open interim |
+| title | Char(200) | no | |
+| description | Text | blank | |
+| expense_date | Date | no | Asia/Kolkata business |
+| vendor_name | Char(200) | no | EX12 |
+| vendor_contact | Char(200) | blank | |
+| vendor_phone | Char(20) | blank | Minimize PII |
+| vendor_email | Email | blank | |
+| amount | Decimal(12,2) | no | > 0 |
+| due_date | Date | null | Recurring/manual |
+| supplier_gstin | Char(15) | blank | EX19 |
+| invoice_number | Char(64) | blank | |
+| invoice_date | Date | null | |
+| taxable_amount | Decimal(12,2) | null | Optional tax block |
+| cgst_amount / sgst_amount / igst_amount | Decimal(12,2) | null | |
+| other_charges | Decimal(12,2) | null | |
+| invoice_total | Decimal(12,2) | null | Must reconcile when tax present |
+| documents_available | Bool | no | |
+| missing_document_reason | Text | blank | Required if no docs (EX11) |
+| backdated_reason | Text | blank | Required if backdated (EX15) |
+| approval_status | Char | no | DRAFT/PENDING_APPROVAL/APPROVED/REJECTED/(CANCELLED) |
+| funding_classification | Char | no | ORG_OBLIGATION / ORG_ALREADY_PAID / EMPLOYEE_FUNDED / … (**open**) |
+| incurred_by | FK User | null | Optional conflict identity |
+| created_by / updated_by | FK User | null | |
+| submitted_at / submitted_by | | null | |
+| approved_at / approved_by | | null | Terminal approval actors may also live only in history |
+| rejected_at / rejection_reason | | | |
+| recurring_occurrence | FK | null | Optional link |
+| created_at / updated_at | DateTime | | |
+
+**Constraints:** unique expense_number; amount ≥ 0.01; check documents XOR missing reason; check backdate reason when expense_date < created local date; tax arithmetic check when any tax field set.
+
+**Indexes:** expense_date, approval_status, centre, category, vendor_name, (approval_status, expense_date).
+
+**Immutability:** number forever; financial fields locked per lifecycle rules.
+
+**Service invariants:** EX05 approval required before ordinary org payments; EX06 no self-approve; payments cannot exceed approved payable for org obligations.
+
+### 2.5 ExpenseApprovalHistory — Proposed
+
+Append-only: expense FK PROTECT; from_status; to_status; actor; at; reason; amount_snapshot; idempotency_key unique; optional evidence JSON.
+
+No silent overwrite. Prefer events over mutating a single request row alone (may combine with request pattern like FeeChangeRequest — **open**).
+
+### 2.6 ExpensePayment — Proposed
+
+| Field | Notes |
+| --- | --- |
+| payment_number or public_id | **Open D-P018-07** — recommend `EXPPAY-YYYY-####` |
+| expense | FK PROTECT |
+| amount | Decimal(12,2) > 0 |
+| payment_date | Date (≠ expense_date) |
+| mode | Cash/UPI/Bank Transfer/Card |
+| transaction_reference | Required for non-cash (proposed) |
+| recipient | Char — vendor or employee |
+| source_of_funds | ORG_BANK / ORG_CASH / EMPLOYEE_PERSONAL / … |
+| status | POSTED / REVERSED |
+| recorded_by / recorded_at | |
+| idempotency_key | unique nullable |
+| reversed_by / reversed_at / reversal_reason | Director reverse metadata |
+| is_retrospective | Bool — EX07 evidence path |
+
+**Deletion:** never hard-delete. Reverse only.
+
+**Do not** FK to student `Payment`.
+
+### 2.7 ExpensePaymentSequence — Candidate
+
+Annual EXPPAY counter if public numbering approved.
+
+### 2.8 ExpenseAttachment — Proposed
+
+expense FK; optional expense_payment FK; document_type; original_filename; stored_name; content_type; byte_size; storage_backend/key; uploaded_by/at; is_superseded; superseded_by self-FK optional.
+
+**Storage:** private; not under public static. Backend open (D-P018-20).
+
+### 2.9 RecurringExpense — Proposed (EX13)
+
+title; category; centre; vendor_name; expected_amount; frequency (**open enum**); next_due_date; start_date; end_date null; is_active; notes; created/updated actors.
+
+No auto generation.
+
+### 2.10 RecurringExpenseOccurrence — Candidate
+
+recurring FK; period_key (e.g. `2026-12`); expected_due_date; expense FK null until created; status EXPECTED/RECORDED/SKIPPED; unique (recurring, period_key).
+
+Prevents double December rent.
+
+### 2.11 ExpenseChangeHistory — Candidate
+
+Audited amendment trail if amendment workflow approved (FeeChangeRequest analogue).
+
+### 2.12 Reimbursement entities — Candidate only
+
+Only if D-P018-16 approved: e.g. `ExpenseReimbursementSettlement` linking employee-funded expense to org payout payment. **Not required to invent in B1.**
+
+---
+
+## 3. Entity relationship diagram (proposed)
+
+```mermaid
+erDiagram
+    User ||--o{ ExpenseCategory : audits
+    ExpenseCategory ||--o{ Expense : classifies
+    Centre ||--o{ Expense : "owns (proposed)"
+    User ||--o{ Expense : created_by
+    Expense ||--o{ ExpenseApprovalHistory : "append-only"
+    Expense ||--o{ ExpensePayment : settles
+    Expense ||--o{ ExpenseAttachment : documents
+    ExpensePayment ||--o{ ExpenseAttachment : "optional proof"
+    User ||--o{ ExpensePayment : recorded_by
+    ExpenseSequence ||--|| Expense : "allocates year"
+    RecurringExpense ||--o{ RecurringExpenseOccurrence : schedules
+    RecurringExpenseOccurrence |o--o| Expense : "manual link"
+    Centre ||--o{ RecurringExpense : owns
+
+    %% Candidate / unapproved
+    %% ExpenseChangeHistory, ReimbursementSettlement, ExpensePaymentSequence
+```
+
+**Legend:** All nodes except existing `User` are **proposed/unapproved**. `Centre` is a **gap** today.
+
+---
+
+## 4. Lifecycle diagrams (proposed)
+
+### 4.1 Ordinary create → approve (unpaid)
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT: create
+    DRAFT --> PENDING_APPROVAL: submit
+    PENDING_APPROVAL --> APPROVED: approve (not creator)
+    PENDING_APPROVAL --> REJECTED: reject
+    REJECTED --> DRAFT: correct (open)
+    APPROVED --> APPROVED: unpaid obligation
+```
+
+### 4.2 Partial → full payment
+
+```mermaid
+flowchart LR
+    A[APPROVED unpaid] --> B[POSTED pay 1]
+    B --> C[PARTIALLY_PAID]
+    C --> D[POSTED pay 2]
+    D --> E[FULLY_PAID]
+```
+
+### 4.3 Payment reversal
+
+```mermaid
+flowchart LR
+    P[POSTED payment] --> R[REVERSED by Director]
+    R --> O[Outstanding recalculated]
+```
+
+### 4.4 Already-paid organization (EX07)
+
+```mermaid
+flowchart TD
+    C[Create expense + ORG_ALREADY_PAID] --> P[Attach payment proof]
+    P --> S[Submit PENDING_APPROVAL]
+    S --> A[Approve or Reject]
+    A -->|Approve| OK[Obligation recognized; payment evidence retained]
+    A -->|Reject| REC[Cash outflow still reported for reconciliation]
+```
+
+### 4.5 Employee-funded (candidate)
+
+```mermaid
+flowchart TD
+    E[Employee pays vendor] --> X[Expense EMPLOYEE_FUNDED]
+    X --> AP[Approval]
+    AP --> R[Reimbursement settlement open]
+    R --> OP[Org payment to employee]
+```
+
+Org-funded cash remains **zero** until reimbursement payment posts.
+
+### 4.6 Recurring occurrence
+
+```mermaid
+flowchart LR
+    RE[RecurringExpense] --> OCC[Create occurrence period]
+    OCC --> EXP[Manual Expense]
+    OCC -.->|duplicate period| BLOCK[Reject / warn]
+```
+
+### 4.7 Amendment (open)
+
+Requires separate approval — not assumed.
+
+---
+
+## 5. Money and indexing notes
+
+- Use `Decimal` everywhere; reuse `quantize_money` discipline.
+- Prefer Decimal(12,2) for expense amounts (larger than fee Decimal(10,2) if capital/rent needs headroom) — **open confirm**.
+- Derived payment classification **not persisted** unless later approved.
+- No unapproved production indexes beyond those listed as proposals.
+
+---
+
+## 6. Reusable existing infrastructure
+
+| Existing | Use |
+| --- | --- |
+| `FeeFollowUpSequence` pattern | ExpenseSequence |
+| `FeeChangeRequest` / follow-up events | Approval + amendment patterns |
+| `reverse_payment` | Expense payment reverse semantics |
+| `common.money` / `quantize_money` | Presentation + math |
+| `business_today` Asia/Kolkata | Dates |
+| Design system / shell nav | Expenses sidebar (EX21) |
+| Student `Payment` | **Do not reuse** |
+
+---
+
+## 7. Explicit non-goals for this document
+
+- No model code, admin registration, or migrations.
+- No seed categories.
+- No allocation of EXP numbers.
+- No claim that ER diagram exists in the database.

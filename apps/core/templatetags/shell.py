@@ -45,6 +45,13 @@ NAV_SECTIONS = {
     "fee_dues": {
         "fee_dues_list",
     },
+    "expenses": {
+        "expense_category_list",
+        "expense_category_create",
+        "expense_category_update",
+        "expense_category_deactivate",
+        "expense_category_reactivate",
+    },
 }
 
 NAV_NAMESPACES = {
@@ -78,6 +85,13 @@ def user_can_view_fee_dues(user):
     from common.permissions import can_view_fee_dues
 
     return can_view_fee_dues(user)
+
+
+@register.simple_tag
+def user_can_view_expense_categories(user):
+    from common.permissions import can_view_expense_categories
+
+    return can_view_expense_categories(user)
 
 
 @register.filter

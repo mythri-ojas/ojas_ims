@@ -95,3 +95,11 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 **P017-B3.3 / B3.3A:** interactions/promises (`test_fee_followup_interactions.py`, 19; A–HG + ADD-01…08); fresh/upgrade `0012` + 77 seven-width screenshots under `docs/verification/p017-b3-3/`; full suite **594 collected / 594 passed** (`config.settings.test`). PostgreSQL concurrency plan-only.
 
 **P017-B3.4 / B3.4A:** closure/reopen (`test_fee_followup_lifecycle*.py`; A–JZ + TC01–TC07 + E2E A–N + mandatory §11 chain); fresh/upgrade `0013` + 98 seven-width screenshots under `docs/verification/p017-b3-4/`; full suite **655 collected / 655 passed** (`config.settings.test`). PostgreSQL concurrency plan-only.
+
+**P017-B3.5 / B3A / B4 / B4A:** Fee Dues workspace + dashboard; ORM N+1 fix; full suite **690 passed**; evidence `docs/verification/p017-b4a/`.
+
+## P018 Expense Management tests
+
+**P018-A:** Architecture documentation only. ARC01-ARC45 in `docs/verification/p018-a/`.
+
+**P018-B1 / B1A:** `apps/finance/tests/test_expense_categories.py` (22) + `test_expense_categories_b1a.py` (15); browser 56×0 + 0 console errors in `docs/verification/p018-b1/`; acceptance pack `docs/verification/p018-b1a/`; full suite **727 passed**. Remaining B2+ scenarios stay future work per `docs/EXPENSE_IMPLEMENTATION_PLAN.md`.
