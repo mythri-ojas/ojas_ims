@@ -32,7 +32,9 @@ Do not reuse `finance.Payment`, `Receipt`, or MOT/`PAY` sequences for expense ou
 | Immutability | Name may change; expenses should retain `category_name_snapshot` |
 | History | Inactive remain reportable |
 
-### 2.2 Centre — Candidate prerequisite (EX18 / D-P018-05)
+### 2.2 Centre — Candidate prerequisite (EX18 / D-P018-05 / P018-CF-A)
+
+Detailed proposal moved to `docs/CENTRE_DATA_MODEL_PROPOSAL.md` (C52). Summary:
 
 | Aspect | Proposal |
 | --- | --- |
@@ -41,7 +43,7 @@ Do not reuse `finance.Payment`, `Receipt`, or MOT/`PAY` sequences for expense ou
 | Status | **Does not exist today** — branding label only |
 | Note | May be introduced in a foundation task before multi-centre expenses |
 
-Until Centre exists, R1 may bind expenses to a single seeded centre row **only if approved**.
+Until Centre Foundation is implemented and accepted, P018-B2 remains blocked. Initial centre creation/bootstrap is Open **D-CF-25/26** (recommend empty master + Dir/Admin bootstrap; no automatic Bengaluru).
 
 ### 2.3 ExpenseSequence — Proposed (EX02)
 

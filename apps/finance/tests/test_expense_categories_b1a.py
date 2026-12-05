@@ -153,12 +153,14 @@ class ExpenseCategoryAcceptanceExtrasTests(TestCase):
         self.assertFalse(hasattr(ExpenseCategory, "normalized_name"))
         self.assertNotIn("normalized_name", concrete)
 
-    def test_acc_no_centre_or_expense_transaction_models(self):
+    def test_acc_no_expense_transaction_models(self):
+        """Centre Foundation may add Centre/membership; expense money models stay future."""
         from django.apps import apps
 
         model_names = {m.__name__ for m in apps.get_models()}
+        self.assertIn("Centre", model_names)
+        self.assertIn("UserCentreMembership", model_names)
         for banned in (
-            "Centre",
             "Location",
             "Branch",
             "Campus",

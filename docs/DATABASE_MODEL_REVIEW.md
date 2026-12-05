@@ -164,6 +164,8 @@ Batch numbers follow C24/B5. Admission numbers follow C25/B7. Do not generate re
 
 ## P018 expense schema
 
-**P018-B1 / B1A ACCEPTED (C50–C51):** `finance.ExpenseCategory` via additive `finance.0014_expense_category` — name (CI unique), optional unique code, description, `is_active`, actor FKs, timestamps. No seeds. Soft deactivate only. No Centre/Expense transaction models.
+**P018-B1 / B1A ACCEPTED (C50–C51):** `finance.ExpenseCategory` via additive `finance.0014_expense_category` — name (CI unique), optional unique code, description, `is_active`, actor FKs, timestamps. No seeds. Soft deactivate only. No Expense transaction models.
+
+**P018-CF / C54 implemented:** `core.Centre` (`0001_centre`) + `core.UserCentreMembership` (`0002_user_centre_membership`). No Expense transaction models. No financial backfill.
 
 **Still proposed only:** `ExpenseSequence`, `Expense`, `ExpenseApprovalHistory`, `ExpensePayment`, `ExpenseAttachment`, `RecurringExpense`, optional occurrence, Centre master. Latest finance migration after B1: **`0014`**.

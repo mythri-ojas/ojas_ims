@@ -1,0 +1,54 @@
+---
+description: Controlled autonomous development within authorized scope boundaries
+alwaysApply: true
+---
+
+# Autonomous Development
+
+The project owner may authorize controlled autonomous development for a named overall scope. When that authorization is active for the current task, follow this workflow instead of stopping for routine approvals.
+
+## Workflow
+
+1. Verify the previous accepted checkpoint (branch, HEAD, evidence, regression).
+2. Review architecture and business requirements for the authorized scope.
+3. Automatically accept eligible recommended decisions (record each in `docs/DECISION_LOG.md`).
+4. Define exact schema and implementation scope from accepted architecture.
+5. Implement the approved functionality.
+6. Execute automated tests (focused, then full suite before checkpoints).
+7. Execute security and migration checks under `config.settings.test`.
+8. Execute browser verification when UI changed.
+9. Correct in-scope defects; strengthen tests; re-verify.
+10. Repeat until mandatory acceptance gates pass.
+11. Update project documentation and verification packs.
+12. Create an authorized **local** Git checkpoint.
+13. Continue to the next authorized subphase.
+14. **STOP** at the overall authorized scope boundary.
+
+## Automatically authorized (when scope is granted)
+
+- Recommended business/architecture decisions inside the authorized phase
+- Required models, additive migrations, services, forms, views, templates
+- Permission-helper extensions within approved matrices
+- Responsive UI, isolated DB tests, browser verification, acceptance packs
+- In-scope defect fixes, documentation updates, local Git commits after acceptance
+
+## Never automatic — STOP and ask
+
+- Git push, merge, or production deploy
+- Neon / production DB access or `.env` changes
+- Live MOT issuance or operational fee-schedule activation
+- Destructive migrations or historical financial reassignment
+- Changes to previously approved financial business rules
+- Security permission expansion beyond the approved matrix
+- External paid services or secret/credential changes
+- Starting a phase outside the authorized overall scope (e.g. P018-B2 when only Centre Foundation is authorized)
+
+## Safety rules that always remain in force
+
+Preserve `05-security`, `04-business-logic`, `06-testing`, and production receipt/MOT gates. Autonomous mode does **not** authorize production operations.
+
+Do not invent conflicting business rules. If an accepted recommendation conflicts with a previously approved financial/security rule, STOP.
+
+## Commits
+
+Local commits after successful acceptance are authorized under autonomous scope. Do not push/merge/deploy unless the user explicitly asks in that request.

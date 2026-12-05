@@ -1,0 +1,70 @@
+{
+  "combinations": [
+    {
+      "screen": "centre_list",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Centres | OjasIMS",
+      "screenshot": "screenshots\\centre_list_320.png"
+    },
+    {
+      "screen": "centre_list",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Centres | OjasIMS",
+      "screenshot": "screenshots\\centre_list_375.png"
+    },
+    {
+      "screen": "centre_list",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Centres | OjasIMS",
+      "screenshot": "screenshots\\centre_list_390.png"
+    },
+    {
+      "screen": "centre_list",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Centres | OjasIMS",
+      "screenshot": "screenshots\\centre_list_768.png"
+    },
+    {
+      "screen": "centre_list",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Centres | OjasIMS",
+      "screenshot": "screenshots\\centre_list_1024.png"
+    },
+    {
+      "screen": "centre_list",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Centres | OjasIMS",
+      "screenshot": "screenshots\\centre_list_1440.png"
+    },
+    {
+      "screen": "centre_list",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Centres | OjasIMS",
+      "screenshot": "screenshots\\centre_list_1920.png"
+    }
+  ],
+  "console_errors": [],
+  "overflow_count": 0,
+  "total": 7
+}

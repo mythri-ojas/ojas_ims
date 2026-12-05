@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ page_title }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">{{ page_title }}</h1>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <dl class="row mb-4">
+            <dt class="col-sm-3">Centre code</dt>
+            <dd class="col-sm-9"><code>{{ centre.code }}</code></dd>
+            <dt class="col-sm-3">Centre name</dt>
+            <dd class="col-sm-9">{{ centre.name }}</dd>
+            <dt class="col-sm-3">Current status</dt>
+            <dd class="col-sm-9">
+                {% if centre.is_active %}
+                <span class="ojas-status ojas-status--success">Active</span>
+                {% else %}
+                <span class="ojas-status ojas-status--neutral">Inactive</span>
+                {% endif %}
+            </dd>
+        </dl>
+
+        {% if action == "deactivate" %}
+        <p class="mb-4">
+            Deactivating this centre blocks new centre-dependent operations and new memberships.
+            Historical identity is preserved. Existing unscoped modules are unaffected.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-outline-secondary">Confirm deactivation</button>
+                <a href="{% url 'centre_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+        {% else %}
+        <p class="mb-4">
+            Reactivating restores the same centre identity. No duplicate centre is created.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-outline-success">Confirm reactivation</button>
+                <a href="{% url 'centre_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

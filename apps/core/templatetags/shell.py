@@ -52,6 +52,19 @@ NAV_SECTIONS = {
         "expense_category_deactivate",
         "expense_category_reactivate",
     },
+    "centres": {
+        "centre_list",
+        "centre_create",
+        "centre_detail",
+        "centre_update",
+        "centre_deactivate",
+        "centre_reactivate",
+        "centre_select",
+        "centre_membership_assign",
+        "centre_membership_revoke",
+        "centre_membership_reactivate",
+        "centre_membership_set_default",
+    },
 }
 
 NAV_NAMESPACES = {
@@ -92,6 +105,13 @@ def user_can_view_expense_categories(user):
     from common.permissions import can_view_expense_categories
 
     return can_view_expense_categories(user)
+
+
+@register.simple_tag
+def user_can_view_centres(user):
+    from common.permissions import can_view_centres
+
+    return can_view_centres(user)
 
 
 @register.filter

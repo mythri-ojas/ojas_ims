@@ -297,7 +297,7 @@ Do not allocate numbers during architecture assessment.
 | Minimal Centre master | **Recommended prerequisite** before multi-centre enforcement |
 | Single default centre row | Acceptable interim if business confirms one operational centre for R1 |
 
-Sidebar “Anantapuramu” is **not** authorization. Do not hardcode Anantapuramu as the only future location. See **D-P018-05**.
+Sidebar “Anantapuramu” is **not** authorization. Do not hardcode Anantapuramu as the only future location. See **D-P018-05** / **C50**. Centre Foundation architecture is proposed under **P018-CF-A / C52** (`docs/CENTRE_FOUNDATION_SPECIFICATION.md`); implementation and D-CF approvals are still required before **P018-B2**.
 
 ---
 

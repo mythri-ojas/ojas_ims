@@ -1,0 +1,65 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Edit Centre | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">Edit Centre</h1>
+    <p class="text-secondary mb-0">Update centre details. Activation status is changed separately.</p>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.code.id_for_label }}">Code <span class="text-danger" aria-hidden="true">*</span></label>
+                    {{ form.code }}
+                    {% if form.code.errors %}<div class="invalid-feedback d-block" role="alert">{{ form.code.errors|striptags }}</div>{% endif %}
+                    <p class="form-text mb-0">2–16 characters. Stored uppercase.</p>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="{{ form.name.id_for_label }}">Name <span class="text-danger" aria-hidden="true">*</span></label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="invalid-feedback d-block" role="alert">{{ form.name.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.address.id_for_label }}">Address</label>
+                    {{ form.address }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.city.id_for_label }}">City</label>
+                    {{ form.city }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.state.id_for_label }}">State</label>
+                    {{ form.state }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.postal_code.id_for_label }}">Postal code</label>
+                    {{ form.postal_code }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+                    {{ form.phone }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div class="invalid-feedback d-block" role="alert">{{ form.email.errors|striptags }}</div>{% endif %}
+                </div>
+            </div>
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-primary">Save Centre</button>
+                <a href="{% url 'centre_detail' centre.pk %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

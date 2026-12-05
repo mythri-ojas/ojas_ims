@@ -486,6 +486,66 @@ def expense_category_permission_flags(user) -> dict:
     }
 
 
+# P018-CF Centre Foundation (D-CF-07/10/11 auto-accepted):
+# Director + Admin manage/view Centre Master with org-wide authority.
+CENTRE_VIEW_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+
+CENTRE_MANAGE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+
+CENTRE_ORG_WIDE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+
+
+def can_view_centres(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in CENTRE_VIEW_ROLES)
+
+
+def can_manage_centres(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in CENTRE_MANAGE_ROLES)
+
+
+def can_manage_centre_memberships(user) -> bool:
+    """Assign/revoke memberships — same manage roles (D-CF-16)."""
+    return can_manage_centres(user)
+
+
+def user_has_org_wide_centre_access(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in CENTRE_ORG_WIDE_ROLES)
+
+
+def centre_permission_flags(user) -> dict:
+    return {
+        "can_view_centres": can_view_centres(user),
+        "can_manage_centres": can_manage_centres(user),
+        "can_manage_centre_memberships": can_manage_centre_memberships(user),
+        "user_has_org_wide_centre_access": user_has_org_wide_centre_access(user),
+    }
+
+
+def can_use_centre_selector(user) -> bool:
+    """Show centre switcher when the user has any authorized centre scope."""
+    if user_has_org_wide_centre_access(user):
+        return True
+    if user is None or not getattr(user, "is_authenticated", False):
+        return False
+    from apps.core.models import UserCentreMembership
+
+    return UserCentreMembership.objects.filter(
+        user=user, is_active=True, centre__is_active=True
+    ).exists()
+
+
 def role_required(check_func, *, message="You do not have permission for this action."):
     """Decorator: require login + a role check function returning True/False."""
 

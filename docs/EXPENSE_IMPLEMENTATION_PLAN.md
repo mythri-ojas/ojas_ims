@@ -34,13 +34,15 @@ Do **not** silently add phases beyond B0 foundation when centre/retrospective ar
 - **Schema:** None.
 - **Stop:** No B1 code; no commit required.
 
-### P018-B0 — Centre foundation (conditional)
+### P018-B0 / P018-CF — Centre foundation (required before B2)
 
+- **P018-CF-A (docs / C52):** architecture complete — awaiting acceptance and D-CF approvals.
 - **Objective:** Durable Centre + membership/scope helpers for EX18.
-- **Dependencies:** Approval of D-P018-05.
-- **Schema:** Centre (+ UserCentre or equivalent).
+- **Dependencies:** D-P018-05 resolved interim (C50); D-CF-01…32 for implementation detail.
+- **Schema:** Centre (+ UserCentreMembership) — **not created yet**.
+- **Phased plan:** CF-B1 Centre Master → CF-B2 Membership → CF-B3 Scope → CF-BA acceptance.
 - **Acceptance:** Scope helpers unit-tested; branding label unchanged as security boundary.
-- **Git:** Local checkpoint after acceptance.
+- See `docs/CENTRE_FOUNDATION_IMPLEMENTATION_PLAN.md`.
 
 ### P018-B1 — Expense Category Master — **IMPLEMENTED (C50)**
 
