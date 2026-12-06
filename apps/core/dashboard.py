@@ -5,6 +5,8 @@ and Latest Admissions payment status use P015-B2 payment services when the
 viewer is authorized. Fee Dues overview metrics reuse accepted P017 helpers
 via ``dashboard_fee_dues`` (P017-B4 / DB01–DB12). Expense overview reuses
 P018-B6 reporting helpers via ``expense_dashboard`` (P018-B7 / DE01–DE25).
+Faculty Compensation overview reuses P019-B5 helpers via
+``faculty_compensation_dashboard`` (P019-B6 / FD01–FD25).
 """
 
 from django.db.models import Count, Q
@@ -15,6 +17,9 @@ from apps.batches.models import Batch
 from apps.core.dashboard_fee_dues import build_fee_dues_dashboard_context
 from apps.enquiries.models import Enquiry
 from apps.finance.expense_dashboard import build_expense_dashboard_context
+from apps.finance.faculty_compensation_dashboard import (
+    build_faculty_compensation_dashboard_context,
+)
 from apps.finance.services import (
     annotate_financials,
     collections_reconcile_with_unallocated,
@@ -104,6 +109,7 @@ def build_dashboard_context(user=None):
     fee_dues = build_fee_dues_dashboard_context(user)
     dues_kpi = fee_dues["dues_follow_ups_kpi"]
     expense_dash = build_expense_dashboard_context(user)
+    faculty_comp_dash = build_faculty_compensation_dashboard_context(user)
 
     kpis = [
         {
@@ -186,6 +192,7 @@ def build_dashboard_context(user=None):
         # date aggregate + missed-promise candidates + closure/reopen/review counts
         query_budget += 8
     query_budget += int(expense_dash.get("expense_query_budget_delta") or 0)
+    query_budget += int(faculty_comp_dash.get("faculty_comp_query_budget_delta") or 0)
 
     return {
         "page_title": "Operations Dashboard",
@@ -250,4 +257,32 @@ def build_dashboard_context(user=None):
             "expense_historical_balance_limitation"
         ],
         "expense_reports_url": expense_dash["expense_reports_url"],
+        "faculty_comp_overview_available": faculty_comp_dash[
+            "faculty_comp_overview_available"
+        ],
+        "faculty_comp_action_centre_available": faculty_comp_dash[
+            "faculty_comp_action_centre_available"
+        ],
+        "faculty_comp_as_of": faculty_comp_dash["faculty_comp_as_of"],
+        "faculty_comp_as_of_label": faculty_comp_dash["faculty_comp_as_of_label"],
+        "faculty_comp_period_label": faculty_comp_dash["faculty_comp_period_label"],
+        "faculty_comp_timezone_name": faculty_comp_dash["faculty_comp_timezone_name"],
+        "faculty_comp_financial_cards": faculty_comp_dash["faculty_comp_financial_cards"],
+        "faculty_comp_action_centre": faculty_comp_dash["faculty_comp_action_centre"],
+        "faculty_comp_monthly_trend": faculty_comp_dash["faculty_comp_monthly_trend"],
+        "faculty_comp_settlement_distribution": faculty_comp_dash[
+            "faculty_comp_settlement_distribution"
+        ],
+        "faculty_comp_reversal_month": faculty_comp_dash["faculty_comp_reversal_month"],
+        "faculty_comp_top_faculty": faculty_comp_dash["faculty_comp_top_faculty"],
+        "faculty_comp_top_faculty_limit": faculty_comp_dash.get(
+            "faculty_comp_top_faculty_limit", 5
+        ),
+        "faculty_comp_reports_url": faculty_comp_dash["faculty_comp_reports_url"],
+        "faculty_comp_outstanding_url": faculty_comp_dash.get(
+            "faculty_comp_outstanding_url", ""
+        ),
+        "faculty_comp_historical_as_of_deferred": faculty_comp_dash[
+            "faculty_comp_historical_as_of_deferred"
+        ],
     }

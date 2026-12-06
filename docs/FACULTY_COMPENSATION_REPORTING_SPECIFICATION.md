@@ -21,7 +21,8 @@ See Decision Log **C77**. Highlights:
 - Historical as-of outstanding **deferred**.
 - Batch contribution (FC16) labelled **not net profit**; requires student payment view permission; unavailable ≠ zero.
 - EX20 preserved; GET never mutates finance.
-- Exports and combined dashboard deferred (FR29–FR30 / FC20–FC21).
+- Exports and combined institute P&L deferred (FR29–FR30 / FC20–FC21 / P020).
+- Operations Dashboard strip delivered in P019-B6 (C79–C80) via `faculty_compensation_dashboard.py` reusing these helpers.
 
 ## Permissions
 
@@ -36,4 +37,4 @@ Configurations · Entitlements · Payouts · Outstanding · Reports.
 - Historical as-of outstanding not reconstructable from current history snapshots → deferred.
 - PostgreSQL concurrency / EXPLAIN pending.
 - Durable object storage / live MOT / fee activation remain production blockers.
-- P019-B6 dashboard strip not started.
+- P019-B6/B6A dashboard strip ACCEPTED (C79–C80); P019-BA / P020 not started.

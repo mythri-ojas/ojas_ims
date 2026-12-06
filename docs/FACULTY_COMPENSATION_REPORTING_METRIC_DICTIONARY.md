@@ -1,7 +1,7 @@
 # Faculty Compensation Reporting Metric Dictionary (P019-B5)
 
-**Status:** Accepted with C77–C78.  
-**Service:** `apps/finance/faculty_compensation_reports.py`  
+**Status:** Accepted with C77–C78; dashboard reuse C79–C80.
+**Service:** `apps/finance/faculty_compensation_reports.py` (B5) · `apps/finance/faculty_compensation_dashboard.py` (B6 strip)
 **EX20:** Faculty metrics never include Expense / ExpensePayment / student Payment except the explicitly gated batch contribution student-collections input.
 
 | Metric | Purpose | Source | Included | Excluded | Formula | Date basis | Centre scope | Reversal | Drill-down |
@@ -20,5 +20,10 @@
 | Obligation-based contribution | Collections − approved FC | Derived | — | Ordinary Expense | Collections − approved obligations | Mixed (labelled) | Gated | N/A | Contribution |
 | Collections less payouts | Recorded cash difference | Derived | — | Ordinary Expense | Collections − valid FC payouts | Period | Gated | N/A | Contribution |
 | Historical as-of outstanding | — | — | — | — | **Deferred** (`HISTORICAL_AS_OF_OUTSTANDING_SUPPORTED=False`) | — | — | — | — |
+| Dashboard approved (month) | Month approval activity | Entitlements APPROVED | `approved_at` in month | Non-approved | Σ calculated_amount | Approval date (IST) | Before aggregation | N/A | Reports overview THIS_MONTH |
+| Dashboard valid payouts (month) | Month cash activity | Payouts POSTED | payment_date in month | REVERSED | Σ amount | Actual payout date | Same | Excluded | Payment mode THIS_MONTH |
+| Dashboard current outstanding | As-of payable | Same as Current outstanding | APPROVED | Pending | Approved − valid POSTED | Current as of IST | Same | Increases outstanding | Outstanding register |
+| Dashboard settlement distribution | Approved vs settled bar | Current approved population | APPROVED | Pending | Settled + outstanding = approved | Current | Same | Settled excludes reversed | Overview / outstanding |
+| Dashboard unpaid / partial counts | Settlement counts | Annotated entitlements | APPROVED | Non-approved | Derived UNPAID / PARTIALLY_PAID | Current | Same | N/A | Entitlement settlement filters |
 
-Neither contribution metric is **net profit**. Ordinary Expense is excluded until P020.
+Neither contribution metric is **net profit**. Ordinary Expense is excluded until P020. Dashboard strip does not invent a second money engine.

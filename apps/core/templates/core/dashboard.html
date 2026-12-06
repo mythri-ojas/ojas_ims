@@ -439,6 +439,168 @@
     </section>
     {% endif %}
 
+    {% if faculty_comp_overview_available %}
+    <section class="ojas-content-card mb-4" aria-labelledby="faculty-comp-overview-heading" id="faculty-compensation-overview">
+        <div class="ojas-section-head mb-3">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="faculty-comp-overview-heading">
+                    Faculty Compensation Overview
+                </h2>
+                <p class="ojas-page-description mb-0">
+                    Obligations vs recorded payouts (separate from expenses and student collections).
+                    Activity period: {{ faculty_comp_period_label }}.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="small text-muted">{{ faculty_comp_as_of_label }}</span>
+                {% if faculty_comp_reports_url %}
+                <a href="{{ faculty_comp_reports_url }}" class="btn btn-sm btn-outline-primary">Faculty reports</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4" aria-label="Faculty compensation metrics">
+            {% for card in faculty_comp_financial_cards %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value tabular-nums mb-1">{{ card.value }}</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if faculty_comp_historical_as_of_deferred %}
+        <p class="small text-muted mb-3">Historical as-of outstanding reconstruction remains deferred.</p>
+        {% endif %}
+
+        {% if faculty_comp_settlement_distribution %}
+        <div class="mb-4" aria-labelledby="faculty-comp-distribution-heading">
+            <h3 class="h6 mb-2" id="faculty-comp-distribution-heading">Current Settlement Distribution</h3>
+            <p class="small text-muted mb-2">{{ faculty_comp_settlement_distribution.date_basis }}</p>
+            {% if faculty_comp_settlement_distribution.empty %}
+            <p class="text-secondary mb-0">No approved obligations in scope.</p>
+            {% else %}
+            <div class="progress mb-2" style="height: 0.75rem;" role="img"
+                 aria-label="Settled {{ faculty_comp_settlement_distribution.settled_percent|floatformat:0 }} percent, outstanding {{ faculty_comp_settlement_distribution.outstanding_percent|floatformat:0 }} percent">
+                <div class="progress-bar bg-success" style="width: {{ faculty_comp_settlement_distribution.settled_percent }}%;"></div>
+                <div class="progress-bar bg-warning" style="width: {{ faculty_comp_settlement_distribution.outstanding_percent }}%;"></div>
+            </div>
+            <ul class="list-unstyled small mb-0">
+                {% for segment in faculty_comp_settlement_distribution.segments %}
+                <li class="mb-1">
+                    <a href="{{ segment.url }}">{{ segment.label }}</a>
+                    — <span class="tabular-nums">{{ segment.amount|inr }}</span>
+                    ({{ segment.percent|floatformat:0 }}%)
+                </li>
+                {% endfor %}
+            </ul>
+            {% if not faculty_comp_settlement_distribution.reconciles %}
+            <p class="small text-danger mb-0 mt-2">Settlement parts do not reconcile to approved total.</p>
+            {% endif %}
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if faculty_comp_action_centre_available %}
+        <div class="mb-4" aria-labelledby="faculty-comp-action-heading">
+            <h3 class="h6 mb-2" id="faculty-comp-action-heading">Faculty Compensation Action Centre</h3>
+            <div class="ojas-kpi-grid ojas-fee-dues-action-grid" aria-label="Faculty compensation actions">
+                {% for card in faculty_comp_action_centre %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                        <span class="ojas-kpi-title">{{ card.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-1">{{ card.value }}</p>
+                    <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-7">
+                <h3 class="h6 mb-2" id="faculty-comp-trend-heading">Monthly Compensation Trend</h3>
+                <p class="small text-muted mb-2">
+                    Latest six calendar months. Approvals by approval date; payouts by actual payout date.
+                </p>
+                {% if faculty_comp_monthly_trend %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0" aria-labelledby="faculty-comp-trend-heading">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th class="text-end">Approved activity</th>
+                                <th class="text-end">Valid payouts</th>
+                                <th class="text-end">Reversal adj.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in faculty_comp_monthly_trend %}
+                            <tr>
+                                <td>{{ row.label }}</td>
+                                <td class="text-end tabular-nums">{{ row.approved_amount|inr }}</td>
+                                <td class="text-end tabular-nums">{{ row.valid_payout_amount|inr }}</td>
+                                <td class="text-end tabular-nums">{{ row.reversal_adjustment_amount|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-secondary mb-0">No monthly compensation activity in range.</p>
+                {% endif %}
+            </div>
+            <div class="col-12 col-lg-5">
+                {% if faculty_comp_reversal_month %}
+                <h3 class="h6 mb-2">Current-month payout layers</h3>
+                <ul class="list-unstyled small mb-3">
+                    <li>Gross original recorded: <span class="tabular-nums fw-semibold">{{ faculty_comp_reversal_month.gross|inr }}</span></li>
+                    <li>Valid POSTED: <span class="tabular-nums fw-semibold">{{ faculty_comp_reversal_month.valid|inr }}</span></li>
+                    <li>
+                        <a href="{{ faculty_comp_reversal_month.url }}">Reversal adjustments</a>:
+                        <span class="tabular-nums fw-semibold">{{ faculty_comp_reversal_month.reversals|inr }}</span>
+                    </li>
+                    <li>Net adjusted: <span class="tabular-nums fw-semibold">{{ faculty_comp_reversal_month.net|inr }}</span></li>
+                </ul>
+                <p class="small text-muted">{{ faculty_comp_reversal_month.hint }}</p>
+                {% endif %}
+
+                <h3 class="h6 mb-2">Top {{ faculty_comp_top_faculty_limit }} by Current Outstanding</h3>
+                {% if faculty_comp_top_faculty %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-2">
+                        <thead>
+                            <tr>
+                                <th>Faculty</th>
+                                <th class="text-end">Outstanding</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in faculty_comp_top_faculty %}
+                            <tr>
+                                <td><a href="{{ row.url }}">{{ row.faculty_name }}</a></td>
+                                <td class="text-end tabular-nums">{{ row.outstanding_amount|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if faculty_comp_outstanding_url %}
+                <a class="btn btn-sm btn-outline-secondary" href="{{ faculty_comp_outstanding_url }}">View all outstanding</a>
+                {% endif %}
+                {% else %}
+                <p class="text-secondary mb-0">No outstanding faculty payables.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
     <div class="row g-4 mb-4">
         <div class="col-12 col-xl-6">
             <section class="ojas-content-card h-100" aria-labelledby="latest-admissions-heading">

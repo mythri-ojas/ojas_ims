@@ -25,7 +25,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | **P018-BA COMPLETE (C67)** — development accepted. Production not authorized. Next: **P019-B1** (after P019-A / C68). |
-| 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019-B1/B1A ACCEPTED (C69–C70)** — configuration master (`finance.0019`). **P019-B2 not started.** |
+| 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019-B1–B6A ACCEPTED (C69–C80)** — config→payouts→reports→dashboard (`finance.0019–0022`). **P019-BA / P020 not started.** |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
 | 23 | User management and permissions | 4 | Admin can edit users. No in-app user UI. |
@@ -78,4 +78,14 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P019-A — Faculty Compensation architecture COMPLETE (C68 / FC01–FC22).** Specs + evidence `docs/verification/p019-a/`.
 
-**P019-B1 / B1A — Compensation configuration ACCEPTED (C69–C70).** `FacultyCompensationAgreement` + FCA numbering (`finance.0019`); evidence `docs/verification/p019-b1/` + `p019-b1a/`. **P019-B2 / P020 not started.**
+**P019-B1 / B1A — Compensation configuration ACCEPTED (C69–C70).** `FacultyCompensationAgreement` + FCA numbering (`finance.0019`); evidence `docs/verification/p019-b1/` + `p019-b1a/`.
+
+**P019-B2 / B2A — Entitlement drafting ACCEPTED (C71–C72).** `finance.0020`; evidence `docs/verification/p019-b2/` + `p019-b2a/`.
+
+**P019-B3 / B3A — Entitlement approval ACCEPTED (C73–C74).** `finance.0021`; evidence `docs/verification/p019-b3/` + `p019-b3a/`.
+
+**P019-B4 / B4A — Payouts & reversals ACCEPTED (C75–C76).** `finance.0022`; evidence `docs/verification/p019-b4/` + `p019-b4a/`.
+
+**P019-B5 / B5A — Register + financial reports ACCEPTED (C77–C78).** No new migration; evidence `docs/verification/p019-b5/` + `p019-b5a/`. Suite **916**; browser **112**.
+
+**P019-B6 / B6A — Dashboard strip ACCEPTED (C79–C80).** `faculty_compensation_dashboard.py` on Operations Dashboard; matrix **150**; E2E A–O; browser **84/0/0**; ORM flat; evidence `docs/verification/p019-b6/` + `p019-b6a/`. **P019-BA / P020 not started.**
