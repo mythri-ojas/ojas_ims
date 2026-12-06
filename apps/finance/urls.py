@@ -40,6 +40,14 @@ from .faculty_compensation_views import (
     faculty_compensation_agreement_list,
     faculty_compensation_agreement_revise,
 )
+from .faculty_compensation_entitlement_views import (
+    faculty_compensation_entitlement_create,
+    faculty_compensation_entitlement_detail,
+    faculty_compensation_entitlement_list,
+    faculty_compensation_entitlement_revise,
+    faculty_compensation_entitlement_submit,
+    faculty_compensation_entitlement_withdraw,
+)
 from .expense_views import (
     expense_approve,
     expense_attachment_download,
@@ -215,6 +223,36 @@ urlpatterns = [
         "faculty-compensation/<int:pk>/deactivate/",
         faculty_compensation_agreement_deactivate,
         name="faculty_compensation_agreement_deactivate",
+    ),
+    path(
+        "faculty-compensation/entitlements/",
+        faculty_compensation_entitlement_list,
+        name="faculty_compensation_entitlement_list",
+    ),
+    path(
+        "faculty-compensation/entitlements/create/",
+        faculty_compensation_entitlement_create,
+        name="faculty_compensation_entitlement_create",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:pk>/",
+        faculty_compensation_entitlement_detail,
+        name="faculty_compensation_entitlement_detail",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:pk>/revise/",
+        faculty_compensation_entitlement_revise,
+        name="faculty_compensation_entitlement_revise",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:pk>/submit/",
+        faculty_compensation_entitlement_submit,
+        name="faculty_compensation_entitlement_submit",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:pk>/withdraw/",
+        faculty_compensation_entitlement_withdraw,
+        name="faculty_compensation_entitlement_withdraw",
     ),
     path(
         "fee-dues/",

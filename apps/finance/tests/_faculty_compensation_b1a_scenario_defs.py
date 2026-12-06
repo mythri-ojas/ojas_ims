@@ -37,8 +37,14 @@ def build_scenarios(ctx):
     add("ARC02 Placement apps.finance", lambda: ctx.assert_true(hasattr(ctx.fm(), "FacultyCompensationAgreement")))
     add("ARC03 Sequence model present", lambda: ctx.assert_true(hasattr(ctx.fm(), "FacultyCompensationAgreementSequence")))
     add("ARC04 History model present", lambda: ctx.assert_true(hasattr(ctx.fm(), "FacultyCompensationAgreementChangeHistory")))
-    add("ARC05 No entitlement model in B1", lambda: ctx.assert_false(hasattr(ctx.fm(), "FacultyCompensationEntitlement")))
-    add("ARC06 No payout model in B1", lambda: ctx.assert_false(hasattr(ctx.fm(), "FacultyCompensationPayout")))
+    add(
+        "ARC05 Entitlement lives outside Expense (B2+)",
+        lambda: ctx.assert_true(
+            hasattr(ctx.fm(), "FacultyCompensationEntitlement")
+            and ctx.fm().FacultyCompensationEntitlement._meta.app_label == "finance"
+        ),
+    )
+    add("ARC06 No payout model yet (B4)", lambda: ctx.assert_false(hasattr(ctx.fm(), "FacultyCompensationPayout")))
     add("ARC07 EX20 expense tables unused", lambda: ctx.assert_eq(Expense.objects.count(), ctx.baseline_expense))
     add("ARC08 D-P019-01 finance placement", lambda: ctx.assert_eq(FacultyCompensationAgreement._meta.app_label, "finance"))
     add("ARC09 D-P019-02 FIXED+PERCENT", lambda: ctx.assert_true({"FIXED", "PERCENT_COLLECTIONS"} <= set(FacultyCompensationAgreement.Scheme.values)))

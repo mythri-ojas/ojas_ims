@@ -3896,3 +3896,198 @@ class FacultyCompensationAgreementChangeHistory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.agreement_id} {self.event_type} @{self.acted_at}"
+
+
+class FacultyCompensationEntitlementSequence(models.Model):
+    """Annual FCE-YYYY-#### counter (P019-B2 / FC14 / D-P019-03)."""
+
+    year = models.PositiveIntegerField(unique=True)
+    next_value = models.PositiveBigIntegerField(
+        default=1,
+        help_text="Next integer to allocate for FCE-{year}-#### (padding ≥ 4).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Faculty compensation entitlement sequence"
+        verbose_name_plural = "Faculty compensation entitlement sequences"
+
+    def __str__(self) -> str:
+        return f"FCE-{self.year}- next={self.next_value}"
+
+
+class FacultyCompensationEntitlement(models.Model):
+    """Draft/submitted faculty compensation obligation (P019-B2). Not a payout."""
+
+    class ApprovalStatus(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        PENDING_APPROVAL = "PENDING_APPROVAL", "Pending approval"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    entitlement_number = models.CharField(max_length=32, null=True, blank=True, unique=True)
+    agreement = models.ForeignKey(
+        FacultyCompensationAgreement,
+        on_delete=models.PROTECT,
+        related_name="entitlements",
+    )
+    faculty = models.ForeignKey(
+        "faculty.Faculty",
+        on_delete=models.PROTECT,
+        related_name="compensation_entitlements",
+    )
+    faculty_name_snapshot = models.CharField(max_length=100)
+    centre = models.ForeignKey(
+        "core.Centre",
+        on_delete=models.PROTECT,
+        related_name="faculty_compensation_entitlements",
+    )
+    centre_code_snapshot = models.CharField(max_length=16)
+    centre_name_snapshot = models.CharField(max_length=120)
+    course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.PROTECT,
+        related_name="faculty_compensation_entitlements",
+    )
+    course_name_snapshot = models.CharField(max_length=120)
+    course_code_snapshot = models.CharField(max_length=16, blank=True, default="")
+    batch = models.ForeignKey(
+        "batches.Batch",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_entitlements",
+    )
+    batch_number_snapshot = models.CharField(max_length=40, blank=True, default="")
+    period_start = models.DateField()
+    period_end = models.DateField()
+    scheme_snapshot = models.CharField(
+        max_length=24,
+        choices=FacultyCompensationAgreement.Scheme.choices,
+    )
+    agreement_number_snapshot = models.CharField(max_length=32, blank=True, default="")
+    fixed_amount_snapshot = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    percent_rate_snapshot = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True
+    )
+    base_collections_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+    calculated_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    base_payment_frontier = models.PositiveBigIntegerField(null=True, blank=True)
+    approval_status = models.CharField(
+        max_length=20,
+        choices=ApprovalStatus.choices,
+        default=ApprovalStatus.DRAFT,
+        db_index=True,
+    )
+    submission_version = models.PositiveIntegerField(default=0)
+    notes = models.TextField(blank=True, default="")
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_entitlements_submitted",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_entitlements_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_entitlements_updated",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+        verbose_name = "Faculty compensation entitlement"
+        verbose_name_plural = "Faculty compensation entitlements"
+        indexes = [
+            models.Index(fields=["approval_status", "period_start"]),
+            models.Index(fields=["faculty", "course", "centre", "approval_status"]),
+            models.Index(fields=["agreement", "approval_status"]),
+            models.Index(fields=["centre", "approval_status"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(period_end__gte=models.F("period_start")),
+                name="finance_fce_period_range_valid",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        label = self.entitlement_number or f"draft-{self.pk}"
+        return f"{label} — {self.faculty_name_snapshot}"
+
+
+class FacultyCompensationApprovalHistory(models.Model):
+    """Append-only entitlement lifecycle history (P019-B2+)."""
+
+    class EventType(models.TextChoices):
+        CREATED = "CREATED", "Created"
+        REVISED = "REVISED", "Revised"
+        SUBMITTED = "SUBMITTED", "Submitted"
+        WITHDRAWN = "WITHDRAWN", "Withdrawn"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    entitlement = models.ForeignKey(
+        FacultyCompensationEntitlement,
+        on_delete=models.PROTECT,
+        related_name="approval_history",
+    )
+    event_type = models.CharField(max_length=20, choices=EventType.choices)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_approval_events",
+    )
+    acted_at = models.DateTimeField(auto_now_add=True)
+    reason = models.TextField(blank=True, default="")
+    from_status = models.CharField(max_length=20, blank=True, default="")
+    to_status = models.CharField(max_length=20, blank=True, default="")
+    amount_snapshot = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    base_snapshot = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    submission_version = models.PositiveIntegerField(default=0)
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+
+    class Meta:
+        ordering = ["acted_at", "id"]
+        verbose_name = "Faculty compensation approval history"
+        verbose_name_plural = "Faculty compensation approval histories"
+        indexes = [
+            models.Index(fields=["entitlement", "acted_at"]),
+            models.Index(fields=["event_type", "acted_at"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.entitlement_id} {self.event_type} @{self.acted_at}"

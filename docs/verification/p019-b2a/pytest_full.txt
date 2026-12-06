@@ -1,0 +1,2 @@
+See docs/verification/p019-b2/pytest_full.txt — same checkpoint.
+888 passed; +14 from 874.

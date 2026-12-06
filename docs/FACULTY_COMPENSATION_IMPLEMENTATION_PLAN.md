@@ -1,6 +1,6 @@
 # Faculty Compensation Implementation Plan (P019)
 
-**Status:** **P019-B1 / B1A ACCEPTED (C69–C70)** — agreement configuration master implemented (`finance.0019`). **P019-B2 not started.**
+**Status:** **P019-B2 / B2A ACCEPTED (C71–C72)** — entitlement drafting implemented (`finance.0020`). **P019-B3 not started.** B1/B1A remains accepted (`finance.0019`, C69–C70).
 **Parent:** `docs/FACULTY_COMPENSATION_SPECIFICATION.md`
 
 ---
@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | **P019-A** | Architecture & FC01–FC22 | No | **COMPLETE** when docs accepted |
 | **P019-B1** | Agreement master (FIXED + PERCENT config) | Yes | **ACCEPTED (C69–C70)** |
-| **P019-B2** | Entitlement create/submit + base snapshot | Yes | After B1 |
+| **P019-B2** | Entitlement create/submit + base snapshot | Yes | **ACCEPTED (C71–C72)** |
 | **P019-B3** | Entitlement approval / rejection | Yes | After B2 |
 | **P019-B4** | Payouts & Director reversal | Yes | After B3 |
 | **P019-B5** | Register + compensation reports | Read-only / maybe none | After B4 |
@@ -40,12 +40,14 @@ Do **not** start P020 from this plan.
 - No entitlement calculation engine beyond validation of scheme fields.
 - No payouts.
 
-### P019-B2 — Entitlement drafting
+### P019-B2 — Entitlement drafting — **ACCEPTED (C71–C72)**
 
+- Models: `FacultyCompensationEntitlement` + sequence + approval history (`finance.0020`).
 - Sequences: `FCE-YYYY-####` on submit.
 - FIXED → obligation = fixed_amount.
 - PERCENT → compute base from POSTED payments with `batch_at_payment` in scope; snapshot base + rate + amount.
 - Exclude NULL attribution and REVERSED payments.
+- Draft/submit/withdraw only; approval deferred to B3; payouts deferred to B4.
 
 ### P019-B3 — Approval
 

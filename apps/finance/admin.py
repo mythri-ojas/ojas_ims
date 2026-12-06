@@ -11,6 +11,9 @@ from .models import (
     FacultyCompensationAgreement,
     FacultyCompensationAgreementChangeHistory,
     FacultyCompensationAgreementSequence,
+    FacultyCompensationApprovalHistory,
+    FacultyCompensationEntitlement,
+    FacultyCompensationEntitlementSequence,
     RecurringExpense,
     RecurringExpenseChangeHistory,
     RecurringExpenseOccurrence,
@@ -796,6 +799,45 @@ class FacultyCompensationAgreementChangeHistoryAdmin(_ExpenseReadOnlyAdmin):
     readonly_fields = [
         f.name for f in FacultyCompensationAgreementChangeHistory._meta.fields
     ]
+    ordering = ("-acted_at", "-id")
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(FacultyCompensationEntitlementSequence)
+class FacultyCompensationEntitlementSequenceAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("year", "next_value", "created_at", "updated_at")
+    ordering = ("-year",)
+    readonly_fields = ("year", "next_value", "created_at", "updated_at")
+
+
+@admin.register(FacultyCompensationEntitlement)
+class FacultyCompensationEntitlementAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "entitlement_number",
+        "faculty",
+        "course",
+        "centre",
+        "calculated_amount",
+        "approval_status",
+        "period_start",
+    )
+    list_filter = ("approval_status", "scheme_snapshot")
+    search_fields = (
+        "entitlement_number",
+        "faculty_name_snapshot",
+        "course_name_snapshot",
+    )
+    readonly_fields = [f.name for f in FacultyCompensationEntitlement._meta.fields]
+    ordering = ("-updated_at", "-id")
+
+
+@admin.register(FacultyCompensationApprovalHistory)
+class FacultyCompensationApprovalHistoryAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("entitlement", "event_type", "actor", "acted_at")
+    list_filter = ("event_type",)
+    readonly_fields = [f.name for f in FacultyCompensationApprovalHistory._meta.fields]
     ordering = ("-acted_at", "-id")
 
     def has_change_permission(self, request, obj=None):
