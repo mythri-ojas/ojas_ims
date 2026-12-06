@@ -74,3 +74,5 @@ Where scopes differ: **separate clearly labelled financial sections**. Suppress 
 ## 6. Future schema note
 
 Any student Payment Centre attribution migration / historical reassignment requires **separate architecture authorization** — out of P020-A and not automatic in P020-B*.
+
+**P020-B3:** Student current receivables remain `LEGACY_STUDENT_UNSCOPED`. Vendor / reimbursement / faculty payables remain Centre-scoped. UF-PAY-TOTAL requires compatible expense+faculty Centre populations; never labels student receivables as Centre-specific.

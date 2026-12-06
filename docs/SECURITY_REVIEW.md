@@ -117,7 +117,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P019 COMPLETE for R1 development (C68–C81):** Faculty Compensation through reports, dashboard strip, and BA consolidated acceptance — configuration/entitlements/payouts Centre-scoped; reports + dashboard via `can_view_faculty_compensation_reports` (Dir/Admin/Manager/`FINANCE`); Counsellor section omitted (not ₹0); batch contribution gated on student payment view permission; dashboard GET immutable; EX20 preserved. Development accepted; production not authorized. BA evidence: `docs/verification/p019-ba/`. Matrix: `docs/FACULTY_COMPENSATION_SECURITY_PERMISSION_MATRIX.md`.
 - **P020-A ACCEPTED (C82–C83):** Unified financial reporting architecture — `docs/UNIFIED_FINANCE_SECURITY_PERMISSION_MATRIX.md`.
 - **P020-B1/B1A ACCEPTED (C84–C85):** foundation auth-before-aggregation; FI17; EX20; read-only.
-- **P020-B2/B2A ACCEPTED (C86–C87):** activity metrics reuse B1 contracts; combined UF-OUT-VALID/UF-DIFF-CO fail closed on incompatible/restricted components (no partial sums); no new roles/views/URLs; read-only. P021 still required. **P020-B3 not started.**
+- **P020-B2/B2A ACCEPTED (C86–C87):** activity metrics reuse B1 contracts; combined UF-OUT-VALID/UF-DIFF-CO fail closed on incompatible/restricted components (no partial sums); no new roles/views/URLs; read-only. P021 still required.
+- **P020-B3/B3A ACCEPTED (C88–C89):** current balance metrics reuse B1 auth/date/envelopes; UF-PAY-TOTAL fail closed when faculty/expense restricted; FI17 student legacy unscoped; EX20; read-only; no new roles/views/URLs. P021 still required. **P020-B4 not started.**
 
 ## Frontend reference
 

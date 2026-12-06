@@ -1,0 +1,15 @@
+P020-B3 / B3A full regression (config.settings.test)
+
+Commands:
+  python manage.py check --settings=config.settings.test  → 0 issues
+  python manage.py makemigrations --check --dry-run --settings=config.settings.test  → No changes detected
+  Latest finance migration baseline: finance.0022
+  python -m pytest -q  → all passed
+  git diff --check → clean after whitespace fix
+
+Collected: 979
+Passed: 979
+Failed: 0
+Browser: N/A
+PostgreSQL EXPLAIN / concurrency: pending (no Neon)
+B2 baseline parent: 4ec304156a3824f869997b7c99101364814dae08

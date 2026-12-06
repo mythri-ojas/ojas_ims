@@ -60,6 +60,7 @@ Director/Admin org-wide roles may see institute-level combined metrics when modu
 
 Module: `apps/finance/unified_financial_reporting.py` — **P020-B1 (C84–C85)** foundation.  
 Activity: `apps/finance/unified_financial_activity.py` — **P020-B2 (C86–C87)** gross/valid/rev/net + combined UF-OUT-VALID/UF-DIFF-CO/UF-DIFF-NET.
+Balances: `apps/finance/unified_financial_balances.py` — **P020-B3 (C88–C89)** current receivables/payables + UF-PAY-TOTAL; UF-DIFF-RP deferred.
 
 Responsibilities:
 

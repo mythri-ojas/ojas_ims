@@ -398,6 +398,152 @@ METRIC_REGISTRY: dict[str, MetricDefinition] = {
         destination="unified_finance_overview",
         implementation=ImplementationStatus.DEFERRED,
     ),
+    # P020-B3 current balances
+    "UF-STU-RECV": _def_money(
+        "UF-STU-RECV",
+        "Current Student Fee Receivables",
+        FinancialDomain.STUDENT,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_student=True,
+        destination="fee_dues_list",
+    ),
+    "UF-STU-PEND-ADM": _def_money(
+        "UF-STU-PEND-ADM",
+        "Pending Fee Admission Count",
+        FinancialDomain.STUDENT,
+        MetricFamily.ACTION_COUNT,
+        "current_as_of",
+        requires_student=True,
+        destination="fee_dues_list",
+    ),
+    "UF-STU-OD": _def_money(
+        "UF-STU-OD",
+        "Confirmed Overdue Fees",
+        FinancialDomain.STUDENT,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_student=True,
+        destination="fee_dues_list",
+    ),
+    "UF-STU-DUE-TODAY": _def_money(
+        "UF-STU-DUE-TODAY",
+        "Confirmed Due Today Fees",
+        FinancialDomain.STUDENT,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_student=True,
+        destination="fee_dues_list",
+    ),
+    "UF-STU-UPCOMING": _def_money(
+        "UF-STU-UPCOMING",
+        "Upcoming Scheduled Dues",
+        FinancialDomain.STUDENT,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_student=True,
+        destination="fee_dues_list",
+    ),
+    "UF-STU-UNSCHED": _def_money(
+        "UF-STU-UNSCHED",
+        "Unscheduled Outstanding",
+        FinancialDomain.STUDENT,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_student=True,
+        destination="fee_dues_list",
+    ),
+    "UF-STU-REVIEW": _def_money(
+        "UF-STU-REVIEW",
+        "Schedule Review Required Outstanding",
+        FinancialDomain.STUDENT,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_student=True,
+        destination="fee_dues_list",
+    ),
+    "UF-EXP-VENDOR": _def_money(
+        "UF-EXP-VENDOR",
+        "Current Vendor Payables",
+        FinancialDomain.EXPENSE,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_expense=True,
+        destination="expense_reports",
+    ),
+    "UF-EXP-REIMB": _def_money(
+        "UF-EXP-REIMB",
+        "Current Employee Reimbursement Payables",
+        FinancialDomain.EXPENSE,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_expense=True,
+        destination="expense_reports",
+    ),
+    "UF-EXP-PEND": _def_money(
+        "UF-EXP-PEND",
+        "Pending Expense Approval Amount",
+        FinancialDomain.EXPENSE,
+        MetricFamily.APPROVAL_WORKFLOW,
+        "current_as_of",
+        requires_expense=True,
+        destination="expense_reports",
+    ),
+    "UF-EXP-RETRO": _def_money(
+        "UF-EXP-RETRO",
+        "Retrospective Recognition Pending",
+        FinancialDomain.EXPENSE,
+        MetricFamily.AVAILABILITY,
+        "current_as_of",
+        requires_expense=True,
+        destination="expense_reports",
+    ),
+    "UF-FC-PAY": _def_money(
+        "UF-FC-PAY",
+        "Current Faculty Compensation Payables",
+        FinancialDomain.FACULTY,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_faculty=True,
+        destination="faculty_compensation_outstanding_list",
+    ),
+    "UF-FC-PEND": _def_money(
+        "UF-FC-PEND",
+        "Pending Entitlement Approval Amount",
+        FinancialDomain.FACULTY,
+        MetricFamily.APPROVAL_WORKFLOW,
+        "current_as_of",
+        requires_faculty=True,
+        destination="faculty_compensation_reports",
+    ),
+    "UF-FC-UNPAID": _def_money(
+        "UF-FC-UNPAID",
+        "Unpaid Entitlement Count",
+        FinancialDomain.FACULTY,
+        MetricFamily.ACTION_COUNT,
+        "current_as_of",
+        requires_faculty=True,
+        destination="faculty_compensation_outstanding_list",
+    ),
+    "UF-FC-PARTIAL": _def_money(
+        "UF-FC-PARTIAL",
+        "Partially Paid Entitlement Count",
+        FinancialDomain.FACULTY,
+        MetricFamily.ACTION_COUNT,
+        "current_as_of",
+        requires_faculty=True,
+        destination="faculty_compensation_outstanding_list",
+    ),
+    "UF-PAY-TOTAL": _def_money(
+        "UF-PAY-TOTAL",
+        "Total Current Payables",
+        FinancialDomain.UNIFIED,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_expense=True,
+        requires_faculty=True,
+        destination="unified_finance_overview",
+    ),
 }
 
 
@@ -411,12 +557,17 @@ def list_foundation_metric_ids() -> tuple[str, ...]:
 
 
 def list_activity_metric_ids() -> tuple[str, ...]:
-    """P020-B2 implemented activity catalogue (excludes deferred UF-DIFF-RP)."""
-    return tuple(
-        m.metric_id
-        for m in METRIC_REGISTRY.values()
-        if m.implementation == ImplementationStatus.FOUNDATION
-    )
+    """P020-B2 activity catalogue identifiers."""
+    from .unified_financial_activity import ACTIVITY_METRIC_IDS
+
+    return tuple(sorted(ACTIVITY_METRIC_IDS))
+
+
+def list_balance_metric_ids() -> tuple[str, ...]:
+    """P020-B3 current balance catalogue identifiers."""
+    from .unified_financial_balances import BALANCE_METRIC_IDS
+
+    return tuple(sorted(BALANCE_METRIC_IDS))
 
 
 # ---------------------------------------------------------------------------
@@ -1074,25 +1225,43 @@ def evaluate_metric(
         )
 
     if definition.implementation == ImplementationStatus.FOUNDATION:
-        # Lazy import avoids circular init with activity module.
+        # Lazy import avoids circular init with activity/balance modules.
         from . import unified_financial_activity as activity
+        from . import unified_financial_balances as balances
 
-        if metric_id.startswith("UF-STU-"):
-            return activity.evaluate_student_activity_metric(metric_id, auth_ctx, dctx)
-        if metric_id.startswith("UF-EXP-"):
-            return activity.evaluate_expense_activity_metric(
-                user, metric_id, auth_ctx, dctx
-            )
-        if metric_id.startswith("UF-FC-"):
-            return activity.evaluate_faculty_activity_metric(
-                user, metric_id, auth_ctx, dctx
-            )
-        if metric_id == "UF-OUT-VALID":
-            return activity.evaluate_uf_out_valid(user, auth_ctx, dctx)
-        if metric_id == "UF-DIFF-CO":
-            return activity.evaluate_uf_diff_co(user, auth_ctx, dctx)
-        if metric_id == "UF-DIFF-NET":
-            return activity.evaluate_uf_diff_net(user, auth_ctx, dctx)
+        if metric_id in balances.BALANCE_METRIC_IDS:
+            if metric_id == "UF-PAY-TOTAL":
+                return balances.evaluate_uf_pay_total(user, auth_ctx, dctx)
+            if metric_id.startswith("UF-STU-"):
+                return balances.evaluate_student_balance_metric(metric_id, auth_ctx, dctx)
+            if metric_id.startswith("UF-EXP-"):
+                return balances.evaluate_expense_balance_metric(
+                    user, metric_id, auth_ctx, dctx
+                )
+            if metric_id.startswith("UF-FC-"):
+                return balances.evaluate_faculty_balance_metric(
+                    user, metric_id, auth_ctx, dctx
+                )
+
+        if metric_id in activity.ACTIVITY_METRIC_IDS:
+            if metric_id.startswith("UF-STU-"):
+                return activity.evaluate_student_activity_metric(
+                    metric_id, auth_ctx, dctx
+                )
+            if metric_id.startswith("UF-EXP-"):
+                return activity.evaluate_expense_activity_metric(
+                    user, metric_id, auth_ctx, dctx
+                )
+            if metric_id.startswith("UF-FC-"):
+                return activity.evaluate_faculty_activity_metric(
+                    user, metric_id, auth_ctx, dctx
+                )
+            if metric_id == "UF-OUT-VALID":
+                return activity.evaluate_uf_out_valid(user, auth_ctx, dctx)
+            if metric_id == "UF-DIFF-CO":
+                return activity.evaluate_uf_diff_co(user, auth_ctx, dctx)
+            if metric_id == "UF-DIFF-NET":
+                return activity.evaluate_uf_diff_net(user, auth_ctx, dctx)
 
     return _combined_or_deferred(definition, auth_ctx, dctx)
 
@@ -1146,6 +1315,7 @@ def assert_read_only_models() -> tuple[str, ...]:
         "Admission",
         "Payment",
         "Receipt",
+        "FeeChangeRequest",
         "FeeSchedule",
         "FeeInstallment",
         "PaymentAllocation",
@@ -1153,6 +1323,7 @@ def assert_read_only_models() -> tuple[str, ...]:
         "Expense",
         "ExpensePayment",
         "RecurringExpense",
+        "FacultyCompensationConfiguration",
         "FacultyCompensationAgreement",
         "FacultyCompensationEntitlement",
         "FacultyCompensationPayout",
@@ -1179,6 +1350,7 @@ __all__ = [
     "get_metric_definition",
     "list_foundation_metric_ids",
     "list_activity_metric_ids",
+    "list_balance_metric_ids",
     "resolve_auth_context",
     "resolve_date_context",
     "evaluate_scope_compatibility",

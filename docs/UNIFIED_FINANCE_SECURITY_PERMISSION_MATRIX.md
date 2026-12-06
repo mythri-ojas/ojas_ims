@@ -89,3 +89,5 @@ Faculty and expense money never share transaction tables (EX20).
 | P021 review still required before production | Pass |
 | P020-B1 foundation enforces auth-before-aggregation (C84–C85) | Pass |
 | P020-B1 no new views/URLs/grants | Pass |
+| P020-B3 balance metrics reuse domain permissions; UF-PAY-TOTAL fail-closed (C88–C89) | Pass |
+| P020-B3 no new views/URLs/grants; read-only | Pass |
