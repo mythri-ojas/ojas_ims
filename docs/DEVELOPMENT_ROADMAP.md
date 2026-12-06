@@ -24,8 +24,8 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
-| 19 | Institute expenses | 4 | **P018-BA COMPLETE (C67)** — development accepted. Production not authorized. Next authorized phase: **P019** faculty (not started). |
-| 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |
+| 19 | Institute expenses | 4 | **P018-BA COMPLETE (C67)** — development accepted. Production not authorized. Next: **P019-B1** (after P019-A / C68). |
+| 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019-A COMPLETE (C68)** — architecture only (FIXED + PERCENT schemes). **P019-B1 not started.** Operational rates unseeded. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
 | 23 | User management and permissions | 4 | Admin can edit users. No in-app user UI. |
@@ -74,4 +74,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P018-B7 / B7A — Dashboard expense integration ACCEPTED (C65–C66).** `expense_dashboard.py` on Operations Dashboard; Fee Dues preserved; matrix **220/220**; browser **112/0**; evidence `docs/verification/p018-b7a/`. No new migration.
 
-**P018-BA — Consolidated acceptance COMPLETE (C67).** Matrix **325**; suite **862**; browser **196/0**; evidence `docs/verification/p018-ba/`. Development accepted; production not authorized. **P019 / P020 not started.**
+**P018-BA — Consolidated acceptance COMPLETE (C67).** Matrix **325**; suite **862**; browser **196/0**; evidence `docs/verification/p018-ba/`. Development accepted; production not authorized.
+
+**P019-A — Faculty Compensation architecture COMPLETE (C68 / FC01–FC22).** Specs + evidence `docs/verification/p019-a/`. No compensation models/migrations/UI. **P019-B1 / P020 not started.**

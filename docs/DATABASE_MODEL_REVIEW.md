@@ -48,7 +48,7 @@ Deletion: enquiry foreign keys use `SET_NULL`, so deleting a user keeps the enqu
 
 ### faculty.Faculty
 
-P012 catalogue of trainers (not login users). Fields: `name`, `mobile` (Indian mobile validator), optional `alternate_mobile`, `email`, `qualification`, `experience_years`, optional `faculty_type` (Full-time/Part-time/Visiting), `joining_date`, `address`, `remarks`, `is_active`, timestamps, `created_by`/`updated_by` (`SET_NULL`). M2M `courses` with `related_name="faculties"`. No faculty code, salary, bank, or User OneToOne in R1. Migration `faculty.0001_initial`.
+P012 catalogue of trainers (not login users). Fields: `name`, `mobile` (Indian mobile validator), optional `alternate_mobile`, `email`, `qualification`, `experience_years`, optional `faculty_type` (Full-time/Part-time/Visiting), `joining_date`, `address`, `remarks`, `is_active`, timestamps, `created_by`/`updated_by` (`SET_NULL`). M2M `courses` with `related_name="faculties"`. No faculty code, salary, bank, or User OneToOne in R1. Migration `faculty.0001_initial`. **P019-A / C68** proposes separate finance-domain compensation agreement/entitlement/payout models (not fields on Faculty; not Expense tables) — **not implemented**.
 
 ### batches.Batch
 
