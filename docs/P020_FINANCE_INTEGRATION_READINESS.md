@@ -1,10 +1,10 @@
 # P020 Finance Integration — Readiness Note (Read-Only)
 
-**Status:** Preparation only. **P020 not started. Not authorized for implementation.**  
-**Parent:** P019-BA / **C81** (Faculty Compensation development accepted).  
+**Status:** **P020-A architecture ACCEPTED (C82–C83).** Implementation (**P020-B1+**) still requires separate overall scope authorization.
+**Parent:** P019-BA / **C81** (Faculty Compensation development accepted).
 **Date:** 6 December 2026.
 
-This document inventories accepted financial capabilities and constraints for a future P020 combined finance-integration phase. It does **not** authorize design, schema, UI, or code changes.
+This document inventories accepted financial capabilities and constraints for P020. Architecture specs live under `docs/UNIFIED_FINANCE_*` and `docs/UNIFIED_FINANCIAL_METRIC_DICTIONARY.md`. It does **not** authorize schema, UI, or application code changes until P020-B1+.
 
 ---
 
@@ -64,4 +64,5 @@ This document inventories accepted financial capabilities and constraints for a 
 | Are student, expense, and faculty compensation domains separately accepted? | Yes (development) |
 | Is EX20 documented and tested? | Yes |
 | Is production ready for combined finance? | **No** |
-| May P020 implementation begin? | **No — wait for separate overall scope authorization** |
+| May P020-A architecture proceed? | **Yes — accepted (C82–C83)** |
+| May P020-B1 implementation begin? | **No — wait for separate overall scope authorization** |

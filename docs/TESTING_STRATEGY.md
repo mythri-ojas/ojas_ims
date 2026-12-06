@@ -128,4 +128,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P019-B6/B6A ACCEPTED (C79–C80):** `test_faculty_compensation_dashboard_b6.py`, `test_faculty_compensation_b6a_acceptance.py`; packs `docs/verification/p019-b6/` + `p019-b6a/`. Matrix **150**; E2E A–O; browser **84/0/0**; ORM flat. Schema remains `finance.0022`.
 
-**P019-BA ACCEPTED (C81):** `test_faculty_compensation_ba_acceptance.py`; pack `docs/verification/p019-ba/`. Matrix **310**; E2E A–Y; browser **196/0/0**; suite **929**. P019 development complete. **P020 not started.**
+**P019-BA ACCEPTED (C81):** `test_faculty_compensation_ba_acceptance.py`; pack `docs/verification/p019-ba/`. Matrix **310**; E2E A–Y; browser **196/0/0**; suite **929**. P019 development complete.
+
+**P020-A ACCEPTED (C82–C83):** Architecture-only — pack `docs/verification/p020-a/`. Architecture matrix **60/60** (no executable unified-finance implementation tests yet). Full suite regression expected unchanged from P019-BA (**929**). Schema freeze `finance.0022`. **P020-B1 not started** (future: service foundation tests + synthetic ₹ reconciliation / cross-period / cross-Centre scenarios).
