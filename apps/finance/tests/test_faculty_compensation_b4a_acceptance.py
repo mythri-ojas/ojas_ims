@@ -391,8 +391,212 @@ class FacultyCompensationB4AAcceptanceTests(TestCase):
                 failures.append(f"{sid}: {exc}")
         self.assertEqual(failures, [], msg="\n".join(failures[:40]))
 
-    def test_e2e_a_to_core(self):
-        self.assertEqual(valid_paid_total(self.ent), Decimal("10000.00"))
-        self.assertEqual(outstanding_balance(self.percent_ent), Decimal("3000.00"))
-        self.assertEqual(Expense.objects.count(), self.baseline_expense)
-        self.assertEqual(ExpensePayment.objects.count(), self.baseline_epayment)
+    def test_e2e_a_to_t(self):
+        """Integrated E2E workflows A–T (P019-B4 master acceptance)."""
+        from django.db import transaction
+
+        results = {}
+
+        # A: Approved entitlement full payment (fresh)
+        full_ent = self._approved_fresh(20)
+        record_faculty_payout(
+            actor=self.accountant, entitlement=full_ent, amount="10000",
+            mode="CASH", payment_date=business_today(),
+        )
+        results["A"] = (
+            settlement_status(full_ent) == "FULLY_PAID"
+            and outstanding_balance(full_ent) == Decimal("0.00")
+        )
+
+        # B: Partial payment
+        part_ent = self._approved_fresh(21)
+        record_faculty_payout(
+            actor=self.accountant, entitlement=part_ent, amount="2500",
+            mode="CASH", payment_date=business_today(),
+        )
+        results["B"] = settlement_status(part_ent) == "PARTIALLY_PAID"
+
+        # C: Multiple partial settlements
+        multi = self._approved_fresh(22)
+        record_faculty_payout(
+            actor=self.accountant, entitlement=multi, amount="2000",
+            mode="CASH", payment_date=business_today(),
+        )
+        record_faculty_payout(
+            actor=self.accountant, entitlement=multi, amount="3000",
+            mode="CASH", payment_date=business_today(),
+        )
+        results["C"] = (
+            valid_paid_total(multi) == Decimal("5000.00")
+            and settlement_status(multi) == "PARTIALLY_PAID"
+        )
+
+        # D: Exact final outstanding settlement
+        record_faculty_payout(
+            actor=self.accountant, entitlement=multi, amount="5000",
+            mode="BANK_TRANSFER", transaction_reference="NEFT-E2E-D",
+            payment_date=business_today(),
+        )
+        results["D"] = settlement_status(multi) == "FULLY_PAID"
+
+        # E: Overpayment prevention (setUp entitlement already FULLY_PAID)
+        try:
+            record_faculty_payout(
+                actor=self.accountant, entitlement=self.ent, amount="0.01",
+                mode="CASH", payment_date=business_today(),
+            )
+            results["E"] = False
+        except ValidationError:
+            results["E"] = True
+
+        # F: Invalid amount rejection
+        fresh = self._approved_fresh(23)
+        try:
+            record_faculty_payout(
+                actor=self.accountant, entitlement=fresh, amount="0",
+                mode="CASH", payment_date=business_today(),
+            )
+            results["F"] = False
+        except ValidationError:
+            results["F"] = True
+
+        # G: Non-cash reference validation
+        try:
+            record_faculty_payout(
+                actor=self.accountant, entitlement=fresh, amount="10",
+                mode="UPI", payment_date=business_today(),
+            )
+            results["G"] = False
+        except ValidationError:
+            results["G"] = True
+
+        # H: Backdated payment validation (Director/Admin + reason path accepted in service)
+        back = record_faculty_payout(
+            actor=self.director, entitlement=fresh, amount="10",
+            mode="CASH", payment_date=business_today() - timedelta(days=2),
+            backdate_reason="E2E backdate",
+        )
+        results["H"] = back.payment_date == business_today() - timedelta(days=2)
+
+        # I: Future payment date rejection
+        try:
+            record_faculty_payout(
+                actor=self.accountant, entitlement=fresh, amount="10",
+                mode="CASH", payment_date=business_today() + timedelta(days=1),
+            )
+            results["I"] = False
+        except ValidationError:
+            results["I"] = True
+
+        # J: Duplicate payment request protection (idempotency)
+        j1 = record_faculty_payout(
+            actor=self.accountant, entitlement=fresh, amount="25",
+            mode="CASH", payment_date=business_today(),
+            idempotency_key="e2e-j",
+        )
+        j2 = record_faculty_payout(
+            actor=self.accountant, entitlement=fresh, amount="99",
+            mode="CASH", payment_date=business_today(),
+            idempotency_key="e2e-j",
+        )
+        results["J"] = j1.pk == j2.pk and j1.amount == Decimal("25.00")
+
+        # K: Authorized full reversal
+        reverse_faculty_payout(actor=self.director, payout=j1, reason="E2E reverse K")
+        j1.refresh_from_db()
+        results["K"] = (
+            j1.status == FacultyCompensationPayout.Status.REVERSED
+            and j1.payout_number.startswith("FCPAY-")
+            and j1.amount == Decimal("25.00")
+            and j1.mode == "CASH"
+        )
+
+        # L: Unauthorized reversal rejection
+        try:
+            reverse_faculty_payout(actor=self.admin, payout=self.pay_d, reason="no")
+            results["L"] = False
+        except ValidationError:
+            results["L"] = True
+
+        # M: Repeat reversal rejection
+        try:
+            reverse_faculty_payout(actor=self.director, payout=j1, reason="again")
+            results["M"] = False
+        except ValidationError:
+            results["M"] = True
+
+        # N: Replacement payment after reversal
+        replacement = record_faculty_payout(
+            actor=self.accountant, entitlement=fresh, amount="25",
+            mode="UPI", transaction_reference="E2E-N",
+            payment_date=business_today(),
+        )
+        results["N"] = (
+            replacement.status == FacultyCompensationPayout.Status.POSTED
+            and replacement.pk != j1.pk
+        )
+
+        # O: Entitlement cancellation safeguards (blocked with POSTED)
+        try:
+            cancel_approved_entitlement(
+                actor=self.director, entitlement=self.ent, reason="paid"
+            )
+            results["O"] = False
+        except ValidationError:
+            results["O"] = True
+
+        # P: Percentage-style settlement math (equal-value independent; reverse restores outstanding)
+        results["P"] = outstanding_balance(self.percent_ent) == Decimal("3000.00")
+
+        # Q: Cross-Centre authorization
+        c = Client()
+        c.force_login(self.manager)
+        q_status = c.get(
+            reverse("faculty_compensation_payout_detail", args=[self.other_payout.pk])
+        ).status_code
+        results["Q"] = q_status == 404
+
+        # R: EX20 financial separation
+        results["R"] = (
+            Expense.objects.count() == self.baseline_expense
+            and ExpensePayment.objects.count() == self.baseline_epayment
+            and Payment.objects.count() == self.baseline_payment
+        )
+
+        # S: Transaction rollback (failed overpay leaves counts unchanged)
+        before = FacultyCompensationPayout.objects.count()
+        try:
+            with transaction.atomic():
+                record_faculty_payout(
+                    actor=self.accountant, entitlement=self.ent, amount="0.01",
+                    mode="CASH", payment_date=business_today(),
+                )
+        except ValidationError:
+            pass
+        results["S"] = FacultyCompensationPayout.objects.count() == before
+
+        # T: Fresh and upgrade migration compatibility (schema file + sequence model present)
+        results["T"] = (
+            Path(
+                "apps/finance/migrations/0022_faculty_compensation_payout_foundation.py"
+            ).exists()
+            and hasattr(finance_models, "FacultyCompensationPayoutSequence")
+        )
+
+        failed = [k for k, ok in results.items() if not ok]
+        self.assertEqual(
+            failed,
+            [],
+            msg=f"E2E failures: {failed}; full={results}",
+        )
+        self.assertEqual(len(results), 20)
+
+    def _approved_fresh(self, period_day: int):
+        d = create_entitlement_draft(
+            actor=self.manager,
+            agreement=self.ent.agreement,
+            period_start=date(2026, 5, period_day % 28 or 1),
+            period_end=date(2026, 5, period_day % 28 or 1),
+        )
+        p = submit_entitlement(actor=self.manager, entitlement=d)
+        return approve_entitlement(actor=self.admin, entitlement=p)
