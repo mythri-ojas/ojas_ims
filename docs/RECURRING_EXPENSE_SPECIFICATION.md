@@ -124,7 +124,7 @@ Expenses module → **Recurring** workspace (`/expenses/recurring/`). Summary ca
 
 ## 9. Out of scope (STOP)
 
-- P018-B6 advanced register/reporting
+- P018-B6 advanced register/reporting — **ACCEPTED (C64)**; recurring estimates remain excluded from OBL/PAY metrics
 - P018-B7 dashboard KPIs
 - Faculty compensation (P019)
 - Background schedulers

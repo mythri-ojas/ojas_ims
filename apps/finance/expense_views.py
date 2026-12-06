@@ -30,11 +30,13 @@ from common.permissions import (
 from .expense_listing import (
     DEFAULT_PAGE_SIZE,
     PAGE_SIZE_CHOICES,
+    _annotate_paid_amount,
     filtered_expenses,
     filters_querystring,
     has_active_filters,
     parse_expense_filters,
 )
+from .expense_reports import register_payment_status_label
 from .expense_approvals import (
     approve_expense,
     cancel_approved_expense,
@@ -106,8 +108,18 @@ def _expense_instance_to_initial(expense: Expense) -> dict:
 def _list_context(request):
     filter_form, filters = parse_expense_filters(request)
     queryset = filtered_expenses(request.user, filters)
+    # Annotate settled amounts for register columns (subquery; no join multiply).
+    if "paid_amount" not in getattr(queryset.query, "annotations", {}):
+        queryset = _annotate_paid_amount(queryset)
     page_size = filters.get("page_size") or DEFAULT_PAGE_SIZE
     page_obj = paginate_queryset(request, queryset, per_page=page_size)
+    for exp in page_obj.object_list:
+        exp.payment_status_display = register_payment_status_label(exp)
+        paid = getattr(exp, "paid_amount", None)
+        if exp.approval_status == Expense.ApprovalStatus.APPROVED and paid is not None:
+            exp.outstanding_display = exp.amount - paid
+        else:
+            exp.outstanding_display = None
     stats = expense_summary_stats(request.user)
     approval_stats = expense_approval_summary_stats(request.user)
     payment_stats = expense_payment_summary_stats(request.user)

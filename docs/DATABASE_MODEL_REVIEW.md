@@ -176,4 +176,6 @@ Batch numbers follow C24/B5. Admission numbers follow C25/B7. Do not generate re
 
 **P018-B5 / B5A ACCEPTED (C62):** Additive `finance.0018_recurring_expense_foundation`. **`RecurringExpenseSequence`** — annual `REC-YYYY-####`. **`RecurringExpense`** — centre-scoped planning template (FIXED/VARIABLE; frequencies; ACTIVE/PAUSED/RETIRED). **`RecurringExpenseOccurrence`** — stable period identity; PENDING/GENERATED/SKIPPED; OneToOne generated `Expense`. **`RecurringExpenseChangeHistory`** — append-only lifecycle/config. Expected amounts are estimates only. Evidence: `docs/verification/p018-b5a/`. Latest approved finance migration: **`0018`**.
 
+**P018-B6 / B6A ACCEPTED (C64):** Read-only reporting on existing Expense / ExpensePayment / Recurring models. **No new tables, summary caches, or migrations.** Metrics defined in `docs/EXPENSE_REPORTING_METRIC_DICTIONARY.md`. Evidence: `docs/verification/p018-b6a/`. Schema remains **`finance.0018`**.
+
 **Still proposed only:** `RecurringExpense`, optional occurrence, amendment entities (D-P018-13 deferred).

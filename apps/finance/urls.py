@@ -50,6 +50,7 @@ from .expense_views import (
     expense_submit,
     expense_withdraw,
 )
+from .expense_report_views import expense_reports
 from .recurring_views import (
     recurring_expense_create,
     recurring_expense_detail,
@@ -77,6 +78,7 @@ from .views import (
 urlpatterns = [
     path("expenses/", expense_list, name="expense_list"),
     path("expenses/pending/", expense_pending_list, name="expense_pending_list"),
+    path("expenses/reports/", expense_reports, name="expense_reports"),
     path(
         "expenses/recurring/",
         recurring_expense_list,

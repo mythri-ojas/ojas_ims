@@ -1,6 +1,6 @@
 # Expense Implementation Plan (P018)
 
-**Status:** P018-A (C49). B1/B1A (C50–C51). CF (C52–C54). **P018-B2/B2A ACCEPTED (C55–C56).** **P018-B3/B3A ACCEPTED (C57–C58).** **P018-B4/B4A ACCEPTED (C59–C60).** **P018-B5/B5A ACCEPTED (C61–C62).** Migration `finance.0018_recurring_expense_foundation`; services `recurring_expenses.py`; suite **835**; browser **98/0**; matrix **287/287**. **Next: P018-B6** (register/reports). D-P018-13 deferred. Advances/refunds/recovery deferred. Durable object storage remains production blocker.
+**Status:** P018-A (C49). B1/B1A (C50–C51). CF (C52–C54). **P018-B2/B2A ACCEPTED (C55–C56).** **P018-B3/B3A ACCEPTED (C57–C58).** **P018-B4/B4A ACCEPTED (C59–C60).** **P018-B5/B5A ACCEPTED (C61–C62).** **P018-B6/B6A ACCEPTED (C63–C64)** — register/reports (no new migration; suite **845**; browser **112/0**; matrix **230/230**). **Next: P018-B7** (dashboard). D-P018-13 deferred. Advances/refunds/recovery deferred. Durable object storage remains production blocker.
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 
 ---
@@ -16,7 +16,7 @@
 | **P018-B3** | Approval & rejection | Yes | **ACCEPTED (C58)** |
 | **P018-B4** | Payments & reversal | Yes | **ACCEPTED (C60)** |
 | **P018-B5** | Recurring tracking | Yes | **ACCEPTED (C62)** |
-| **P018-B6** | Register, search, filters, reports | Limited | After B4 |
+| **P018-B6** | Register, search, filters, reports | Yes (read-only) | **ACCEPTED (C64)** |
 | **P018-B7** | Expense dashboard integration | No/minimal | After B6 |
 | **P018-BA** | Consolidated acceptance + Git checkpoint | No | After B7 |
 
@@ -87,16 +87,17 @@ Do **not** silently add phases beyond B0 foundation when centre/retrospective ar
 - **Services:** `recurring_expenses.py`, `recurring_schedule.py`; manual generate → DRAFT Expense; skip/pause/resume; REC numbering.
 - **Decisions:** C61 (RE01–RE25); C62 acceptance.
 - **Acceptance:** `docs/verification/p018-b5a/` — matrix **287/287**; E2E A–O; suite **835**; browser **98/0**.
-- **Stop observed:** No B6 exports/reports; no B7 dashboard; no scheduler.
+- **Stop observed:** No B7 dashboard; no scheduler; exports deferred.
 
-### P018-B6 — Register / search / reports
+### P018-B6 — Register / search / reports — **ACCEPTED (P018-B6A / C64)**
 
 - **Objective:** Workspace EX21; EX17 reporting definitions.
-- **Dependencies:** B4.
-- **Schema:** Indexes only if approved.
-- **Services:** scoped query helpers; report measures.
-- **Acceptance:** Filters scoped; pagination 20; no unauthorized filter leakage.
-- **Stop:** No CSV/Excel/PDF.
+- **Dependencies:** B4/B5.
+- **Schema:** No new migration (read-only on `finance.0018`).
+- **Services:** `expense_reports.py`, `expense_report_periods.py`; advanced register filters; Reports workspace.
+- **Decisions:** C63 (ER01–ER30); C64 acceptance.
+- **Acceptance:** `docs/verification/p018-b6a/` — matrix **230/230**; E2E A–T; suite **845**; browser **112/0**.
+- **Stop observed:** No CSV/Excel/PDF; no B7 dashboard; no historical as-of payable reconstruction.
 
 ### P018-B7 — Dashboard integration
 
@@ -177,6 +178,6 @@ Recommendations are **not approved**.
 
 ## 5. Checkpoint summary
 
-**B1/B1A** accepted (C50–C51). **CF** complete (C54). **B2/B2A** accepted (C56). **B3/B3A** accepted (C58). **B4/B4A** accepted (C60). **B5/B5A** accepted (C62). **Next:** P018-B6 register/reports — not started.
+**B1/B1A** accepted (C50–C51). **CF** complete (C54). **B2/B2A** accepted (C56). **B3/B3A** accepted (C58). **B4/B4A** accepted (C60). **B5/B5A** accepted (C62). **B6/B6A** accepted (C64). **Next:** P018-B7 dashboard — not started.
 
 **Production:** local private attachment storage in dev/test only; **durable object storage** still required before operational go-live (C55 D-P018-20).

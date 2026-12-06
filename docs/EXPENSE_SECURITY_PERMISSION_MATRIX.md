@@ -44,7 +44,7 @@ Legend: **Y** = approved by EX*; **R** = recommended (open); **N** = deny; **—
 | Record reimbursement settlement | R | R | N | R | N | N | N |
 | View student fee payments | existing | existing | existing view roles | existing | existing | existing | existing |
 
-Category manage/view roles resolved by **C50 (D-P018-02)**. B3 transitions **C57** (D-P018-10…12, 14); **D-P018-13** amendments deferred. Still open: D-P018-31 (org reports).
+Category manage/view roles resolved by **C50 (D-P018-02)**. B3 transitions **C57** (D-P018-10…12, 14); **D-P018-13** amendments deferred. **D-P018-31 / ER26 (C63):** org-wide reporting for Director (and Admin per accepted CF org-wide centre access); Manager/`FINANCE` centre-scoped operational reporting only; Counsellor denied.
 
 ---
 
@@ -86,7 +86,7 @@ Creating does **not** grant access to all organization expense records.
 | Detail / attachments | 404/403 if centre outside scope |
 | Approve / pay / reverse / edit | Re-check scope under row lock |
 
-D-P018-30 resolved (C55): view expenses = create roles (Director/Admin/Manager/`FINANCE`), scoped. Org-wide reports still open (D-P018-31 / B6).
+D-P018-30 resolved (C55): view expenses = create roles (Director/Admin/Manager/`FINANCE`), scoped. D-P018-31 resolved (C63/C64): reports use the same role + centre authorization as expense view; Manager financial visibility not expanded merely because reports exist.
 
 ---
 

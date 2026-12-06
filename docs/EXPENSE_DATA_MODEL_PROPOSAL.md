@@ -1,6 +1,6 @@
 # Expense Data Model Proposal (P018-A)
 
-**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment`** (`finance.0015`, C55–C56). **`ExpenseApprovalHistory` + approval denorm fields** (`finance.0016`, C57–C58). **`ExpensePaymentSequence`, `ExpensePayment`**; optional `ExpenseAttachment.expense_payment` FK (`finance.0017`, C59–C60). **`RecurringExpenseSequence`, `RecurringExpense`, `RecurringExpenseOccurrence`, `RecurringExpenseChangeHistory`** (`finance.0018`, C61–C62); occurrence OneToOne → `Expense`. `core.Centre` + membership (C54). **Still proposed only:** amendment entities (D-P018-13 deferred).
+**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment`** (`finance.0015`, C55–C56). **`ExpenseApprovalHistory` + approval denorm fields** (`finance.0016`, C57–C58). **`ExpensePaymentSequence`, `ExpensePayment`**; optional `ExpenseAttachment.expense_payment` FK (`finance.0017`, C59–C60). **`RecurringExpenseSequence`, `RecurringExpense`, `RecurringExpenseOccurrence`, `RecurringExpenseChangeHistory`** (`finance.0018`, C61–C62); occurrence OneToOne → `Expense`. `core.Centre` + membership (C54). **P018-B6 (C63–C64):** reporting is read-only — **no new models/migrations**. **Still proposed only:** amendment entities (D-P018-13 deferred).
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 **Approved business IDs:** EX01–EX22 / C49; D-P018-01…05 / C50
 

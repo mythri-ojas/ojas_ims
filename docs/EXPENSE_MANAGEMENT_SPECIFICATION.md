@@ -465,17 +465,19 @@ Centre scope must apply to list/search/filter/aggregate/detail/download/approve/
 
 ## 22. Reporting, dashboard, P019/P020
 
-### EX17 measures (do not sum overlapping metrics)
+### EX17 measures (do not sum overlapping metrics) — **Implemented P018-B6 / C63–C64**
 
 Submitted; pending approval; approved obligations; actual org-funded payments; approved unpaid; partially paid; reversed amounts; retrospective awaiting approval; rejected historical outflows; reimbursement obligations if approved.
 
+Authoritative definitions: `docs/EXPENSE_REPORTING_METRIC_DICTIONARY.md`. Workspace: `docs/EXPENSE_REPORTING_SPECIFICATION.md`.
+
 ### Date bases
 
-Expense-date vs payment-date vs reversal-date reporting — label clearly. Gross / valid / reversal adjustments / net.
+Expense-date vs payment-date vs reversal-date reporting — label clearly. Gross / valid / reversal adjustments / net. Historical as-of payable reconstruction **not** implemented (ER17 / C63).
 
-### Dashboard KPIs (proposed)
+### Dashboard KPIs (proposed — B7)
 
-Today’s / month’s actual expense payments; pending approval amount/count; approved unpaid; partial count; upcoming recurring; overdue obligations (if due-date semantics approved); compact category breakdown. Scoped helpers only.
+Today’s / month’s actual expense payments; pending approval amount/count; approved unpaid; partial count; upcoming recurring; overdue obligations (if due-date semantics approved); compact category breakdown. Scoped helpers only — **reuse B6 report services; do not duplicate formulas**.
 
 ### P019
 
@@ -491,9 +493,9 @@ Student collections; outstanding fees; approved expense obligations; org-funded 
 
 Preserve design system: Navy `#071B36`, Teal `#167D83`, Blue `#225B78`, Green `#86AE62`; Inter / Plus Jakarta Sans; Bootstrap 5.3; Icons; existing logo/fonts.
 
-Workspace: New Expense, Categories, Pending Approvals, Recurring. Register columns: number, date, title, category, vendor, centre, amount, valid paid, outstanding, approval status, payment class, actions. Mobile cards like Fee Dues / admissions patterns.
+Workspace: Register, Recurring, Reports, Categories (single Expenses sidebar). Register columns: number, date, title, category, vendor, centre, classification, amount, valid paid, outstanding/recognition balance, approval status, payment class, actions.
 
-Viewports for **future** acceptance: 320, 375, 390, 768, 1024, 1440, 1920. Architecture-only — **no browser acceptance claimed** for P018-A.
+Viewports accepted for B6A: 320, 375, 390, 768, 1024, 1440, 1920 — **112 combinations / 0 overflow / 0 console** (`docs/verification/p018-b6a/`).
 
 ---
 
