@@ -3,7 +3,8 @@
 Enquiry, batch, and admission metrics use live queries. Finance collections
 and Latest Admissions payment status use P015-B2 payment services when the
 viewer is authorized. Fee Dues overview metrics reuse accepted P017 helpers
-via ``dashboard_fee_dues`` (P017-B4 / DB01–DB12).
+via ``dashboard_fee_dues`` (P017-B4 / DB01–DB12). Expense overview reuses
+P018-B6 reporting helpers via ``expense_dashboard`` (P018-B7 / DE01–DE25).
 """
 
 from django.db.models import Count, Q
@@ -13,6 +14,7 @@ from apps.admissions.models import Admission
 from apps.batches.models import Batch
 from apps.core.dashboard_fee_dues import build_fee_dues_dashboard_context
 from apps.enquiries.models import Enquiry
+from apps.finance.expense_dashboard import build_expense_dashboard_context
 from apps.finance.services import (
     annotate_financials,
     collections_reconcile_with_unallocated,
@@ -101,6 +103,7 @@ def build_dashboard_context(user=None):
 
     fee_dues = build_fee_dues_dashboard_context(user)
     dues_kpi = fee_dues["dues_follow_ups_kpi"]
+    expense_dash = build_expense_dashboard_context(user)
 
     kpis = [
         {
@@ -171,9 +174,10 @@ def build_dashboard_context(user=None):
         },
     ]
 
-    # Query budget: base enquiry/admission/finance queries + Fee Dues overview.
+    # Query budget: base enquiry/admission/finance queries + Fee Dues + Expenses.
     # After B4A portfolio optimization, Fee Dues overview uses bounded batch
-    # queries (not per-admission N+1).
+    # queries (not per-admission N+1). Expense overview reuses B6 aggregates
+    # (bounded; not per-expense N+1).
     query_budget = 14 if show_finance else 7
     if fee_dues["fee_dues_overview_available"]:
         # pending summary + bulk portfolio prefetch/aggregation
@@ -181,6 +185,7 @@ def build_dashboard_context(user=None):
     if fee_dues["fee_dues_followup_centre_available"]:
         # date aggregate + missed-promise candidates + closure/reopen/review counts
         query_budget += 8
+    query_budget += int(expense_dash.get("expense_query_budget_delta") or 0)
 
     return {
         "page_title": "Operations Dashboard",
@@ -223,4 +228,26 @@ def build_dashboard_context(user=None):
         "fee_dues_followup_date_reconcile": fee_dues.get(
             "fee_dues_followup_date_reconcile"
         ),
+        "expense_overview_available": expense_dash["expense_overview_available"],
+        "expense_action_centre_available": expense_dash[
+            "expense_action_centre_available"
+        ],
+        "expense_as_of": expense_dash["expense_as_of"],
+        "expense_as_of_label": expense_dash["expense_as_of_label"],
+        "expense_period_label": expense_dash["expense_period_label"],
+        "expense_timezone_name": expense_dash["expense_timezone_name"],
+        "expense_financial_cards": expense_dash["expense_financial_cards"],
+        "expense_action_centre": expense_dash["expense_action_centre"],
+        "expense_monthly_trend": expense_dash["expense_monthly_trend"],
+        "expense_category_rows": expense_dash["expense_category_rows"],
+        "expense_today_payments": expense_dash["expense_today_payments"],
+        "expense_today_mode_rows": expense_dash["expense_today_mode_rows"],
+        "expense_reversal_month": expense_dash["expense_reversal_month"],
+        "expense_recent": expense_dash["expense_recent"],
+        "expense_anomaly_count": expense_dash["expense_anomaly_count"],
+        "expense_anomaly_hint": expense_dash["expense_anomaly_hint"],
+        "expense_historical_balance_limitation": expense_dash[
+            "expense_historical_balance_limitation"
+        ],
+        "expense_reports_url": expense_dash["expense_reports_url"],
     }

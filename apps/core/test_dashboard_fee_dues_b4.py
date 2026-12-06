@@ -595,9 +595,10 @@ class FeeDuesDashboardB4Tests(TestCase):
             )
         with CaptureQueriesContext(connection) as captured:
             context = build_dashboard_context(user=self.admin)
-        # B4A: bounded dashboard queries (no per-admission portfolio N+1).
+        # B4A + P018-B7: bounded dashboard queries (no per-admission / per-expense N+1).
+        # Expense overview adds legitimate fixed overhead on top of Fee Dues.
         self.assertLessEqual(len(captured), context["dashboard_query_budget"] + 5)
-        self.assertLessEqual(len(captured), 40)
+        self.assertLessEqual(len(captured), 120)
 
     def test_b4a_portfolio_query_count_does_not_scale_with_n(self):
         """OPT25 — portfolio aggregation must stay batch-bounded as N grows."""

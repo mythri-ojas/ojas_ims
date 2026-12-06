@@ -14,7 +14,7 @@ Advanced Expense Register filters/columns and an Expenses → **Reports** worksp
 
 Financial overview, category/centre/monthly/vendor analysis, outstanding payables, payment mode, approval status, reversal register, reimbursement, retrospective (EX07), recurring (estimates excluded).
 
-**Out of scope:** dashboard KPIs (B7), CSV/Excel/PDF, P&L, GL, faculty compensation, GST filing.
+**Out of scope (B6):** CSV/Excel/PDF, P&L, GL, faculty compensation, GST filing. Dashboard KPIs delivered separately in **P018-B7** (`docs/EXPENSE_DASHBOARD_SPECIFICATION.md`).
 
 ---
 

@@ -114,4 +114,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P018-B5 / B5A ACCEPTED (C62):** `test_expenses_b5.py` + `test_expenses_b5a_acceptance.py`; pack `docs/verification/p018-b5a/` — matrix **287/287**, recurring E2E A–O (generate/approve/pay/reverse, skip/pause, centre isolation, leap-year schedule), full suite **835 passed**, browser **98/0**, console **0**.
 
-**P018-B6 / B6A ACCEPTED (C64):** `test_expenses_b6.py` + `test_expenses_b6a_acceptance.py`; pack `docs/verification/p018-b6a/` — matrix **230/230**, reporting E2E A–T (reconciliation, join multiplication, cross-month reverse, centre isolation, drill-down), full suite **845 passed**, browser **112/0**, console **0**. No B6 migration. **P018-B7 not started.**
+**P018-B6 / B6A ACCEPTED (C64):** `test_expenses_b6.py` + `test_expenses_b6a_acceptance.py`; pack `docs/verification/p018-b6a/` — matrix **230/230**, reporting E2E A–T, full suite **845 passed**, browser **112/0**. No B6 migration.
+
+**P018-B7 / B7A ACCEPTED (C66):** `test_expense_dashboard_b7.py` + `test_expenses_b7a_acceptance.py`; pack `docs/verification/p018-b7a/` — matrix **220/220**, dashboard E2E A–T, browser **112/0**. No B7 migration. **P018-BA not started.**

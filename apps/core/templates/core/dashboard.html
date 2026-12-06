@@ -184,6 +184,261 @@
     </section>
     {% endif %}
 
+    {% if expense_overview_available %}
+    <section class="ojas-content-card mb-4" aria-labelledby="expense-overview-heading" id="expense-overview">
+        <div class="ojas-section-head">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="expense-overview-heading">
+                    Expense Overview
+                </h2>
+                <p class="ojas-page-description mb-0">
+                    Centre-scoped approved obligations, recorded payments and payables
+                    (separate from student collections). Period: {{ expense_period_label }}.
+                </p>
+            </div>
+            <div class="text-end">
+                <p class="small text-muted mb-1" aria-label="Expense as-of date">
+                    {{ expense_as_of_label }}
+                </p>
+                {% if expense_reports_url %}
+                <a href="{{ expense_reports_url }}" class="btn btn-sm btn-outline-primary">Expense reports</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4"
+             aria-label="Expense financial summary">
+            {% for card in expense_financial_cards %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+               href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                {% endif %}
+                <span class="visually-hidden">Open {{ card.label }}</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if expense_anomaly_hint %}
+        <div class="ojas-empty mb-3" role="status">
+            <p class="mb-0 small">{{ expense_anomaly_hint }}</p>
+        </div>
+        {% endif %}
+        <p class="small text-muted mb-3">{{ expense_historical_balance_limitation }}</p>
+
+        {% if expense_action_centre_available %}
+        <div class="mb-4" aria-labelledby="expense-action-heading">
+            <h3 class="h6 mb-2" id="expense-action-heading">Expense Action Centre</h3>
+            <p class="ojas-page-description small mb-3">
+                Authorized operational counts (expenses, claims, or recurring occurrences).
+            </p>
+            <div class="ojas-kpi-grid ojas-fee-dues-action-grid"
+                 aria-label="Expense action metrics">
+                {% for card in expense_action_centre %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+                   href="{{ card.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                        <span class="ojas-kpi-title">{{ card.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                    {% if card.hint %}
+                    <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-7">
+                <h3 class="h6 mb-2" id="expense-trend-heading">Monthly Expense Trend</h3>
+                <p class="small text-muted mb-2">
+                    Last six calendar months. Obligations by expense date; payments by actual payment date.
+                    Reversals are adjustments, not refunds.
+                </p>
+                {% if expense_monthly_trend %}
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0" aria-labelledby="expense-trend-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col" class="text-end">Approved obligations</th>
+                                <th scope="col" class="text-end">Valid payments</th>
+                                <th scope="col" class="text-end">Reversal adj.</th>
+                                <th scope="col" class="text-end">Net adjusted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in expense_monthly_trend %}
+                            <tr>
+                                <td class="text-nowrap">{{ row.month|date:"M Y" }}</td>
+                                <td class="text-end text-nowrap">{{ row.approved_obligations_expense_date|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.valid_payments_payment_date|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.reversal_adjustments_reversal_date|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.net_adjusted|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No monthly expense activity in range.</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-12 col-xl-5">
+                <h3 class="h6 mb-2" id="expense-category-heading">Category Analysis</h3>
+                <p class="small text-muted mb-2">
+                    Current-month approved obligations by category snapshot.
+                </p>
+                {% if expense_category_rows %}
+                <ul class="list-unstyled mb-0" aria-labelledby="expense-category-heading">
+                    {% for row in expense_category_rows %}
+                    <li class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
+                        <a href="{{ row.url }}" class="text-decoration-none">
+                            {{ row.category_name }}
+                            <span class="small text-muted">({{ row.expense_count }})</span>
+                        </a>
+                        <span class="text-nowrap fw-semibold">{{ row.approved_amount|inr }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No approved obligations this month.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if expense_reversal_month %}
+        <div class="row g-3 mb-4" aria-label="Current-month expense payment layers">
+            <div class="col-6 col-md-3">
+                <p class="small text-muted mb-1">Gross recorded (month)</p>
+                <p class="fw-semibold mb-0">{{ expense_reversal_month.gross|inr }}</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="small text-muted mb-1">Valid posted (month)</p>
+                <p class="fw-semibold mb-0">{{ expense_reversal_month.valid|inr }}</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="small text-muted mb-1">
+                    <a href="{{ expense_reversal_month.url }}">Reversal adjustments</a>
+                </p>
+                <p class="fw-semibold mb-0">{{ expense_reversal_month.reversals|inr }}</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="small text-muted mb-1">Net adjusted</p>
+                <p class="fw-semibold mb-0">{{ expense_reversal_month.net|inr }}</p>
+            </div>
+            <div class="col-12">
+                <p class="small text-muted mb-0">{{ expense_reversal_month.hint }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-12 col-xl-6">
+                <h3 class="h6 mb-2" id="expense-today-heading">Today’s Recorded Expense Payments</h3>
+                <p class="small text-muted mb-2">
+                    Actual payment date = today (Asia/Kolkata). Online = UPI + Bank Transfer + Card.
+                </p>
+                {% if expense_today_payments and not expense_today_payments.empty %}
+                <div class="row g-3 mb-3" aria-label="Today expense payment totals">
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Total</p>
+                        <p class="fw-semibold mb-0">{{ expense_today_payments.total|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Cash</p>
+                        <p class="fw-semibold mb-0">{{ expense_today_payments.cash|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Online</p>
+                        <p class="fw-semibold mb-0">{{ expense_today_payments.online|inr }}</p>
+                    </div>
+                </div>
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0" aria-labelledby="expense-today-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Category</th>
+                                <th scope="col" class="text-end">Cash</th>
+                                <th scope="col" class="text-end">Online</th>
+                                <th scope="col" class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in expense_today_payments.rows %}
+                            <tr>
+                                <td><a href="{{ row.url }}">{{ row.category_name }}</a></td>
+                                <td class="text-end text-nowrap">{{ row.cash|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.online|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.total|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No expense payments with today’s payment date.</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-12 col-xl-6">
+                <h3 class="h6 mb-2" id="expense-recent-heading">Recent Expense Records</h3>
+                <p class="small text-muted mb-2">
+                    Latest five authorized expenses by creation time (not payment date).
+                </p>
+                {% if expense_recent %}
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0" aria-labelledby="expense-recent-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Number</th>
+                                <th scope="col">Title</th>
+                                <th scope="col">Centre</th>
+                                <th scope="col" class="text-end">Amount</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in expense_recent %}
+                            <tr>
+                                <td class="text-nowrap">
+                                    <a href="{{ row.url }}">{{ row.expense_number }}</a>
+                                </td>
+                                <td>{{ row.title }}</td>
+                                <td>{{ row.centre_name }}</td>
+                                <td class="text-end text-nowrap">{{ row.amount|inr }}</td>
+                                <td>
+                                    <span class="small">{{ row.approval_status_label }}</span>
+                                    <span class="small text-muted d-block">{{ row.payment_status }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No expense records yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
     <div class="row g-4 mb-4">
         <div class="col-12 col-xl-6">
             <section class="ojas-content-card h-100" aria-labelledby="latest-admissions-heading">

@@ -24,7 +24,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 16 | Subsequent payments | 13, 15 | Collect Payment + reversal (C26/C30). |
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
-| 19 | Institute expenses | 4 | **P018-B1/B1A + CF + B2/B2A + B3/B3A + B4/B4A + B5/B5A + B6/B6A COMPLETE (C50–C64)**. Next: **P018-B7** dashboard integration (not started). |
+| 19 | Institute expenses | 4 | **P018-B1…B7 COMPLETE (C50–C66)**. Next: **P018-BA** consolidated acceptance (not started). P019 faculty separate. |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | Percentages are not approved. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
@@ -70,4 +70,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P018-B5 / B5A — Recurring expenses ACCEPTED (C61–C62).** `finance.0018_recurring_expense_foundation`; REC numbering; manual generation; skip/pause/resume; suite **835**; browser **98/0**; matrix **287/287**; evidence `docs/verification/p018-b5a/`. Advances/refunds/recovery deferred. Durable object storage remains production blocker.
 
-**P018-B6 / B6A — Register/reports ACCEPTED (C63–C64).** Read-only aggregates; Reports workspace; advanced register filters; suite **845**; browser **112/0**; matrix **230/230**; evidence `docs/verification/p018-b6a/`. No new migration. **P018-B7 not started.** Exports deferred.
+**P018-B6 / B6A — Register/reports ACCEPTED (C63–C64).** Read-only aggregates; Reports workspace; advanced register filters; suite **845**; browser **112/0**; matrix **230/230**; evidence `docs/verification/p018-b6a/`. No new migration. Exports deferred.
+
+**P018-B7 / B7A — Dashboard expense integration ACCEPTED (C65–C66).** `expense_dashboard.py` on Operations Dashboard; Fee Dues preserved; matrix **220/220**; browser **112/0**; evidence `docs/verification/p018-b7a/`. No new migration. **P018-BA / P019 not started.**

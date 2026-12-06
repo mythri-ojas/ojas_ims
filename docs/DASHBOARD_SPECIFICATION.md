@@ -29,6 +29,7 @@ Unauthorized fee-follow-up viewers still see an unavailable Dues Follow-ups card
 | Course-wise Enquiries | Partial / live | Latest 10 enquiries by `-created_at`, `-id`. One course per enquiry. Preferred timings not stored (B2) → “Not captured”. |
 | Enquiry Follow-ups Due | Live | Same queryset as KPI 5, limited to 10 rows. Section “View due follow-ups” opens the P010 due filter. Row Follow-up actions open the enquiry detail modal (`?record_followup=1`), not the POST-only create URL. |
 | Fee Dues & Follow-up Overview | Live (P017-B4 / C47) | Six financial summary cards + outstanding distribution + Follow-up Action Centre (eight metrics). Reuses Fee Dues helpers. Asia/Kolkata as-of date. Permission-gated (fee dues vs follow-up view roles). |
+| Expense Overview | Live (P018-B7 / C65–C66) | Six expense financial cards + Expense Action Centre + six-month trend + category analysis + today’s expense payments + recent expenses. Reuses B6 `expense_reports` via `expense_dashboard.py`. Centre-scoped. Hidden when unauthorized (not ₹0). |
 | Action Centre | Unavailable | Needs admissions grouped by batch (distinct from Fee Follow-up Action Centre) |
 | Today’s Collections | Live (P015) | Valid POSTED collections + gross/adjustments/net for payment-view roles |
 

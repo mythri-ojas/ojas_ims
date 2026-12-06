@@ -86,7 +86,7 @@ Creating does **not** grant access to all organization expense records.
 | Detail / attachments | 404/403 if centre outside scope |
 | Approve / pay / reverse / edit | Re-check scope under row lock |
 
-D-P018-30 resolved (C55): view expenses = create roles (Director/Admin/Manager/`FINANCE`), scoped. D-P018-31 resolved (C63/C64): reports use the same role + centre authorization as expense view; Manager financial visibility not expanded merely because reports exist.
+D-P018-30 resolved (C55): view expenses = create roles (Director/Admin/Manager/`FINANCE`), scoped. D-P018-31 resolved (C63/C64): reports use the same role + centre authorization as expense view; Manager financial visibility not expanded merely because reports exist. **P018-B7 / C65:** dashboard expense sections use the same `can_view_expenses` gate; Counsellor and other unauthorized roles omit the section entirely.
 
 ---
 

@@ -22,3 +22,5 @@ All monetary values use `Decimal` quantized to 0.01. Centre scope applied before
 **Join rule:** Never SUM expense.amount across JOINed payments/attachments/history. Use subqueries or separate aggregates.
 
 **Historical as-of payable:** Not implemented (ER17).
+
+**Dashboard reuse (P018-B7 / C65):** Operations Dashboard cards consume the same helpers (`current_approved_obligations`, `payment_activity_for_period`, `operational_counts`, `category_obligation_report`, `monthly_analysis`, `recurring_expense_report`) via `apps/finance/expense_dashboard.py`. No dashboard-specific financial reinterpretation.

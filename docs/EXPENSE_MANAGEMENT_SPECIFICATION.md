@@ -475,9 +475,9 @@ Authoritative definitions: `docs/EXPENSE_REPORTING_METRIC_DICTIONARY.md`. Worksp
 
 Expense-date vs payment-date vs reversal-date reporting — label clearly. Gross / valid / reversal adjustments / net. Historical as-of payable reconstruction **not** implemented (ER17 / C63).
 
-### Dashboard KPIs (proposed — B7)
+### Dashboard KPIs — **Implemented P018-B7 / C65–C66**
 
-Today’s / month’s actual expense payments; pending approval amount/count; approved unpaid; partial count; upcoming recurring; overdue obligations (if due-date semantics approved); compact category breakdown. Scoped helpers only — **reuse B6 report services; do not duplicate formulas**.
+Expense Overview on Operations Dashboard: current-month approved obligations and valid payments; current vendor/reimbursement payables; pending approval; retrospective recognition pending; action centre (including recurring due/overdue/upcoming); six-month trend; category analysis; today’s payments; recent expenses. Spec: `docs/EXPENSE_DASHBOARD_SPECIFICATION.md`. Reuses B6 report services — **no duplicate formulas**.
 
 ### P019
 

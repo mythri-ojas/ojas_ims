@@ -1,6 +1,6 @@
 # Expense Implementation Plan (P018)
 
-**Status:** P018-A (C49). B1/B1A (C50–C51). CF (C52–C54). **P018-B2/B2A ACCEPTED (C55–C56).** **P018-B3/B3A ACCEPTED (C57–C58).** **P018-B4/B4A ACCEPTED (C59–C60).** **P018-B5/B5A ACCEPTED (C61–C62).** **P018-B6/B6A ACCEPTED (C63–C64)** — register/reports (no new migration; suite **845**; browser **112/0**; matrix **230/230**). **Next: P018-B7** (dashboard). D-P018-13 deferred. Advances/refunds/recovery deferred. Durable object storage remains production blocker.
+**Status:** P018-A (C49). B1–B6 accepted (C50–C64). **P018-B7/B7A ACCEPTED (C65–C66)** — dashboard expense overview (no new migration). **Next: P018-BA** consolidation. D-P018-13 deferred. Advances/refunds/recovery deferred. Durable object storage remains production blocker.
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 
 ---
@@ -17,7 +17,7 @@
 | **P018-B4** | Payments & reversal | Yes | **ACCEPTED (C60)** |
 | **P018-B5** | Recurring tracking | Yes | **ACCEPTED (C62)** |
 | **P018-B6** | Register, search, filters, reports | Yes (read-only) | **ACCEPTED (C64)** |
-| **P018-B7** | Expense dashboard integration | No/minimal | After B6 |
+| **P018-B7** | Expense dashboard integration | Yes (read-only) | **ACCEPTED (C66)** |
 | **P018-BA** | Consolidated acceptance + Git checkpoint | No | After B7 |
 
 Do **not** silently add phases beyond B0 foundation when centre/retrospective architecture blocks B1. B0 is conditional and requires explicit approval.
@@ -99,12 +99,15 @@ Do **not** silently add phases beyond B0 foundation when centre/retrospective ar
 - **Acceptance:** `docs/verification/p018-b6a/` — matrix **230/230**; E2E A–T; suite **845**; browser **112/0**.
 - **Stop observed:** No CSV/Excel/PDF; no B7 dashboard; no historical as-of payable reconstruction.
 
-### P018-B7 — Dashboard integration
+### P018-B7 — Dashboard integration — **ACCEPTED (P018-B7A / C66)**
 
 - **Objective:** Expense KPIs on Operations dashboard; P020-ready helpers.
 - **Dependencies:** B6; P017-B4A ORM lessons.
-- **Acceptance:** Constant-ish query budgets across 10…1000 expenses; no duplicate money engine.
-- **Stop:** Do not label profit.
+- **Schema:** No new migration.
+- **Services:** `apps/finance/expense_dashboard.py` merged via `apps/core/dashboard.py`.
+- **Decisions:** C65 (DE01–DE25); C66 acceptance.
+- **Acceptance:** `docs/verification/p018-b7a/` — matrix **220/220**; E2E A–T; browser **112/0**.
+- **Stop observed:** No P018-BA; no P019; no P&L; no exports.
 
 ### P018-BA — Consolidated acceptance
 
@@ -178,6 +181,6 @@ Recommendations are **not approved**.
 
 ## 5. Checkpoint summary
 
-**B1/B1A** accepted (C50–C51). **CF** complete (C54). **B2/B2A** accepted (C56). **B3/B3A** accepted (C58). **B4/B4A** accepted (C60). **B5/B5A** accepted (C62). **B6/B6A** accepted (C64). **Next:** P018-B7 dashboard — not started.
+**B1–B7** accepted through **C66**. **Next:** P018-BA consolidated acceptance — not started.
 
 **Production:** local private attachment storage in dev/test only; **durable object storage** still required before operational go-live (C55 D-P018-20).
