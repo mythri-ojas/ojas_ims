@@ -105,6 +105,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P020-B5 / B5A — Executive dashboard + Financial Action Centre ACCEPTED (C92–C93).** `unified_financial_dashboard.py`; matrix **200**; browser **112**; schema `finance.0022`. Evidence: `docs/verification/p020-b5/` + `p020-b5a/`.
 
-**P020-B6 / B6A — Consolidated reports + exact drill-downs ACCEPTED (C94–C95).** `unified_financial_reports.py` Finance Reports workspace; page size 20; totals before pagination; dashboard cards deep-link to exact populations; matrix **220**; E2E A–Y; browser **126**; schema `finance.0022`. Evidence: `docs/verification/p020-b6/` + `p020-b6a/`. **P020-BA not started. Production NOT AUTHORIZED.**
+**P020-B6 / B6A — Consolidated reports + exact drill-downs ACCEPTED (C94–C95).** `unified_financial_reports.py` Finance Reports workspace; page size 20; totals before pagination; dashboard cards deep-link to exact populations; matrix **220**; E2E A–Y; browser **126**; schema `finance.0022`. Evidence: `docs/verification/p020-b6/` + `p020-b6a/`.
 
-**P020-BA (authorized separately) —** Final consolidated P020 acceptance.
+**P020-BA — Final consolidated acceptance ACCEPTED (C96).** Matrix **400**; E2E A–AH; browser **196**; schema `finance.0022`. Evidence: `docs/verification/p020-ba/` + `docs/P020_FINAL_ACCEPTANCE_REPORT.md`. **P020 COMPLETE** for R1 development. **P021 not started. Production NOT AUTHORIZED.**
+
+**P021 (next) —** Security Review (readiness only: `docs/P021_SECURITY_REVIEW_READINESS.md`).

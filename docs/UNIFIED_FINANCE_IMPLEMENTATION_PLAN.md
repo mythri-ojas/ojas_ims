@@ -129,11 +129,12 @@ Reconciled with `docs/DEVELOPMENT_ROADMAP.md`.
 
 | Item | Definition |
 | --- | --- |
+| Status | **ACCEPTED (C96)** |
 | Objective | Full regression, security checklist, migration freeze, evidence pack, decision close |
 | Dependencies | B6 |
-| Exclusions | Production deploy; Neon; fee/MOT activation |
-| Acceptance | All P020 gates; production blockers listed |
-| Checkpoint | Local acceptance commit only |
+| Exclusions | Production deploy; Neon; fee/MOT activation; P021 implementation |
+| Acceptance | Matrix 400; E2E A–AH; browser 196; all P020 gates; production blockers listed |
+| Checkpoint | Local acceptance commit; evidence `docs/verification/p020-ba/` + final reports |
 
 ---
 

@@ -118,4 +118,6 @@ Preserve Mythri Ojas logo, navy/teal, Inter + Plus Jakarta Sans, Bootstrap 5.3, 
 
 **P020-B5 ACCEPTED (C92–C93):** Operations Dashboard hosts Unified Financial Overview + Financial Action Centre via `unified_financial_dashboard.py`.
 
-**P020-B6 ACCEPTED (C94–C95):** Finance Reports sidebar workspace (`unified_financial_reports.py`) with exact dashboard drill-downs. Separate domain tabs for combined outflows/reversals. **P020-BA** remains next.
+**P020-B6 ACCEPTED (C94–C95):** Finance Reports sidebar workspace (`unified_financial_reports.py`) with exact dashboard drill-downs. Separate domain tabs for combined outflows/reversals.
+
+**P020-BA ACCEPTED (C96):** Final consolidated development acceptance complete. **P020 COMPLETE** for R1 development. **P021** is next (security review). Production deployment **NOT AUTHORIZED**.
