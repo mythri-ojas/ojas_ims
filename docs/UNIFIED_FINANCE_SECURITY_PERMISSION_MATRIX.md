@@ -87,3 +87,5 @@ Faculty and expense money never share transaction tables (EX20).
 | Fail-closed Centre + module rules documented | Pass |
 | Read-only GET reporting specified | Pass |
 | P021 review still required before production | Pass |
+| P020-B1 foundation enforces auth-before-aggregation (C84–C85) | Pass |
+| P020-B1 no new views/URLs/grants | Pass |

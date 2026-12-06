@@ -58,7 +58,7 @@ Director/Admin org-wide roles may see institute-level combined metrics when modu
 
 ## 5. Unified reporting service (proposed — B1+)
 
-Module: `apps/finance/unified_financial_reporting.py`
+Module: `apps/finance/unified_financial_reporting.py` — **implemented in P020-B1 (C84–C85)** for foundation contracts + representative UF-STU/EXP/FC-VALID adapters. Combined amount calculations remain future phases.
 
 Responsibilities:
 
@@ -69,7 +69,7 @@ Responsibilities:
 5. Validate compatibility for composed metrics (UF-OUT-VALID, UF-DIFF-CO, UF-PAY-TOTAL).  
 6. Return structured DTOs with totals, counts, drill-down filters, availability flags.  
 
-No writes. No new transaction types.
+No writes. No new transaction types. See `UNIFIED_FINANCE_FOUNDATION_SPECIFICATION.md`.
 
 ---
 

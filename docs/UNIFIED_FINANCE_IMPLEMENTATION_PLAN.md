@@ -1,7 +1,7 @@
 # Unified Finance Implementation Plan (P020-A / C82)
 
-**Status:** Roadmap accepted with P020-A. **Do not start P020-B1 until separately authorized.**  
-Reconciled with `docs/DEVELOPMENT_ROADMAP.md` refinements under C82.
+**Status:** P020-A accepted (C82–C83). **P020-B1/B1A accepted (C84–C85).** Do not start P020-B2 until separately authorized.
+Reconciled with `docs/DEVELOPMENT_ROADMAP.md`.
 
 ---
 
@@ -9,8 +9,8 @@ Reconciled with `docs/DEVELOPMENT_ROADMAP.md` refinements under C82.
 
 | Phase | Objective | Migrations | App code |
 | --- | --- | --- | --- |
-| **P020-A** | Architecture, metrics, Centre matrix, security, acceptance matrix | None | None (docs only) — **this phase** |
-| **P020-B1** | Unified metric & reporting service foundation | Prefer none | `unified_financial_reporting.py` + tests |
+| **P020-A** | Architecture, metrics, Centre matrix, security, acceptance matrix | None | Docs only — **ACCEPTED** |
+| **P020-B1** | Unified metric & reporting service foundation | None (`finance.0022`) | **ACCEPTED C84–C85** — `unified_financial_reporting.py` + tests |
 | **P020-B2** | Collections, ordinary expense, faculty payout & reversal integration | Prefer none | Domain orchestration + period/reversal metrics |
 | **P020-B3** | Consolidated current receivables & payables | Prefer none | Balance metrics + payable composition |
 | **P020-B4** | Centre-wise reporting & scope compatibility | Prefer none unless separately authorized attribution | Matrix enforcement + unavailable states |

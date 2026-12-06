@@ -65,4 +65,5 @@ This document inventories accepted financial capabilities and constraints for P0
 | Is EX20 documented and tested? | Yes |
 | Is production ready for combined finance? | **No** |
 | May P020-A architecture proceed? | **Yes — accepted (C82–C83)** |
-| May P020-B1 implementation begin? | **No — wait for separate overall scope authorization** |
+| May P020-B1 implementation begin? | **Completed (C84–C85)** |
+| May P020-B2 implementation begin? | **No — wait for separate overall scope authorization** |
