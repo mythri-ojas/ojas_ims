@@ -1,0 +1,130 @@
+{
+  "note": "Isolated SQLite synthetic ORM for P019-B5 reports. Register slices should stay near-constant across N (page cap 20). Dashboard should remain independent of faculty compensation volume. Not PostgreSQL EXPLAIN/concurrency proof.",
+  "populations": [
+    {
+      "n": 0,
+      "measurements": [
+        {
+          "label": "entitlement_register",
+          "query_count": 2,
+          "elapsed_ms": 6.84
+        },
+        {
+          "label": "outstanding_register",
+          "query_count": 2,
+          "elapsed_ms": 4.76
+        },
+        {
+          "label": "reports_overview",
+          "query_count": 17,
+          "elapsed_ms": 11.68
+        },
+        {
+          "label": "dashboard",
+          "query_count": 85,
+          "elapsed_ms": 370.52
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "measurements": [
+        {
+          "label": "entitlement_register",
+          "query_count": 2,
+          "elapsed_ms": 6.27
+        },
+        {
+          "label": "outstanding_register",
+          "query_count": 2,
+          "elapsed_ms": 7.29
+        },
+        {
+          "label": "reports_overview",
+          "query_count": 17,
+          "elapsed_ms": 14.25
+        },
+        {
+          "label": "dashboard",
+          "query_count": 85,
+          "elapsed_ms": 105.92
+        }
+      ]
+    },
+    {
+      "n": 100,
+      "measurements": [
+        {
+          "label": "entitlement_register",
+          "query_count": 2,
+          "elapsed_ms": 10.35
+        },
+        {
+          "label": "outstanding_register",
+          "query_count": 2,
+          "elapsed_ms": 13.7
+        },
+        {
+          "label": "reports_overview",
+          "query_count": 17,
+          "elapsed_ms": 18.52
+        },
+        {
+          "label": "dashboard",
+          "query_count": 85,
+          "elapsed_ms": 100.01
+        }
+      ]
+    },
+    {
+      "n": 500,
+      "measurements": [
+        {
+          "label": "entitlement_register",
+          "query_count": 2,
+          "elapsed_ms": 12.58
+        },
+        {
+          "label": "outstanding_register",
+          "query_count": 2,
+          "elapsed_ms": 8.97
+        },
+        {
+          "label": "reports_overview",
+          "query_count": 17,
+          "elapsed_ms": 14.12
+        },
+        {
+          "label": "dashboard",
+          "query_count": 85,
+          "elapsed_ms": 88.5
+        }
+      ]
+    },
+    {
+      "n": 1000,
+      "measurements": [
+        {
+          "label": "entitlement_register",
+          "query_count": 2,
+          "elapsed_ms": 23.6
+        },
+        {
+          "label": "outstanding_register",
+          "query_count": 2,
+          "elapsed_ms": 10.84
+        },
+        {
+          "label": "reports_overview",
+          "query_count": 17,
+          "elapsed_ms": 16.45
+        },
+        {
+          "label": "dashboard",
+          "query_count": 85,
+          "elapsed_ms": 91.39
+        }
+      ]
+    }
+  ]
+}

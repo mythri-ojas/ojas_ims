@@ -52,6 +52,10 @@ Cancel APPROVED blocked while POSTED payouts exist (D-P019-18). Approved amount 
 
 Optional payout proofs deferred (D-P019-08); durable object storage remains production blocker.
 
+## Reporting
+
+P019-B5/B5A (C77–C78) adds read-only registers/reports. See `FACULTY_COMPENSATION_REPORTING_SPECIFICATION.md`.
+
 ## Out of scope
 
-Payroll, TDS, bank transfer execution, P019-B5 reports, P020.
+Payroll, TDS, bank transfer execution, P019-B6 dashboard strip, P020.

@@ -58,6 +58,10 @@ from .faculty_compensation_payout_views import (
     faculty_compensation_payout_list,
     faculty_compensation_payout_reverse,
 )
+from .faculty_compensation_report_views import (
+    faculty_compensation_outstanding_list,
+    faculty_compensation_reports,
+)
 from .expense_views import (
     expense_approve,
     expense_attachment_download,
@@ -303,6 +307,16 @@ urlpatterns = [
         "faculty-compensation/payouts/<int:pk>/reverse/",
         faculty_compensation_payout_reverse,
         name="faculty_compensation_payout_reverse",
+    ),
+    path(
+        "faculty-compensation/outstanding/",
+        faculty_compensation_outstanding_list,
+        name="faculty_compensation_outstanding_list",
+    ),
+    path(
+        "faculty-compensation/reports/",
+        faculty_compensation_reports,
+        name="faculty_compensation_reports",
     ),
     path(
         "fee-dues/",

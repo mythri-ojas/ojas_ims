@@ -105,6 +105,22 @@ class FacultyCompensationEntitlementFilterForm(forms.Form):
         ),
         widget=forms.Select(attrs={"class": "form-select"}),
     )
+    settlement_status = forms.ChoiceField(
+        required=False,
+        label="Settlement",
+        choices=(
+            ("", "All settlements"),
+            ("UNPAID", "Unpaid"),
+            ("PARTIALLY_PAID", "Partially paid"),
+            ("FULLY_PAID", "Fully paid"),
+        ),
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    outstanding_only = forms.BooleanField(
+        required=False,
+        label="Outstanding only",
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
     page_size = forms.ChoiceField(
         required=False,
         choices=(("10", "10"), ("20", "20"), ("50", "50")),

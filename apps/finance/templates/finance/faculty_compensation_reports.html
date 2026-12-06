@@ -1,0 +1,292 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Faculty compensation reports | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Faculty compensation reports</h1>
+        <p class="text-secondary mb-0">
+            Obligations vs recorded payouts (EX20 separate from expenses).
+            Activity period: <span class="fw-semibold">{{ period.label }}</span>.
+            Current balances as of <span class="fw-semibold">{{ overview.as_of|date:"d M Y" }} (IST)</span>.
+            {% if not historical_as_of_supported %}Historical as-of outstanding is deferred.{% endif %}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light" href="{% url 'faculty_compensation_agreement_list' %}">Configurations</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_entitlement_list' %}">Entitlements</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_payout_list' %}">Payouts</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_outstanding_list' %}">Outstanding</a>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'faculty_compensation_reports' %}" class="ojas-enquiry-filters">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.report.id_for_label }}">Report</label>{{ filter_form.report }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.period.id_for_label }}">Period</label>{{ filter_form.period }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.date_from.id_for_label }}">Custom from</label>{{ filter_form.date_from }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.date_to.id_for_label }}">Custom to</label>{{ filter_form.date_to }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.centre.id_for_label }}">Centre</label>{{ filter_form.centre }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.scheme.id_for_label }}">Model</label>{{ filter_form.scheme }}</div>
+                {% if report == "payment_mode" or report == "reversals" %}
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.mode.id_for_label }}">Mode</label>{{ filter_form.mode }}</div>
+                {% endif %}
+                {% if report == "contribution" %}
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.batch_id.id_for_label }}">Batch ID</label>{{ filter_form.batch_id }}</div>
+                {% endif %}
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Apply</button></div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if report == "overview" %}
+<section class="mb-4" aria-label="Current obligations">
+    <h2 class="h5 mb-3">Current approved obligations</h2>
+    <div class="ojas-kpi-grid">
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--success" href="{{ drilldowns.approved }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Approved obligations</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.obligations.approved_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ overview.obligations.approved_count }} entitlements</p>
+        </a>
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--info" href="{{ drilldowns.approved }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Valid paid (current)</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.obligations.valid_paid_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">POSTED payouts only</p>
+        </a>
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--warning" href="{{ drilldowns.outstanding }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Current outstanding</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.obligations.outstanding_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ overview.obligations.outstanding_entitlement_count }} entitlements · as of {{ overview.as_of|date:"d M Y" }}</p>
+        </a>
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--primary" href="{{ drilldowns.pending }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Pending approval</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.obligations.pending_approval_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ overview.obligations.pending_approval_count }} entitlements · not obligations</p>
+        </a>
+    </div>
+</section>
+<section class="mb-4" aria-label="Period payout activity">
+    <h2 class="h5 mb-3">Payout activity <span class="text-secondary fw-normal small">(actual payout / reversal dates)</span></h2>
+    <div class="ojas-kpi-grid">
+        <div class="ojas-kpi-card ojas-kpi-card--success">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Valid POSTED in period</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.activity.valid_posted_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ overview.activity.valid_posted_count }} payouts</p>
+        </div>
+        <div class="ojas-kpi-card ojas-kpi-card--info">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Gross original recorded</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.activity.gross_recorded_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">By payment date · includes later reversed</p>
+        </div>
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--warning" href="{{ drilldowns.reversals }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Reversal adjustments</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.activity.reversal_adjustment_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">By reversal date · not cash refunds</p>
+        </a>
+        <div class="ojas-kpi-card ojas-kpi-card--primary">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Net adjusted movement</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.activity.net_adjusted_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">Gross − reversal adjustments</p>
+        </div>
+    </div>
+</section>
+{% if scheme_distribution %}
+<section class="mb-4" aria-label="Model distribution">
+    <h2 class="h5 mb-3">Compensation model mix</h2>
+    {% for row in scheme_distribution %}
+    <div class="mb-2">
+        <div class="d-flex justify-content-between small mb-1">
+            <a href="{{ row.url }}">{{ row.scheme }}</a>
+            <span class="tabular-nums">{{ row.approved_amount|inr }} ({{ row.percent|floatformat:0 }}%)</span>
+        </div>
+        <div class="progress" style="height: 0.5rem;" role="img" aria-label="{{ row.scheme }} share {{ row.percent|floatformat:0 }} percent">
+            <div class="progress-bar" style="width: {{ row.percent }}%;"></div>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+{% endif %}
+
+{% if report == "faculty" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Faculty-wise</h2>
+    {% if faculty_rows %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Faculty</th><th>Entitlements</th><th>Batches</th><th>Approved</th><th>Valid paid</th><th>Outstanding</th><th>Unpaid / Partial / Full</th></tr></thead>
+        <tbody>{% for r in faculty_rows %}
+        <tr>
+            <td><a href="{% url 'faculty_compensation_entitlement_list' %}?status=APPROVED&amp;q={{ r.faculty_name|urlencode }}">{{ r.faculty_name }}</a><div class="small text-muted">ID {{ r.faculty_id }}</div></td>
+            <td>{{ r.entitlement_count }}</td><td>{{ r.batch_count }}</td>
+            <td class="tabular-nums">{{ r.approved_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.valid_paid_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.outstanding_amount|inr }}</td>
+            <td>{{ r.unpaid_count }} / {{ r.partially_paid_count }} / {{ r.fully_paid_count }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="text-secondary mb-0">No approved entitlements in scope.</p>{% endif %}
+</div></div>
+{% endif %}
+
+{% if report == "batch" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Batch-wise</h2>
+    {% if batch_rows %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Batch</th><th>Course</th><th>Faculty</th><th>Centre</th><th>Model</th><th>Approved</th><th>Valid paid</th><th>Outstanding</th></tr></thead>
+        <tbody>{% for r in batch_rows %}
+        <tr>
+            <td>{{ r.batch_number }}<div class="small text-muted">ID {{ r.batch_id }}</div></td>
+            <td>{{ r.course_name }}</td><td>{{ r.faculty_name }}</td><td>{{ r.centre_name }}</td><td>{{ r.scheme }}</td>
+            <td class="tabular-nums">{{ r.approved_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.valid_paid_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.outstanding_amount|inr }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="text-secondary mb-0">No batch-attributed approved entitlements.</p>{% endif %}
+</div></div>
+{% endif %}
+
+{% if report == "course" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Course-wise</h2>
+    {% if course_rows %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Course</th><th>Faculty</th><th>Batches</th><th>Entitlements</th><th>Approved</th><th>Valid paid</th><th>Outstanding</th></tr></thead>
+        <tbody>{% for r in course_rows %}
+        <tr>
+            <td>{{ r.course_name }}{% if r.course_code %} <span class="text-muted">({{ r.course_code }})</span>{% endif %}</td>
+            <td>{{ r.faculty_count }}</td><td>{{ r.batch_count }}</td><td>{{ r.entitlement_count }}</td>
+            <td class="tabular-nums">{{ r.approved_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.valid_paid_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.outstanding_amount|inr }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="text-secondary mb-0">No course rows.</p>{% endif %}
+</div></div>
+{% endif %}
+
+{% if report == "centre" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Centre-wise</h2>
+    {% if centre_rows %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Centre</th><th>Faculty</th><th>Batches</th><th>Approved</th><th>Current outstanding</th><th>Period valid payouts</th><th>Period reversals</th></tr></thead>
+        <tbody>{% for r in centre_rows %}
+        <tr>
+            <td>{{ r.centre_name }} <span class="text-muted">{{ r.centre_code }}</span></td>
+            <td>{{ r.faculty_count }}</td><td>{{ r.batch_count }}</td>
+            <td class="tabular-nums">{{ r.approved_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.outstanding_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.period_valid_payouts|inr }}</td>
+            <td class="tabular-nums">{{ r.period_reversal_adjustments|inr }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="text-secondary mb-0">No centre totals in authorized scope.</p>{% endif %}
+</div></div>
+{% endif %}
+
+{% if report == "monthly" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Monthly trend (latest 6 months)</h2>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Month</th><th>Approved activity</th><th>Valid payouts</th><th>Gross recorded</th><th>Reversal adj.</th><th>Net adjusted</th></tr></thead>
+        <tbody>{% for r in monthly_rows %}
+        <tr>
+            <td>{{ r.label }}</td>
+            <td class="tabular-nums">{{ r.approved_amount|inr }} <span class="text-muted small">({{ r.approved_count }})</span></td>
+            <td class="tabular-nums">{{ r.valid_payout_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.gross_recorded_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.reversal_adjustment_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.net_adjusted_amount|inr }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+</div></div>
+{% endif %}
+
+{% if report == "scheme" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Compensation model</h2>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Model</th><th>Entitlements</th><th>Approved</th><th>Valid paid</th><th>Outstanding</th></tr></thead>
+        <tbody>{% for r in scheme_rows %}
+        <tr>
+            <td><a href="{% url 'faculty_compensation_entitlement_list' %}?status=APPROVED&amp;scheme={{ r.scheme }}">{{ r.scheme }}</a></td>
+            <td>{{ r.entitlement_count }}</td>
+            <td class="tabular-nums">{{ r.approved_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.valid_paid_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.outstanding_amount|inr }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+</div></div>
+{% endif %}
+
+{% if report == "payment_mode" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Payment mode (period)</h2>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Mode</th><th>Valid count</th><th>Valid amount</th><th>Gross</th><th>Reversal adj.</th></tr></thead>
+        <tbody>{% for r in mode_report.rows %}
+        <tr>
+            <td>{{ r.mode }}</td><td>{{ r.valid_count }}</td>
+            <td class="tabular-nums">{{ r.valid_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.gross_amount|inr }}</td>
+            <td class="tabular-nums">{{ r.reversal_adjustment_amount|inr }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="small text-secondary mt-3 mb-0">
+        Cash {{ mode_report.cash_valid|inr }} + online {{ mode_report.online_valid|inr }}
+        = {{ mode_report.total_valid|inr }}
+        {% if mode_report.reconciles %}(reconciles){% else %}(check){% endif %}.
+    </p>
+</div></div>
+{% endif %}
+
+{% if report == "reversals" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Reversal register</h2>
+    <p class="text-secondary small">Reversal adjustments are not labelled as cash refunds.</p>
+    {% if reversals %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Payout</th><th>Faculty</th><th>Amount</th><th>Paid</th><th>Mode</th><th>Reversed</th><th>By</th><th>Reason</th></tr></thead>
+        <tbody>{% for r in reversals %}
+        <tr>
+            <td><a href="{% url 'faculty_compensation_payout_detail' r.pk %}">{{ r.payout_number }}</a></td>
+            <td>{{ r.faculty_name_snapshot }}</td>
+            <td class="tabular-nums">{{ r.amount|inr }}</td>
+            <td>{{ r.payment_date|date:"d M Y" }}</td>
+            <td>{{ r.get_mode_display }}</td>
+            <td>{{ r.reversed_at|date:"d M Y" }}</td>
+            <td>{{ r.reversed_by }}</td>
+            <td>{{ r.reversal_reason|truncatechars:80 }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="text-secondary mb-0">No reversals in this period.</p>{% endif %}
+</div></div>
+{% endif %}
+
+{% if report == "contribution" %}
+<div class="ojas-content-card card border-0"><div class="card-body">
+    <h2 class="h5 mb-3">Batch contribution</h2>
+    <p class="fw-semibold">{{ contribution.label }}</p>
+    {% if contribution.available %}
+    <div class="ojas-kpi-grid mb-3">
+        <div class="ojas-kpi-card"><div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Student collections</span></div><p class="ojas-kpi-value tabular-nums">{{ contribution.student_collections|inr }}</p></div>
+        <div class="ojas-kpi-card"><div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Approved faculty obligations</span></div><p class="ojas-kpi-value tabular-nums">{{ contribution.approved_faculty_obligations|inr }}</p></div>
+        <div class="ojas-kpi-card"><div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Valid faculty payouts</span></div><p class="ojas-kpi-value tabular-nums">{{ contribution.valid_faculty_payouts|inr }}</p></div>
+        <div class="ojas-kpi-card ojas-kpi-card--success"><div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Obligation-based contribution</span></div><p class="ojas-kpi-value tabular-nums">{{ contribution.obligation_based_contribution|inr }}</p><p class="ojas-kpi-meta mb-0">Collections − obligations</p></div>
+        <div class="ojas-kpi-card ojas-kpi-card--info"><div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Collections less payouts</span></div><p class="ojas-kpi-value tabular-nums">{{ contribution.recorded_collections_less_payouts|inr }}</p><p class="ojas-kpi-meta mb-0">Not net profit</p></div>
+        <div class="ojas-kpi-card ojas-kpi-card--warning"><div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Faculty outstanding</span></div><p class="ojas-kpi-value tabular-nums">{{ contribution.faculty_outstanding|inr }}</p></div>
+    </div>
+    <p class="small text-secondary mb-0">Ordinary Expense transactions are excluded. Neither contribution metric is institute profit.</p>
+    {% else %}
+    <p class="text-secondary mb-0">Unavailable: {{ contribution.unavailable_reason }}</p>
+    {% endif %}
+</div></div>
+{% endif %}
+{% endblock %}

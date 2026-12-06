@@ -87,6 +87,8 @@ NAV_SECTIONS = {
         "faculty_compensation_payout_create",
         "faculty_compensation_payout_detail",
         "faculty_compensation_payout_reverse",
+        "faculty_compensation_outstanding_list",
+        "faculty_compensation_reports",
     },
     "centres": {
         "centre_list",

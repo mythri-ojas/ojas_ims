@@ -7,12 +7,14 @@
     <div class="ojas-page-header">
         <h1 class="ojas-page-title h4 mb-1">Faculty compensation entitlements</h1>
         <p class="text-secondary mb-0">
-            Draft and submit obligations from active configurations. Approval and payouts are later phases.
+            Approved obligations with valid paid and outstanding. Configurations, payouts and reports remain separate.
         </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-light" href="{% url 'faculty_compensation_agreement_list' %}">Configurations</a>
         <a class="btn btn-light" href="{% url 'faculty_compensation_payout_list' %}">Payouts</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_outstanding_list' %}">Outstanding</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_reports' %}">Reports</a>
         {% if can_draft_faculty_compensation_entitlements %}
         <a class="btn btn-primary" href="{% url 'faculty_compensation_entitlement_create' %}">
             <i class="bi bi-plus-lg" aria-hidden="true"></i> Draft entitlement
@@ -45,10 +47,17 @@
                 </div>
             </div>
             <div class="row g-3">
-                <div class="col-md-5"><label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>{{ filter_form.q }}</div>
-                <div class="col-md-3"><label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>{{ filter_form.status }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>{{ filter_form.q }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>{{ filter_form.status }}</div>
                 <div class="col-md-2"><label class="form-label" for="{{ filter_form.scheme.id_for_label }}">Model</label>{{ filter_form.scheme }}</div>
-                <div class="col-md-2"><label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>{{ filter_form.page_size }}</div>
+                <div class="col-md-2"><label class="form-label" for="{{ filter_form.settlement_status.id_for_label }}">Settlement</label>{{ filter_form.settlement_status }}</div>
+                <div class="col-md-1"><label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page</label>{{ filter_form.page_size }}</div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        {{ filter_form.outstanding_only }}
+                        <label class="form-check-label" for="{{ filter_form.outstanding_only.id_for_label }}">Outstanding only</label>
+                    </div>
+                </div>
             </div>
         </form>
     </div>
@@ -62,10 +71,12 @@
                 <thead>
                     <tr>
                         <th>Faculty</th>
-                        <th>Course</th>
-                        <th>Period</th>
+                        <th>Course / Batch</th>
+                        <th>Centre</th>
                         <th>Model</th>
-                        <th>Amount</th>
+                        <th>Approved</th>
+                        <th>Valid paid</th>
+                        <th>Outstanding</th>
                         <th>Status</th>
                         <th></th>
                     </tr>
@@ -77,10 +88,15 @@
                             <div class="fw-semibold">{{ row.faculty_name_snapshot }}</div>
                             <div class="small text-muted">{{ row.entitlement_number|default:"Draft (unnumbered)" }}</div>
                         </td>
-                        <td>{{ row.course_name_snapshot }}</td>
-                        <td>{{ row.period_start|date:"d M Y" }} – {{ row.period_end|date:"d M Y" }}</td>
+                        <td>
+                            {{ row.course_name_snapshot }}
+                            <div class="small text-muted">{{ row.batch_number_snapshot|default:"—" }} · {{ row.period_start|date:"d M Y" }} – {{ row.period_end|date:"d M Y" }}</div>
+                        </td>
+                        <td>{{ row.centre_name_snapshot }}</td>
                         <td>{{ row.get_scheme_snapshot_display }}</td>
-                        <td>₹{{ row.calculated_amount }}</td>
+                        <td class="tabular-nums">₹{{ row.calculated_amount }}</td>
+                        <td class="tabular-nums">{% if row.approval_status == "APPROVED" %}₹{{ row.valid_paid_amount }}{% else %}—{% endif %}</td>
+                        <td class="tabular-nums">{% if row.approval_status == "APPROVED" %}₹{{ row.outstanding_amount }}{% else %}—{% endif %}</td>
                         <td><span class="badge text-bg-light">{{ row.get_approval_status_display }}</span></td>
                         <td><a class="btn btn-sm btn-outline-primary" href="{% url 'faculty_compensation_entitlement_detail' row.pk %}">View</a></td>
                     </tr>

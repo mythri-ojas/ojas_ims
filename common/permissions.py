@@ -682,6 +682,25 @@ def faculty_compensation_payout_permission_flags(user) -> dict:
     }
 
 
+# P019-B5 faculty compensation reports (FR01 / C77). Same visibility as entitlement view.
+FACULTY_COMPENSATION_REPORT_VIEW_ROLES = FACULTY_COMPENSATION_ENTITLEMENT_VIEW_ROLES
+
+
+def can_view_faculty_compensation_reports(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_COMPENSATION_REPORT_VIEW_ROLES)
+
+
+def faculty_compensation_report_permission_flags(user) -> dict:
+    flags = faculty_compensation_entitlement_permission_flags(user)
+    flags.update(faculty_compensation_payout_permission_flags(user))
+    flags["can_view_faculty_compensation_reports"] = can_view_faculty_compensation_reports(
+        user
+    )
+    flags["can_view_payment_details"] = can_view_payment_details(user)
+    return flags
+
+
 # P018-B2 Expense creation (D-P018-30 / D-P018-09).
 EXPENSE_VIEW_ROLES = {
     User.Role.DIRECTOR,
