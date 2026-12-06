@@ -16,13 +16,13 @@ Login is not rate-limited. That is acceptable for the current internal tool and 
 
 Enquiry views check roles with `common.permissions.role_required` after login. Finance is view-only. Converted and Closed statuses are limited to Admin, Manager, and Director. Superusers are treated as Admin by `get_user_role`.
 
-Gaps to close in the features that own them, not in this task:
+Gaps tracked under P021 findings (remediation not performed in P021-A):
 
-- `core.views.dashboard` is login-only and shows candidate names and mobile numbers.
-- `admissions.views.admission_list` is login-only.
-- Django admin is available to staff users. Role on `User` does not by itself grant or remove admin access; `is_staff` does.
+- `core.views.dashboard` remains login-only and can show candidate names and mobile numbers (**F-AUTHZ-01**).
+- `admissions.views.admission_list` now uses `@role_required(can_view_admissions)` (earlier guideline note was stale).
+- Django admin remains available to staff users. Role on `User` does not by itself grant or remove admin access; `is_staff` does (**F-ADM-01**).
 
-New views need a server-side check even when the sidebar hides the link.
+New views need a server-side check even when the sidebar hides the link. See `docs/P021_SECURITY_FINDINGS_REGISTER.md`.
 
 ## CSRF and input
 

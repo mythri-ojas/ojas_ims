@@ -144,4 +144,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P020-B6/B6A ACCEPTED (C94–C95):** `test_unified_financial_reports_b6.py`, `test_unified_financial_reports_b6a_acceptance.py`; packs `docs/verification/p020-b6/` + `p020-b6a/`. Matrix **220**; E2E A–Y; browser **126**. Schema remains `finance.0022`.
 
-**P020-BA ACCEPTED (C96):** `test_p020_ba_acceptance.py`, `test_p020_ba_orm_budget.py`; pack `docs/verification/p020-ba/`. Matrix **400**; E2E A–AH; browser **196**. Schema remains `finance.0022`. **P020 COMPLETE** for R1 development. **P021 not started.**
+**P020-BA ACCEPTED (C96):** `test_p020_ba_acceptance.py`, `test_p020_ba_orm_budget.py`; pack `docs/verification/p020-ba/`. Matrix **400**; E2E A–AH; browser **196**. Schema remains `finance.0022`. **P020 COMPLETE** for R1 development.
+
+**P021-A ACCEPTED (C97–C98):** Security audit/architecture only — no new permanently failing security tests added. Baseline regression preserved. Strategy for future phases: `docs/P021_SECURITY_TESTING_STRATEGY.md`. Evidence: `docs/verification/p021-a/`. **P021-B1 not started.**

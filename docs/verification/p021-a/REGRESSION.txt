@@ -1,0 +1,25 @@
+P021-A baseline regression (docs/audit only)
+============================================
+Parent: b02aad4c34dfdbabd1f5dc1ac0863866e25a7d30 (P020-BA / C96)
+Settings: config.settings.test (DATABASE_URL cleared)
+Date: 2026-12-06
+Decisions: C97–C98
+
+Commands:
+  python manage.py check --settings=config.settings.test
+    → System check identified no issues (0 silenced).
+  python manage.py makemigrations --check --dry-run --settings=config.settings.test
+    → No changes detected
+  Latest finance migration: finance.0022
+  python -m pytest -q
+    → 1024 collected, 1024 passed, 0 failed
+    → Duration ~1706s
+  pip-audit -r requirements/base.txt
+    → No known vulnerabilities found (point-in-time)
+
+Regression delta vs P020-BA:
+  Suite unchanged at 1024 (documentation-only phase; no new app tests required).
+
+Application remediation: none (audit only).
+Neon: not accessed.
+Push/deploy: not performed.

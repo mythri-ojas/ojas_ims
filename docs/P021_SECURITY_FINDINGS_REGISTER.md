@@ -1,0 +1,53 @@
+# P021 Security Findings Register (P021-A / C98)
+
+Status values: **Open** (audit only — no fix in P021-A).  
+Types: Confirmed vulnerability · Missing control · Configuration dependency · Accepted limitation · Deferred · Informational.
+
+Severity: Critical · High · Medium · Low · Informational.
+
+## Confirmed / missing-control findings
+
+| ID | Title | Sev | Type | Module | Evidence | Recommended phase |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-AUTHZ-01 | Dashboard is login-only; any authenticated role can open Operations Dashboard and see candidate names/mobiles in KPI tables | **High** | Missing control / confirmed exposure | `apps/core/views.py` dashboard | `@login_required` only; `SECURITY_GUIDELINES.md` already noted | P021-B2 |
+| F-ADM-01 | Django admin grants staff users broad financial model access independent of `User.role` matrices | **High** | Missing control | `/admin/finance/*` registrations | Admin changelists for Payment, Receipt, Expense, sequences, etc. | P021-B2/B4 |
+| F-FIN-01 | Model `save()` protections do not cover `QuerySet.update` / raw SQL / admin edits (documented in models) | **High** | Missing control | `apps/finance/models.py` | Comment at financial immutability notes; ORM update paths | P021-B4 |
+| F-AUTH-01 | No login rate limiting / lockout / MFA | **Medium** | Missing control | `/accounts/login/` | `SECURITY_GUIDELINES.md`; Django auth only | P021-B1 |
+| F-SESS-01 | Session security relies on Django defaults in base; only production sets Secure cookies; rotation-on-login not explicitly verified | **Medium** | Missing control / config | `config/settings/*` | No `SESSION_COOKIE_HTTPONLY`/`SAMESITE` overrides in base | P021-B1 |
+| F-AUD-01 | Central `audit` app is stub; enquiry writes historically not fully audited; no immutable centralized security event log | **Medium** | Missing control | `apps/audit` | Empty/stub app; domain histories partial | P021-B6 (design) / later |
+| F-FILE-01 | Private attachments use local filesystem under `MEDIA_ROOT/private`; durable private object storage not production-ready | **High** (prod) | Configuration dependency | `private_storage.py` | Render ephemeral disk; production blocker | P021-B5 + ops |
+| F-FILE-02 | Attachment download authorizes via scoped expense queryset but response may omit explicit no-store Cache-Control (receipts set it) | **Low** | Missing control | `expense_attachment_download` | Compare `receipt_pdf` headers | P021-B5 |
+| F-HDR-01 | No Content-Security-Policy; Bootstrap/Icons loaded from jsDelivr CDN | **Medium** | Missing control / supply chain | `templates/layouts/base.html`, settings | `SECURITY_GUIDELINES.md` P8 | P021-B6 |
+| F-ENQ-01 | Enquiry code allocation uses Max+1 pattern (collision under concurrency) | **Medium** | Confirmed integrity risk | Enquiry create | Guidelines note unique constraint races | P021-B4 (if in scope) / backlog |
+| F-DEP-01 | Automated vulnerability DB audit tool availability limited in environment; continuous CVE monitoring not established | **Medium** | Process gap | `requirements/*.txt` | pip-audit install attempted; results in evidence | P021-B6 |
+| F-PG-01 | PostgreSQL concurrency / EXPLAIN / isolation for financial locks not verified against Neon | **High** (prod readiness) | Accepted limitation / blocker | Finance services | P020 release readiness | Infra + P021-B4 |
+| F-OBJ-01 | Residual IDOR review needed across all `<int:pk>` finance/expense/FC routes for centre + domain consistency | **Medium** | Suspected / review backlog | Multiple views | Attachment remove fetches `Expense` unscoped before edit check | P021-B2/B3 |
+| F-LOG-01 | Sensitive logging minimization is guideline-level, not systematically enforced | **Low** | Missing control | Logging config | No structured redaction layer | P021-B5/B6 |
+
+## Verified positive controls (not findings)
+
+| Control | Evidence |
+| --- | --- |
+| CSRF middleware enabled; no `csrf_exempt` | settings + repo search |
+| No `mark_safe` / `\|safe` hits in app search | repo search |
+| No application `RawSQL` / `cursor.execute` hits | repo search |
+| Receipt PDF `Cache-Control: private, no-store` | `finance/views.py` |
+| Receipt issuance fail-closed defaults | `RECEIPT_ISSUANCE_ENABLED=False`, external False |
+| Upload allowlist + size caps | base settings |
+| Private storage `base_url=None` | `private_storage.py` |
+| Financial services use `transaction.atomic` + `select_for_update` | expense/payment/FC modules |
+| Unified reports read-only + domain isolation | P020-BA |
+| Centre revocation fail-closed | P020 tests |
+| Admissions list uses `role_required(can_view_admissions)` | `admissions/views.py` (guidelines partially stale) |
+
+## Suspected (not confirmed vulnerabilities)
+
+| ID | Note |
+| --- | --- |
+| S-1 | Password reset email delivery / token security depends on email backend configuration (not production-verified) |
+| S-2 | Host header / `ALLOWED_HOSTS` empty default fails closed only if env set correctly on Render |
+| S-3 | Chart/report leakage regressions if future metrics skip envelopes |
+
+## Deferred / N/A
+
+UF-DIFF-RP, historical as-of, student Centre backfill, exports, GL/bank/P&L, MFA/IdP (not introduced in A).

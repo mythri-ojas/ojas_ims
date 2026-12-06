@@ -109,4 +109,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P020-BA — Final consolidated acceptance ACCEPTED (C96).** Matrix **400**; E2E A–AH; browser **196**; schema `finance.0022`. Evidence: `docs/verification/p020-ba/` + `docs/P020_FINAL_ACCEPTANCE_REPORT.md`. **P020 COMPLETE** for R1 development. **P021 not started. Production NOT AUTHORIZED.**
 
-**P021 (next) —** Security Review (readiness only: `docs/P021_SECURITY_REVIEW_READINESS.md`).
+**P021-A — Security architecture, threat model & baseline audit ACCEPTED (C97–C98).** Specs under `docs/P021_*.md`; evidence `docs/verification/p021-a/`. Remediation pending. **P021-B1 not started. Production NOT AUTHORIZED.**
+
+**P021-B1 (next) —** Authentication, password and session security.

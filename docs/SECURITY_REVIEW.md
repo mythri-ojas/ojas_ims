@@ -122,7 +122,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P020-B4/B4A ACCEPTED (C90–C91):** Centre-wise reporting; unauthorized Centre fail-closed; membership revocation re-evaluated per request; Centre-sliced student unavailable; no new roles/views/URLs. P021 still required.
 - **P020-B5/B5A ACCEPTED (C92–C93):** Dashboard GET presentation only; independent domain permissions; unauthorized Centre fail-closed; restricted faculty amounts omitted; no permission expansion; no financial mutations on GET. P021 still required.
 - **P020-B6/B6A ACCEPTED (C94–C95):** Finance Reports workspace; OR of existing domain permissions only; unauthorized Centre fail-closed; domain tabs preserve EX20; read-only GET; no exports; no permission expansion. P021 still required.
-- **P020-BA ACCEPTED (C96):** Consolidated security/isolation/revocation/leakage checks under development acceptance; no permission expansion; production deployment NOT AUTHORIZED. Readiness handoff: `docs/P021_SECURITY_REVIEW_READINESS.md`. **P021 not started / not accepted.**
+- **P020-BA ACCEPTED (C96):** Consolidated security/isolation/revocation/leakage checks under development acceptance; no permission expansion; production deployment NOT AUTHORIZED. Readiness handoff: `docs/P021_SECURITY_REVIEW_READINESS.md`.
+- **P021-A ACCEPTED (C97–C98):** Security architecture, STRIDE threat model, attack surface, role matrix, findings register, remediation roadmap. **No remediation implemented.** Key open findings: dashboard login-only (F-AUTHZ-01), Django admin financial access (F-ADM-01), ORM/admin immutability bypass (F-FIN-01), private storage durability (F-FILE-01), PostgreSQL concurrency pending (F-PG-01). Evidence: `docs/verification/p021-a/`. **P021-B1 not started. Production NOT AUTHORIZED.**
 
 ## Frontend reference
 

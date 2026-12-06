@@ -32,8 +32,8 @@ Status labels:
 | Admissions | Partial | P014 CRUD + P015-B1 fee summary + P015-B2 optional initial payment (Admin/Director). Cancel blocked when payment history exists. Fee-change history on detail (P015-B3). |
 | Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles); optional initial payment when authorized (C27). |
 | Fees, payments, dues, receipts | Partial | P015 complete (C26–C30). **P016 COMPLETE (B1–B4A)**. **P017 COMPLETE for R1 development (C33–C48)**: outstanding, installments, follow-ups, unified workspace, dashboard integration. Operational ACTIVE activation still fail-closed. Live MOT cutover still gated. External MOT register **pending**. No refunds. Not production-ready. |
-| Expenses and faculty salary | Partial | **P018-BA COMPLETE (C67).** **P019 COMPLETE (C69–C81).** **P020 COMPLETE (C82–C96):** unified finance foundation through BA consolidated acceptance; UF-DIFF-RP deferred. Production deployment NOT AUTHORIZED. Durable object storage remains production blocker. |
-| Revenue dashboard | Partial | **P020 COMPLETE (C92–C96):** Unified Financial Overview + Finance Reports + BA acceptance. P021 not started. |
+| Expenses and faculty salary | Partial | **P018-BA COMPLETE (C67).** **P019 COMPLETE (C69–C81).** **P020 COMPLETE (C82–C96):** unified finance foundation through BA consolidated acceptance; UF-DIFF-RP deferred. **P021-A ACCEPTED (C97–C98)** security audit only. Production deployment NOT AUTHORIZED. Durable object storage remains production blocker. |
+| Revenue dashboard | Partial | **P020 COMPLETE (C92–C96):** Unified Financial Overview + Finance Reports + BA acceptance. P021-A audit complete; remediation pending. |
 | Certificates | Stub | Empty app. Not approved to build. |
 | Reports | Stub | Empty app. |
 | Audit | Stub | Empty app. Enquiry writes are not audited. |
@@ -227,7 +227,9 @@ P020-B5/B5A (6 December 2026): Executive dashboard + Financial Action Centre **A
 
 P020-B6/B6A (6 December 2026): Consolidated reports + exact drill-downs **ACCEPTED (C94–C95)**. Matrix **220**; browser **126**; suite **1022**. Schema `finance.0022`.
 
-P020-BA (6 December 2026): Final consolidated acceptance **ACCEPTED (C96)**. Matrix **400**; E2E A–AH; browser **196**; schema `finance.0022`. Evidence: `docs/verification/p020-ba/` + final P020/P021 readiness docs. **P020 COMPLETE** for R1 development. **P021 not started. Production deployment NOT AUTHORIZED.**
+P020-BA (6 December 2026): Final consolidated acceptance **ACCEPTED (C96)**. Matrix **400**; E2E A–AH; browser **196**; schema `finance.0022`. Evidence: `docs/verification/p020-ba/` + final P020/P021 readiness docs. **P020 COMPLETE** for R1 development.
+
+P021-A (6 December 2026): Security architecture / threat model / baseline audit **ACCEPTED (C97–C98)**. Documentation + findings register; no remediation code; schema remains `finance.0022`. Evidence: `docs/verification/p021-a/` + `docs/P021_*.md`. **Remediation pending. P021-B1 not started. Production deployment NOT AUTHORIZED.**
 
 P013A acceptance (1 December 2026): `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` OK. Fresh isolated upgrade path applied `courses.0003` seed backfill (PY/JA/FS/SE/SP/MS/TA/CL) then `batches.0001_initial` with relationships preserved. Full suite: **138 passed**, 0 failed, 0 skipped. SQLite collision retries and IntegrityError retry path covered; PostgreSQL concurrent-create uniqueness remains a remaining verification requirement (not claimed from SQLite alone). Browser checks used throwaway SQLite `D:/ojas_ims_preview_p013a.sqlite3` on `127.0.0.1:8774`. Viewports: 320, 375, 390, 768, 1024, 1440, 1920 including list, Start New Batch, Edit Batch, faculty load, validation 400, dashboard Ongoing Batches KPI, admissions placeholder. Screenshots: `docs/verification/p013/`. P012A remained a separate commit (`ef66115`).
 

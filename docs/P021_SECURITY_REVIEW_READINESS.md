@@ -1,8 +1,8 @@
 # P021 Security Review Readiness (read-only)
 
-**Status:** Documentation only. **P021 not started. P021 security acceptance not claimed.**
+**Status:** Handoff note from P020-BA / C96. **Superseded for architecture detail by P021-A (C97–C98)** specs and `docs/verification/p021-a/`.
 
-Prepared under P020-BA / C96 to hand off the next authorized phase.
+**P021-A complete (audit only). P021 security acceptance (BA) not claimed. Remediation not started.**
 
 ## Current architecture snapshot (confirmed in code)
 

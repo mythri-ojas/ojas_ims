@@ -1,0 +1,39 @@
+# P021 Security Implementation Plan (roadmap — P021-A)
+
+**P021-A status:** Audit/architecture acceptance (this document).  
+**Do not start B1 in this phase.**
+
+## Phase map
+
+| Phase | Scope | Primary findings | Migrations? |
+| --- | --- | --- | --- |
+| **P021-A** | Architecture, STRIDE, inventories, findings, roadmap | — | None |
+| **P021-B1** | Authentication, passwords, sessions, login hardening | F-AUTH-01, F-SESS-01 | Prefer none |
+| **P021-B2** | RBAC consistency, object-level authZ, admin policy | F-AUTHZ-01, F-ADM-01, F-OBJ-01 | Prefer none; permissions only if approved |
+| **P021-B3** | Centre isolation + reporting leakage hardening | F-OBJ-01 (Centre), SR08–SR10 | None expected |
+| **P021-B4** | Financial integrity, approvals, reversals, concurrency, bypass hardening | F-FIN-01, F-PG-01, F-ENQ-01 | Only if approved DB constraints |
+| **P021-B5** | Private files, receipts, sensitive data, cache headers | F-FILE-01/02, F-LOG-01 | Storage config; no student Centre backfill |
+| **P021-B6** | AppSec headers, CSP/CDN, dependencies, prod config, audit design | F-HDR-01, F-DEP-01, F-AUD-01 | Audit tables only if approved |
+| **P021-BA** | Consolidated security acceptance | All open must be closed or explicitly accepted | Freeze |
+
+## Cross-cutting rules
+
+- Preserve accepted financial business rules (SR33).  
+- No permission expansion without explicit matrix approval.  
+- No Neon/.env/deploy in development phases.  
+- Deferred finance features remain deferred (SR39).  
+- Security acceptance ≠ production authorization (SR40).
+
+## Deliverables per future phase
+
+Each B* phase: focused tests, evidence under `docs/verification/p021-b*/`, decision log entry, local checkpoint when authorized.
+
+## Production blockers (carry-forward)
+
+1. PostgreSQL concurrency verification  
+2. Durable private storage  
+3. Receipt/MOT cutover gates  
+4. Dependency continuous monitoring  
+5. Dashboard/admin authorization hardening  
+6. Operational backup/restore  
+7. Explicit production go-live authorization after P021-BA
