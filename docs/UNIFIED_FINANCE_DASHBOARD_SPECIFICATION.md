@@ -108,9 +108,13 @@ Bootstrap 5.3 grids; seven widths 320–1920; official logo + design tokens; Int
 
 ---
 
-## 10. Deferred (not B5)
+## 10. B6 drill-downs
 
-- P020-B6 consolidated report pages
+Exact destinations live in Finance Reports (`unified_finance_reports`). See `UNIFIED_FINANCE_DRILLDOWN_MAPPING.md`.
+
+## 11. Deferred
+
+- P020-BA final acceptance
 - UF-DIFF-RP
 - Historical as-of reporting
 - Student Centre backfill

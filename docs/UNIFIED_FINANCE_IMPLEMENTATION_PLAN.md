@@ -1,6 +1,6 @@
 # Unified Finance Implementation Plan (P020-A / C82)
 
-**Status:** P020-A…B5/B5A accepted (C82–C93). Do not start P020-B6 until separately authorized.
+**Status:** P020-A…B6/B6A accepted (C82–C95). Do not start P020-BA until separately authorized.
 Reconciled with `docs/DEVELOPMENT_ROADMAP.md`.
 
 ---
@@ -115,11 +115,13 @@ Reconciled with `docs/DEVELOPMENT_ROADMAP.md`.
 
 | Item | Definition |
 | --- | --- |
+| Status | **ACCEPTED (C94–C95)** |
 | Objective | Report surfaces + FI19 drill-down contract; pagination ≠ total |
 | Dependencies | B5 |
-| Exclusions | CSV/Excel/PDF unless separately authorized; GL exports |
-| Acceptance | Every dashboard metric reconciles to authorized population |
-| Checkpoint | Local after gates |
+| Module | `apps/finance/unified_financial_reports.py` |
+| Exclusions | CSV/Excel/PDF; GL exports; UF-DIFF-RP; historical as-of |
+| Acceptance | Matrix 220; E2E A–Y; browser 126; exact drill-downs |
+| Checkpoint | Local after gates; evidence `docs/verification/p020-b6/` + `p020-b6a/` |
 
 ---
 

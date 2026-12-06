@@ -1,0 +1,378 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Finance Reports | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="unified-finance-reports overflow-x-hidden">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header min-w-0 flex-grow-1">
+        <h1 class="ojas-page-title h4 mb-1">Finance Reports</h1>
+        <p class="text-secondary mb-0 text-break">
+            Consolidated financial reporting. Activity period:
+            <span class="fw-semibold">{{ period_label }}</span>.
+            Current balances: <span class="fw-semibold">{{ as_of_label }}</span>.
+            Scope: <span class="fw-semibold">{{ scope_label }}</span>.
+        </p>
+    </div>
+    <a href="{% url 'dashboard' %}#unified-finance-overview" class="btn btn-outline-secondary">Dashboard overview</a>
+</div>
+
+{% if not unified_reports_available %}
+<div class="alert alert-warning">No authorized financial report populations for this account.</div>
+{% else %}
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'unified_finance_reports' %}" class="row g-2 align-items-end" aria-label="Finance report filters">
+            <div class="col-12 col-md-3">
+                <label class="form-label small mb-1" for="uf_report">Report</label>
+                <select class="form-select form-select-sm" id="uf_report" name="report">
+                    {% for value, label in report_choices %}
+                    <option value="{{ value }}" {% if report == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_period">Period</label>
+                <select class="form-select form-select-sm" id="uf_period" name="period">
+                    {% for opt in period_choices %}
+                    <option value="{{ opt.value }}" {% if period_preset == opt.value %}selected{% endif %}>{{ opt.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_start">Custom start</label>
+                <input class="form-control form-control-sm" type="date" id="uf_start" name="uf_start" value="{{ custom_start }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_end">Custom end</label>
+                <input class="form-control form-control-sm" type="date" id="uf_end" name="uf_end" value="{{ custom_end }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_centre">Centre</label>
+                <select class="form-select form-select-sm" id="uf_centre" name="centre">
+                    <option value="all" {% if selected_centre_id == "all" %}selected{% endif %}>All authorized Centres</option>
+                    {% for c in centre_choices %}
+                    <option value="{{ c.id }}" {% if selected_centre_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.code }} — {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label small mb-1" for="uf_q">Search</label>
+                <input class="form-control form-control-sm" type="search" id="uf_q" name="q" value="{{ search }}" placeholder="Number, name, reference">
+            </div>
+            {% if report == "outflows" or report == "reversals" %}
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_domain">Domain tab</label>
+                <select class="form-select form-select-sm" id="uf_domain" name="domain">
+                    <option value="expense" {% if domain == "expense" or not domain %}selected{% endif %}>Expense</option>
+                    <option value="faculty" {% if domain == "faculty" %}selected{% endif %}>Faculty</option>
+                    {% if report == "reversals" %}
+                    <option value="student" {% if domain == "student" %}selected{% endif %}>Student</option>
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="col-6 col-md-2">
+                <button type="submit" class="btn btn-sm btn-primary w-100">Apply</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if centre_denied %}
+<div class="alert alert-danger">Selected Centre is not authorized. No financial amounts are shown.</div>
+{% endif %}
+
+{% if report == "overview" %}
+<section class="mb-4" aria-labelledby="uf-overview-heading">
+    <h2 class="h5 mb-3" id="uf-overview-heading">Consolidated overview</h2>
+    <p class="small text-muted">{{ diff_caption }}</p>
+    <p class="small text-muted">{{ cross_domain_approach }}</p>
+    <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-3">
+        {% for card in overview_cards %}
+        {% if card.available and card.url %}
+        <a class="ojas-kpi-card ojas-kpi-card--link" href="{{ card.url }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">{{ card.label }}</span></div>
+            <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ card.scope_hint }}</p>
+        </a>
+        {% elif card.available %}
+        <div class="ojas-kpi-card">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">{{ card.label }}</span></div>
+            <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ card.scope_hint }}</p>
+        </div>
+        {% else %}
+        <div class="ojas-kpi-card ojas-kpi-card--unavailable min-w-0">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title text-break">{{ card.label }}</span></div>
+            <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+            <p class="ojas-kpi-meta mb-0 text-break">{{ card.hint }}</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% if exception_cards %}
+    <h3 class="h6">Exceptions (not payables)</h3>
+    <div class="ojas-kpi-grid ojas-fee-dues-metric-grid">
+        {% for card in exception_cards %}
+        <div class="ojas-kpi-card {% if not card.available %}ojas-kpi-card--unavailable{% endif %}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">{{ card.label }}</span></div>
+            <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if report == "student_collections" or report == "expense_payments" or report == "faculty_payouts" or report == "outflows" or report == "reversals" %}
+<section class="mb-4" aria-label="Report population">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+        <div>
+            <h2 class="h5 mb-1">
+                {% if report == "student_collections" %}Student collections
+                {% elif report == "expense_payments" %}Ordinary expense payments
+                {% elif report == "faculty_payouts" %}Faculty payouts
+                {% elif report == "outflows" %}Recorded outflows
+                {% else %}Reversal adjustments{% endif %}
+            </h2>
+            <p class="small text-muted mb-0">
+                Filtered total:
+                {% if report == "outflows" and not outflow_available %}— (combined unavailable)
+                {% else %}{{ population_total|inr }} ({{ population_count }} records){% endif %}
+                {% if metric_reconciles %} · reconciled to metric{% endif %}
+            </p>
+            {% if reversal_note %}<p class="small text-muted">{{ reversal_note }}</p>{% endif %}
+            {% if outflow_parts %}
+            <ul class="small mb-0">
+                {% for p in outflow_parts %}
+                <li>{{ p.domain }}: {{ p.display }} ({{ p.count }})</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if reversal_parts %}
+            <ul class="small mb-0">
+                {% for p in reversal_parts %}
+                <li>{{ p.domain }}: {{ p.display }} ({{ p.count }})</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+    <div class="table-responsive ojas-content-card">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Domain / source</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Mode</th>
+                    <th scope="col" class="text-end">Amount</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    {% if report == "student_collections" or active_domain == "student" and report != "reversals" %}
+                    <td>{{ row.payment_date|date:"d M Y" }}</td>
+                    <td>Student · {{ row.admission.admission_number }}</td>
+                    <td>{{ row.admission.student_name }}{% if row.batch_at_payment %} · {{ row.batch_at_payment }}{% endif %}</td>
+                    <td>{{ row.get_mode_display }}</td>
+                    <td class="text-end">{{ row.amount|inr }}</td>
+                    <td>{{ row.status }}</td>
+                    {% elif report == "reversals" and active_domain == "student" %}
+                    <td>{{ row.reversed_at|date:"d M Y H:i" }}</td>
+                    <td>Student · {{ row.admission.admission_number }}</td>
+                    <td>Original {{ row.payment_date|date:"d M Y" }} · {{ row.reversal_reason|default:"—" }}</td>
+                    <td>{{ row.get_mode_display }}</td>
+                    <td class="text-end">{{ row.amount|inr }}</td>
+                    <td>REVERSED</td>
+                    {% elif report == "faculty_payouts" or active_domain == "faculty" %}
+                    <td>{% if report == "reversals" %}{{ row.reversed_at|date:"d M Y H:i" }}{% else %}{{ row.payment_date|date:"d M Y" }}{% endif %}</td>
+                    <td>Faculty · {{ row.payout_number }}</td>
+                    <td>{{ row.entitlement.agreement.faculty.name }} · {{ row.entitlement.agreement.centre.code }}</td>
+                    <td>{{ row.get_mode_display }}</td>
+                    <td class="text-end">{{ row.amount|inr }}</td>
+                    <td>{{ row.status }}</td>
+                    {% else %}
+                    <td>{% if report == "reversals" %}{{ row.reversed_at|date:"d M Y H:i" }}{% else %}{{ row.payment_date|date:"d M Y" }}{% endif %}</td>
+                    <td>Expense · {{ row.expense.expense_number }}</td>
+                    <td>{{ row.expense.title }}{% if row.expense.vendor_name %} · {{ row.expense.vendor_name }}{% endif %}</td>
+                    <td>{{ row.get_mode_display }}</td>
+                    <td class="text-end">{{ row.amount|inr }}</td>
+                    <td>{{ row.status }}</td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted">No authorized records for this filter.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-3" aria-label="Report pagination">
+        <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?report={{ report }}&period={{ period_preset }}&uf_start={{ custom_start }}&uf_end={{ custom_end }}&centre={{ selected_centre_id }}&q={{ search }}&domain={{ domain }}&page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?report={{ report }}&period={{ period_preset }}&uf_start={{ custom_start }}&uf_end={{ custom_end }}&centre={{ selected_centre_id }}&q={{ search }}&domain={{ domain }}&page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if report == "receivables" or report == "payables" or report == "exceptions" %}
+<section class="mb-4">
+    <h2 class="h5 mb-3">
+        {% if report == "receivables" %}Current student receivables
+        {% elif report == "payables" %}Current payables
+        {% else %}Financial exceptions{% endif %}
+    </h2>
+    {% if report == "receivables" and recv_reconciles %}<p class="small text-success">Distribution reconciles with total receivables.</p>{% endif %}
+    {% if exception_note %}<p class="small text-muted">{{ exception_note }}</p>{% endif %}
+    <div class="ojas-kpi-grid ojas-fee-dues-metric-grid">
+        {% for card in cards %}
+        <div class="ojas-kpi-card {% if not card.available %}ojas-kpi-card--unavailable{% endif %}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">{{ card.label }}</span></div>
+            <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+            {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+        </div>
+        {% empty %}
+        {% for card in exception_cards %}
+        <div class="ojas-kpi-card {% if not card.available %}ojas-kpi-card--unavailable{% endif %}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">{{ card.label }}</span></div>
+            <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted">No cards available.</p>
+        {% endfor %}
+        {% endfor %}
+    </div>
+    {% if payable_destinations %}
+    <div class="mt-3 d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-primary" href="{{ payable_destinations.vendor }}">Vendor payables register</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ payable_destinations.reimb }}">Reimbursement report</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ payable_destinations.faculty }}">Faculty outstanding</a>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if report == "centres" %}
+<section class="mb-4">
+    <h2 class="h5 mb-2">Centre comparison</h2>
+    {% if centre_comparison.available %}
+    <p class="small text-muted">Activity: {{ centre_comparison.period_label }} · Payables: {{ centre_comparison.as_of_label }}</p>
+    <p class="small text-muted">{{ centre_comparison.student_note }}</p>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Centre</th>
+                    <th scope="col">Expense</th>
+                    <th scope="col">Faculty</th>
+                    <th scope="col">Outflows</th>
+                    <th scope="col">Vendor</th>
+                    <th scope="col">Reimb</th>
+                    <th scope="col">FC pay</th>
+                    <th scope="col">Payables</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in centre_comparison.rows %}
+                <tr>
+                    <th scope="row">{{ row.centre_code }} — {{ row.centre_name }}</th>
+                    <td>{{ row.expense_display }}</td>
+                    <td>{{ row.faculty_display }}</td>
+                    <td>{{ row.outflow_display }}</td>
+                    <td>{{ row.vendor_display }}</td>
+                    <td>{{ row.reimb_display }}</td>
+                    <td>{{ row.fc_pay_display }}</td>
+                    <td>{{ row.payables_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">{{ centre_comparison.reason }}</p>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if report == "monthly" %}
+<section class="mb-4">
+    <h2 class="h5 mb-2">Monthly financial activity</h2>
+    <p class="small text-muted">{{ monthly_label }}</p>
+    <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">Student</th>
+                    <th scope="col">Expense</th>
+                    <th scope="col">Faculty</th>
+                    <th scope="col">Outflows</th>
+                    <th scope="col">Reversals</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in monthly_rows %}
+                <tr>
+                    <th scope="row">{{ m.label }}</th>
+                    <td>{{ m.student_display }}</td>
+                    <td>{{ m.expense_display }}</td>
+                    <td>{{ m.faculty_display }}</td>
+                    <td>{{ m.outflow_display }}</td>
+                    <td>{{ m.reversal_display }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted">No monthly series available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{% if report == "payment_mode" %}
+<section class="mb-4">
+    <h2 class="h5 mb-2">Payment mode analysis</h2>
+    <p class="small text-muted">Valid POSTED activity for {{ period_label }} by domain and mode.</p>
+    <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Domain</th>
+                    <th scope="col">Mode</th>
+                    <th scope="col" class="text-end">Amount</th>
+                    <th scope="col" class="text-end">Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in mode_rows %}
+                <tr>
+                    <td>{{ row.domain }}</td>
+                    <td>{{ row.label }}</td>
+                    <td class="text-end">{{ row.display }}</td>
+                    <td class="text-end">{{ row.count }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted">No mode rows for authorized domains.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{% endif %}
+</div>
+{% endblock %}

@@ -26,7 +26,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | **P018-BA COMPLETE (C67)** — development accepted. Production not authorized. Next: **P019-B1** (after P019-A / C68). |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019 COMPLETE for R1 development (C69–C81)** — config→payouts→reports→dashboard→BA (`finance.0019–0022`). |
-| 21 | Unified financial integration | 15–20 | **P020-A…B5/B5A ACCEPTED (C82–C93)** — foundation + activity + balances + Centre reporting + executive dashboard. **Next: P020-B6** after separate authorization. |
+| 21 | Unified financial integration | 15–20 | **P020-A…B6/B6A ACCEPTED (C82–C95)** — foundation through consolidated reports + exact drill-downs. **Next: P020-BA** after separate authorization. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
 | 23 | User management and permissions | 4 | Admin can edit users. No in-app user UI. |
@@ -103,6 +103,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P020-B4 / B4A — Centre-wise reporting ACCEPTED (C90–C91).** `unified_financial_centres.py`; matrix **180**; E2E A–Y; FI17 Centre-sliced student unavailable; schema `finance.0022`. Evidence: `docs/verification/p020-b4/` + `p020-b4a/`.
 
-**P020-B5 / B5A — Executive dashboard + Financial Action Centre ACCEPTED (C92–C93).** `unified_financial_dashboard.py` presentation on Operations Dashboard; GET period/Centre controls; trends TruncMonth; ORG_WIDE comparison gated; matrix **200**; E2E A–Y; browser **112**; schema `finance.0022`. Evidence: `docs/verification/p020-b5/` + `p020-b5a/`. **P020-B6 not started. Production NOT AUTHORIZED.**
+**P020-B5 / B5A — Executive dashboard + Financial Action Centre ACCEPTED (C92–C93).** `unified_financial_dashboard.py`; matrix **200**; browser **112**; schema `finance.0022`. Evidence: `docs/verification/p020-b5/` + `p020-b5a/`.
 
-**P020-B6 (authorized separately) —** Consolidated financial report pages.
+**P020-B6 / B6A — Consolidated reports + exact drill-downs ACCEPTED (C94–C95).** `unified_financial_reports.py` Finance Reports workspace; page size 20; totals before pagination; dashboard cards deep-link to exact populations; matrix **220**; E2E A–Y; browser **126**; schema `finance.0022`. Evidence: `docs/verification/p020-b6/` + `p020-b6a/`. **P020-BA not started. Production NOT AUTHORIZED.**
+
+**P020-BA (authorized separately) —** Final consolidated P020 acceptance.

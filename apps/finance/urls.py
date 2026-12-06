@@ -81,6 +81,7 @@ from .expense_views import (
     expense_withdraw,
 )
 from .expense_report_views import expense_reports
+from .unified_financial_report_views import unified_finance_reports
 from .recurring_views import (
     recurring_expense_create,
     recurring_expense_detail,
@@ -106,6 +107,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("reports/", unified_finance_reports, name="unified_finance_reports"),
     path("expenses/", expense_list, name="expense_list"),
     path("expenses/pending/", expense_pending_list, name="expense_pending_list"),
     path("expenses/reports/", expense_reports, name="expense_reports"),

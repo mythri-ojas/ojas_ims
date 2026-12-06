@@ -120,7 +120,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P020-B2/B2A ACCEPTED (C86–C87):** activity metrics reuse B1 contracts; combined UF-OUT-VALID/UF-DIFF-CO fail closed on incompatible/restricted components (no partial sums); no new roles/views/URLs; read-only. P021 still required.
 - **P020-B3/B3A ACCEPTED (C88–C89):** current balance metrics reuse B1 auth/date/envelopes; UF-PAY-TOTAL fail closed when faculty/expense restricted; FI17 student legacy unscoped; EX20; read-only; no new roles/views/URLs. P021 still required.
 - **P020-B4/B4A ACCEPTED (C90–C91):** Centre-wise reporting; unauthorized Centre fail-closed; membership revocation re-evaluated per request; Centre-sliced student unavailable; no new roles/views/URLs. P021 still required.
-- **P020-B5/B5A ACCEPTED (C92–C93):** Dashboard GET presentation only; independent domain permissions; unauthorized Centre fail-closed; restricted faculty amounts omitted; no permission expansion; no financial mutations on GET. P021 still required. **P020-B6 not started.**
+- **P020-B5/B5A ACCEPTED (C92–C93):** Dashboard GET presentation only; independent domain permissions; unauthorized Centre fail-closed; restricted faculty amounts omitted; no permission expansion; no financial mutations on GET. P021 still required.
+- **P020-B6/B6A ACCEPTED (C94–C95):** Finance Reports workspace; OR of existing domain permissions only; unauthorized Centre fail-closed; domain tabs preserve EX20; read-only GET; no exports; no permission expansion. P021 still required. **P020-BA not started.**
 
 ## Frontend reference
 

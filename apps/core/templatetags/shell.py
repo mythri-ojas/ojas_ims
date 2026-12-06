@@ -45,6 +45,9 @@ NAV_SECTIONS = {
     "fee_dues": {
         "fee_dues_list",
     },
+    "finance_reports": {
+        "unified_finance_reports",
+    },
     "expenses": {
         "expense_list",
         "expense_pending_list",
@@ -136,6 +139,13 @@ def user_can_view_fee_dues(user):
     from common.permissions import can_view_fee_dues
 
     return can_view_fee_dues(user)
+
+
+@register.simple_tag
+def user_can_view_unified_finance_reports(user):
+    from apps.finance.unified_financial_reports import can_view_unified_finance_reports
+
+    return can_view_unified_finance_reports(user)
 
 
 @register.simple_tag

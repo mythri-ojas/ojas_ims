@@ -140,4 +140,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P020-B4/B4A ACCEPTED (C90–C91):** `test_unified_financial_centres_b4.py`, `test_unified_financial_centres_b4a_acceptance.py`; packs `docs/verification/p020-b4/` + `p020-b4a/`. Matrix **180**; E2E A–Y; browser N/A. Schema remains `finance.0022`.
 
-**P020-B5/B5A ACCEPTED (C92–C93):** `test_unified_financial_dashboard_b5.py`, `test_unified_financial_dashboard_b5a_acceptance.py`; packs `docs/verification/p020-b5/` + `p020-b5a/`. Matrix **200**; E2E A–Y; browser **112**. Schema remains `finance.0022`. **P020-B6 not started.**
+**P020-B5/B5A ACCEPTED (C92–C93):** `test_unified_financial_dashboard_b5.py`, `test_unified_financial_dashboard_b5a_acceptance.py`; packs `docs/verification/p020-b5/` + `p020-b5a/`. Matrix **200**; E2E A–Y; browser **112**. Schema remains `finance.0022`.
+
+**P020-B6/B6A ACCEPTED (C94–C95):** `test_unified_financial_reports_b6.py`, `test_unified_financial_reports_b6a_acceptance.py`; packs `docs/verification/p020-b6/` + `p020-b6a/`. Matrix **220**; E2E A–Y; browser **126**. Schema remains `finance.0022`. **P020-BA not started.**

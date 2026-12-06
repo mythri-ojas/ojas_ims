@@ -285,6 +285,26 @@ def build_unified_financial_dashboard_context(
     expense_reports_url = _safe_reverse("expense_reports")
     fc_reports_url = _safe_reverse("faculty_compensation_reports")
     fc_outstanding_url = _safe_reverse("faculty_compensation_outstanding_list")
+    # P020-B6 exact report destinations (preserve filters via GET).
+    from .unified_financial_reports import unified_finance_report_url
+
+    centre_param = (
+        str(next(iter(selected))) if selected else "all"
+    )
+    period_kwargs = {
+        "period": preset,
+        "uf_start": start.isoformat() if start else "",
+        "uf_end": end.isoformat() if end else "",
+        "centre": centre_param,
+    }
+    stu_collections_url = unified_finance_report_url("student_collections", **period_kwargs)
+    exp_payments_url = unified_finance_report_url("expense_payments", **period_kwargs)
+    fc_payouts_url = unified_finance_report_url("faculty_payouts", **period_kwargs)
+    outflows_url = unified_finance_report_url("outflows", **period_kwargs)
+    overview_url = unified_finance_report_url("overview", **period_kwargs)
+    receivables_url = unified_finance_report_url("receivables", **period_kwargs)
+    payables_url = unified_finance_report_url("payables", **period_kwargs)
+    exceptions_url = unified_finance_report_url("exceptions", **period_kwargs)
 
     # --- Activity (period) ---
     # Student metrics: org-level only when no Centre selection (FI17).
@@ -294,11 +314,11 @@ def build_unified_financial_dashboard_context(
         pass
 
     activity_specs = [
-        ("UF-STU-VALID", "Valid Student Collections", "bi-cash-coin", "success", fee_dues_url, "Organization-level student finance"),
-        ("UF-EXP-VALID", "Valid Ordinary Expense Payments", "bi-receipt", "primary", expense_reports_url, "Centre-scoped expense"),
-        ("UF-FC-VALID", "Valid Faculty Payouts", "bi-person-badge", "info", fc_reports_url, "Centre-scoped faculty"),
-        ("UF-OUT-VALID", "Total Valid Recorded Outflows", "bi-arrow-up-right-circle", "primary", "", "Expense + faculty when compatible"),
-        ("UF-DIFF-CO", "Recorded Collection–Outflow Difference", "bi-diagram-3", "warning", "", "Not earnings / not bank balance"),
+        ("UF-STU-VALID", "Valid Student Collections", "bi-cash-coin", "success", stu_collections_url, "Organization-level student finance"),
+        ("UF-EXP-VALID", "Valid Ordinary Expense Payments", "bi-receipt", "primary", exp_payments_url, "Centre-scoped expense"),
+        ("UF-FC-VALID", "Valid Faculty Payouts", "bi-person-badge", "info", fc_payouts_url, "Centre-scoped faculty"),
+        ("UF-OUT-VALID", "Total Valid Recorded Outflows", "bi-arrow-up-right-circle", "primary", outflows_url, "Expense + faculty when compatible"),
+        ("UF-DIFF-CO", "Recorded Collection–Outflow Difference", "bi-diagram-3", "warning", overview_url, "Not earnings / not bank balance"),
     ]
     shared = {"auth": auth, "date_ctx": date_ctx}
     if selected:
@@ -317,11 +337,11 @@ def build_unified_financial_dashboard_context(
 
     # --- Current balances (as-of; period filters ignored by balance evaluators) ---
     balance_specs = [
-        ("UF-STU-RECV", "Current Student Fee Receivables", "bi-wallet2", "danger", fee_dues_url, "Organization-level · current as-of"),
-        ("UF-EXP-VENDOR", "Current Vendor Payables", "bi-building", "warning", expense_reports_url, "Centre-scoped · current as-of"),
-        ("UF-EXP-REIMB", "Current Employee Reimbursement Payables", "bi-person", "warning", expense_reports_url, "Centre-scoped · current as-of"),
-        ("UF-FC-PAY", "Current Faculty Compensation Payables", "bi-person-workspace", "warning", fc_outstanding_url, "Centre-scoped · current as-of"),
-        ("UF-PAY-TOTAL", "Total Current Payables", "bi-cash-stack", "danger", "", "Vendor + reimb + faculty when compatible"),
+        ("UF-STU-RECV", "Current Student Fee Receivables", "bi-wallet2", "danger", receivables_url, "Organization-level · current as-of"),
+        ("UF-EXP-VENDOR", "Current Vendor Payables", "bi-building", "warning", payables_url, "Centre-scoped · current as-of"),
+        ("UF-EXP-REIMB", "Current Employee Reimbursement Payables", "bi-person", "warning", payables_url, "Centre-scoped · current as-of"),
+        ("UF-FC-PAY", "Current Faculty Compensation Payables", "bi-person-workspace", "warning", payables_url, "Centre-scoped · current as-of"),
+        ("UF-PAY-TOTAL", "Total Current Payables", "bi-cash-stack", "danger", payables_url, "Vendor + reimb + faculty when compatible"),
     ]
     balance_cards = []
     balance_envs = {}
@@ -378,9 +398,9 @@ def build_unified_financial_dashboard_context(
     # Exceptions
     exc_cards = []
     for mid, label, icon, url in (
-        ("UF-EXP-PEND", "Pending Expense Approvals", "bi-hourglass-split", expense_reports_url),
-        ("UF-FC-PEND", "Pending Faculty Entitlement Approvals", "bi-hourglass", fc_reports_url),
-        ("UF-EXP-RETRO", "Retrospective Recognition Pending", "bi-journal-check", expense_reports_url),
+        ("UF-EXP-PEND", "Pending Expense Approvals", "bi-hourglass-split", exceptions_url),
+        ("UF-FC-PEND", "Pending Faculty Entitlement Approvals", "bi-hourglass", exceptions_url),
+        ("UF-EXP-RETRO", "Retrospective Recognition Pending", "bi-journal-check", exceptions_url),
     ):
         env = evaluate_metric(user, mid, **shared)
         card = _card_from_envelope(

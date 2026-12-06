@@ -12,7 +12,9 @@
 {% user_can_view_fee_dues request.user as show_fee_dues %}
 {% user_can_view_expenses request.user as show_expenses %}
 {% user_can_view_faculty_compensation request.user as show_faculty_compensation %}
+{% user_can_view_unified_finance_reports request.user as show_finance_reports %}
 {% user_can_view_centres request.user as show_centres %}
+{% nav_current "finance_reports" as finance_reports_current %}
 {% get_branding as branding %}
 <aside id="appSidebar" class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-labelledby="appBrandName">
     <div class="app-sidebar-top">
@@ -95,6 +97,18 @@
                        {% if fee_dues_current %}aria-current="{{ fee_dues_current }}"{% endif %}>
                         <i class="bi bi-wallet2" aria-hidden="true"></i>
                         <span class="sidebar-label">Fee Dues</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if show_finance_reports %}
+                <li>
+                    <a href="{% url 'unified_finance_reports' %}"
+                       class="sidebar-link{% if finance_reports_current %} is-active{% endif %}"
+                       data-nav="finance_reports"
+                       data-sidebar-tooltip="Finance Reports"
+                       {% if finance_reports_current %}aria-current="{{ finance_reports_current }}"{% endif %}>
+                        <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                        <span class="sidebar-label">Finance Reports</span>
                     </a>
                 </li>
                 {% endif %}
