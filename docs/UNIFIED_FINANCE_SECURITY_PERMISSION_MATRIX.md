@@ -91,3 +91,5 @@ Faculty and expense money never share transaction tables (EX20).
 | P020-B1 no new views/URLs/grants | Pass |
 | P020-B3 balance metrics reuse domain permissions; UF-PAY-TOTAL fail-closed (C88–C89) | Pass |
 | P020-B3 no new views/URLs/grants; read-only | Pass |
+| P020-B4 Centre selection unauthorized → denied; no global fallback (C90–C91) | Pass |
+| P020-B4 Centre-sliced student unavailable; comparison omits unauthorized rows | Pass |

@@ -570,6 +570,13 @@ def list_balance_metric_ids() -> tuple[str, ...]:
     return tuple(sorted(BALANCE_METRIC_IDS))
 
 
+def list_centre_reporting_metric_ids() -> tuple[str, ...]:
+    """P020-B4 Centre-attributable activity/balance identifiers."""
+    from .unified_financial_centres import list_centre_reporting_metric_ids as _ids
+
+    return _ids()
+
+
 # ---------------------------------------------------------------------------
 # Context builders
 # ---------------------------------------------------------------------------
@@ -1351,6 +1358,7 @@ __all__ = [
     "list_foundation_metric_ids",
     "list_activity_metric_ids",
     "list_balance_metric_ids",
+    "list_centre_reporting_metric_ids",
     "resolve_auth_context",
     "resolve_date_context",
     "evaluate_scope_compatibility",

@@ -1,6 +1,6 @@
 # Unified Financial Metric Dictionary (P020-A / C82)
 
-**Status:** Architecture accepted (C82–C83). **P020-B1** foundation (C84–C85). **P020-B2** activity (C86–C87). **P020-B3** current balances / payables (C88–C89) implemented. UF-DIFF-RP remains deferred.
+**Status:** Architecture accepted (C82–C83). **P020-B1…B4** implemented (C84–C91): foundation, activity, balances, Centre-wise reporting. UF-DIFF-RP remains deferred. Centre-sliced student metrics unavailable (FI17).
 **Reuse:** P015–P017 student finance, P018 expense dictionary, P019 faculty dictionary.
 **Money type:** `Decimal` quantized to 0.01 (FI13). **Timezone / FY:** Asia/Kolkata; FY 1 Apr–31 Mar (FI14–FI15).
 **Reporting posture:** Read-only (FI20). Unauthorized / unavailable ≠ zero (FI18).

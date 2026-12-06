@@ -26,7 +26,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | **P018-BA COMPLETE (C67)** — development accepted. Production not authorized. Next: **P019-B1** (after P019-A / C68). |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019 COMPLETE for R1 development (C69–C81)** — config→payouts→reports→dashboard→BA (`finance.0019–0022`). |
-| 21 | Unified financial integration | 15–20 | **P020-A…B3/B3A ACCEPTED (C82–C89)** — foundation + activity + current balances. **Next: P020-B4** after separate authorization. |
+| 21 | Unified financial integration | 15–20 | **P020-A…B4/B4A ACCEPTED (C82–C91)** — foundation + activity + balances + Centre reporting. **Next: P020-B5** after separate authorization. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
 | 23 | User management and permissions | 4 | Admin can edit users. No in-app user UI. |
@@ -99,6 +99,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P020-B2 / B2A — Activity & reversals ACCEPTED (C86–C87).** `unified_financial_activity.py`; matrix **180**; E2E A–T; UF-OUT-VALID / UF-DIFF-CO; schema `finance.0022`. Evidence: `docs/verification/p020-b2/` + `p020-b2a/`.
 
-**P020-B3 / B3A — Current receivables & payables ACCEPTED (C88–C89).** `unified_financial_balances.py`; matrix **200**; E2E A–Y; UF-PAY-TOTAL; UF-DIFF-RP deferred; schema `finance.0022`. Evidence: `docs/verification/p020-b3/` + `p020-b3a/`. **P020-B4 not started. Production NOT AUTHORIZED.**
+**P020-B3 / B3A — Current receivables & payables ACCEPTED (C88–C89).** `unified_financial_balances.py`; matrix **200**; E2E A–Y; UF-PAY-TOTAL; UF-DIFF-RP deferred; schema `finance.0022`. Evidence: `docs/verification/p020-b3/` + `p020-b3a/`.
 
-**P020-B4 (authorized separately) —** Centre-wise financial reporting and scope compatibility.
+**P020-B4 / B4A — Centre-wise reporting ACCEPTED (C90–C91).** `unified_financial_centres.py`; matrix **180**; E2E A–Y; FI17 Centre-sliced student unavailable; schema `finance.0022`. Evidence: `docs/verification/p020-b4/` + `p020-b4a/`. **P020-B5 not started. Production NOT AUTHORIZED.**
+
+**P020-B5 (authorized separately) —** Executive dashboard and financial action centre.

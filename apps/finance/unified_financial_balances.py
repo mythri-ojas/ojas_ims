@@ -206,6 +206,18 @@ def evaluate_student_balance_metric(
     blocked = _guard_student_balances(auth, date_ctx, definition)
     if blocked:
         return blocked
+    # FI17 / P020-B4: Centre-sliced student balances are unavailable.
+    if auth.centre_scope_mode == CentreScopeMode.SELECTED:
+        return _unavailable(
+            definition,
+            reason=ReasonCode.LEGACY_STUDENT_CENTRE_UNSCOPED,
+            message=(
+                "Student finance Centre ownership is not attributable; "
+                "Centre-sliced student receivables are unavailable (FI17)."
+            ),
+            date_ctx=date_ctx,
+            auth=auth,
+        )
 
     snap = student_receivables_snapshot(as_of=date_ctx.as_of)
     portfolio = snap["portfolio"]
@@ -394,7 +406,66 @@ def evaluate_faculty_balance_metric(
         if centre is not None:
             filters = {"centre": centre}
 
-    obl = faculty_current_obligations(user, filters=filters)
+    if auth.centre_scope_mode == CentreScopeMode.SELECTED and len(auth.selected_centre_ids) > 1:
+        # Multi-Centre selection: narrow scoped entitlements/payouts by Centre PK set.
+        from django.db.models import Count, F, Sum, Value
+        from django.db.models import DecimalField
+        from django.db.models.functions import Coalesce
+
+        from .faculty_compensation_reports import (
+            annotate_entitlement_money,
+            scoped_entitlements_qs,
+            scoped_payouts_qs,
+            _money_sum,
+        )
+        from .models import FacultyCompensationEntitlement, FacultyCompensationPayout
+
+        MONEY = DecimalField(max_digits=14, decimal_places=2)
+        qs = scoped_entitlements_qs(user).filter(
+            approval_status=FacultyCompensationEntitlement.ApprovalStatus.APPROVED,
+            centre_id__in=auth.selected_centre_ids,
+        )
+        qs = annotate_entitlement_money(qs)
+        approved_amount = quantize_money(
+            qs.aggregate(
+                a=Coalesce(Sum("calculated_amount"), Value(ZERO), output_field=MONEY)
+            )["a"]
+            or ZERO
+        )
+        valid_paid = _money_sum(
+            scoped_payouts_qs(user).filter(
+                status=FacultyCompensationPayout.Status.POSTED,
+                entitlement_id__in=qs.values("pk"),
+            )
+        )
+        outstanding = quantize_money(approved_amount - valid_paid)
+        unpaid_count = qs.filter(valid_paid_amount=0, calculated_amount__gt=0).count()
+        partially_paid_count = qs.filter(
+            valid_paid_amount__gt=0, valid_paid_amount__lt=F("calculated_amount")
+        ).count()
+        outstanding_count = qs.filter(outstanding_amount__gt=0).count()
+        pending = scoped_entitlements_qs(user).filter(
+            approval_status=FacultyCompensationEntitlement.ApprovalStatus.PENDING_APPROVAL,
+            centre_id__in=auth.selected_centre_ids,
+        )
+        pend_agg = pending.aggregate(
+            c=Count("id"),
+            a=Coalesce(Sum("calculated_amount"), Value(ZERO), output_field=MONEY),
+        )
+
+        from types import SimpleNamespace
+
+        obl = SimpleNamespace(
+            outstanding_amount=outstanding,
+            outstanding_entitlement_count=outstanding_count,
+            pending_approval_amount=quantize_money(pend_agg["a"] or ZERO),
+            pending_approval_count=int(pend_agg["c"] or 0),
+            unpaid_count=unpaid_count,
+            partially_paid_count=partially_paid_count,
+        )
+    else:
+        obl = faculty_current_obligations(user, filters=filters)
+
     values = {
         "UF-FC-PAY": (obl.outstanding_amount, obl.outstanding_entitlement_count, ("APPROVED",)),
         "UF-FC-PEND": (obl.pending_approval_amount, obl.pending_approval_count, ("PENDING_APPROVAL",)),

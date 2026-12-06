@@ -284,6 +284,21 @@ def evaluate_student_activity_metric(
     blocked = _guard_student(auth, date_ctx, definition)
     if blocked:
         return blocked
+    # FI17 / P020-B4: explicit Centre selection must not return org-wide student totals
+    # under a Centre-sliced request.
+    if auth.centre_scope_mode == CentreScopeMode.SELECTED:
+        from .unified_financial_reporting import _unavailable
+
+        return _unavailable(
+            definition,
+            reason=ReasonCode.LEGACY_STUDENT_CENTRE_UNSCOPED,
+            message=(
+                "Student finance Centre ownership is not attributable; "
+                "Centre-sliced student activity is unavailable (FI17)."
+            ),
+            date_ctx=date_ctx,
+            auth=auth,
+        )
     snap = student_activity_for_period(date_ctx)
     mapping = {
         "UF-STU-GROSS": (snap.gross_amount, snap.gross_count, ("POSTED", "REVERSED"), "payment_date"),

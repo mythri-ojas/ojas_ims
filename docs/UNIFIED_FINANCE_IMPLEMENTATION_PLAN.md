@@ -1,6 +1,6 @@
 # Unified Finance Implementation Plan (P020-A / C82)
 
-**Status:** P020-A…B3/B3A accepted (C82–C89). Do not start P020-B4 until separately authorized.
+**Status:** P020-A…B4/B4A accepted (C82–C91). Do not start P020-B5 until separately authorized.
 Reconciled with `docs/DEVELOPMENT_ROADMAP.md`.
 
 ---
