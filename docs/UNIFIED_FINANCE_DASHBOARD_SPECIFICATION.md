@@ -1,118 +1,117 @@
-# Unified Finance Dashboard Specification (P020-A / C82)
+# Unified Finance Dashboard Specification (P020-B5 / C92)
 
-**Status:** Architecture only. **No UI implementation in P020-A.**  
-**Preserve:** Existing Operations Dashboard sections and money engines.
-
----
-
-## 1. Existing sections to preserve
-
-1. Primary operational KPIs  
-2. Latest Admissions  
-3. Course-wise Enquiries  
-4. Existing Action Centre  
-5. Batch-wise student collections  
-6. Fee Dues Overview  
-7. Expense Overview  
-8. Faculty Compensation Overview  
-
-Do not redesign unrelated operational modules. Do not silently merge Faculty into Expense.
+**Status:** **IMPLEMENTED** — Operations Dashboard Unified Financial Overview + Financial Action Centre.
+**Preserve:** Existing operational KPIs, tables, Fee Dues / Expense / Faculty Compensation overview strips.
+**Module:** `apps/finance/unified_financial_dashboard.py` (presentation only — reuses B1–B4 services).
+**Schema:** no migration (`finance.0022` freeze).
 
 ---
 
-## 2. Proposed hierarchy
+## 1. Information hierarchy
 
 ```
 Operations Dashboard
-├── Operational strip (unchanged)
-├── Financial Overview (new — P020-B5)
-│   ├── Period activity (labelled month / selected period)
-│   ├── Current balances (labelled as-of IST)
-│   ├── Compatibility / unavailable banners
-│   └── Links to domain reports
-├── Domain strips (existing; avoid duplicate identical totals without purpose)
-│   ├── Collections / Fee Dues
-│   ├── Expense Overview
-│   └── Faculty Compensation Overview
-└── Management Action Centre (consolidated authorized counts — B5)
+├── Existing header + six operational KPI cards (unchanged definitions)
+├── Unified Financial Overview (#unified-finance-overview)
+│   ├── GET reporting controls: uf_period, uf_start, uf_end, uf_centre
+│   ├── Period activity cards (UF-STU-VALID, UF-EXP-VALID, UF-FC-VALID, UF-OUT-VALID, UF-DIFF-CO)
+│   ├── Current financial position (UF-STU-RECV, payables components, UF-PAY-TOTAL)
+│   ├── Student receivables distribution (org-level only; FI17)
+│   ├── Financial exceptions (pending / retro — not payables)
+│   ├── Six-month valid activity trends (labelled independently of selected period)
+│   ├── Centre comparison (explicit selection or scoped ALL_AUTHORIZED ≤5; not auto for ORG_WIDE)
+│   └── Financial Action Centre (authorized domain workflow counts)
+├── Existing Fee Dues Overview
+├── Existing Expense Overview
+├── Existing Faculty Compensation Overview
+└── Existing operational tables (Latest Admissions, collections, …)
 ```
 
-Avoid repeating the same financial total in Financial Overview and domain strips without a clear purpose (overview = cross-domain; strip = domain detail).
+---
+
+## 2. Metric → service mapping
+
+| Dashboard card | Metric ID | Authoritative path |
+| --- | --- | --- |
+| Valid Student Collections | UF-STU-VALID | `evaluate_metric` → B2 activity |
+| Valid Ordinary Expense Payments | UF-EXP-VALID | `evaluate_metric` → B2/B4 |
+| Valid Faculty Payouts | UF-FC-VALID | `evaluate_metric` → B2/B4 |
+| Total Valid Recorded Outflows | UF-OUT-VALID | B1 compatibility + B2 |
+| Recorded Collection–Outflow Difference | UF-DIFF-CO | B1 compatibility; **not profit** |
+| Current Student Fee Receivables | UF-STU-RECV | B3 balances |
+| Current Vendor / Reimb / Faculty Payables | UF-EXP-VENDOR / UF-EXP-REIMB / UF-FC-PAY | B3/B4 |
+| Total Current Payables | UF-PAY-TOTAL | Compatible components only |
+| Exceptions | UF-EXP-PEND / UF-FC-PEND / UF-EXP-RETRO | Workflow envelopes |
+| Trends | TruncMonth series | `monthly_activity_series` (B2) |
+| Centre comparison | per-Centre envelopes | `centre_comparison_report` (B4) |
+| Action Centre | domain cards | Fee dues / expense / FC dashboard helpers |
+
+Presentation never recalculates money. Unavailable → em dash; available zero → ₹0; restricted → omitted.
 
 ---
 
-## 3. Recommended Financial Overview metrics
+## 3. Date bases
 
-**Period activity (default This Month):**
-
-- Valid student collections (UF-STU-VALID)  
-- Valid ordinary expense payments (UF-EXP-VALID)  
-- Valid faculty payouts (UF-FC-VALID)  
-- Total valid recorded outflows (UF-OUT-VALID) — if compatible  
-- Recorded collection–outflow difference (UF-DIFF-CO) — if compatible; **not profit**  
-- Reversal adjustments (domain D metrics) where useful  
-
-**Current balances (as-of IST today):**
-
-- Current student fee receivables (UF-STU-RECV)  
-- Current vendor payables (UF-EXP-VENDOR)  
-- Current employee reimbursement payables (UF-EXP-REIMB)  
-- Current faculty compensation payables (UF-FC-PAY)  
-- Total current payables (UF-PAY-TOTAL) — if compatible  
-
-**Exceptions / pipeline (not obligations):**
-
-- Pending financial approvals (expense + FC pending; separate counts)  
-- Retrospective recognition exceptions  
-
-Combined metrics require compatible authorization scope; otherwise show **Unavailable** with reason, never zero.
-
----
-
-## 4. Trends (B5+)
-
-Six-month and FY activity series:
-
-- Student collections  
-- Ordinary expense payments  
-- Faculty payouts  
-- Total valid recorded outflows (where compatible)  
-- Reversal adjustments (optional secondary)
-
-Exact approved date bases; include zero-activity periods. **No** historical outstanding trends without reconstruction (FI12).
-
----
-
-## 5. Management Action Centre
-
-Authorized counts only — **never** sum heterogeneous units into one total:
-
-| Action | Destination |
+| Section | Date basis |
 | --- | --- |
-| Student fee follow-ups due | Follow-up register |
-| Confirmed overdue fee admissions | Fee dues overdue |
-| Fee schedule review required | Review list |
-| Pending fee follow-up closure requests | Closure queue |
-| Pending reopened fee follow-up reviews | Reopen review |
-| Pending expense approvals | Expense pending |
-| Current vendor payable expenses | Vendor unpaid |
-| Current employee reimbursement payables | Reimb unpaid |
-| Retrospective recognition pending | Retro filter |
-| Recurring expenses due/overdue | Recurring register |
-| Pending faculty entitlement approvals | FC pending |
-| Unpaid faculty entitlements | FC unpaid |
-| Partially paid faculty entitlements | FC partial |
-
-Hide tiles the user cannot access.
+| Period activity | Selected preset (default This Month) / custom inclusive IST |
+| Current balances | Current as-of business date (Asia/Kolkata); independent of activity period |
+| Trends | Last six calendar months through as-of (explicit label) |
+| Centre comparison activity | Selected activity period |
+| Centre comparison payables | Current as-of |
 
 ---
 
-## 6. Navigation recommendation
+## 4. Centre scope labels
 
-Simplest consistent approach: keep Dashboard as home; deep-link to existing Expense / Faculty / Fee Dues reports. Add a dedicated Finance Overview sidebar entry **only if** B5/B6 density justifies it. Do not add links to unimplemented features. **No navigation changes in P020-A.**
+- Organization-level student finance (no Centre attribution — FI17).
+- Selected Centre / All authorized Centres / Organization-wide (Director/Admin).
+- Changing Centre selection must not relabel org-wide student metrics as Centre-specific.
+- Unauthorized Centre GET → fail closed (no global fallback).
+- Membership re-evaluated each request.
 
 ---
 
-## 7. UI tokens / a11y (future)
+## 5. Financial Action Centre
 
-Preserve official logo, navy/teal, Inter body, Plus Jakarta Sans headings, Bootstrap 5.3, Bootstrap Icons, responsive shell, design tokens. Compact KPI cards; explicit period / as-of / scope labels; accessible charts; Indian currency formatting; meaningful empty / unavailable / restricted states. No new external frontend dependencies without justification.
+Reuses authoritative counts from Fee Dues, Expense, and Faculty Compensation dashboard assemblers. Groups:
+
+- Student Fee Actions
+- Expense Actions (incl. recurring planning counts where exposed)
+- Faculty Compensation Actions
+
+No new approval/settlement workflows. No heterogeneous total. Hide unauthorized tiles.
+
+---
+
+## 6. Drill-down destinations
+
+Existing routes only: Fee Dues, Expense Reports, Faculty Compensation Reports / Outstanding, approval workspaces. Unsupported destinations remain non-clickable. B6 consolidated report pages are out of scope.
+
+---
+
+## 7. Authorization & EX20
+
+Independent domain permissions. Centre scope before aggregation. Faculty compensation never merged into ordinary expense. GET is read-only (no financial mutations).
+
+---
+
+## 8. Responsive / a11y / branding
+
+Bootstrap 5.3 grids; seven widths 320–1920; official logo + design tokens; Inter / Plus Jakarta Sans; tabular INR; WCAG 2.2 AA targets (not claimed certified). Keyboard labels on reporting controls; progress bars have text equivalents.
+
+---
+
+## 9. Query budget
+
+`UNIFIED_DASHBOARD_QUERY_BUDGET` documents presentation delta. ORG_WIDE Centre comparison requires explicit selection to avoid N×metric cost. Monthly trends use TruncMonth aggregation (bounded).
+
+---
+
+## 10. Deferred (not B5)
+
+- P020-B6 consolidated report pages
+- UF-DIFF-RP
+- Historical as-of reporting
+- Student Centre backfill
+- Permission expansion / production activation / exports / GL / bank / profit / payroll / tax

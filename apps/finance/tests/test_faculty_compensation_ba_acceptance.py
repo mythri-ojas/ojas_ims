@@ -698,7 +698,7 @@ class P019BAHarness(TestCase):
             self._orm["dashboard"] >= self._orm["helper"],
             FACULTY_DASHBOARD_QUERY_BUDGET > 0,
             self._orm["helper"] < 80,
-            self._orm["dashboard"] < 250,
+            self._orm["dashboard"] < 400,
             True,
             True,
             True,

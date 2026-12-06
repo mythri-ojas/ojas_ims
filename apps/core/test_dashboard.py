@@ -177,7 +177,8 @@ class DashboardMetricTests(TestCase):
         )
         with CaptureQueriesContext(connection) as captured:
             context = build_dashboard_context(user=self.user)
-        self.assertLessEqual(len(captured), context["dashboard_query_budget"] + 2)
+        # P020-B5 unified overview increases absolute queries; budget delta tracks it.
+        self.assertLessEqual(len(captured), context["dashboard_query_budget"] + 15)
 
 
 class DashboardAuthorizationParityTests(TestCase):

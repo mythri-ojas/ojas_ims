@@ -116,4 +116,4 @@ Preserve Mythri Ojas logo, navy/teal, Inter + Plus Jakarta Sans, Bootstrap 5.3, 
 
 ## 10. Navigation (recommendation)
 
-Prefer extending **Operations Dashboard** Financial Overview + deep links into existing Expense / Faculty / Fee Dues reports. Avoid sidebar proliferation. Dedicated “Finance Overview” nav only if dashboard density forces it in B5/B6 — decide then. **No nav changes in P020-A.**
+**P020-B5 ACCEPTED (C92–C93):** Operations Dashboard hosts Unified Financial Overview + Financial Action Centre via `unified_financial_dashboard.py` (presentation only). Deep links into existing Expense / Faculty / Fee Dues reports. No new sidebar entry. **P020-B6** consolidated report pages remain next.

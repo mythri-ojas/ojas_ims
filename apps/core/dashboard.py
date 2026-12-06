@@ -20,6 +20,9 @@ from apps.finance.expense_dashboard import build_expense_dashboard_context
 from apps.finance.faculty_compensation_dashboard import (
     build_faculty_compensation_dashboard_context,
 )
+from apps.finance.unified_financial_dashboard import (
+    build_unified_financial_dashboard_context,
+)
 from apps.finance.services import (
     annotate_financials,
     collections_reconcile_with_unallocated,
@@ -37,7 +40,14 @@ from common.permissions import can_view_dashboard_finance
 DASHBOARD_LIST_LIMIT = 10
 
 
-def build_dashboard_context(user=None):
+def build_dashboard_context(
+    user=None,
+    *,
+    uf_period: str | None = None,
+    uf_start: str | None = None,
+    uf_end: str | None = None,
+    uf_centre: str | None = None,
+):
     """Return template context for the operations dashboard."""
     enquiry_stats = Enquiry.objects.aggregate(
         total_enquiries=Count("id"),
@@ -110,6 +120,16 @@ def build_dashboard_context(user=None):
     dues_kpi = fee_dues["dues_follow_ups_kpi"]
     expense_dash = build_expense_dashboard_context(user)
     faculty_comp_dash = build_faculty_compensation_dashboard_context(user)
+    unified_dash = build_unified_financial_dashboard_context(
+        user,
+        period_preset=uf_period,
+        custom_start=uf_start,
+        custom_end=uf_end,
+        centre_raw=uf_centre,
+        fee_dues_ctx=fee_dues,
+        expense_dash_ctx=expense_dash,
+        faculty_comp_dash_ctx=faculty_comp_dash,
+    )
 
     kpis = [
         {
@@ -193,6 +213,7 @@ def build_dashboard_context(user=None):
         query_budget += 8
     query_budget += int(expense_dash.get("expense_query_budget_delta") or 0)
     query_budget += int(faculty_comp_dash.get("faculty_comp_query_budget_delta") or 0)
+    query_budget += int(unified_dash.get("unified_query_budget_delta") or 0)
 
     return {
         "page_title": "Operations Dashboard",
@@ -285,4 +306,31 @@ def build_dashboard_context(user=None):
         "faculty_comp_historical_as_of_deferred": faculty_comp_dash[
             "faculty_comp_historical_as_of_deferred"
         ],
+        # P020-B5 Unified Financial Overview
+        "unified_finance_section_visible": unified_dash["unified_finance_section_visible"],
+        "unified_finance_overview_available": unified_dash[
+            "unified_finance_overview_available"
+        ],
+        "unified_period_preset": unified_dash["unified_period_preset"],
+        "unified_period_label": unified_dash["unified_period_label"],
+        "unified_as_of_label": unified_dash["unified_as_of_label"],
+        "unified_scope_label": unified_dash["unified_scope_label"],
+        "unified_centre_choices": unified_dash["unified_centre_choices"],
+        "unified_selected_centre_id": unified_dash["unified_selected_centre_id"],
+        "unified_custom_start": unified_dash["unified_custom_start"],
+        "unified_custom_end": unified_dash["unified_custom_end"],
+        "unified_period_choices": unified_dash.get("unified_period_choices") or [],
+        "unified_activity_cards": unified_dash["unified_activity_cards"],
+        "unified_balance_cards": unified_dash["unified_balance_cards"],
+        "unified_recv_distribution": unified_dash["unified_recv_distribution"],
+        "unified_payable_breakdown": unified_dash["unified_payable_breakdown"],
+        "unified_exception_cards": unified_dash["unified_exception_cards"],
+        "unified_trend_months": unified_dash["unified_trend_months"],
+        "unified_trend_label": unified_dash["unified_trend_label"],
+        "unified_centre_comparison": unified_dash["unified_centre_comparison"],
+        "unified_action_centre": unified_dash["unified_action_centre"],
+        "unified_action_centre_available": unified_dash[
+            "unified_action_centre_available"
+        ],
+        "unified_diff_caption": unified_dash["unified_diff_caption"],
     }

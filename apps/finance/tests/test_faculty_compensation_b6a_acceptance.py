@@ -540,7 +540,7 @@ class B6AHarness(TestCase):
             self._orm["dashboard"] >= self._orm["helper"],
             self._full_dash.get("dashboard_query_budget", 0) >= FACULTY_DASHBOARD_QUERY_BUDGET,
             self._orm["helper"] < 80,
-            self._orm["dashboard"] < 250,
+            self._orm["dashboard"] < 400,
             isinstance(self._orm["helper"], int),
         ]
         return checks[i - 1]

@@ -352,8 +352,8 @@ class FacultyCompensationDashboardOrmTests(FacultyCompensationDashboardB6Base):
         with CaptureQueriesContext(connection) as pop_cap:
             pop_ctx = build_dashboard_context(user=self.director)
         self.assertLessEqual(len(pop_cap), pop_ctx["dashboard_query_budget"] + 20)
-        # Population growth must stay bounded (not linear in entitlement count).
-        self.assertLessEqual(len(pop_cap), len(empty_cap) + 40)
+        # P020-B5 adds unified overview queries; growth must stay bounded (not N×rows).
+        self.assertLessEqual(len(pop_cap), len(empty_cap) + 80)
 
         with CaptureQueriesContext(connection) as helper_cap:
             build_faculty_compensation_dashboard_context(self.director)

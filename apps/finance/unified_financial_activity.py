@@ -643,20 +643,8 @@ def valid_payment_mode_breakdown_student(date_ctx: UnifiedFinanceDateContext) ->
     ]
 
 
-def monthly_activity_series(
-    *,
-    domain: str,
-    user,
-    auth: UnifiedFinanceAuthContext,
-    months: int = 6,
-    as_of: date | None = None,
-) -> list[dict]:
-    """Backend monthly valid POSTED activity for the last `months` including zero months."""
-    from .fee_followups import business_today
-
-    end = as_of or business_today()
-    # First day of month, then go back months-1
-    cursor = date(end.year, end.month, 1)
+def _month_bucket_starts(as_of: date, months: int) -> list[date]:
+    cursor = date(as_of.year, as_of.month, 1)
     buckets: list[date] = []
     for _ in range(months):
         buckets.append(cursor)
@@ -665,56 +653,151 @@ def monthly_activity_series(
         else:
             cursor = date(cursor.year, cursor.month - 1, 1)
     buckets.reverse()
+    return buckets
+
+
+def _month_key(value) -> date | None:
+    if value is None:
+        return None
+    key = value.date() if hasattr(value, "date") else value
+    return date(key.year, key.month, 1)
+
+
+def _aggregate_amount_by_month(qs, *, date_field: str, window_start: date | None = None, end: date | None = None) -> dict[date, Decimal]:
+    """Single grouped Sum by calendar month of date_field.
+
+    When window_start/end are provided, applies inclusive date filters (DateField-friendly).
+    Pass a pre-filtered queryset and omit window for DateTime fields (e.g. reversed_at).
+    """
+    filtered = qs
+    if window_start is not None:
+        filtered = filtered.filter(**{f"{date_field}__gte": window_start})
+    if end is not None:
+        filtered = filtered.filter(**{f"{date_field}__lte": end})
+    rows = (
+        filtered.annotate(m=TruncMonth(date_field))
+        .values("m")
+        .annotate(total=Coalesce(Sum("amount"), Value(0), output_field=MONEY))
+    )
+    out: dict[date, Decimal] = {}
+    for row in rows:
+        key = _month_key(row["m"])
+        if key is None:
+            continue
+        out[key] = quantize_money(row["total"] or ZERO)
+    return out
+
+
+def monthly_activity_series(
+    *,
+    domain: str,
+    user,
+    auth: UnifiedFinanceAuthContext,
+    months: int = 6,
+    as_of: date | None = None,
+) -> list[dict]:
+    """Backend monthly valid POSTED activity for the last `months` including zero months.
+
+    Uses TruncMonth aggregation (bounded queries) instead of per-month evaluate loops.
+    """
+    from datetime import datetime, time
+
+    from .fee_followups import business_today
+    from .unified_financial_reporting import IST
+
+    end = as_of or business_today()
+    buckets = _month_bucket_starts(end, months)
+    window_start = buckets[0]
+    empty_map: dict[date, Decimal] = {}
+    aware_start = datetime.combine(window_start, time.min, tzinfo=IST)
+    aware_end_exclusive = datetime.combine(end + timedelta(days=1), time.min, tzinfo=IST)
+
+    if domain == "student":
+        valid_map = _aggregate_amount_by_month(
+            Payment.objects.filter(status=PaymentStatus.POSTED),
+            date_field="payment_date",
+            window_start=window_start,
+            end=end,
+        )
+        gross_map = _aggregate_amount_by_month(
+            Payment.objects.all(),
+            date_field="payment_date",
+            window_start=window_start,
+            end=end,
+        )
+        rev_map = _aggregate_amount_by_month(
+            Payment.objects.filter(
+                status=PaymentStatus.REVERSED,
+                reversed_at__gte=aware_start,
+                reversed_at__lt=aware_end_exclusive,
+            ),
+            date_field="reversed_at",
+        )
+    elif domain == "expense":
+        if auth.centre_scope_mode == CentreScopeMode.NONE or not auth.can_view_expense_finance:
+            valid_map = gross_map = rev_map = empty_map
+        else:
+            base = _expense_base_qs(user, auth)
+            valid_map = _aggregate_amount_by_month(
+                base.filter(status=ExpensePayment.Status.POSTED),
+                date_field="payment_date",
+                window_start=window_start,
+                end=end,
+            )
+            gross_map = _aggregate_amount_by_month(
+                base, date_field="payment_date", window_start=window_start, end=end
+            )
+            rev_map = _aggregate_amount_by_month(
+                base.filter(
+                    status=ExpensePayment.Status.REVERSED,
+                    reversed_at__gte=aware_start,
+                    reversed_at__lt=aware_end_exclusive,
+                ),
+                date_field="reversed_at",
+            )
+    elif domain == "faculty":
+        if auth.centre_scope_mode == CentreScopeMode.NONE or not auth.can_view_faculty_finance:
+            valid_map = gross_map = rev_map = empty_map
+        else:
+            if auth.centre_scope_mode == CentreScopeMode.SELECTED and auth.selected_centre_ids:
+                base = faculty_scoped_payouts_qs(user).filter(
+                    centre_id__in=auth.selected_centre_ids
+                )
+            else:
+                base = faculty_scoped_payouts_qs(user)
+            valid_map = _aggregate_amount_by_month(
+                base.filter(status=FacultyCompensationPayout.Status.POSTED),
+                date_field="payment_date",
+                window_start=window_start,
+                end=end,
+            )
+            gross_map = _aggregate_amount_by_month(
+                base, date_field="payment_date", window_start=window_start, end=end
+            )
+            rev_map = _aggregate_amount_by_month(
+                base.filter(
+                    status=FacultyCompensationPayout.Status.REVERSED,
+                    reversed_at__gte=aware_start,
+                    reversed_at__lt=aware_end_exclusive,
+                ),
+                date_field="reversed_at",
+            )
+    else:
+        raise ValueError(domain)
 
     result = []
     for month_start in buckets:
-        if month_start.month == 12:
-            month_end = date(month_start.year, 12, 31)
-        else:
-            month_end = date(month_start.year, month_start.month + 1, 1) - timedelta(days=1)
-        month_end = min(month_end, end)
-        from .expense_report_periods import ReportPeriod
-        from .unified_financial_reporting import UnifiedFinanceDateContext, IST
-        from datetime import datetime, time
-
-        period = ReportPeriod(
-            preset="CUSTOM",
-            start=month_start,
-            end=month_end,
-            label=month_start.strftime("%Y-%m"),
-        )
-        dctx = UnifiedFinanceDateContext(
-            business_date=end,
-            timezone_name="Asia/Kolkata",
-            period=period,
-            as_of=end,
-            fy_start=end,
-            fy_end=end,
-            aware_start=datetime.combine(month_start, time.min, tzinfo=IST),
-            aware_end_exclusive=datetime.combine(month_end + timedelta(days=1), time.min, tzinfo=IST),
-        )
-        if domain == "student":
-            snap = student_activity_for_period(dctx)
-        elif domain == "expense":
-            if auth.centre_scope_mode == CentreScopeMode.NONE or not auth.can_view_expense_finance:
-                snap = DomainActivitySnapshot(ZERO, 0, ZERO, 0, ZERO, 0, ZERO)
-            else:
-                snap = expense_activity_for_period(user, auth, dctx)
-        elif domain == "faculty":
-            if auth.centre_scope_mode == CentreScopeMode.NONE or not auth.can_view_faculty_finance:
-                snap = DomainActivitySnapshot(ZERO, 0, ZERO, 0, ZERO, 0, ZERO)
-            else:
-                snap = faculty_activity_for_period(user, auth, dctx)
-        else:
-            raise ValueError(domain)
+        valid_amt = quantize_money(valid_map.get(month_start, ZERO))
+        gross_amt = quantize_money(gross_map.get(month_start, ZERO))
+        rev_amt = quantize_money(rev_map.get(month_start, ZERO))
         result.append(
             {
                 "month": month_start.isoformat(),
                 "label": month_start.strftime("%b %Y"),
-                "valid_amount": snap.valid_amount,
-                "gross_amount": snap.gross_amount,
-                "reversal_amount": snap.reversal_amount,
-                "net_adjusted_amount": snap.net_adjusted_amount,
+                "valid_amount": valid_amt,
+                "gross_amount": gross_amt,
+                "reversal_amount": rev_amt,
+                "net_adjusted_amount": quantize_money(gross_amt - rev_amt),
             }
         )
     return result

@@ -32,8 +32,8 @@ Status labels:
 | Admissions | Partial | P014 CRUD + P015-B1 fee summary + P015-B2 optional initial payment (Admin/Director). Cancel blocked when payment history exists. Fee-change history on detail (P015-B3). |
 | Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles); optional initial payment when authorized (C27). |
 | Fees, payments, dues, receipts | Partial | P015 complete (C26–C30). **P016 COMPLETE (B1–B4A)**. **P017 COMPLETE for R1 development (C33–C48)**: outstanding, installments, follow-ups, unified workspace, dashboard integration. Operational ACTIVE activation still fail-closed. Live MOT cutover still gated. External MOT register **pending**. No refunds. Not production-ready. |
-| Expenses and faculty salary | Partial | **P018-BA COMPLETE (C67).** **P019 COMPLETE (C69–C81).** **P020-A…B4/B4A ACCEPTED (C82–C91):** foundation + activity + balances + Centre-wise reporting; UF-DIFF-RP deferred; **P020-B5 not started.** Production deployment NOT AUTHORIZED. Durable object storage remains production blocker. |
-| Revenue dashboard | Not started | Prototype only. |
+| Expenses and faculty salary | Partial | **P018-BA COMPLETE (C67).** **P019 COMPLETE (C69–C81).** **P020-A…B5/B5A ACCEPTED (C82–C93):** foundation + activity + balances + Centre reporting + executive dashboard/Action Centre; UF-DIFF-RP deferred; **P020-B6 not started.** Production deployment NOT AUTHORIZED. Durable object storage remains production blocker. |
+| Revenue dashboard | Partial | **P020-B5** Unified Financial Overview on Operations Dashboard (C92–C93). Consolidated B6 report pages not started. |
 | Certificates | Stub | Empty app. Not approved to build. |
 | Reports | Stub | Empty app. |
 | Audit | Stub | Empty app. Enquiry writes are not audited. |

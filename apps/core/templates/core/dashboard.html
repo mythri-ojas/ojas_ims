@@ -57,6 +57,292 @@
         {% endfor %}
     </section>
 
+    {% if unified_finance_section_visible %}
+    <section class="ojas-content-card mb-4" aria-labelledby="unified-finance-heading" id="unified-finance-overview">
+        <div class="ojas-section-head">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="unified-finance-heading">
+                    Unified Financial Overview
+                </h2>
+                <p class="ojas-page-description mb-0">
+                    Cross-domain recorded activity and current balances. Scope labels differ by domain —
+                    student finance remains organization-level without Centre attribution.
+                </p>
+            </div>
+            <div class="text-end">
+                <p class="small text-muted mb-0">{{ unified_as_of_label }}</p>
+                <p class="small text-muted mb-0">{{ unified_scope_label }}</p>
+            </div>
+        </div>
+
+        <form method="get" class="row g-2 align-items-end mb-4" aria-label="Unified finance reporting controls">
+            <div class="col-12 col-md-3">
+                <label class="form-label small mb-1" for="uf_period">Activity period</label>
+                <select class="form-select form-select-sm" id="uf_period" name="uf_period">
+                    {% for opt in unified_period_choices %}
+                    <option value="{{ opt.value }}" {% if unified_period_preset == opt.value %}selected{% endif %}>{{ opt.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_start">Custom start</label>
+                <input class="form-control form-control-sm" type="date" id="uf_start" name="uf_start" value="{{ unified_custom_start }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_end">Custom end</label>
+                <input class="form-control form-control-sm" type="date" id="uf_end" name="uf_end" value="{{ unified_custom_end }}">
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label small mb-1" for="uf_centre">Centre</label>
+                <select class="form-select form-select-sm" id="uf_centre" name="uf_centre">
+                    <option value="all" {% if unified_selected_centre_id == "all" %}selected{% endif %}>All authorized Centres</option>
+                    {% for c in unified_centre_choices %}
+                    <option value="{{ c.id }}" {% if unified_selected_centre_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.code }} — {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-sm btn-primary w-100">Apply</button>
+            </div>
+        </form>
+
+        <h3 class="h6 mb-2">Period activity · {{ unified_period_label }}</h3>
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4" aria-label="Unified financial activity">
+            {% for card in unified_activity_cards %}
+            {% if card.available and card.clickable %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+                {% if card.scope_hint %}<p class="ojas-kpi-meta mb-0">{{ card.scope_hint }}</p>{% endif %}
+            </a>
+            {% elif card.available %}
+            <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+                {% if card.scope_hint %}<p class="ojas-kpi-meta mb-0">{{ card.scope_hint }}</p>{% endif %}
+            </div>
+            {% else %}
+            <div class="ojas-kpi-card ojas-kpi-card--unavailable" aria-label="{{ card.label }} unavailable">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        <p class="small text-muted mb-4">{{ unified_diff_caption }}</p>
+
+        <h3 class="h6 mb-2">Current financial position</h3>
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4" aria-label="Current balances">
+            {% for card in unified_balance_cards %}
+            {% if card.available and card.clickable %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+                {% if card.scope_hint %}<p class="ojas-kpi-meta mb-0">{{ card.scope_hint }}</p>{% endif %}
+            </a>
+            {% elif card.available %}
+            <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+            </div>
+            {% else %}
+            <div class="ojas-kpi-card ojas-kpi-card--unavailable">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if unified_recv_distribution %}
+        <div class="mb-4" aria-labelledby="unified-recv-dist-heading">
+            <h3 class="h6 mb-1" id="unified-recv-dist-heading">Student receivables distribution</h3>
+            <p class="small text-muted mb-2">{{ unified_recv_distribution.scope_label }} · Total {{ unified_recv_distribution.total_display }}
+                {% if unified_recv_distribution.reconciles %}· reconciled{% else %}· reconciliation issue{% endif %}
+            </p>
+            <div class="ojas-kpi-grid ojas-fee-dues-metric-grid">
+                {% for segment in unified_recv_distribution.segments %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ segment.tone }}" href="{{ segment.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-title">{{ segment.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-0">{{ segment.display }}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if unified_exception_cards %}
+        <h3 class="h6 mb-2">Financial exceptions (not payables)</h3>
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4" aria-label="Financial exceptions">
+            {% for card in unified_exception_cards %}
+            {% if card.available and card.clickable %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </a>
+            {% elif card.available %}
+            <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+            </div>
+            {% else %}
+            <div class="ojas-kpi-card ojas-kpi-card--unavailable">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if unified_trend_months %}
+        <div class="mb-4" aria-labelledby="unified-trend-heading">
+            <h3 class="h6 mb-1" id="unified-trend-heading">Six-month financial activity</h3>
+            <p class="small text-muted mb-3">{{ unified_trend_label }}</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <caption class="visually-hidden">Monthly valid posted activity by domain</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Month</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Expense</th>
+                            <th scope="col">Faculty</th>
+                            <th scope="col">Outflows</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in unified_trend_months %}
+                        <tr>
+                            <th scope="row">{{ m.label }}</th>
+                            <td>
+                                <span class="visually-hidden">{{ m.student_display }}</span>
+                                <div class="progress" style="height: 0.5rem;" aria-hidden="true"><div class="progress-bar bg-success" style="width: {{ m.student_pct }}%"></div></div>
+                                <span class="small">{{ m.student_display }}</span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 0.5rem;" aria-hidden="true"><div class="progress-bar" style="width: {{ m.expense_pct }}%"></div></div>
+                                <span class="small">{{ m.expense_display }}</span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 0.5rem;" aria-hidden="true"><div class="progress-bar bg-info" style="width: {{ m.faculty_pct }}%"></div></div>
+                                <span class="small">{{ m.faculty_display }}</span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 0.5rem;" aria-hidden="true"><div class="progress-bar bg-primary" style="width: {{ m.outflow_pct }}%"></div></div>
+                                <span class="small">{{ m.outflow_display }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if unified_centre_comparison and unified_centre_comparison.available %}
+        <div class="mb-4" aria-labelledby="unified-centre-cmp-heading">
+            <h3 class="h6 mb-1" id="unified-centre-cmp-heading">Centre comparison</h3>
+            <p class="small text-muted mb-2">
+                Activity period: {{ unified_centre_comparison.period_label }} ·
+                Payables: {{ unified_centre_comparison.as_of_label }}
+            </p>
+            <p class="small text-muted mb-3">{{ unified_centre_comparison.student_note }}</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Centre</th>
+                            <th scope="col">Expense</th>
+                            <th scope="col">Faculty</th>
+                            <th scope="col">Outflows</th>
+                            <th scope="col">Current payables</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in unified_centre_comparison.rows %}
+                        <tr>
+                            <th scope="row">{{ row.centre_code }} — {{ row.centre_name }}</th>
+                            <td>
+                                <div class="progress mb-1" style="height: 0.45rem;" aria-hidden="true"><div class="progress-bar" style="width: {{ row.expense_pct }}%"></div></div>
+                                {{ row.expense_display }}
+                            </td>
+                            <td>
+                                <div class="progress mb-1" style="height: 0.45rem;" aria-hidden="true"><div class="progress-bar bg-info" style="width: {{ row.faculty_pct }}%"></div></div>
+                                {{ row.faculty_display }}
+                            </td>
+                            <td>{{ row.outflow_display }}</td>
+                            <td>{{ row.payables_display }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% elif unified_centre_comparison %}
+        <p class="small text-muted mb-4">Centre comparison unavailable: {{ unified_centre_comparison.reason }}</p>
+        {% endif %}
+
+        {% if unified_action_centre_available %}
+        <div class="mb-2" aria-labelledby="unified-action-heading" id="financial-action-centre">
+            <h3 class="h6 mb-2" id="unified-action-heading">Financial Action Centre</h3>
+            <p class="ojas-page-description small mb-3">
+                Authorized workflow counts from existing fee dues, expense and faculty helpers.
+            </p>
+            <div class="ojas-kpi-grid ojas-fee-dues-action-grid" aria-label="Financial action metrics">
+                {% for card in unified_action_centre %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                        <span class="ojas-kpi-title">{{ card.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                    <p class="ojas-kpi-meta mb-0">{{ card.group }}</p>
+                    {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
     {% if fee_dues_overview_available or fee_dues_followup_centre_available %}
     <section class="ojas-content-card mb-4" aria-labelledby="fee-dues-overview-heading">
         <div class="ojas-section-head">

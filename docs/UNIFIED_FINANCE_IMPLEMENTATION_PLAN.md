@@ -1,6 +1,6 @@
 # Unified Finance Implementation Plan (P020-A / C82)
 
-**Status:** P020-A…B4/B4A accepted (C82–C91). Do not start P020-B5 until separately authorized.
+**Status:** P020-A…B5/B5A accepted (C82–C93). Do not start P020-B6 until separately authorized.
 Reconciled with `docs/DEVELOPMENT_ROADMAP.md`.
 
 ---
@@ -100,12 +100,14 @@ Reconciled with `docs/DEVELOPMENT_ROADMAP.md`.
 
 | Item | Definition |
 | --- | --- |
+| Status | **ACCEPTED (C92–C93)** |
 | Objective | Financial Overview section + action tiles; trends; preserve existing strips |
 | Dependencies | B4 |
-| Exclusions | Unrelated ops redesign; profit terminology; nav proliferation without need |
-| Acceptance | Browser verification; unauthorized tiles hidden; labels for period vs current |
-| Performance | Measure vs P019-BA baseline populations |
-| Checkpoint | Local after gates |
+| Module | `apps/finance/unified_financial_dashboard.py` |
+| Exclusions | Unrelated ops redesign; profit terminology; nav proliferation without need; B6 report pages |
+| Acceptance | Matrix 200; E2E A–Y; browser 112; unauthorized tiles hidden; labels for period vs current |
+| Performance | TruncMonth trends; ORG_WIDE comparison gated; ORM budgets updated |
+| Checkpoint | Local after gates; evidence `docs/verification/p020-b5/` + `p020-b5a/` |
 
 ---
 

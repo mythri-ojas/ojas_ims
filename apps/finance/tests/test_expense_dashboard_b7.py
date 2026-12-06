@@ -409,8 +409,8 @@ class ExpenseDashboardOrmTests(ExpenseDashboardB7Base):
         with CaptureQueriesContext(connection) as pop_cap:
             pop_ctx = build_dashboard_context(user=self.director)
         self.assertLessEqual(len(pop_cap), pop_ctx["dashboard_query_budget"] + 5)
-        # No uncontrolled growth vs empty beyond fixed expense overhead + small slack.
-        self.assertLessEqual(len(pop_cap), len(empty_cap) + 40)
+        # P020-B5 adds unified overview queries; growth must stay bounded (not N×rows).
+        self.assertLessEqual(len(pop_cap), len(empty_cap) + 80)
 
 
 class ExpenseDashboardDrilldownTests(ExpenseDashboardB7Base):
