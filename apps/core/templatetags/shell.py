@@ -79,6 +79,10 @@ NAV_SECTIONS = {
         "faculty_compensation_entitlement_revise",
         "faculty_compensation_entitlement_submit",
         "faculty_compensation_entitlement_withdraw",
+        "faculty_compensation_entitlement_approve",
+        "faculty_compensation_entitlement_reject",
+        "faculty_compensation_entitlement_reopen",
+        "faculty_compensation_entitlement_cancel",
     },
     "centres": {
         "centre_list",

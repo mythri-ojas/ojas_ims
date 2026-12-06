@@ -23,7 +23,10 @@ from apps.core.centre_memberships import (
 from apps.batches.models import Batch
 from common.choices import PaymentStatus
 from common.permissions import (
+    can_approve_faculty_compensation_entitlements,
+    can_cancel_faculty_compensation_entitlements,
     can_draft_faculty_compensation_entitlements,
+    can_reopen_faculty_compensation_entitlement,
     can_view_faculty_compensation_entitlements,
 )
 
@@ -461,3 +464,230 @@ def preview_entitlement_calculation(
         "fixed_amount_snapshot": fixed_snap,
         "percent_rate_snapshot": percent_snap,
     }
+
+
+def _assert_not_self_decision(actor, entitlement: FacultyCompensationEntitlement) -> None:
+    """FC10 / D-P019-16: block creator or submitter from approve/reject."""
+    actor_id = getattr(actor, "pk", None)
+    if actor_id is None:
+        raise ValidationError("Invalid actor.")
+    if actor_id in (entitlement.created_by_id, entitlement.submitted_by_id):
+        raise ValidationError(
+            "You cannot approve or reject an entitlement you created or submitted."
+        )
+
+
+def _require_approve_actor(actor) -> None:
+    if actor is None or not getattr(actor, "is_authenticated", False):
+        raise ValidationError("Authenticated actor required.")
+    if not can_approve_faculty_compensation_entitlements(actor):
+        raise ValidationError(
+            "You do not have permission to approve faculty compensation entitlements."
+        )
+
+
+def _has_posted_payouts(entitlement: FacultyCompensationEntitlement) -> bool:
+    """B4 payout guard. No payout model in B3 — always False until B4."""
+    payouts = getattr(entitlement, "payouts", None)
+    if payouts is None:
+        return False
+    try:
+        return payouts.filter(status="POSTED").exists()
+    except Exception:  # noqa: BLE001 — payout relation may not exist yet
+        return False
+
+
+@transaction.atomic
+def approve_entitlement(
+    *,
+    actor,
+    entitlement: FacultyCompensationEntitlement,
+    reason: str = "",
+    idempotency_key: str | None = None,
+) -> FacultyCompensationEntitlement:
+    _require_approve_actor(actor)
+    if idempotency_key:
+        existing = FacultyCompensationApprovalHistory.objects.filter(
+            idempotency_key=idempotency_key,
+            event_type=FacultyCompensationApprovalHistory.EventType.APPROVED,
+        ).select_related("entitlement").first()
+        if existing:
+            return existing.entitlement
+
+    locked = (
+        FacultyCompensationEntitlement.objects.select_for_update(of=("self",))
+        .select_related("agreement", "centre", "batch")
+        .get(pk=entitlement.pk)
+    )
+    require_centre_access(actor, locked.centre, allow_inactive_historical=True)
+    _assert_not_self_decision(actor, locked)
+    if locked.approval_status != FacultyCompensationEntitlement.ApprovalStatus.PENDING_APPROVAL:
+        if locked.approval_status == FacultyCompensationEntitlement.ApprovalStatus.APPROVED:
+            return locked
+        raise ValidationError("Only pending entitlements can be approved.")
+
+    # Stale-proof recalculation at decision time (parity with submit).
+    base, calculated, frontier, scheme, fixed_snap, percent_snap = calculate_entitlement_amounts(
+        agreement=locked.agreement,
+        period_start=locked.period_start,
+        period_end=locked.period_end,
+        batch=locked.batch,
+    )
+    from_status = locked.approval_status
+    now = timezone.now()
+    locked.scheme_snapshot = scheme
+    locked.fixed_amount_snapshot = fixed_snap
+    locked.percent_rate_snapshot = percent_snap
+    locked.base_collections_amount = base
+    locked.calculated_amount = calculated
+    locked.base_payment_frontier = frontier
+    locked.agreement_number_snapshot = locked.agreement.agreement_number or ""
+    locked.approval_status = FacultyCompensationEntitlement.ApprovalStatus.APPROVED
+    locked.approved_by = actor
+    locked.approved_at = now
+    locked.rejected_by = None
+    locked.rejected_at = None
+    locked.rejection_reason = ""
+    locked.updated_by = actor
+    locked.save()
+    _record_history(
+        entitlement=locked,
+        event_type=FacultyCompensationApprovalHistory.EventType.APPROVED,
+        actor=actor,
+        reason=_normalize_reason(reason, required=False),
+        from_status=from_status,
+        to_status=locked.approval_status,
+        idempotency_key=idempotency_key,
+    )
+    logger.info(
+        "faculty_compensation_entitlement_approved id=%s actor_id=%s amount=%s",
+        locked.pk,
+        getattr(actor, "pk", None),
+        locked.calculated_amount,
+    )
+    return locked
+
+
+@transaction.atomic
+def reject_entitlement(
+    *,
+    actor,
+    entitlement: FacultyCompensationEntitlement,
+    reason: str,
+    idempotency_key: str | None = None,
+) -> FacultyCompensationEntitlement:
+    _require_approve_actor(actor)
+    reason_text = _normalize_reason(reason, required=True)
+    if idempotency_key:
+        existing = FacultyCompensationApprovalHistory.objects.filter(
+            idempotency_key=idempotency_key,
+            event_type=FacultyCompensationApprovalHistory.EventType.REJECTED,
+        ).select_related("entitlement").first()
+        if existing:
+            return existing.entitlement
+
+    locked = (
+        FacultyCompensationEntitlement.objects.select_for_update(of=("self",))
+        .select_related("centre")
+        .get(pk=entitlement.pk)
+    )
+    require_centre_access(actor, locked.centre, allow_inactive_historical=True)
+    _assert_not_self_decision(actor, locked)
+    if locked.approval_status != FacultyCompensationEntitlement.ApprovalStatus.PENDING_APPROVAL:
+        if locked.approval_status == FacultyCompensationEntitlement.ApprovalStatus.REJECTED:
+            return locked
+        raise ValidationError("Only pending entitlements can be rejected.")
+
+    from_status = locked.approval_status
+    now = timezone.now()
+    locked.approval_status = FacultyCompensationEntitlement.ApprovalStatus.REJECTED
+    locked.rejected_by = actor
+    locked.rejected_at = now
+    locked.rejection_reason = reason_text
+    locked.approved_by = None
+    locked.approved_at = None
+    locked.updated_by = actor
+    locked.save()
+    _record_history(
+        entitlement=locked,
+        event_type=FacultyCompensationApprovalHistory.EventType.REJECTED,
+        actor=actor,
+        reason=reason_text,
+        from_status=from_status,
+        to_status=locked.approval_status,
+        idempotency_key=idempotency_key,
+    )
+    return locked
+
+
+@transaction.atomic
+def reopen_rejected_entitlement(
+    *, actor, entitlement: FacultyCompensationEntitlement, reason: str = ""
+) -> FacultyCompensationEntitlement:
+    locked = (
+        FacultyCompensationEntitlement.objects.select_for_update(of=("self",))
+        .select_related("centre")
+        .get(pk=entitlement.pk)
+    )
+    if not can_access_centre(actor, locked.centre, allow_inactive_historical=True):
+        raise ValidationError("You are not authorized for this centre.")
+    if not can_reopen_faculty_compensation_entitlement(actor, locked):
+        raise ValidationError("You cannot reopen this entitlement.")
+    if locked.approval_status != FacultyCompensationEntitlement.ApprovalStatus.REJECTED:
+        raise ValidationError("Only rejected entitlements can be reopened to draft.")
+
+    from_status = locked.approval_status
+    locked.approval_status = FacultyCompensationEntitlement.ApprovalStatus.DRAFT
+    locked.updated_by = actor
+    locked.save(update_fields=["approval_status", "updated_by", "updated_at"])
+    _record_history(
+        entitlement=locked,
+        event_type=FacultyCompensationApprovalHistory.EventType.REOPENED,
+        actor=actor,
+        reason=_normalize_reason(reason, required=False),
+        from_status=from_status,
+        to_status=locked.approval_status,
+    )
+    return locked
+
+
+@transaction.atomic
+def cancel_approved_entitlement(
+    *, actor, entitlement: FacultyCompensationEntitlement, reason: str
+) -> FacultyCompensationEntitlement:
+    """D-P019-18: Director/Admin cancel APPROVED unpaid entitlements."""
+    if actor is None or not getattr(actor, "is_authenticated", False):
+        raise ValidationError("Authenticated actor required.")
+    if not can_cancel_faculty_compensation_entitlements(actor):
+        raise ValidationError(
+            "You do not have permission to cancel approved entitlements."
+        )
+    reason_text = _normalize_reason(reason, required=True)
+    locked = (
+        FacultyCompensationEntitlement.objects.select_for_update(of=("self",))
+        .select_related("centre")
+        .get(pk=entitlement.pk)
+    )
+    require_centre_access(actor, locked.centre, allow_inactive_historical=True)
+    if locked.approval_status != FacultyCompensationEntitlement.ApprovalStatus.APPROVED:
+        raise ValidationError("Only approved entitlements can be cancelled.")
+    if _has_posted_payouts(locked):
+        raise ValidationError("Cannot cancel an approved entitlement with posted payouts.")
+
+    from_status = locked.approval_status
+    now = timezone.now()
+    locked.approval_status = FacultyCompensationEntitlement.ApprovalStatus.CANCELLED
+    locked.cancelled_by = actor
+    locked.cancelled_at = now
+    locked.cancellation_reason = reason_text
+    locked.updated_by = actor
+    locked.save()
+    _record_history(
+        entitlement=locked,
+        event_type=FacultyCompensationApprovalHistory.EventType.CANCELLED,
+        actor=actor,
+        reason=reason_text,
+        from_status=from_status,
+        to_status=locked.approval_status,
+    )
+    return locked

@@ -524,8 +524,9 @@ def faculty_compensation_agreement_permission_flags(user) -> dict:
     }
 
 
-# P019-B2 Faculty compensation entitlements (FC08).
-# Draft/submit: Director/Admin/Manager/Accountant(FINANCE). Approve deferred to B3.
+# P019-B2/B3 Faculty compensation entitlements (FC08–FC10).
+# Draft/submit: Director/Admin/Manager/Accountant(FINANCE).
+# Approve/reject/cancel: Director/Admin only; no self-approval (created_by/submitted_by).
 FACULTY_COMPENSATION_ENTITLEMENT_VIEW_ROLES = FACULTY_COMPENSATION_AGREEMENT_VIEW_ROLES
 
 FACULTY_COMPENSATION_ENTITLEMENT_DRAFT_ROLES = {
@@ -533,6 +534,11 @@ FACULTY_COMPENSATION_ENTITLEMENT_DRAFT_ROLES = {
     User.Role.ADMIN,
     User.Role.MANAGER,
     User.Role.FINANCE,
+}
+
+FACULTY_COMPENSATION_ENTITLEMENT_APPROVE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
 }
 
 
@@ -546,12 +552,70 @@ def can_draft_faculty_compensation_entitlements(user) -> bool:
     return bool(role and role in FACULTY_COMPENSATION_ENTITLEMENT_DRAFT_ROLES)
 
 
+def can_approve_faculty_compensation_entitlements(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_COMPENSATION_ENTITLEMENT_APPROVE_ROLES)
+
+
+def can_reject_faculty_compensation_entitlements(user) -> bool:
+    return can_approve_faculty_compensation_entitlements(user)
+
+
+def can_cancel_faculty_compensation_entitlements(user) -> bool:
+    return can_approve_faculty_compensation_entitlements(user)
+
+
+def can_reopen_faculty_compensation_entitlement(user, entitlement) -> bool:
+    from apps.finance.models import FacultyCompensationEntitlement
+
+    if entitlement is None:
+        return False
+    if entitlement.approval_status != FacultyCompensationEntitlement.ApprovalStatus.REJECTED:
+        return False
+    if not can_draft_faculty_compensation_entitlements(user):
+        return False
+    actor_id = getattr(user, "pk", None)
+    if actor_id is None:
+        return False
+    if can_approve_faculty_compensation_entitlements(user):
+        return True
+    return actor_id in (entitlement.created_by_id, entitlement.submitted_by_id)
+
+
+def can_decide_faculty_compensation_entitlement(user, entitlement) -> bool:
+    """Approve/reject pending rows when Centre-authorized and not self-decision."""
+    from apps.core.centre_memberships import can_access_centre
+    from apps.finance.models import FacultyCompensationEntitlement
+
+    if entitlement is None or not can_approve_faculty_compensation_entitlements(user):
+        return False
+    if entitlement.approval_status != FacultyCompensationEntitlement.ApprovalStatus.PENDING_APPROVAL:
+        return False
+    if not can_access_centre(user, entitlement.centre, allow_inactive_historical=True):
+        return False
+    actor_id = getattr(user, "pk", None)
+    if actor_id is None:
+        return False
+    if actor_id in (entitlement.created_by_id, entitlement.submitted_by_id):
+        return False
+    return True
+
+
 def faculty_compensation_entitlement_permission_flags(user) -> dict:
     return {
         "can_view_faculty_compensation_entitlements": can_view_faculty_compensation_entitlements(
             user
         ),
         "can_draft_faculty_compensation_entitlements": can_draft_faculty_compensation_entitlements(
+            user
+        ),
+        "can_approve_faculty_compensation_entitlements": can_approve_faculty_compensation_entitlements(
+            user
+        ),
+        "can_reject_faculty_compensation_entitlements": can_reject_faculty_compensation_entitlements(
+            user
+        ),
+        "can_cancel_faculty_compensation_entitlements": can_cancel_faculty_compensation_entitlements(
             user
         ),
     }

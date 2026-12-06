@@ -41,9 +41,13 @@ from .faculty_compensation_views import (
     faculty_compensation_agreement_revise,
 )
 from .faculty_compensation_entitlement_views import (
+    faculty_compensation_entitlement_approve,
+    faculty_compensation_entitlement_cancel,
     faculty_compensation_entitlement_create,
     faculty_compensation_entitlement_detail,
     faculty_compensation_entitlement_list,
+    faculty_compensation_entitlement_reject,
+    faculty_compensation_entitlement_reopen,
     faculty_compensation_entitlement_revise,
     faculty_compensation_entitlement_submit,
     faculty_compensation_entitlement_withdraw,
@@ -253,6 +257,26 @@ urlpatterns = [
         "faculty-compensation/entitlements/<int:pk>/withdraw/",
         faculty_compensation_entitlement_withdraw,
         name="faculty_compensation_entitlement_withdraw",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:pk>/approve/",
+        faculty_compensation_entitlement_approve,
+        name="faculty_compensation_entitlement_approve",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:pk>/reject/",
+        faculty_compensation_entitlement_reject,
+        name="faculty_compensation_entitlement_reject",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:pk>/reopen/",
+        faculty_compensation_entitlement_reopen,
+        name="faculty_compensation_entitlement_reopen",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:pk>/cancel/",
+        faculty_compensation_entitlement_cancel,
+        name="faculty_compensation_entitlement_cancel",
     ),
     path(
         "fee-dues/",

@@ -4002,6 +4002,32 @@ class FacultyCompensationEntitlement(models.Model):
         blank=True,
         related_name="faculty_compensation_entitlements_submitted",
     )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_entitlements_approved",
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    rejected_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_entitlements_rejected",
+    )
+    rejected_at = models.DateTimeField(null=True, blank=True)
+    rejection_reason = models.TextField(blank=True, default="")
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_entitlements_cancelled",
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.TextField(blank=True, default="")
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -4052,6 +4078,7 @@ class FacultyCompensationApprovalHistory(models.Model):
         WITHDRAWN = "WITHDRAWN", "Withdrawn"
         APPROVED = "APPROVED", "Approved"
         REJECTED = "REJECTED", "Rejected"
+        REOPENED = "REOPENED", "Reopened"
         CANCELLED = "CANCELLED", "Cancelled"
 
     entitlement = models.ForeignKey(

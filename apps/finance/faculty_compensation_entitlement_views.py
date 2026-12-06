@@ -10,7 +10,11 @@ from django.views.decorators.http import require_http_methods
 
 from common.pagination import paginate_queryset
 from common.permissions import (
+    can_approve_faculty_compensation_entitlements,
+    can_cancel_faculty_compensation_entitlements,
+    can_decide_faculty_compensation_entitlement,
     can_draft_faculty_compensation_entitlements,
+    can_reopen_faculty_compensation_entitlement,
     can_view_faculty_compensation_entitlements,
     faculty_compensation_entitlement_permission_flags,
     role_required,
@@ -25,8 +29,12 @@ from .faculty_compensation_entitlement_listing import (
     parse_entitlement_filters,
 )
 from .faculty_compensation_entitlements import (
+    approve_entitlement,
+    cancel_approved_entitlement,
     create_entitlement_draft,
     get_scoped_entitlements,
+    reject_entitlement,
+    reopen_rejected_entitlement,
     revise_entitlement_draft,
     submit_entitlement,
     withdraw_entitlement,
@@ -60,10 +68,22 @@ def _summary(user):
                 approval_status=FacultyCompensationEntitlement.ApprovalStatus.PENDING_APPROVAL
             ),
         ),
+        approved=Count(
+            "id",
+            filter=Q(
+                approval_status=FacultyCompensationEntitlement.ApprovalStatus.APPROVED
+            ),
+        ),
         pending_amount=Sum(
             "calculated_amount",
             filter=Q(
                 approval_status=FacultyCompensationEntitlement.ApprovalStatus.PENDING_APPROVAL
+            ),
+        ),
+        approved_amount=Sum(
+            "calculated_amount",
+            filter=Q(
+                approval_status=FacultyCompensationEntitlement.ApprovalStatus.APPROVED
             ),
         ),
     )
@@ -115,10 +135,18 @@ def faculty_compensation_entitlement_list(request):
                 "tone": "success",
             },
             {
-                "label": "Pending Amount",
-                "value": f"₹{stats['pending_amount'] or 0}",
-                "hint": "Not yet approved — not a payout",
-                "url": f"{list_url}?status=PENDING_APPROVAL",
+                "label": "Approved",
+                "value": stats["approved"] or 0,
+                "hint": "Eligible for payout later",
+                "url": f"{list_url}?status=APPROVED",
+                "icon": "bi-check2-circle",
+                "tone": "success",
+            },
+            {
+                "label": "Approved Amount",
+                "value": f"₹{stats['approved_amount'] or 0}",
+                "hint": "Obligation only — not a payout",
+                "url": f"{list_url}?status=APPROVED",
                 "icon": "bi-currency-rupee",
                 "tone": "neutral",
             },
@@ -182,6 +210,17 @@ def faculty_compensation_entitlement_detail(request, pk):
         "page_title": "Faculty Entitlement",
         "entitlement": row,
         "history": history,
+        "can_decide_this_entitlement": can_decide_faculty_compensation_entitlement(
+            request.user, row
+        ),
+        "can_reopen_this_entitlement": can_reopen_faculty_compensation_entitlement(
+            request.user, row
+        ),
+        "can_cancel_this_entitlement": (
+            can_cancel_faculty_compensation_entitlements(request.user)
+            and row.approval_status
+            == FacultyCompensationEntitlement.ApprovalStatus.APPROVED
+        ),
     }
     context.update(faculty_compensation_entitlement_permission_flags(request.user))
     return render(
@@ -257,6 +296,84 @@ def faculty_compensation_entitlement_withdraw(request, pk):
             reason=request.POST.get("reason", ""),
         )
         messages.success(request, "Entitlement withdrawn to draft.")
+    except ValidationError as exc:
+        messages.error(
+            request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
+        )
+    return redirect("faculty_compensation_entitlement_detail", pk=pk)
+
+
+@login_required
+@role_required(can_approve_faculty_compensation_entitlements)
+@require_http_methods(["POST"])
+def faculty_compensation_entitlement_approve(request, pk):
+    row = _scoped_or_404(request, pk)
+    try:
+        approve_entitlement(
+            actor=request.user,
+            entitlement=row,
+            reason=request.POST.get("reason", ""),
+            idempotency_key=request.POST.get("idempotency_key") or None,
+        )
+        messages.success(request, "Entitlement approved. Payouts are a later phase.")
+    except ValidationError as exc:
+        messages.error(
+            request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
+        )
+    return redirect("faculty_compensation_entitlement_detail", pk=pk)
+
+
+@login_required
+@role_required(can_approve_faculty_compensation_entitlements)
+@require_http_methods(["POST"])
+def faculty_compensation_entitlement_reject(request, pk):
+    row = _scoped_or_404(request, pk)
+    try:
+        reject_entitlement(
+            actor=request.user,
+            entitlement=row,
+            reason=request.POST.get("reason", ""),
+            idempotency_key=request.POST.get("idempotency_key") or None,
+        )
+        messages.success(request, "Entitlement rejected.")
+    except ValidationError as exc:
+        messages.error(
+            request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
+        )
+    return redirect("faculty_compensation_entitlement_detail", pk=pk)
+
+
+@login_required
+@role_required(can_draft_faculty_compensation_entitlements)
+@require_http_methods(["POST"])
+def faculty_compensation_entitlement_reopen(request, pk):
+    row = _scoped_or_404(request, pk)
+    try:
+        reopen_rejected_entitlement(
+            actor=request.user,
+            entitlement=row,
+            reason=request.POST.get("reason", ""),
+        )
+        messages.success(request, "Entitlement reopened to draft.")
+    except ValidationError as exc:
+        messages.error(
+            request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
+        )
+    return redirect("faculty_compensation_entitlement_detail", pk=pk)
+
+
+@login_required
+@role_required(can_cancel_faculty_compensation_entitlements)
+@require_http_methods(["POST"])
+def faculty_compensation_entitlement_cancel(request, pk):
+    row = _scoped_or_404(request, pk)
+    try:
+        cancel_approved_entitlement(
+            actor=request.user,
+            entitlement=row,
+            reason=request.POST.get("reason", ""),
+        )
+        messages.success(request, "Approved entitlement cancelled.")
     except ValidationError as exc:
         messages.error(
             request, "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
