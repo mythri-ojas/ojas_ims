@@ -1,6 +1,6 @@
 # Faculty Compensation Implementation Plan (P019)
 
-**Status:** **P019-B5 / B5A ACCEPTED (C77–C78)** — register & financial reports (no new migration; `finance.0022`). **P019-B6 not started.** B1–B4 remain accepted (`finance.0019–0022`, C69–C76).
+**Status:** **P019 COMPLETE for R1 development (C69–C81)** — B1–B6A + BA consolidated acceptance. Evidence `docs/verification/p019-ba/`. Schema freeze `finance.0022`. Production deployment **NOT AUTHORIZED**. **P020 not started.**
 **Parent:** `docs/FACULTY_COMPENSATION_SPECIFICATION.md`
 
 ---
@@ -15,8 +15,8 @@
 | **P019-B3** | Entitlement approval / rejection | Yes | **ACCEPTED (C73–C74)** |
 | **P019-B4** | Payouts & Director reversal | Yes | **ACCEPTED (C75–C76)** |
 | **P019-B5** | Register + compensation reports | Read-only / none | **ACCEPTED (C77–C78)** |
-| **P019-B6** | Optional dashboard compensation strip | Read-only | After B5; **not** P020 combined |
-| **P019-BA** | Consolidated acceptance | No | After B6 |
+| **P019-B6** | Optional dashboard compensation strip | Read-only | **ACCEPTED (C79–C80)** |
+| **P019-BA** | Consolidated acceptance | No | **ACCEPTED (C81)** |
 
 Do **not** start P020 from this plan.
 
@@ -74,9 +74,12 @@ Do **not** start P020 from this plan.
 - Unauthorized metrics hidden.
 - Must not merge into Expense Overview totals.
 
-### P019-BA — Consolidated acceptance
+### P019-BA — Consolidated acceptance — **ACCEPTED (C81)**
 
-- Matrix, E2E, browser, migration, ORM, regression — after implementation phases.
+- Matrix **310**, E2E A–Y, browser **196/0/0**, suite **929**, migration freeze at `0022`, ORM/regression re-verified.
+- Evidence: `docs/verification/p019-ba/`.
+- Faculty Compensation Management **development accepted**; production **not authorized**.
+- No new features; no BA migration; P020 remains out of scope until separately authorized.
 
 ---
 

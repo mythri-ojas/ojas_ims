@@ -126,4 +126,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P019-B5/B5A ACCEPTED (C77–C78):** `test_faculty_compensation_b5.py`, `test_faculty_compensation_b5a_acceptance.py`; packs `docs/verification/p019-b5/` + `p019-b5a/`. Matrix **225**; E2E A–T; browser **112**. Schema remains `finance.0022`.
 
-**P019-B6/B6A ACCEPTED (C79–C80):** `test_faculty_compensation_dashboard_b6.py`, `test_faculty_compensation_b6a_acceptance.py`; packs `docs/verification/p019-b6/` + `p019-b6a/`. Matrix **150**; E2E A–O; browser **84/0/0**; ORM flat. Schema remains `finance.0022`. **P019-BA / P020 not started.**
+**P019-B6/B6A ACCEPTED (C79–C80):** `test_faculty_compensation_dashboard_b6.py`, `test_faculty_compensation_b6a_acceptance.py`; packs `docs/verification/p019-b6/` + `p019-b6a/`. Matrix **150**; E2E A–O; browser **84/0/0**; ORM flat. Schema remains `finance.0022`.
+
+**P019-BA ACCEPTED (C81):** `test_faculty_compensation_ba_acceptance.py`; pack `docs/verification/p019-ba/`. Matrix **310**; E2E A–Y; browser **196/0/0**; suite **929**. P019 development complete. **P020 not started.**

@@ -25,7 +25,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | **P018-BA COMPLETE (C67)** — development accepted. Production not authorized. Next: **P019-B1** (after P019-A / C68). |
-| 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019-B1–B6A ACCEPTED (C69–C80)** — config→payouts→reports→dashboard (`finance.0019–0022`). **P019-BA / P020 not started.** |
+| 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019 COMPLETE for R1 development (C69–C81)** — config→payouts→reports→dashboard→BA (`finance.0019–0022`). **P020 not started.** |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
 | 23 | User management and permissions | 4 | Admin can edit users. No in-app user UI. |
@@ -88,4 +88,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P019-B5 / B5A — Register + financial reports ACCEPTED (C77–C78).** No new migration; evidence `docs/verification/p019-b5/` + `p019-b5a/`. Suite **916**; browser **112**.
 
-**P019-B6 / B6A — Dashboard strip ACCEPTED (C79–C80).** `faculty_compensation_dashboard.py` on Operations Dashboard; matrix **150**; E2E A–O; browser **84/0/0**; ORM flat; evidence `docs/verification/p019-b6/` + `p019-b6a/`. **P019-BA / P020 not started.**
+**P019-B6 / B6A — Dashboard strip ACCEPTED (C79–C80).** `faculty_compensation_dashboard.py` on Operations Dashboard; matrix **150**; E2E A–O; browser **84/0/0**; ORM flat; evidence `docs/verification/p019-b6/` + `p019-b6a/`.
+
+**P019-BA — Consolidated acceptance ACCEPTED (C81).** Matrix **310**; E2E A–Y; browser **196/0/0**; suite **929**; evidence `docs/verification/p019-ba/`. **P019 Faculty Compensation Management development accepted. Production NOT AUTHORIZED. P020 not started.**
