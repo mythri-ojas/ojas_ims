@@ -180,4 +180,6 @@ Batch numbers follow C24/B5. Admission numbers follow C25/B7. Do not generate re
 
 **P018-B7 / B7A ACCEPTED (C66):** Dashboard expense overview is read-only assembly over B6 helpers. **No new tables or migrations.** Evidence: `docs/verification/p018-b7a/`. Schema remains **`finance.0018`**.
 
+**P018-BA ACCEPTED (C67):** Consolidated model inventory confirmed — Centre + membership (`core.0001`/`0002`); ExpenseCategory (`0014`); Expense/Sequence/Attachment (`0015`); ApprovalHistory (`0016`); ExpensePayment/Sequence (`0017`); RecurringExpense/Occurrence/Sequence/ChangeHistory (`0018`). No BA migration. Evidence: `docs/verification/p018-ba/`.
+
 **Still proposed only:** `RecurringExpense`, optional occurrence, amendment entities (D-P018-13 deferred).

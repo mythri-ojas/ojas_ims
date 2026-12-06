@@ -1,6 +1,6 @@
 # Expense Implementation Plan (P018)
 
-**Status:** P018-A (C49). B1–B6 accepted (C50–C64). **P018-B7/B7A ACCEPTED (C65–C66)** — dashboard expense overview (no new migration). **Next: P018-BA** consolidation. D-P018-13 deferred. Advances/refunds/recovery deferred. Durable object storage remains production blocker.
+**Status:** **P018-BA COMPLETE (C67)** — consolidated development acceptance A→B7A. Schema `finance.0018`. Production deployment **NOT AUTHORIZED**. **Next:** P019 (not started). D-P018-13 deferred. Advances/refunds/recovery deferred. Durable object storage remains production blocker.
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 
 ---
@@ -181,6 +181,6 @@ Recommendations are **not approved**.
 
 ## 5. Checkpoint summary
 
-**B1–B7** accepted through **C66**. **Next:** P018-BA consolidated acceptance — not started.
+**B1–B7** accepted through **C66**. **P018-BA** complete (**C67**). **Next:** P019 — not started.
 
 **Production:** local private attachment storage in dev/test only; **durable object storage** still required before operational go-live (C55 D-P018-20).
