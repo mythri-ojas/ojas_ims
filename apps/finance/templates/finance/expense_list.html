@@ -19,6 +19,9 @@
         {% if can_manage_expense_categories %}
         <a href="{% url 'expense_category_list' %}" class="btn btn-outline-secondary">Categories</a>
         {% endif %}
+        {% if can_view_recurring_expenses %}
+        <a href="{% url 'recurring_expense_list' %}" class="btn btn-outline-primary">Recurring</a>
+        {% endif %}
         {% if can_create_expenses %}
         <a href="{% url 'expense_create' %}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i> New expense

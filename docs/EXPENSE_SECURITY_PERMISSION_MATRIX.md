@@ -1,6 +1,6 @@
 # Expense Security & Permission Matrix (P018-A)
 
-**Status:** B1 category + **B2/B2A creation (C56)** + **B3/B3A approval (C58)** + **B4/B4A pay/reverse (C60)** in `common.permissions`: view/create/submit/access/edit draft; approve/reject/withdraw/reopen/cancel (centre scope; self-decision block C57/D-P018-14); **record payment / Director reverse** (centre scope). Upload/download via expense access rules. Verified matrix **200/200** (`docs/verification/p018-b4a/`); B3 baseline **160/160** (`docs/verification/p018-b3a/`).
+**Status:** B1 category + **B2/B2A creation (C56)** + **B3/B3A approval (C58)** + **B4/B4A pay/reverse (C60)** + **B5/B5A recurring (C62)** in `common.permissions`: view/create/submit/access/edit draft; approve/reject/withdraw/reopen/cancel (centre scope; self-decision block C57/D-P018-14); **record payment / Director reverse** (centre scope); **recurring view/create/generate** (Dir/Admin/Manager/`FINANCE`); **recurring config/pause/resume/skip** (Dir/Admin). Upload/download via expense access rules. Verified matrix **287/287** (`docs/verification/p018-b5a/`); B4 baseline **200/200** (`docs/verification/p018-b4a/`).
 **Approved anchors:** EX03, EX04, EX06, EX08, EX16, EX18, EX21 / C49; category roles C50.
 **Repository role fact:** Accountant ⇒ existing `User.Role.FINANCE` (C26).
 
@@ -35,7 +35,8 @@ Legend: **Y** = approved by EX*; **R** = recommended (open); **N** = deny; **—
 | Record expense payment | **Y** EX08 | **Y** | N | **Y** | N | N | N |
 | Reverse expense payment | **Y** EX16 | N | N | N | N | N | N |
 | Manage categories | R | R | N | N | N | N | N |
-| Manage recurring defs | R | R | R | R | N | N | N |
+| View/create/generate recurring | **Y** C61 | **Y** | **Y** | **Y** | N | N | N |
+| Manage recurring config / pause / skip | **Y** C61 | **Y** | N | N | N | N | N |
 | Upload documents | R | R | R | R | N | N | N |
 | Download documents | R | R | R | R | N | N | N |
 | Centre-scoped reports | R | R | R | R | N | N | N |

@@ -8,6 +8,10 @@ from .models import (
     ExpensePayment,
     ExpensePaymentSequence,
     ExpenseSequence,
+    RecurringExpense,
+    RecurringExpenseChangeHistory,
+    RecurringExpenseOccurrence,
+    RecurringExpenseSequence,
     FeeChangeRequest,
     FeeFollowUp,
     FeeFollowUpAssignmentHistory,
@@ -701,3 +705,53 @@ class ExpenseAttachmentAdmin(_ExpenseReadOnlyAdmin):
     )
     readonly_fields = [f.name for f in ExpenseAttachment._meta.fields]
     ordering = ("-uploaded_at", "-id")
+
+
+@admin.register(RecurringExpenseSequence)
+class RecurringExpenseSequenceAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("year", "next_value", "created_at", "updated_at")
+    ordering = ("-year",)
+    readonly_fields = ("year", "next_value", "created_at", "updated_at")
+
+
+@admin.register(RecurringExpense)
+class RecurringExpenseAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "recurring_number",
+        "title",
+        "centre",
+        "frequency",
+        "status",
+        "next_due_date",
+        "expected_amount",
+    )
+    list_filter = ("status", "frequency", "amount_type")
+    search_fields = ("recurring_number", "title", "vendor_name")
+    readonly_fields = [f.name for f in RecurringExpense._meta.fields]
+    ordering = ("next_due_date", "recurring_number")
+
+
+@admin.register(RecurringExpenseOccurrence)
+class RecurringExpenseOccurrenceAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "recurring",
+        "period_key",
+        "due_date",
+        "status",
+        "expense",
+    )
+    list_filter = ("status",)
+    search_fields = ("period_key", "recurring__recurring_number")
+    readonly_fields = [f.name for f in RecurringExpenseOccurrence._meta.fields]
+    ordering = ("-due_date", "-id")
+
+
+@admin.register(RecurringExpenseChangeHistory)
+class RecurringExpenseChangeHistoryAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("recurring", "event_type", "actor", "acted_at")
+    list_filter = ("event_type",)
+    readonly_fields = [f.name for f in RecurringExpenseChangeHistory._meta.fields]
+    ordering = ("-acted_at", "-id")
+
+    def has_change_permission(self, request, obj=None):
+        return False

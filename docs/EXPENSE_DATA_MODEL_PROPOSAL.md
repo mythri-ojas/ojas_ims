@@ -1,6 +1,6 @@
 # Expense Data Model Proposal (P018-A)
 
-**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment`** (`finance.0015`, C55–C56). **`ExpenseApprovalHistory` + approval denorm fields** (`finance.0016`, C57–C58). **`ExpensePaymentSequence`, `ExpensePayment`**; optional `ExpenseAttachment.expense_payment` FK (`finance.0017`, C59–C60). `core.Centre` + membership (C54). **Still proposed only:** recurring/amendment entities (D-P018-13 deferred).
+**Status:** `ExpenseCategory` (`finance.0014`, C50–C51). **`ExpenseSequence`, `Expense`, `ExpenseAttachment`** (`finance.0015`, C55–C56). **`ExpenseApprovalHistory` + approval denorm fields** (`finance.0016`, C57–C58). **`ExpensePaymentSequence`, `ExpensePayment`**; optional `ExpenseAttachment.expense_payment` FK (`finance.0017`, C59–C60). **`RecurringExpenseSequence`, `RecurringExpense`, `RecurringExpenseOccurrence`, `RecurringExpenseChangeHistory`** (`finance.0018`, C61–C62); occurrence OneToOne → `Expense`. `core.Centre` + membership (C54). **Still proposed only:** amendment entities (D-P018-13 deferred).
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md`
 **Approved business IDs:** EX01–EX22 / C49; D-P018-01…05 / C50
 
@@ -136,17 +136,19 @@ Annual EXPPAY counter; `select_for_update` allocation pattern.
 
 `expense` FK PROTECT; optional **`expense_payment`** FK (B4 proof links); `document_type`; private `file`; `original_filename`; `content_type`; `byte_size`; `uploaded_by`/`at`; `is_active`. PDF/JPEG/PNG/WebP ≤5MB; max 10 per expense. **Storage:** private local filesystem in test/dev; **durable object storage production blocker** (D-P018-20).
 
-### 2.9 RecurringExpense — Proposed (EX13)
+### 2.9 RecurringExpense — **Implemented (P018-B5 / `finance.0018`, C61–C62)**
 
-title; category; centre; vendor_name; expected_amount; frequency (**open enum**); next_due_date; start_date; end_date null; is_active; notes; created/updated actors.
+`recurring_number` `REC-YYYY-####`; centre PROTECT + snapshots; category PROTECT + snapshots; title; description; vendor_name/contact; amount_type FIXED/VARIABLE; expected_amount; frequency MONTHLY/QUARTERLY/HALF_YEARLY/ANNUALLY/CUSTOM; custom_interval_days; schedule_anchor_date; start_date; end_date null; next_due_date; status ACTIVE/PAUSED/RETIRED; created/updated actors.
 
-No auto generation.
+No auto generation. Expected amount is a planning estimate only.
 
-### 2.10 RecurringExpenseOccurrence — Candidate
+### 2.10 RecurringExpenseOccurrence — **Implemented (P018-B5 / C61–C62)**
 
-recurring FK; period_key (e.g. `2026-12`); expected_due_date; expense FK null until created; status EXPECTED/RECORDED/SKIPPED; unique (recurring, period_key).
+recurring FK PROTECT; period_key; series_index; due_date; original_due_date; expected_amount_snapshot; status PENDING/GENERATED/SKIPPED; OneToOne expense PROTECT null until generated; skip/generate metadata; unique (recurring, period_key) and (recurring, series_index).
 
-Prevents double December rent.
+### 2.10b RecurringExpenseSequence / RecurringExpenseChangeHistory — **Implemented (C61–C62)**
+
+Annual REC counter; append-only CREATED/CONFIG_REVISED/PAUSED/RESUMED/RETIRED history with pause interval dates.
 
 ### 2.11 ExpenseChangeHistory — Candidate
 

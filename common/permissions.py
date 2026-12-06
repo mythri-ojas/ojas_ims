@@ -666,6 +666,52 @@ def can_reverse_expense_payment(user, payment) -> bool:
     return payment.status == ExpensePayment.Status.POSTED
 
 
+# P018-B5 Recurring expenses (RE04/RE05/RE14/RE15 / C61):
+# View/create/generate: Director, Admin, Manager, Accountant(FINANCE).
+# Config revise / pause / resume / skip: Director, Admin only.
+RECURRING_EXPENSE_VIEW_ROLES = EXPENSE_VIEW_ROLES
+RECURRING_EXPENSE_CREATE_ROLES = EXPENSE_CREATE_ROLES
+RECURRING_EXPENSE_GENERATE_ROLES = EXPENSE_CREATE_ROLES
+RECURRING_EXPENSE_CONFIG_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+RECURRING_EXPENSE_SKIP_ROLES = RECURRING_EXPENSE_CONFIG_ROLES
+
+
+def can_view_recurring_expenses(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in RECURRING_EXPENSE_VIEW_ROLES)
+
+
+def can_create_recurring_expenses(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in RECURRING_EXPENSE_CREATE_ROLES)
+
+
+def can_generate_recurring_expense(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in RECURRING_EXPENSE_GENERATE_ROLES)
+
+
+def can_manage_recurring_expense_config(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in RECURRING_EXPENSE_CONFIG_ROLES)
+
+
+def can_skip_recurring_occurrence(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in RECURRING_EXPENSE_SKIP_ROLES)
+
+
+def can_pause_recurring_expense(user) -> bool:
+    return can_manage_recurring_expense_config(user)
+
+
+def can_resume_recurring_expense(user) -> bool:
+    return can_manage_recurring_expense_config(user)
+
+
 def expense_permission_flags(user) -> dict:
     return {
         "can_view_expenses": can_view_expenses(user),
@@ -678,6 +724,11 @@ def expense_permission_flags(user) -> dict:
         "can_view_expense_payments": can_view_expense_payments(user),
         "can_record_expense_payments": can_record_expense_payments(user),
         "can_reverse_expense_payments": can_reverse_expense_payments(user),
+        "can_view_recurring_expenses": can_view_recurring_expenses(user),
+        "can_create_recurring_expenses": can_create_recurring_expenses(user),
+        "can_generate_recurring_expense": can_generate_recurring_expense(user),
+        "can_manage_recurring_expense_config": can_manage_recurring_expense_config(user),
+        "can_skip_recurring_occurrence": can_skip_recurring_occurrence(user),
     }
 
 

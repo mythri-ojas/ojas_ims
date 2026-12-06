@@ -3350,3 +3350,347 @@ class ExpensePayment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.payment_number} ({self.amount})"
+
+class RecurringExpenseSequence(models.Model):
+    """Annual REC-YYYY-#### counter (P018-B5 / RE02)."""
+
+    year = models.PositiveIntegerField(unique=True)
+    next_value = models.PositiveBigIntegerField(
+        default=1,
+        help_text="Next integer to allocate for REC-{year}-#### (padding >= 4).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Recurring expense number sequence"
+        verbose_name_plural = "Recurring expense number sequences"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(next_value__gte=1),
+                name="finance_recexpseq_next_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(year__gte=2000),
+                name="finance_recexpseq_year_plausible",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"REC-{self.year} next={self.next_value}"
+
+
+class RecurringExpense(models.Model):
+    """Centre-scoped recurring expense planning template (P018-B5). Not a liability."""
+
+    class AmountType(models.TextChoices):
+        FIXED = "FIXED", "Fixed"
+        VARIABLE = "VARIABLE", "Variable"
+
+    class Frequency(models.TextChoices):
+        MONTHLY = "MONTHLY", "Monthly"
+        QUARTERLY = "QUARTERLY", "Quarterly"
+        HALF_YEARLY = "HALF_YEARLY", "Half-yearly"
+        ANNUALLY = "ANNUALLY", "Annually"
+        CUSTOM = "CUSTOM", "Custom"
+
+    class Status(models.TextChoices):
+        ACTIVE = "ACTIVE", "Active"
+        PAUSED = "PAUSED", "Paused"
+        RETIRED = "RETIRED", "Retired"
+
+    recurring_number = models.CharField(max_length=32, unique=True, editable=False)
+    centre = models.ForeignKey(
+        "core.Centre",
+        on_delete=models.PROTECT,
+        related_name="recurring_expenses",
+    )
+    centre_code_snapshot = models.CharField(max_length=16)
+    centre_name_snapshot = models.CharField(max_length=120)
+    category = models.ForeignKey(
+        ExpenseCategory,
+        on_delete=models.PROTECT,
+        related_name="recurring_expenses",
+    )
+    category_name_snapshot = models.CharField(max_length=120)
+    category_code_snapshot = models.CharField(max_length=32, blank=True, default="")
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True, default="")
+    vendor_name = models.CharField(max_length=200)
+    vendor_contact = models.CharField(max_length=200, blank=True, default="")
+    amount_type = models.CharField(
+        max_length=16,
+        choices=AmountType.choices,
+        default=AmountType.FIXED,
+    )
+    expected_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    frequency = models.CharField(max_length=16, choices=Frequency.choices)
+    custom_interval_days = models.PositiveIntegerField(null=True, blank=True)
+    schedule_anchor_date = models.DateField(
+        help_text="Calendar anchor for day-of-month / period alignment (Asia/Kolkata).",
+    )
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    next_due_date = models.DateField(null=True, blank=True, db_index=True)
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+        db_index=True,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="recurring_expenses_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="recurring_expenses_updated",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["next_due_date", "recurring_number", "id"]
+        verbose_name = "Recurring expense"
+        verbose_name_plural = "Recurring expenses"
+        indexes = [
+            models.Index(fields=["status", "next_due_date"]),
+            models.Index(fields=["centre", "status"]),
+            models.Index(fields=["category"]),
+            models.Index(fields=["frequency"]),
+            models.Index(fields=["vendor_name"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(amount_type="VARIABLE")
+                    | models.Q(
+                        amount_type="FIXED",
+                        expected_amount__isnull=False,
+                        expected_amount__gte=Decimal("0.01"),
+                    )
+                ),
+                name="finance_recexp_fixed_amount_required",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(expected_amount__isnull=True)
+                    | models.Q(expected_amount__gte=Decimal("0.01"))
+                ),
+                name="finance_recexp_expected_amount_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(frequency="CUSTOM")
+                        & models.Q(custom_interval_days__isnull=False)
+                        & models.Q(custom_interval_days__gte=1)
+                    )
+                    | (
+                        ~models.Q(frequency="CUSTOM")
+                        & models.Q(custom_interval_days__isnull=True)
+                    )
+                ),
+                name="finance_recexp_custom_interval_rules",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(end_date__isnull=True)
+                    | models.Q(end_date__gte=models.F("start_date"))
+                ),
+                name="finance_recexp_end_after_start",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.recurring_number} — {self.title}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.amount_type == self.AmountType.FIXED and self.expected_amount is None:
+            errors["expected_amount"] = "Expected amount is required for fixed templates."
+        if self.frequency == self.Frequency.CUSTOM:
+            if not self.custom_interval_days or self.custom_interval_days < 1:
+                errors["custom_interval_days"] = "Custom interval must be a positive number of days."
+        elif self.custom_interval_days is not None:
+            errors["custom_interval_days"] = "Custom interval applies only to CUSTOM frequency."
+        if self.end_date and self.start_date and self.end_date < self.start_date:
+            errors["end_date"] = "End date cannot be before start date."
+        if errors:
+            raise ValidationError(errors)
+
+
+class RecurringExpenseOccurrence(models.Model):
+    """Stable period identity for a recurring template (P018-B5 / RE11)."""
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending generation"
+        GENERATED = "GENERATED", "Generated"
+        SKIPPED = "SKIPPED", "Skipped"
+
+    recurring = models.ForeignKey(
+        RecurringExpense,
+        on_delete=models.PROTECT,
+        related_name="occurrences",
+    )
+    period_key = models.CharField(
+        max_length=64,
+        help_text="Stable intended-period identity; independent of mutable due dates.",
+    )
+    series_index = models.PositiveIntegerField(
+        help_text="0-based index in the template schedule series from start_date.",
+    )
+    due_date = models.DateField(db_index=True)
+    original_due_date = models.DateField(
+        help_text="Due date at first materialization; preserved after revisions.",
+    )
+    expected_amount_snapshot = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+    expense = models.OneToOneField(
+        Expense,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="recurring_occurrence",
+    )
+    actual_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    amount_deviation_reason = models.TextField(blank=True, default="")
+    generated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="recurring_occurrences_generated",
+    )
+    generated_at = models.DateTimeField(null=True, blank=True)
+    skipped_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="recurring_occurrences_skipped",
+    )
+    skipped_at = models.DateTimeField(null=True, blank=True)
+    skip_reason = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["due_date", "series_index", "id"]
+        verbose_name = "Recurring expense occurrence"
+        verbose_name_plural = "Recurring expense occurrences"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["recurring", "period_key"],
+                name="finance_recexpocc_period_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["recurring", "series_index"],
+                name="finance_recexpocc_series_uniq",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status="GENERATED")
+                        & models.Q(expense__isnull=False)
+                    )
+                    | (
+                        ~models.Q(status="GENERATED")
+                        & models.Q(expense__isnull=True)
+                    )
+                ),
+                name="finance_recexpocc_generated_expense_link",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status="SKIPPED")
+                        & ~models.Q(skip_reason="")
+                    )
+                    | ~models.Q(status="SKIPPED")
+                ),
+                name="finance_recexpocc_skip_reason_required",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["recurring", "status", "due_date"]),
+            models.Index(fields=["status", "due_date"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.recurring_id}:{self.period_key} ({self.status})"
+
+
+class RecurringExpenseChangeHistory(models.Model):
+    """Append-only lifecycle and configuration history for recurring templates."""
+
+    class EventType(models.TextChoices):
+        CREATED = "CREATED", "Created"
+        CONFIG_REVISED = "CONFIG_REVISED", "Configuration revised"
+        PAUSED = "PAUSED", "Paused"
+        RESUMED = "RESUMED", "Resumed"
+        RETIRED = "RETIRED", "Retired"
+
+    recurring = models.ForeignKey(
+        RecurringExpense,
+        on_delete=models.PROTECT,
+        related_name="change_history",
+    )
+    event_type = models.CharField(max_length=20, choices=EventType.choices)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="recurring_expense_changes",
+    )
+    acted_at = models.DateTimeField(auto_now_add=True)
+    reason = models.TextField(blank=True, default="")
+    from_status = models.CharField(max_length=16, blank=True, default="")
+    to_status = models.CharField(max_length=16, blank=True, default="")
+    pause_start_date = models.DateField(null=True, blank=True)
+    pause_end_date = models.DateField(null=True, blank=True)
+    config_before = models.JSONField(default=dict, blank=True)
+    config_after = models.JSONField(default=dict, blank=True)
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+
+    class Meta:
+        ordering = ["acted_at", "id"]
+        verbose_name = "Recurring expense change history"
+        verbose_name_plural = "Recurring expense change histories"
+        indexes = [
+            models.Index(fields=["recurring", "acted_at"]),
+            models.Index(fields=["event_type", "acted_at"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.recurring_id} {self.event_type} @{self.acted_at}"

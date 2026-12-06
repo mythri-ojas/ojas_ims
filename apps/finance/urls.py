@@ -50,6 +50,16 @@ from .expense_views import (
     expense_submit,
     expense_withdraw,
 )
+from .recurring_views import (
+    recurring_expense_create,
+    recurring_expense_detail,
+    recurring_expense_edit,
+    recurring_expense_list,
+    recurring_expense_pause,
+    recurring_expense_resume,
+    recurring_occurrence_generate,
+    recurring_occurrence_skip,
+)
 from .views import (
     collect_payment,
     fee_change_request_approve,
@@ -67,6 +77,46 @@ from .views import (
 urlpatterns = [
     path("expenses/", expense_list, name="expense_list"),
     path("expenses/pending/", expense_pending_list, name="expense_pending_list"),
+    path(
+        "expenses/recurring/",
+        recurring_expense_list,
+        name="recurring_expense_list",
+    ),
+    path(
+        "expenses/recurring/new/",
+        recurring_expense_create,
+        name="recurring_expense_create",
+    ),
+    path(
+        "expenses/recurring/<int:pk>/",
+        recurring_expense_detail,
+        name="recurring_expense_detail",
+    ),
+    path(
+        "expenses/recurring/<int:pk>/edit/",
+        recurring_expense_edit,
+        name="recurring_expense_edit",
+    ),
+    path(
+        "expenses/recurring/<int:pk>/pause/",
+        recurring_expense_pause,
+        name="recurring_expense_pause",
+    ),
+    path(
+        "expenses/recurring/<int:pk>/resume/",
+        recurring_expense_resume,
+        name="recurring_expense_resume",
+    ),
+    path(
+        "expenses/recurring/<int:pk>/skip/",
+        recurring_occurrence_skip,
+        name="recurring_occurrence_skip",
+    ),
+    path(
+        "expenses/recurring/<int:pk>/generate/",
+        recurring_occurrence_generate,
+        name="recurring_occurrence_generate",
+    ),
     path("expenses/new/", expense_create, name="expense_create"),
     path("expenses/<int:pk>/", expense_detail, name="expense_detail"),
     path("expenses/<int:pk>/edit/", expense_edit, name="expense_edit"),

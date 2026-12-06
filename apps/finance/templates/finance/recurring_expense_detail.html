@@ -1,0 +1,174 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}{{ recurring.recurring_number }} | Recurring | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ recurring.recurring_number }}</h1>
+        <p class="text-secondary mb-0">{{ recurring.title }} · {{ recurring.centre_name_snapshot }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'recurring_expense_list' %}" class="btn btn-outline-secondary">Back to register</a>
+        {% if can_edit %}
+        <a href="{% url 'recurring_expense_edit' recurring.pk %}" class="btn btn-outline-primary">Edit</a>
+        {% endif %}
+        {% if can_pause %}
+        <a href="{% url 'recurring_expense_pause' recurring.pk %}" class="btn btn-outline-warning">Pause</a>
+        {% endif %}
+        {% if can_resume %}
+        <a href="{% url 'recurring_expense_resume' recurring.pk %}" class="btn btn-outline-success">Resume</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h5">Template</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ recurring.get_status_display }}</dd>
+                    <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ recurring.category_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Vendor</dt><dd class="col-sm-8">{{ recurring.vendor_name }}{% if recurring.vendor_contact %} · {{ recurring.vendor_contact }}{% endif %}</dd>
+                    <dt class="col-sm-4">Amount type</dt><dd class="col-sm-8">{{ recurring.get_amount_type_display }}</dd>
+                    <dt class="col-sm-4">Expected</dt>
+                    <dd class="col-sm-8 tabular-nums">{% if recurring.expected_amount %}{{ recurring.expected_amount|inr }}{% else %}—{% endif %} <span class="text-secondary">(estimate)</span></dd>
+                    <dt class="col-sm-4">Frequency</dt><dd class="col-sm-8">{{ recurring.get_frequency_display }}{% if recurring.custom_interval_days %} · {{ recurring.custom_interval_days }} days{% endif %}</dd>
+                    <dt class="col-sm-4">Anchor</dt><dd class="col-sm-8">{{ recurring.schedule_anchor_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Start</dt><dd class="col-sm-8">{{ recurring.start_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">End</dt><dd class="col-sm-8">{% if recurring.end_date %}{{ recurring.end_date|date:"d M Y" }}{% else %}Open{% endif %}</dd>
+                    <dt class="col-sm-4">Next due</dt>
+                    <dd class="col-sm-8">
+                        {% if recurring.next_due_date %}{{ recurring.next_due_date|date:"d M Y" }}{% else %}—{% endif %}
+                        {% if due_class == "OVERDUE" %}<span class="badge text-bg-danger ms-1">Overdue</span>{% endif %}
+                        {% if due_class == "DUE_TODAY" %}<span class="badge text-bg-warning ms-1">Due today</span>{% endif %}
+                    </dd>
+                    <dt class="col-sm-4">Description</dt><dd class="col-sm-8">{{ recurring.description|default:"—"|linebreaksbr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h5">Outstanding ungenerated periods</h2>
+                {% if outstanding %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Due</th>
+                                <th>Class</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in outstanding %}
+                            <tr>
+                                <td>{{ item.period_key }}</td>
+                                <td>{{ item.due_date|date:"d M Y" }}</td>
+                                <td>{{ item.due_classification }}</td>
+                                <td class="text-nowrap">
+                                    {% if can_generate and item.eligible %}
+                                    <a class="btn btn-sm btn-primary" href="{% url 'recurring_occurrence_generate' recurring.pk %}?period_key={{ item.period_key }}&series_index={{ item.series_index }}">Generate</a>
+                                    {% endif %}
+                                    {% if can_skip and item.status == OccurrenceStatus.PENDING %}
+                                    <a class="btn btn-sm btn-outline-warning" href="{% url 'recurring_occurrence_skip' recurring.pk %}?period_key={{ item.period_key }}&series_index={{ item.series_index }}">Skip</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-secondary mb-0">No eligible ungenerated periods in the current window.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <h2 class="h5">Occurrence history</h2>
+        {% if history_occ %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                        <th>Expense</th>
+                        <th>Approval</th>
+                        <th>Payment</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for occ in history_occ %}
+                    <tr>
+                        <td>{{ occ.period_key }}</td>
+                        <td>{{ occ.due_date|date:"d M Y" }}</td>
+                        <td>{{ occ.get_status_display }}</td>
+                        <td>
+                            {% if occ.expense_id %}
+                            <a href="{% url 'expense_detail' occ.expense_id %}">{{ occ.expense.expense_number|default:"Draft" }}</a>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>{% if occ.expense_id %}{{ occ.expense.get_approval_status_display }}{% else %}—{% endif %}</td>
+                        <td>{% if occ.expense_id %}{{ occ.payment_status_display|default:"N_A" }}{% else %}—{% endif %}</td>
+                        <td>{% if occ.skip_reason %}{{ occ.skip_reason }}{% elif occ.amount_deviation_reason %}{{ occ.amount_deviation_reason }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-secondary mb-0">No materialized occurrences yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h5">Near-term schedule</h2>
+                <ul class="mb-0">
+                    {% for item in schedule %}
+                    <li>{{ item.due_date|date:"d M Y" }} · {{ item.period_key }} · {{ item.status }}{% if not item.eligible %} ({{ item.ineligibility_reason }}){% endif %}</li>
+                    {% empty %}
+                    <li class="text-secondary">No schedule rows.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h5">Configuration &amp; lifecycle history</h2>
+                {% if change_history %}
+                <ul class="list-unstyled mb-0">
+                    {% for event in change_history %}
+                    <li class="mb-3">
+                        <div class="fw-semibold">{{ event.get_event_type_display }} · {{ event.acted_at|date:"d M Y H:i" }}</div>
+                        <div class="text-secondary small">{% if event.actor %}{{ event.actor.get_username }}{% else %}System{% endif %}{% if event.reason %} — {{ event.reason }}{% endif %}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary mb-0">No history yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

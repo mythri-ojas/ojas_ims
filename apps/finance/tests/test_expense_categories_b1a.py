@@ -166,13 +166,16 @@ class ExpenseCategoryAcceptanceExtrasTests(TestCase):
         self.assertIn("ExpenseApprovalHistory", model_names)
         self.assertIn("ExpensePayment", model_names)
         self.assertIn("ExpensePaymentSequence", model_names)
+        # P018-B5 added recurring models; keep non-expense location aliases banned.
+        self.assertIn("RecurringExpense", model_names)
+        self.assertIn("RecurringExpenseOccurrence", model_names)
+        self.assertIn("RecurringExpenseSequence", model_names)
+        self.assertIn("RecurringExpenseChangeHistory", model_names)
         for banned in (
             "Location",
             "Branch",
             "Campus",
             "UserCentre",
-            "RecurringExpense",
-            "RecurringExpenseOccurrence",
         ):
             self.assertNotIn(banned, model_names)
 

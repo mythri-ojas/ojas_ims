@@ -1,0 +1,164 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Recurring Expenses | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Recurring expenses</h1>
+        <p class="text-secondary mb-0">Planning templates and manual occurrence tracking. Estimates are not liabilities or payments.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary">Expense register</a>
+        {% if can_create_recurring_expenses %}
+        <a href="{% url 'recurring_expense_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> New recurring
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="ojas-kpi-grid mb-4" aria-label="Recurring expense summary">
+    {% for card in summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+            <span class="ojas-kpi-title">{{ card.label }}</span>
+        </div>
+        <p class="ojas-kpi-value mb-1 tabular-nums">{{ card.value }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </a>
+    {% endfor %}
+</section>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'recurring_expense_list' %}" class="ojas-enquiry-filters">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Recurring register</h2>
+                <div class="ojas-actions">
+                    <button type="submit" class="btn btn-primary">Apply filters</button>
+                    <a href="{% url 'recurring_expense_list' %}" class="btn btn-light">Clear</a>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.status.id_for_label }}">Lifecycle</label>
+                    {{ filter_form.status }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.frequency.id_for_label }}">Frequency</label>
+                    {{ filter_form.frequency }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.due.id_for_label }}">Due class</label>
+                    {{ filter_form.due }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.centre.id_for_label }}">Centre</label>
+                    {{ filter_form.centre }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.category.id_for_label }}">Category</label>
+                    {{ filter_form.category }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
+                    {{ filter_form.page_size }}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if rows %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 ojas-data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Number</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Centre</th>
+                        <th scope="col">Vendor</th>
+                        <th scope="col">Frequency</th>
+                        <th scope="col" class="text-end">Expected</th>
+                        <th scope="col">Next due</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Due class</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td class="text-nowrap">
+                            <a href="{% url 'recurring_expense_detail' row.obj.pk %}">{{ row.obj.recurring_number }}</a>
+                        </td>
+                        <td>{{ row.obj.title }}</td>
+                        <td>{{ row.obj.category_name_snapshot }}</td>
+                        <td>{{ row.obj.centre_name_snapshot }}</td>
+                        <td>{{ row.obj.vendor_name }}</td>
+                        <td>{{ row.obj.get_frequency_display }}</td>
+                        <td class="text-end tabular-nums">
+                            {% if row.obj.expected_amount %}{{ row.obj.expected_amount|inr }}{% else %}—{% endif %}
+                        </td>
+                        <td class="text-nowrap">{% if row.obj.next_due_date %}{{ row.obj.next_due_date|date:"d M Y" }}{% else %}—{% endif %}</td>
+                        <td><span class="badge text-bg-light">{{ row.obj.get_status_display }}</span></td>
+                        <td>
+                            {% if row.due_class == "OVERDUE" %}
+                            <span class="badge text-bg-danger">Overdue</span>
+                            {% elif row.due_class == "DUE_TODAY" %}
+                            <span class="badge text-bg-warning">Due today</span>
+                            {% elif row.due_class == "UPCOMING" %}
+                            <span class="badge text-bg-info">Upcoming</span>
+                            {% else %}
+                            <span class="text-secondary">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'recurring_expense_detail' row.obj.pk %}">Open</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-3" aria-label="Recurring pagination">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if filters_qs %}&{{ filters_qs }}{% endif %}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if filters_qs %}&{{ filters_qs }}{% endif %}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body text-center py-5">
+        <p class="mb-2 fw-semibold">No recurring templates match these filters.</p>
+        <p class="text-secondary mb-3">Create a centre-scoped template to track rent, utilities, or subscriptions. No expense or payment is created until you generate an occurrence.</p>
+        {% if can_create_recurring_expenses %}
+        <a href="{% url 'recurring_expense_create' %}" class="btn btn-primary">New recurring expense</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

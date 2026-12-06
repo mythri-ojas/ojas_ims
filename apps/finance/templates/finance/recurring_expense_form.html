@@ -1,0 +1,118 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ page_title }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ page_title }}</h1>
+        <p class="text-secondary mb-0">Expected amounts are planning estimates only. Generation creates a draft expense that still requires approval.</p>
+    </div>
+    <a href="{% if recurring %}{% url 'recurring_expense_detail' recurring.pk %}{% else %}{% url 'recurring_expense_list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.centre.id_for_label }}">Centre</label>
+                    {{ form.centre }}
+                    {% if is_edit %}<input type="hidden" name="centre" value="{{ recurring.centre_id }}">{% endif %}
+                    {{ form.centre.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+                    {{ form.category }}
+                    {{ form.category.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.title.id_for_label }}">Title</label>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.vendor_name.id_for_label }}">Vendor</label>
+                    {{ form.vendor_name }}
+                    {{ form.vendor_name.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.vendor_contact.id_for_label }}">Vendor contact</label>
+                    {{ form.vendor_contact }}
+                    {{ form.vendor_contact.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.amount_type.id_for_label }}">Amount type</label>
+                    {{ form.amount_type }}
+                    {{ form.amount_type.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.expected_amount.id_for_label }}">Expected amount</label>
+                    {{ form.expected_amount }}
+                    {{ form.expected_amount.errors }}
+                    <div class="form-text">Required for fixed; optional estimate for variable.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.frequency.id_for_label }}">Frequency</label>
+                    {{ form.frequency }}
+                    {{ form.frequency.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.custom_interval_days.id_for_label }}">Custom interval (days)</label>
+                    {{ form.custom_interval_days }}
+                    {{ form.custom_interval_days.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.start_date.id_for_label }}">Start date</label>
+                    {{ form.start_date }}
+                    {{ form.start_date.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.schedule_anchor_date.id_for_label }}">Schedule anchor</label>
+                    {{ form.schedule_anchor_date }}
+                    {{ form.schedule_anchor_date.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.end_date.id_for_label }}">End date (optional)</label>
+                    {{ form.end_date }}
+                    {{ form.end_date.errors }}
+                </div>
+                {% if is_edit %}
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.reason.id_for_label }}">Revision reason</label>
+                    {{ form.reason }}
+                    {{ form.reason.errors }}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if preview_dates %}
+            <div class="alert alert-info mt-4 mb-0" role="status">
+                <p class="fw-semibold mb-2">Schedule preview (not saved)</p>
+                <ul class="mb-0">
+                    {% for d in preview_dates %}
+                    <li>{{ d|date:"d M Y" }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">{% if is_edit %}Save changes{% else %}Create template{% endif %}</button>
+                <a href="{% if recurring %}{% url 'recurring_expense_detail' recurring.pk %}{% else %}{% url 'recurring_expense_list' %}{% endif %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
