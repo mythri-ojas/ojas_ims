@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 
@@ -3694,3 +3694,205 @@ class RecurringExpenseChangeHistory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.recurring_id} {self.event_type} @{self.acted_at}"
+
+
+class FacultyCompensationAgreementSequence(models.Model):
+    """Annual FCA-YYYY-#### counter (P019-B1 / D-P019-03)."""
+
+    year = models.PositiveIntegerField(unique=True)
+    next_value = models.PositiveBigIntegerField(
+        default=1,
+        help_text="Next integer to allocate for FCA-{year}-#### (padding ≥ 4).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Faculty compensation agreement sequence"
+        verbose_name_plural = "Faculty compensation agreement sequences"
+
+    def __str__(self) -> str:
+        return f"FCA-{self.year}- next={self.next_value}"
+
+
+class FacultyCompensationAgreement(models.Model):
+    """Faculty compensation configuration master (P019-B1). Not an obligation or payout."""
+
+    class Scheme(models.TextChoices):
+        FIXED = "FIXED", "Fixed amount"
+        PERCENT_COLLECTIONS = "PERCENT_COLLECTIONS", "Percent of attributed collections"
+
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        ACTIVE = "ACTIVE", "Active"
+        SUPERSEDED = "SUPERSEDED", "Superseded"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    agreement_number = models.CharField(max_length=32, null=True, blank=True, unique=True)
+    faculty = models.ForeignKey(
+        "faculty.Faculty",
+        on_delete=models.PROTECT,
+        related_name="compensation_agreements",
+    )
+    centre = models.ForeignKey(
+        "core.Centre",
+        on_delete=models.PROTECT,
+        related_name="faculty_compensation_agreements",
+    )
+    centre_code_snapshot = models.CharField(max_length=16)
+    centre_name_snapshot = models.CharField(max_length=120)
+    course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.PROTECT,
+        related_name="faculty_compensation_agreements",
+    )
+    course_name_snapshot = models.CharField(max_length=120)
+    course_code_snapshot = models.CharField(max_length=16, blank=True, default="")
+    faculty_name_snapshot = models.CharField(max_length=100)
+    scheme = models.CharField(max_length=24, choices=Scheme.choices)
+    fixed_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    percent_rate = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(Decimal("0.01")),
+            MaxValueValidator(Decimal("100.00")),
+        ],
+    )
+    effective_from = models.DateField()
+    effective_to = models.DateField(null=True, blank=True)
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_index=True,
+    )
+    notes = models.TextField(blank=True, default="")
+    activated_at = models.DateTimeField(null=True, blank=True)
+    activated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_agreements_activated",
+    )
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_agreements_cancelled",
+    )
+    cancellation_reason = models.TextField(blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_agreements_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_agreements_updated",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+        verbose_name = "Faculty compensation agreement"
+        verbose_name_plural = "Faculty compensation agreements"
+        indexes = [
+            models.Index(fields=["status", "effective_from"]),
+            models.Index(fields=["faculty", "course", "centre", "status"]),
+            models.Index(fields=["centre", "status"]),
+            models.Index(fields=["scheme", "status"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(scheme="FIXED")
+                        & models.Q(fixed_amount__isnull=False)
+                        & models.Q(percent_rate__isnull=True)
+                    )
+                    | (
+                        models.Q(scheme="PERCENT_COLLECTIONS")
+                        & models.Q(percent_rate__isnull=False)
+                        & models.Q(fixed_amount__isnull=True)
+                    )
+                ),
+                name="finance_fca_scheme_fields_consistent",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(effective_to__isnull=True)
+                    | models.Q(effective_to__gte=models.F("effective_from"))
+                ),
+                name="finance_fca_effective_range_valid",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        label = self.agreement_number or f"draft-{self.pk}"
+        return f"{label} — {self.faculty_name_snapshot}"
+
+    @property
+    def is_active_status(self) -> bool:
+        return self.status == self.Status.ACTIVE
+
+
+class FacultyCompensationAgreementChangeHistory(models.Model):
+    """Append-only configuration lifecycle history (P019-B1)."""
+
+    class EventType(models.TextChoices):
+        CREATED = "CREATED", "Created"
+        REVISED = "REVISED", "Revised"
+        ACTIVATED = "ACTIVATED", "Activated"
+        DEACTIVATED = "DEACTIVATED", "Deactivated"
+        SUPERSEDED = "SUPERSEDED", "Superseded"
+
+    agreement = models.ForeignKey(
+        FacultyCompensationAgreement,
+        on_delete=models.PROTECT,
+        related_name="change_history",
+    )
+    event_type = models.CharField(max_length=20, choices=EventType.choices)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_agreement_changes",
+    )
+    acted_at = models.DateTimeField(auto_now_add=True)
+    reason = models.TextField(blank=True, default="")
+    from_status = models.CharField(max_length=16, blank=True, default="")
+    to_status = models.CharField(max_length=16, blank=True, default="")
+    config_before = models.JSONField(default=dict, blank=True)
+    config_after = models.JSONField(default=dict, blank=True)
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+
+    class Meta:
+        ordering = ["acted_at", "id"]
+        verbose_name = "Faculty compensation agreement change history"
+        verbose_name_plural = "Faculty compensation agreement change histories"
+        indexes = [
+            models.Index(fields=["agreement", "acted_at"]),
+            models.Index(fields=["event_type", "acted_at"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.agreement_id} {self.event_type} @{self.acted_at}"

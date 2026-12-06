@@ -1,10 +1,10 @@
 # Faculty Compensation Specification (P019-A)
 
 **Task:** OjasIMS-R1-P019-A  
-**Status:** Architecture documentation **COMPLETE**. Operational faculty compensation **NOT implemented**.  
-**Decision:** **C68** (FC01–FC22).  
-**Parent checkpoint:** P018-BA / **C67** (`ac3ab3b`).  
-**Evidence:** `docs/verification/p019-a/`
+**Status:** Architecture **COMPLETE (C68)**. P019-B1 configuration master **ACCEPTED (C69–C70)**. Entitlements/payouts **NOT** implemented.
+**Decision:** **C68** (FC01–FC22); B1 **C69–C70**.
+**Parent checkpoint:** P019-A / **C68** (`0f64731`).
+**Evidence:** `docs/verification/p019-a/`, `docs/verification/p019-b1/`, `docs/verification/p019-b1a/`
 
 ---
 

@@ -1,7 +1,7 @@
 # Faculty Compensation Security & Permission Matrix (P019-A)
 
-**Status:** Architecture only. Helpers/endpoints **not implemented**.  
-**Parent:** `docs/FACULTY_COMPENSATION_SPECIFICATION.md` (C68)
+**Status:** B1 agreement endpoints **implemented (C69)**. Entitlement/payout endpoints still future.
+**Parent:** `docs/FACULTY_COMPENSATION_SPECIFICATION.md` (C68 / C69)
 
 Accountant in wording maps to existing `User.Role.FINANCE`.
 

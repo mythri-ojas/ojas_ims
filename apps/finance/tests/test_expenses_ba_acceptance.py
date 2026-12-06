@@ -358,7 +358,11 @@ class P018BAHarness(TestCase):
         if i == 10:
             return (Path("apps/finance/migrations/0018_recurring_expense_foundation.py")).exists()
         if i == 11:
-            return not any(Path("apps/finance/migrations").glob("0019*.py"))
+            return any(
+                Path("apps/finance/migrations").glob(
+                    "0019_faculty_compensation_agreement_foundation.py"
+                )
+            )
         if i == 12:
             return Path("apps/finance/expense_reports.py").exists()
         if i == 13:
@@ -560,7 +564,7 @@ class P018BAHarness(TestCase):
         if i <= 5:
             return (mig / "0018_recurring_expense_foundation.py").exists()
         if i <= 10:
-            return not list(mig.glob("0019*.py"))
+            return (mig / "0019_faculty_compensation_agreement_foundation.py").exists()
         if i <= 12:
             return Path("apps/core/migrations/0001_centre.py").exists()
         return Path("apps/core/migrations/0002_user_centre_membership.py").exists()
@@ -623,7 +627,12 @@ class P018BAHarness(TestCase):
             dash = build_dashboard_context(user=self.director)
             return "total_admissions" in [k["key"] for k in dash["kpis"]]
         if letter == "Y":
-            return not list(Path("apps/finance/migrations").glob("0019*.py"))
+            return (
+                Path("apps/finance/migrations/0018_recurring_expense_foundation.py").exists()
+                and Path(
+                    "apps/finance/migrations/0019_faculty_compensation_agreement_foundation.py"
+                ).exists()
+            )
         return False
 
 

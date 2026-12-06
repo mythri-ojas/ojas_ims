@@ -32,6 +32,14 @@ from .expense_category_views import (
     expense_category_reactivate,
     expense_category_update,
 )
+from .faculty_compensation_views import (
+    faculty_compensation_agreement_activate,
+    faculty_compensation_agreement_create,
+    faculty_compensation_agreement_deactivate,
+    faculty_compensation_agreement_detail,
+    faculty_compensation_agreement_list,
+    faculty_compensation_agreement_revise,
+)
 from .expense_views import (
     expense_approve,
     expense_attachment_download,
@@ -177,6 +185,36 @@ urlpatterns = [
         "expenses/categories/<int:pk>/reactivate/",
         expense_category_reactivate,
         name="expense_category_reactivate",
+    ),
+    path(
+        "faculty-compensation/",
+        faculty_compensation_agreement_list,
+        name="faculty_compensation_agreement_list",
+    ),
+    path(
+        "faculty-compensation/create/",
+        faculty_compensation_agreement_create,
+        name="faculty_compensation_agreement_create",
+    ),
+    path(
+        "faculty-compensation/<int:pk>/",
+        faculty_compensation_agreement_detail,
+        name="faculty_compensation_agreement_detail",
+    ),
+    path(
+        "faculty-compensation/<int:pk>/revise/",
+        faculty_compensation_agreement_revise,
+        name="faculty_compensation_agreement_revise",
+    ),
+    path(
+        "faculty-compensation/<int:pk>/activate/",
+        faculty_compensation_agreement_activate,
+        name="faculty_compensation_agreement_activate",
+    ),
+    path(
+        "faculty-compensation/<int:pk>/deactivate/",
+        faculty_compensation_agreement_deactivate,
+        name="faculty_compensation_agreement_deactivate",
     ),
     path(
         "fee-dues/",

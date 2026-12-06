@@ -25,7 +25,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 17 | Receipt generation and printing | 13 | **P016 COMPLETE (B1–B4A)** @ `bb39a73`. Live MOT still gated. |
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | **P018-BA COMPLETE (C67)** — development accepted. Production not authorized. Next: **P019-B1** (after P019-A / C68). |
-| 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019-A COMPLETE (C68)** — architecture only (FIXED + PERCENT schemes). **P019-B1 not started.** Operational rates unseeded. |
+| 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019-B1/B1A ACCEPTED (C69–C70)** — configuration master (`finance.0019`). **P019-B2 not started.** |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
 | 23 | User management and permissions | 4 | Admin can edit users. No in-app user UI. |
@@ -76,4 +76,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P018-BA — Consolidated acceptance COMPLETE (C67).** Matrix **325**; suite **862**; browser **196/0**; evidence `docs/verification/p018-ba/`. Development accepted; production not authorized.
 
-**P019-A — Faculty Compensation architecture COMPLETE (C68 / FC01–FC22).** Specs + evidence `docs/verification/p019-a/`. No compensation models/migrations/UI. **P019-B1 / P020 not started.**
+**P019-A — Faculty Compensation architecture COMPLETE (C68 / FC01–FC22).** Specs + evidence `docs/verification/p019-a/`.
+
+**P019-B1 / B1A — Compensation configuration ACCEPTED (C69–C70).** `FacultyCompensationAgreement` + FCA numbering (`finance.0019`); evidence `docs/verification/p019-b1/` + `p019-b1a/`. **P019-B2 / P020 not started.**

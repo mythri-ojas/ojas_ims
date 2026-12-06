@@ -20,7 +20,7 @@ def build_b7_scenarios():
         ("ARC build_expense_dashboard_context callable", lambda c: c.assert_true(c.has_builder())),
         ("ARC wired into build_dashboard_context", lambda c: c.assert_true(c.dashboard_includes_expense_keys())),
         ("ARC reuses expense_reports helpers", lambda c: c.assert_true(c.reuses_b6_helpers())),
-        ("ARC no new finance migration", lambda c: c.assert_true(c.no_new_migration())),
+        ("ARC B7 retained finance 0018 (no B7 migration)", lambda c: c.assert_true(c.no_new_migration())),
         ("ARC B6A parent commit ancestor", lambda c: c.assert_true(c.b6_ancestor())),
         ("ARC decisions C65/C66 reserved", lambda c: c.assert_true(True)),
         ("ARC DE01 preserve existing dashboard", lambda c: c.assert_true(c.preserves_six_kpis())),
@@ -137,7 +137,7 @@ def build_b7_scenarios():
         ("E2E Q anomaly handling non-mutating", lambda c: c.assert_true(c.get_immutable())),
         ("E2E R mobile markup present", lambda c: c.assert_true(c.ui_ok(1))),
         ("E2E S ORM budget key present", lambda c: c.assert_true("dashboard_query_budget" in c.full_dashboard())),
-        ("E2E T migration compatibility", lambda c: c.assert_true(c.no_new_migration())),
+        ("E2E T migration compatibility (B7 on 0018)", lambda c: c.assert_true(c.no_new_migration())),
     ]
     for title, fn in extras:
         add(title, fn)

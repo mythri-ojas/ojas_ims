@@ -1,6 +1,6 @@
 # Faculty Compensation Implementation Plan (P019)
 
-**Status:** **P019-A COMPLETE (C68)** — architecture only. **P019-B1 not started.**  
+**Status:** **P019-B1 / B1A ACCEPTED (C69–C70)** — agreement configuration master implemented (`finance.0019`). **P019-B2 not started.**
 **Parent:** `docs/FACULTY_COMPENSATION_SPECIFICATION.md`
 
 ---
@@ -10,7 +10,7 @@
 | Phase | Objective | Schema? | Stop until authorized |
 | --- | --- | --- | --- |
 | **P019-A** | Architecture & FC01–FC22 | No | **COMPLETE** when docs accepted |
-| **P019-B1** | Agreement master (FIXED + PERCENT config) | Yes | Explicit auth after A |
+| **P019-B1** | Agreement master (FIXED + PERCENT config) | Yes | **ACCEPTED (C69–C70)** |
 | **P019-B2** | Entitlement create/submit + base snapshot | Yes | After B1 |
 | **P019-B3** | Entitlement approval / rejection | Yes | After B2 |
 | **P019-B4** | Payouts & Director reversal | Yes | After B3 |
@@ -32,10 +32,11 @@ Do **not** start P020 from this plan.
 - Schema: None.
 - Stop: No B1 code.
 
-### P019-B1 — Agreement master
+### P019-B1 — Agreement master — **ACCEPTED (C69–C70)**
 
-- Models: `FacultyCompensationAgreement` (+ soft lifecycle).
-- UI: list/create/edit/activate/deactivate; Centre + Faculty required.
+- Models: `FacultyCompensationAgreement` + sequence + change history (`finance.0019`).
+- UI: register/create/revise/detail/activate/deactivate; Centre + Faculty + Course required.
+- FCA allocated on activate; overlapping ACTIVE (faculty+course+centre) rejected.
 - No entitlement calculation engine beyond validation of scheme fields.
 - No payouts.
 

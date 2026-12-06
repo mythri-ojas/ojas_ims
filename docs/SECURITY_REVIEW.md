@@ -114,7 +114,7 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P018-B7 / B7A ACCEPTED (C66):** Dashboard expense overview gated by `can_view_expenses`; unauthorized roles omit the section (not ₹0); centre-scoped aggregates; GET immutable; no new roles. Matrix **220/220**.
 - **P018-BA ACCEPTED (C67):** Consolidated security verification across Centre/expense/approval/payment/recurring/report/dashboard endpoints. Durable object storage and P021 immutability remain production/documentation limitations.
 - **P018-CF / C53–C54:** Centre Foundation implemented — Dir/Admin org-wide centre manage; membership-scoped access helpers; session selection revalidated server-side; admin read-only; branding Anantapuramu remains non-authoritative; unscoped modules unchanged.
-- **P019-A / C68:** Faculty Compensation architecture — proposed separate finance-domain permissions (Dir/Admin approve; Dir/Admin/Manager/`FINANCE` draft; Dir/Admin/`FINANCE` pay; Director reverse; Centre-scoped; Counsellor denied; faculty catalogue manage does not grant payout). **No endpoints implemented.** Matrix: `docs/FACULTY_COMPENSATION_SECURITY_PERMISSION_MATRIX.md`.
+- **P019-A / C68 + P019-B1/B1A / C69–C70:** Faculty Compensation configuration endpoints — view Dir/Admin/Manager/`FINANCE`; manage Dir/Admin/Manager; Centre-scoped IDOR; Counsellor/Coordinator denied; accountant cannot mutate agreements; Django admin read-only; CSRF/POST lifecycle. Entitlement/payout endpoints not implemented. Matrix: `docs/FACULTY_COMPENSATION_SECURITY_PERMISSION_MATRIX.md`.
 
 ## Frontend reference
 

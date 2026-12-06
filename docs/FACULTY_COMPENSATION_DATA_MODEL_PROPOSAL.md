@@ -1,7 +1,7 @@
 # Faculty Compensation Data Model Proposal (P019-A)
 
-**Status:** Architecture proposal only — **no models implemented**.  
-**Parent:** `docs/FACULTY_COMPENSATION_SPECIFICATION.md` (C68 / FC01–FC22)
+**Status:** P019-B1 **implemented** agreement configuration (`finance.0019`). Entitlement/payout models remain proposed only.
+**Parent:** `docs/FACULTY_COMPENSATION_SPECIFICATION.md` (C68 / FC01–FC22; B1 = C69)
 
 ---
 

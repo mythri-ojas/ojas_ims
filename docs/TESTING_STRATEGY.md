@@ -120,4 +120,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P018-BA ACCEPTED (C67):** `test_expenses_ba_acceptance.py`; pack `docs/verification/p018-ba/` — matrix **≥300**, E2E A–Y, browser **196**. Development accepted; production not authorized.
 
-**P019-A COMPLETE (C68):** Architecture documentation only — pack `docs/verification/p019-a/`. No compensation pytest modules yet. **P019-B1 not started.**
+**P019-A COMPLETE (C68):** Architecture documentation — pack `docs/verification/p019-a/`.
+
+**P019-B1/B1A ACCEPTED (C69–C70):** `test_faculty_compensation_b1.py`, `test_faculty_compensation_b1a_acceptance.py`; packs `docs/verification/p019-b1/` + `p019-b1a/`. Matrix **≥160**; E2E A–O; browser **84**. **P019-B2 not started.**

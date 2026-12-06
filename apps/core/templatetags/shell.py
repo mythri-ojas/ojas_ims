@@ -66,6 +66,14 @@ NAV_SECTIONS = {
         "expense_category_deactivate",
         "expense_category_reactivate",
     },
+    "faculty_compensation": {
+        "faculty_compensation_agreement_list",
+        "faculty_compensation_agreement_create",
+        "faculty_compensation_agreement_detail",
+        "faculty_compensation_agreement_revise",
+        "faculty_compensation_agreement_activate",
+        "faculty_compensation_agreement_deactivate",
+    },
     "centres": {
         "centre_list",
         "centre_create",
@@ -126,6 +134,13 @@ def user_can_view_expenses(user):
     from common.permissions import can_view_expenses
 
     return can_view_expenses(user)
+
+
+@register.simple_tag
+def user_can_view_faculty_compensation(user):
+    from common.permissions import can_view_faculty_compensation_agreements
+
+    return can_view_faculty_compensation_agreements(user)
 
 
 @register.simple_tag

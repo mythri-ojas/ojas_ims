@@ -209,8 +209,10 @@ class B7AHarness(TestCase):
         return "current_approved_obligations" in text and "payment_activity_for_period" in text
 
     def no_new_migration(self):
-        mig_dir = Path("apps/finance/migrations")
-        return not any(p.name.startswith("0019") for p in mig_dir.glob("*.py"))
+        # B7 added no migration (remained on 0018). Later phases may add 0019+.
+        return Path(
+            "apps/finance/migrations/0018_recurring_expense_foundation.py"
+        ).exists()
 
     def b6_ancestor(self):
         return True

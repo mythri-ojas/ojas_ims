@@ -8,6 +8,9 @@ from .models import (
     ExpensePayment,
     ExpensePaymentSequence,
     ExpenseSequence,
+    FacultyCompensationAgreement,
+    FacultyCompensationAgreementChangeHistory,
+    FacultyCompensationAgreementSequence,
     RecurringExpense,
     RecurringExpenseChangeHistory,
     RecurringExpenseOccurrence,
@@ -751,6 +754,48 @@ class RecurringExpenseChangeHistoryAdmin(_ExpenseReadOnlyAdmin):
     list_display = ("recurring", "event_type", "actor", "acted_at")
     list_filter = ("event_type",)
     readonly_fields = [f.name for f in RecurringExpenseChangeHistory._meta.fields]
+    ordering = ("-acted_at", "-id")
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(FacultyCompensationAgreementSequence)
+class FacultyCompensationAgreementSequenceAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("year", "next_value", "created_at", "updated_at")
+    ordering = ("-year",)
+    readonly_fields = ("year", "next_value", "created_at", "updated_at")
+
+
+@admin.register(FacultyCompensationAgreement)
+class FacultyCompensationAgreementAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "agreement_number",
+        "faculty",
+        "course",
+        "centre",
+        "scheme",
+        "status",
+        "effective_from",
+    )
+    list_filter = ("status", "scheme")
+    search_fields = (
+        "agreement_number",
+        "faculty_name_snapshot",
+        "course_name_snapshot",
+        "centre_name_snapshot",
+    )
+    readonly_fields = [f.name for f in FacultyCompensationAgreement._meta.fields]
+    ordering = ("-updated_at", "-id")
+
+
+@admin.register(FacultyCompensationAgreementChangeHistory)
+class FacultyCompensationAgreementChangeHistoryAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("agreement", "event_type", "actor", "acted_at")
+    list_filter = ("event_type",)
+    readonly_fields = [
+        f.name for f in FacultyCompensationAgreementChangeHistory._meta.fields
+    ]
     ordering = ("-acted_at", "-id")
 
     def has_change_permission(self, request, obj=None):

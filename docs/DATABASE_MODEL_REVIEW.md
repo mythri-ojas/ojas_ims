@@ -48,7 +48,7 @@ Deletion: enquiry foreign keys use `SET_NULL`, so deleting a user keeps the enqu
 
 ### faculty.Faculty
 
-P012 catalogue of trainers (not login users). Fields: `name`, `mobile` (Indian mobile validator), optional `alternate_mobile`, `email`, `qualification`, `experience_years`, optional `faculty_type` (Full-time/Part-time/Visiting), `joining_date`, `address`, `remarks`, `is_active`, timestamps, `created_by`/`updated_by` (`SET_NULL`). M2M `courses` with `related_name="faculties"`. No faculty code, salary, bank, or User OneToOne in R1. Migration `faculty.0001_initial`. **P019-A / C68** proposes separate finance-domain compensation agreement/entitlement/payout models (not fields on Faculty; not Expense tables) — **not implemented**.
+P012 catalogue of trainers (not login users). Fields: `name`, `mobile` (Indian mobile validator), optional `alternate_mobile`, `email`, `qualification`, `experience_years`, optional `faculty_type` (Full-time/Part-time/Visiting), `joining_date`, `address`, `remarks`, `is_active`, timestamps, `created_by`/`updated_by` (`SET_NULL`). M2M `courses` with `related_name="faculties"`. No faculty code, salary, bank, or User OneToOne in R1. Migration `faculty.0001_initial`. **P019-B1 / C69:** compensation configs live in `finance.FacultyCompensationAgreement` (not on Faculty).
 
 ### batches.Batch
 
@@ -182,4 +182,4 @@ Batch numbers follow C24/B5. Admission numbers follow C25/B7. Do not generate re
 
 **P018-BA ACCEPTED (C67):** Consolidated model inventory confirmed — Centre + membership (`core.0001`/`0002`); ExpenseCategory (`0014`); Expense/Sequence/Attachment (`0015`); ApprovalHistory (`0016`); ExpensePayment/Sequence (`0017`); RecurringExpense/Occurrence/Sequence/ChangeHistory (`0018`). No BA migration. Evidence: `docs/verification/p018-ba/`.
 
-**Still proposed only:** `RecurringExpense`, optional occurrence, amendment entities (D-P018-13 deferred).
+**P019-B1 / B1A ACCEPTED (C69–C70):** Additive `finance.0019_faculty_compensation_agreement_foundation`. **`FacultyCompensationAgreementSequence`** (`FCA-YYYY-####`). **`FacultyCompensationAgreement`** — centre/faculty/course-scoped FIXED or PERCENT_COLLECTIONS configuration (DRAFT/ACTIVE/SUPERSEDED/CANCELLED); not an obligation. **`FacultyCompensationAgreementChangeHistory`** — append-only. Entitlement/payout models remain proposed. Evidence: `docs/verification/p019-b1a/`. Latest finance migration: **`0019`**.

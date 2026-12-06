@@ -1,35 +1,35 @@
 # P019 Faculty Compensation — Readiness Note
 
-**Updated:** P019-A / **C68** architecture complete. **No P019-B1 implementation.**
+**Updated:** P019-B1/B1A / **C69–C70** configuration accepted. **P019-B2 not started.**
 
 ## Boundaries (EX20 / FC01)
 
-Faculty compensation must remain separate from ordinary Expense Management. Do not post faculty payouts as `Expense` / `ExpensePayment`.
+Faculty compensation remains separate from ordinary Expense Management. Do not post faculty payouts as `Expense` / `ExpensePayment`.
 
-## Architecture status
+## Status
 
 | Item | Status |
 | --- | --- |
-| FC01–FC22 | Recorded under **C68** |
-| Specs | `FACULTY_COMPENSATION_SPECIFICATION.md` + data model / security / plan |
-| Evidence | `docs/verification/p019-a/` |
-| Schema | None (still `finance.0018`) |
-| Next | **P019-B1** agreement master — not started |
+| Architecture C68 | Complete |
+| Configuration master B1 | **Accepted** (`finance.0019`) |
+| Entitlements B2 | Not started |
+| Approval B3 | Not started |
+| Payouts B4 | Not started |
+| Schema | `FacultyCompensationAgreement` + sequence + change history |
 
-## Existing assets to reuse carefully
+## B2 integration contract
 
-- Faculty Master (`apps.faculty`) and Batch faculty associations
-- Admission / student collection services (`apps.finance.services`) — student cash only; percent bases **read** `Payment.batch_at_payment`
-- Centre authorization (`apps.core` CF helpers)
-- Payment / reverse patterns from expense payments — pattern reference only; separate domain models
-- Reporting/dashboard helpers — must not double-count faculty with expense outflows or student collections (P020 risk)
+- Read ACTIVE agreements via `resolve_applicable_agreement(faculty_id, course_id, centre_id, on_date)`.
+- Snapshot scheme/rate onto entitlements; do not mutate historical agreements when calculating.
+- Batch-scoped agreements may be added later; B1 uniqueness is faculty+course+centre (+ date overlap).
+- Do not generate obligations from DRAFT/CANCELLED/SUPERSEDED rows.
 
-## Duplicate-count risks for P019/P020
+## Duplicate-count risks
 
 1. Faculty payout posted both as Expense and FacultyCompensation.
-2. Dashboard “expense payments” including faculty without separate series.
-3. Recurring templates used for salary without P019 lifecycle.
+2. Dashboard expense payments including faculty.
+3. Recurring expense templates used for salary.
 
 ## Next step
 
-Await explicit **P019-B1** authorization before models, migrations, or calculations.
+Await explicit **P019-B2** authorization before entitlement models/services.

@@ -486,6 +486,44 @@ def expense_category_permission_flags(user) -> dict:
     }
 
 
+# P019-B1 Faculty compensation agreements (C68 / security matrix).
+# View: Director/Admin/Manager/Accountant(FINANCE). Manage: Director/Admin/Manager.
+# Accountant cannot mutate agreements. Coordinator / Counsellor denied.
+FACULTY_COMPENSATION_AGREEMENT_VIEW_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+    User.Role.FINANCE,
+}
+
+FACULTY_COMPENSATION_AGREEMENT_MANAGE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.MANAGER,
+}
+
+
+def can_view_faculty_compensation_agreements(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_COMPENSATION_AGREEMENT_VIEW_ROLES)
+
+
+def can_manage_faculty_compensation_agreements(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_COMPENSATION_AGREEMENT_MANAGE_ROLES)
+
+
+def faculty_compensation_agreement_permission_flags(user) -> dict:
+    return {
+        "can_view_faculty_compensation_agreements": can_view_faculty_compensation_agreements(
+            user
+        ),
+        "can_manage_faculty_compensation_agreements": can_manage_faculty_compensation_agreements(
+            user
+        ),
+    }
+
+
 # P018-B2 Expense creation (D-P018-30 / D-P018-09).
 EXPENSE_VIEW_ROLES = {
     User.Role.DIRECTOR,

@@ -7,9 +7,11 @@
 {% nav_current "admissions" as admissions_current %}
 {% nav_current "fee_dues" as fee_dues_current %}
 {% nav_current "expenses" as expenses_current %}
+{% nav_current "faculty_compensation" as faculty_compensation_current %}
 {% nav_current "centres" as centres_current %}
 {% user_can_view_fee_dues request.user as show_fee_dues %}
 {% user_can_view_expenses request.user as show_expenses %}
+{% user_can_view_faculty_compensation request.user as show_faculty_compensation %}
 {% user_can_view_centres request.user as show_centres %}
 {% get_branding as branding %}
 <aside id="appSidebar" class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-labelledby="appBrandName">
@@ -105,6 +107,18 @@
                        {% if expenses_current %}aria-current="{{ expenses_current }}"{% endif %}>
                         <i class="bi bi-cash-stack" aria-hidden="true"></i>
                         <span class="sidebar-label">Expenses</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if show_faculty_compensation %}
+                <li>
+                    <a href="{% url 'faculty_compensation_agreement_list' %}"
+                       class="sidebar-link{% if faculty_compensation_current %} is-active{% endif %}"
+                       data-nav="faculty_compensation"
+                       data-sidebar-tooltip="Faculty Compensation"
+                       {% if faculty_compensation_current %}aria-current="{{ faculty_compensation_current }}"{% endif %}>
+                        <i class="bi bi-person-badge" aria-hidden="true"></i>
+                        <span class="sidebar-label">Faculty Compensation</span>
                     </a>
                 </li>
                 {% endif %}
