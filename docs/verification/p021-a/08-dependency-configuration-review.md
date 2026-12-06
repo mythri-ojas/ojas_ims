@@ -36,3 +36,11 @@ This is a point-in-time result — continuous monitoring still required (**F-DEP
 ## Settings modules
 
 `base` / `local` / `test` / `production` separation verified. Test clears production DB risk when `DATABASE_URL` emptied for pytest.
+
+Additional verified configuration notes (configuration inventory):
+
+- Production: SSL redirect, secure session/CSRF cookies, nosniff, referrer same-origin, XFO DENY.
+- Production: **no** `SECURE_HSTS_*` (**F-HDR-02**).
+- Project-wide: **no** `LOGGING` dict (**F-LOG-01**).
+- `create_official_receipt` relies on caller gating via `record_payment` (**F-FIN-02** informational).
+- WSGI default settings module: `config.settings.production`.

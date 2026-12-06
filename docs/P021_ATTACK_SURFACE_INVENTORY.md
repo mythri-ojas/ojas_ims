@@ -17,7 +17,9 @@ Generated from live Django URL resolution under `config.settings.test` plus code
 | --- | --- | --- |
 | `/` dashboard | GET filters only | `@login_required` only (**gap**) |
 | `/centres/` … create/edit/deactivate | POST | Centre manage roles |
-| `/centres/memberships/…` assign/revoke/reactivate/set-default | POST | Centre membership manage |
+| `/centres/select/` | POST/GET | `@login_required` (scope in view/service) — **F-AUTHZ-02** |
+| `/centres/memberships/…` assign/revoke/reactivate | POST | Centre membership manage |
+| `/centres/memberships/…/set-default/` | POST | `@login_required` + membership scope — **F-AUTHZ-02** |
 
 ## 3. Operational modules (summary)
 
@@ -56,10 +58,10 @@ Generated from live Django URL resolution under `config.settings.test` plus code
 | Surface | Status |
 | --- | --- |
 | Certificates / reports / audit apps | Installed stubs; no business URLs beyond admin if registered |
-| Management commands | Migrate/seed/build related; not end-user HTTP |
+| Management commands | **None** under `apps/*/management/commands/` |
 | Background jobs | None dedicated found |
 | External integrations | Receipt external register verification flag only; CDN assets |
-| JSON/AJAX | Batch eligible-faculty; primarily form POSTs |
+| JSON/AJAX | Sole JSON: `GET /batches/eligible-faculty/` (`can_view_batches`); otherwise form POSTs |
 
 ## 7. CSRF / method notes
 

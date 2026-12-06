@@ -18,11 +18,14 @@ Severity: Critical · High · Medium · Low · Informational.
 | F-FILE-01 | Private attachments use local filesystem under `MEDIA_ROOT/private`; durable private object storage not production-ready | **High** (prod) | Configuration dependency | `private_storage.py` | Render ephemeral disk; production blocker | P021-B5 + ops |
 | F-FILE-02 | Attachment download authorizes via scoped expense queryset but response may omit explicit no-store Cache-Control (receipts set it) | **Low** | Missing control | `expense_attachment_download` | Compare `receipt_pdf` headers | P021-B5 |
 | F-HDR-01 | No Content-Security-Policy; Bootstrap/Icons loaded from jsDelivr CDN | **Medium** | Missing control / supply chain | `templates/layouts/base.html`, settings | `SECURITY_GUIDELINES.md` P8 | P021-B6 |
+| F-HDR-02 | Production settings enable SSL redirect and secure cookies but do not set `SECURE_HSTS_*` | **Low** | Missing control / config | `config/settings/production.py` | Configuration inventory audit | P021-B6 |
 | F-ENQ-01 | Enquiry code allocation uses Max+1 pattern (collision under concurrency) | **Medium** | Confirmed integrity risk | Enquiry create | Guidelines note unique constraint races | P021-B4 (if in scope) / backlog |
-| F-DEP-01 | Automated vulnerability DB audit tool availability limited in environment; continuous CVE monitoring not established | **Medium** | Process gap | `requirements/*.txt` | pip-audit install attempted; results in evidence | P021-B6 |
+| F-DEP-01 | Continuous CVE monitoring process not established (point-in-time pip-audit was clean) | **Medium** | Process gap | `requirements/*.txt` | pip-audit: no known vulns at A; monitoring still needed | P021-B6 |
 | F-PG-01 | PostgreSQL concurrency / EXPLAIN / isolation for financial locks not verified against Neon | **High** (prod readiness) | Accepted limitation / blocker | Finance services | P020 release readiness | Infra + P021-B4 |
 | F-OBJ-01 | Residual IDOR review needed across all `<int:pk>` finance/expense/FC routes for centre + domain consistency | **Medium** | Suspected / review backlog | Multiple views | Attachment remove fetches `Expense` unscoped before edit check | P021-B2/B3 |
-| F-LOG-01 | Sensitive logging minimization is guideline-level, not systematically enforced | **Low** | Missing control | Logging config | No structured redaction layer | P021-B5/B6 |
+| F-LOG-01 | No project `LOGGING` configuration; sensitive logging minimization is guideline-level only | **Low** | Missing control | settings modules | Configuration inventory: `LOGGING` absent | P021-B5/B6 |
+| F-AUTHZ-02 | `centre_select` / `centre_membership_set_default` are `@login_required` without a dedicated role helper (centre scope enforced in service/view) | **Low** | Missing control / review | `apps/core/centre_membership_views.py` | Route inventory | P021-B2/B3 |
+| F-FIN-02 | `create_official_receipt` does not re-check issuance env gates internally (callers: `record_payment` + tests) | **Informational** | Defense-in-depth | `apps/finance/services.py` | Config audit; production caller path gated | P021-B4/B5 |
 
 ## Verified positive controls (not findings)
 
@@ -30,8 +33,11 @@ Severity: Critical · High · Medium · Low · Informational.
 | --- | --- |
 | CSRF middleware enabled; no `csrf_exempt` | settings + repo search |
 | No `mark_safe` / `\|safe` hits in app search | repo search |
-| No application `RawSQL` / `cursor.execute` hits | repo search |
-| Receipt PDF `Cache-Control: private, no-store` | `finance/views.py` |
+| No application `RawSQL` / `cursor.execute` hits | repo search (`cursor.execute` only in verification scripts) |
+| Production app `.objects.update` limited | `centre_memberships.py` default-clearing; financial updates are service-path |
+| Receipt PDF `Cache-Control: private, no-store` | `finance/views.py` (HTML print/detail omit Cache-Control) |
+| No app management commands under `apps/*/management/commands/` | route/inventory audit |
+| Sole JSON endpoint | `GET /batches/eligible-faculty/` role-gated |
 | Receipt issuance fail-closed defaults | `RECEIPT_ISSUANCE_ENABLED=False`, external False |
 | Upload allowlist + size caps | base settings |
 | Private storage `base_url=None` | `private_storage.py` |
