@@ -116,7 +116,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P018-CF / C53–C54:** Centre Foundation implemented — Dir/Admin org-wide centre manage; membership-scoped access helpers; session selection revalidated server-side; admin read-only; branding Anantapuramu remains non-authoritative; unscoped modules unchanged.
 - **P019 COMPLETE for R1 development (C68–C81):** Faculty Compensation through reports, dashboard strip, and BA consolidated acceptance — configuration/entitlements/payouts Centre-scoped; reports + dashboard via `can_view_faculty_compensation_reports` (Dir/Admin/Manager/`FINANCE`); Counsellor section omitted (not ₹0); batch contribution gated on student payment view permission; dashboard GET immutable; EX20 preserved. Development accepted; production not authorized. BA evidence: `docs/verification/p019-ba/`. Matrix: `docs/FACULTY_COMPENSATION_SECURITY_PERMISSION_MATRIX.md`.
 - **P020-A ACCEPTED (C82–C83):** Unified financial reporting architecture — `docs/UNIFIED_FINANCE_SECURITY_PERMISSION_MATRIX.md`.
-- **P020-B1/B1A ACCEPTED (C84–C85):** `unified_financial_reporting.py` enforces auth-before-aggregation; restricted envelopes have `amount=None` and no drill-down; no new roles/views/URLs; FI17 legacy student unscoped; EX20 preserved; read-only (no mutations). P021 still required before production. **P020-B2 not started.**
+- **P020-B1/B1A ACCEPTED (C84–C85):** foundation auth-before-aggregation; FI17; EX20; read-only.
+- **P020-B2/B2A ACCEPTED (C86–C87):** activity metrics reuse B1 contracts; combined UF-OUT-VALID/UF-DIFF-CO fail closed on incompatible/restricted components (no partial sums); no new roles/views/URLs; read-only. P021 still required. **P020-B3 not started.**
 
 ## Frontend reference
 

@@ -170,8 +170,8 @@ class UnifiedFinanceB1AAcceptanceTests(TestCase):
         h.add("ARC01 C83 registry present", lambda: true("UF-STU-VALID" in METRIC_REGISTRY))
         h.add("ARC02 foundation ids", lambda: eq(set(list_foundation_metric_ids()), {"UF-STU-VALID", "UF-EXP-VALID", "UF-FC-VALID"}))
         h.add("ARC03 UF-DIFF-RP deferred", lambda: eq(get_metric_definition("UF-DIFF-RP").implementation, ImplementationStatus.DEFERRED))
-        h.add("ARC04 UF-OUT-VALID future", lambda: eq(get_metric_definition("UF-OUT-VALID").implementation, ImplementationStatus.FUTURE))
-        h.add("ARC05 UF-DIFF-CO future", lambda: eq(get_metric_definition("UF-DIFF-CO").implementation, ImplementationStatus.FUTURE))
+        h.add("ARC04 UF-OUT-VALID foundation activity", lambda: eq(get_metric_definition("UF-OUT-VALID").implementation, ImplementationStatus.FOUNDATION))
+        h.add("ARC05 UF-DIFF-CO foundation activity", lambda: eq(get_metric_definition("UF-DIFF-CO").implementation, ImplementationStatus.FOUNDATION))
         h.add("ARC06 default period", lambda: eq(DEFAULT_PERIOD, PERIOD_THIS_MONTH))
         h.add("ARC07 read-only model list", lambda: true("Payment" in assert_read_only_models()))
         h.add("ARC08 student not centre attributable", lambda: false(resolve_auth_context(self.director).student_centre_attributable))
@@ -364,11 +364,11 @@ class UnifiedFinanceB1AAcceptanceTests(TestCase):
         h.add("ENV13 foundation includes deferred keys", lambda: true("UF-DIFF-RP" in evaluate_foundation_metrics(self.director, as_of=self.today)))
         h.add("ENV14 message safe no sql", lambda: false("SELECT" in evaluate_metric(self.counsellor, "UF-EXP-VALID", as_of=self.today).message.upper()))
         h.add("ENV15 incompatible no amount", lambda: is_none(evaluate_metric(self.manager, "UF-DIFF-CO", as_of=self.today).amount))
-        h.add("ENV16 outflow deferred compatible director", lambda: eq(
-            evaluate_metric(self.director, "UF-OUT-VALID", as_of=self.today).availability, MetricAvailability.DEFERRED
+        h.add("ENV16 outflow available compatible director", lambda: eq(
+            evaluate_metric(self.director, "UF-OUT-VALID", as_of=self.today).availability, MetricAvailability.AVAILABLE
         ))
-        h.add("ENV17 outflow extra compatibility", lambda: true(
-            evaluate_metric(self.director, "UF-OUT-VALID", as_of=self.today).extra.get("compatibility_ok")
+        h.add("ENV17 outflow amount is decimal", lambda: true(
+            isinstance(evaluate_metric(self.director, "UF-OUT-VALID", as_of=self.today).amount, Decimal)
         ))
         h.add("ENV18 decimal type", lambda: true(isinstance(evaluate_metric(self.director, "UF-STU-VALID", as_of=self.today).amount, Decimal)))
         h.add("ENV19 count int", lambda: true(isinstance(evaluate_metric(self.director, "UF-STU-VALID", as_of=self.today).count, int)))
@@ -467,10 +467,9 @@ class UnifiedFinanceB1AAcceptanceTests(TestCase):
         h.add("FIN09 equal legitimate txs countable", lambda: true(
             evaluate_metric(self.director, "UF-EXP-VALID", as_of=self.today).count >= 2
         ))
-        h.add("FIN10 reversal not cash recovery message absent amount", lambda: is_none(
-            evaluate_metric(self.director, "UF-DIFF-CO", as_of=self.today).amount
-            if evaluate_metric(self.director, "UF-DIFF-CO", as_of=self.today).availability != MetricAvailability.AVAILABLE
-            else Decimal("1")
+        h.add("FIN10 UF-DIFF-CO available for director org-wide", lambda: eq(
+            evaluate_metric(self.director, "UF-DIFF-CO", as_of=self.today).availability,
+            MetricAvailability.AVAILABLE,
         ))
 
         # --- SEC01–SEC05 ---

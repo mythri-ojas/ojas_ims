@@ -26,7 +26,7 @@ Release 1 proceeds one approved feature at a time. A row in this list is a seque
 | 18 | Fee modification approval | 13 | Done in P015-B3 / C29. |
 | 19 | Institute expenses | 4 | **P018-BA COMPLETE (C67)** — development accepted. Production not authorized. Next: **P019-B1** (after P019-A / C68). |
 | 20 | Faculty salary and revenue sharing | 8, 9, 19 | **P019 COMPLETE for R1 development (C69–C81)** — config→payouts→reports→dashboard→BA (`finance.0019–0022`). |
-| 21 | Unified financial integration | 15–20 | **P020-A ACCEPTED (C82–C83).** **P020-B1/B1A ACCEPTED (C84–C85)** — reporting foundation. **Next: P020-B2** after separate authorization. |
+| 21 | Unified financial integration | 15–20 | **P020-A…B2/B2A ACCEPTED (C82–C87)** — foundation + activity/reversals. **Next: P020-B3** after separate authorization. |
 | 21 | Revenue dashboard | 13, 19, 20 | Prototype screen exists. Do not label a partial figure as profit. |
 | 22 | Operations dashboard | 5, 9, 14 | Current dashboard is a partial enquiry view. |
 | 23 | User management and permissions | 4 | Admin can edit users. No in-app user UI. |
@@ -95,6 +95,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P020-A — Unified Financial Integration architecture ACCEPTED (C82–C83).** Evidence: `docs/verification/p020-a/`.
 
-**P020-B1 / B1A — Reporting foundation ACCEPTED (C84–C85).** `unified_financial_reporting.py`; matrix **120**; E2E A–O; no UI; schema `finance.0022`. Evidence: `docs/verification/p020-b1/` + `p020-b1a/`. **P020-B2 not started. Production NOT AUTHORIZED.**
+**P020-B1 / B1A — Reporting foundation ACCEPTED (C84–C85).** Evidence: `docs/verification/p020-b1/` + `p020-b1a/`.
 
-**P020-B2 (authorized separately) —** Collections, ordinary expense, faculty payout & reversal integration (full period activity catalogue + combined outflow where compatible).
+**P020-B2 / B2A — Activity & reversals ACCEPTED (C86–C87).** `unified_financial_activity.py`; matrix **180**; E2E A–T; UF-OUT-VALID / UF-DIFF-CO; schema `finance.0022`. Evidence: `docs/verification/p020-b2/` + `p020-b2a/`. **P020-B3 not started. Production NOT AUTHORIZED.**
+
+**P020-B3 (authorized separately) —** Consolidated current receivables and payables.

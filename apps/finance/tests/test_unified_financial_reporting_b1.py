@@ -264,18 +264,14 @@ class AvailabilityEnvelopeTests(UnifiedFinanceB1Base):
         self.assertIsNone(env.amount)
         self.assertEqual(env.reason_code, ReasonCode.METRIC_DEFERRED)
 
-    def test_combined_outflow_deferred_when_compatible(self):
+    def test_combined_outflow_available_when_compatible(self):
         env = evaluate_metric(self.director, "UF-OUT-VALID", as_of=self.today)
-        self.assertEqual(env.availability, MetricAvailability.DEFERRED)
-        self.assertIsNone(env.amount)
-        self.assertTrue(env.extra.get("compatibility_ok"))
+        self.assertEqual(env.availability, MetricAvailability.AVAILABLE)
+        self.assertEqual(env.amount, ZERO)
 
     def test_combined_diff_incompatible_for_scoped_manager(self):
         env = evaluate_metric(self.manager, "UF-DIFF-CO", as_of=self.today)
-        self.assertIn(
-            env.availability,
-            (MetricAvailability.UNAVAILABLE, MetricAvailability.DEFERRED),
-        )
+        self.assertEqual(env.availability, MetricAvailability.UNAVAILABLE)
         self.assertIsNone(env.amount)
         self.assertEqual(env.reason_code, ReasonCode.INCOMPATIBLE_SCOPE)
 

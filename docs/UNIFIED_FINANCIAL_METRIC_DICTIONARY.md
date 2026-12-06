@@ -1,6 +1,6 @@
 # Unified Financial Metric Dictionary (P020-A / C82)
 
-**Status:** Architecture definitions accepted (C82–C83). **P020-B1 foundation adapters:** UF-STU-VALID, UF-EXP-VALID, UF-FC-VALID (C84–C85). Combined/deferred metrics remain non-calculated.
+**Status:** Architecture accepted (C82–C83). **P020-B1** foundation (C84–C85). **P020-B2** implements gross/valid/rev/net + UF-OUT-VALID/UF-DIFF-CO/UF-DIFF-NET (C86–C87). UF-DIFF-RP remains deferred.
 **Reuse:** P015–P017 student finance, P018 expense dictionary, P019 faculty dictionary.
 **Money type:** `Decimal` quantized to 0.01 (FI13). **Timezone / FY:** Asia/Kolkata; FY 1 Apr–31 Mar (FI14–FI15).
 **Reporting posture:** Read-only (FI20). Unauthorized / unavailable ≠ zero (FI18).

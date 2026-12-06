@@ -217,77 +217,186 @@ class MetricDefinition:
 # Registry (authoritative UF IDs from P020-A dictionary; B1 implements subset)
 # ---------------------------------------------------------------------------
 
-METRIC_REGISTRY: dict[str, MetricDefinition] = {
-    "UF-STU-VALID": MetricDefinition(
-        metric_id="UF-STU-VALID",
-        display_name="Valid POSTED Student Collections",
-        domain=FinancialDomain.STUDENT,
-        family=MetricFamily.PERIOD_ACTIVITY,
-        date_basis="payment_date",
+def _def_money(
+    metric_id: str,
+    display_name: str,
+    domain: FinancialDomain,
+    family: MetricFamily,
+    date_basis: str,
+    *,
+    requires_student=False,
+    requires_expense=False,
+    requires_faculty=False,
+    destination: str,
+    implementation: ImplementationStatus = ImplementationStatus.FOUNDATION,
+) -> MetricDefinition:
+    return MetricDefinition(
+        metric_id=metric_id,
+        display_name=display_name,
+        domain=domain,
+        family=family,
+        date_basis=date_basis,
         unit="money",
-        implementation=ImplementationStatus.FOUNDATION,
+        implementation=implementation,
+        requires_student=requires_student,
+        requires_expense=requires_expense,
+        requires_faculty=requires_faculty,
+        destination=destination,
+    )
+
+
+METRIC_REGISTRY: dict[str, MetricDefinition] = {
+    "UF-STU-GROSS": _def_money(
+        "UF-STU-GROSS",
+        "Gross Original Recorded Student Collections",
+        FinancialDomain.STUDENT,
+        MetricFamily.PERIOD_ACTIVITY,
+        "payment_date",
         requires_student=True,
         destination="student_payment_register",
     ),
-    "UF-EXP-VALID": MetricDefinition(
-        metric_id="UF-EXP-VALID",
-        display_name="Valid Recorded Expense Payments",
-        domain=FinancialDomain.EXPENSE,
-        family=MetricFamily.PERIOD_ACTIVITY,
-        date_basis="payment_date",
-        unit="money",
-        implementation=ImplementationStatus.FOUNDATION,
+    "UF-STU-VALID": _def_money(
+        "UF-STU-VALID",
+        "Valid POSTED Student Collections",
+        FinancialDomain.STUDENT,
+        MetricFamily.PERIOD_ACTIVITY,
+        "payment_date",
+        requires_student=True,
+        destination="student_payment_register",
+    ),
+    "UF-STU-REV": _def_money(
+        "UF-STU-REV",
+        "Student Payment Reversal Adjustments",
+        FinancialDomain.STUDENT,
+        MetricFamily.REVERSAL_ADJUSTMENT,
+        "reversed_at",
+        requires_student=True,
+        destination="student_payment_register",
+    ),
+    "UF-STU-NET": _def_money(
+        "UF-STU-NET",
+        "Net Adjusted Recorded Student Collection Movement",
+        FinancialDomain.STUDENT,
+        MetricFamily.PERIOD_ACTIVITY,
+        "mixed",
+        requires_student=True,
+        destination="student_payment_register",
+    ),
+    "UF-EXP-GROSS": _def_money(
+        "UF-EXP-GROSS",
+        "Gross Original Recorded Expense Payments",
+        FinancialDomain.EXPENSE,
+        MetricFamily.PERIOD_ACTIVITY,
+        "payment_date",
         requires_expense=True,
         destination="expense_reports",
     ),
-    "UF-FC-VALID": MetricDefinition(
-        metric_id="UF-FC-VALID",
-        display_name="Valid Faculty Payouts",
-        domain=FinancialDomain.FACULTY,
-        family=MetricFamily.PERIOD_ACTIVITY,
-        date_basis="payment_date",
-        unit="money",
-        implementation=ImplementationStatus.FOUNDATION,
+    "UF-EXP-VALID": _def_money(
+        "UF-EXP-VALID",
+        "Valid Recorded Expense Payments",
+        FinancialDomain.EXPENSE,
+        MetricFamily.PERIOD_ACTIVITY,
+        "payment_date",
+        requires_expense=True,
+        destination="expense_reports",
+    ),
+    "UF-EXP-REV": _def_money(
+        "UF-EXP-REV",
+        "Expense Payment Reversal Adjustments",
+        FinancialDomain.EXPENSE,
+        MetricFamily.REVERSAL_ADJUSTMENT,
+        "reversed_at",
+        requires_expense=True,
+        destination="expense_reports",
+    ),
+    "UF-EXP-NET": _def_money(
+        "UF-EXP-NET",
+        "Net Adjusted Recorded Expense Movement",
+        FinancialDomain.EXPENSE,
+        MetricFamily.PERIOD_ACTIVITY,
+        "mixed",
+        requires_expense=True,
+        destination="expense_reports",
+    ),
+    "UF-FC-GROSS": _def_money(
+        "UF-FC-GROSS",
+        "Gross Original Recorded Faculty Payouts",
+        FinancialDomain.FACULTY,
+        MetricFamily.PERIOD_ACTIVITY,
+        "payment_date",
         requires_faculty=True,
         destination="faculty_compensation_reports",
     ),
-    "UF-OUT-VALID": MetricDefinition(
-        metric_id="UF-OUT-VALID",
-        display_name="Total Valid Recorded Outflows",
-        domain=FinancialDomain.UNIFIED,
-        family=MetricFamily.PERIOD_ACTIVITY,
-        date_basis="payment_date",
-        unit="money",
-        implementation=ImplementationStatus.FUTURE,
+    "UF-FC-VALID": _def_money(
+        "UF-FC-VALID",
+        "Valid Faculty Payouts",
+        FinancialDomain.FACULTY,
+        MetricFamily.PERIOD_ACTIVITY,
+        "payment_date",
+        requires_faculty=True,
+        destination="faculty_compensation_reports",
+    ),
+    "UF-FC-REV": _def_money(
+        "UF-FC-REV",
+        "Faculty Payout Reversal Adjustments",
+        FinancialDomain.FACULTY,
+        MetricFamily.REVERSAL_ADJUSTMENT,
+        "reversed_at",
+        requires_faculty=True,
+        destination="faculty_compensation_reports",
+    ),
+    "UF-FC-NET": _def_money(
+        "UF-FC-NET",
+        "Net Adjusted Recorded Faculty Payout Movement",
+        FinancialDomain.FACULTY,
+        MetricFamily.PERIOD_ACTIVITY,
+        "mixed",
+        requires_faculty=True,
+        destination="faculty_compensation_reports",
+    ),
+    "UF-OUT-VALID": _def_money(
+        "UF-OUT-VALID",
+        "Total Valid Recorded Outflows",
+        FinancialDomain.UNIFIED,
+        MetricFamily.PERIOD_ACTIVITY,
+        "payment_date",
         requires_expense=True,
         requires_faculty=True,
         destination="unified_finance_overview",
     ),
-    "UF-DIFF-CO": MetricDefinition(
-        metric_id="UF-DIFF-CO",
-        display_name="Recorded Collection–Outflow Difference",
-        domain=FinancialDomain.UNIFIED,
-        family=MetricFamily.PERIOD_ACTIVITY,
-        date_basis="payment_date",
-        unit="money",
-        implementation=ImplementationStatus.FUTURE,
+    "UF-DIFF-CO": _def_money(
+        "UF-DIFF-CO",
+        "Recorded Collection–Outflow Difference",
+        FinancialDomain.UNIFIED,
+        MetricFamily.PERIOD_ACTIVITY,
+        "payment_date",
         requires_student=True,
         requires_expense=True,
         requires_faculty=True,
         destination="unified_finance_overview",
     ),
-    "UF-DIFF-RP": MetricDefinition(
-        metric_id="UF-DIFF-RP",
-        display_name="Recorded Receivable–Payable Difference",
-        domain=FinancialDomain.UNIFIED,
-        family=MetricFamily.CURRENT_BALANCE,
-        date_basis="current_as_of",
-        unit="money",
+    "UF-DIFF-NET": _def_money(
+        "UF-DIFF-NET",
+        "Unified Net Adjusted Collection–Outflow Difference",
+        FinancialDomain.UNIFIED,
+        MetricFamily.PERIOD_ACTIVITY,
+        "mixed",
+        requires_student=True,
+        requires_expense=True,
+        requires_faculty=True,
+        destination="unified_finance_overview",
+    ),
+    "UF-DIFF-RP": _def_money(
+        "UF-DIFF-RP",
+        "Recorded Receivable–Payable Difference",
+        FinancialDomain.UNIFIED,
+        MetricFamily.CURRENT_BALANCE,
+        "current_as_of",
+        requires_student=True,
+        requires_expense=True,
+        requires_faculty=True,
+        destination="unified_finance_overview",
         implementation=ImplementationStatus.DEFERRED,
-        requires_student=True,
-        requires_expense=True,
-        requires_faculty=True,
-        destination="unified_finance_overview",
     ),
 }
 
@@ -297,6 +406,12 @@ def get_metric_definition(metric_id: str) -> MetricDefinition | None:
 
 
 def list_foundation_metric_ids() -> tuple[str, ...]:
+    """B1 core trio retained for compatibility naming."""
+    return ("UF-STU-VALID", "UF-EXP-VALID", "UF-FC-VALID")
+
+
+def list_activity_metric_ids() -> tuple[str, ...]:
+    """P020-B2 implemented activity catalogue (excludes deferred UF-DIFF-RP)."""
     return tuple(
         m.metric_id
         for m in METRIC_REGISTRY.values()
@@ -497,7 +612,7 @@ def _available_money(
     definition: MetricDefinition,
     *,
     amount: Decimal,
-    count: int,
+    count: int | None,
     date_ctx: UnifiedFinanceDateContext,
     auth: UnifiedFinanceAuthContext,
     centre_scope_mode: str,
@@ -511,7 +626,10 @@ def _available_money(
         date_basis=definition.date_basis,
         period_start=date_ctx.period.start,
         period_end=date_ctx.period.end,
-        as_of=None if definition.family == MetricFamily.PERIOD_ACTIVITY else date_ctx.as_of,
+        as_of=None
+        if definition.family
+        in (MetricFamily.PERIOD_ACTIVITY, MetricFamily.REVERSAL_ADJUSTMENT)
+        else date_ctx.as_of,
         centre_scope_mode=centre_scope_mode,
         centre_ids=centre_ids,
         lifecycle_states=lifecycle_states,
@@ -956,12 +1074,25 @@ def evaluate_metric(
         )
 
     if definition.implementation == ImplementationStatus.FOUNDATION:
-        if metric_id == "UF-STU-VALID":
-            return _student_valid_collections(auth_ctx, dctx)
-        if metric_id == "UF-EXP-VALID":
-            return _expense_valid_payments(user, auth_ctx, dctx)
-        if metric_id == "UF-FC-VALID":
-            return _faculty_valid_payouts(user, auth_ctx, dctx)
+        # Lazy import avoids circular init with activity module.
+        from . import unified_financial_activity as activity
+
+        if metric_id.startswith("UF-STU-"):
+            return activity.evaluate_student_activity_metric(metric_id, auth_ctx, dctx)
+        if metric_id.startswith("UF-EXP-"):
+            return activity.evaluate_expense_activity_metric(
+                user, metric_id, auth_ctx, dctx
+            )
+        if metric_id.startswith("UF-FC-"):
+            return activity.evaluate_faculty_activity_metric(
+                user, metric_id, auth_ctx, dctx
+            )
+        if metric_id == "UF-OUT-VALID":
+            return activity.evaluate_uf_out_valid(user, auth_ctx, dctx)
+        if metric_id == "UF-DIFF-CO":
+            return activity.evaluate_uf_diff_co(user, auth_ctx, dctx)
+        if metric_id == "UF-DIFF-NET":
+            return activity.evaluate_uf_diff_net(user, auth_ctx, dctx)
 
     return _combined_or_deferred(definition, auth_ctx, dctx)
 
@@ -1047,6 +1178,7 @@ __all__ = [
     "METRIC_REGISTRY",
     "get_metric_definition",
     "list_foundation_metric_ids",
+    "list_activity_metric_ids",
     "resolve_auth_context",
     "resolve_date_context",
     "evaluate_scope_compatibility",

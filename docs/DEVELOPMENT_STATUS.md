@@ -32,7 +32,7 @@ Status labels:
 | Admissions | Partial | P014 CRUD + P015-B1 fee summary + P015-B2 optional initial payment (Admin/Director). Cancel blocked when payment history exists. Fee-change history on detail (P015-B3). |
 | Enquiry conversion to admission | Working | Convert creates Admission and sets enquiry `CONVERTED` atomically (convert roles); optional initial payment when authorized (C27). |
 | Fees, payments, dues, receipts | Partial | P015 complete (C26–C30). **P016 COMPLETE (B1–B4A)**. **P017 COMPLETE for R1 development (C33–C48)**: outstanding, installments, follow-ups, unified workspace, dashboard integration. Operational ACTIVE activation still fail-closed. Live MOT cutover still gated. External MOT register **pending**. No refunds. Not production-ready. |
-| Expenses and faculty salary | Partial | **P018-BA COMPLETE (C67).** **P019 COMPLETE (C69–C81).** **P020-A ACCEPTED (C82–C83).** **P020-B1/B1A ACCEPTED (C84–C85):** read-only `unified_financial_reporting.py` foundation; **P020-B2 not started.** Production deployment NOT AUTHORIZED. Durable object storage remains production blocker. |
+| Expenses and faculty salary | Partial | **P018-BA COMPLETE (C67).** **P019 COMPLETE (C69–C81).** **P020-A ACCEPTED (C82–C83).** **P020-B1/B1A ACCEPTED (C84–C85).** **P020-B2/B2A ACCEPTED (C86–C87):** activity/reversal catalogue + UF-OUT-VALID/UF-DIFF-CO; **P020-B3 not started.** Production deployment NOT AUTHORIZED. Durable object storage remains production blocker. |
 | Revenue dashboard | Not started | Prototype only. |
 | Certificates | Stub | Empty app. Not approved to build. |
 | Reports | Stub | Empty app. |
@@ -215,7 +215,9 @@ P019-BA (6 December 2026): Faculty Compensation **consolidated acceptance ACCEPT
 
 P020-A (6 December 2026): Unified Financial Integration **architecture ACCEPTED (C82–C83)**. FI01–FI25; matrix **60/60**. Evidence: `docs/verification/p020-a/`. Schema freeze `finance.0022`.
 
-P020-B1/B1A (6 December 2026): Unified financial reporting **foundation ACCEPTED (C84–C85)**. `apps/finance/unified_financial_reporting.py`; auth/date/envelope; UF-STU/EXP/FC-VALID adapters; unavailable≠zero; no UI/migration. Matrix **120**; E2E A–O; evidence `docs/verification/p020-b1/` + `p020-b1a/`. **P020-B2 not started. Production deployment NOT AUTHORIZED.**
+P020-B1/B1A (6 December 2026): Unified financial reporting **foundation ACCEPTED (C84–C85)**. Matrix **120**; E2E A–O; evidence `docs/verification/p020-b1/` + `p020-b1a/`.
+
+P020-B2/B2A (6 December 2026): Unified financial **activity & reversals ACCEPTED (C86–C87)**. `unified_financial_activity.py`; gross/valid/rev/net; UF-OUT-VALID / UF-DIFF-CO / UF-DIFF-NET; matrix **180**; E2E A–T; evidence `docs/verification/p020-b2/` + `p020-b2a/`. Schema `finance.0022`. **P020-B3 not started. Production deployment NOT AUTHORIZED.**
 
 P013A acceptance (1 December 2026): `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` OK. Fresh isolated upgrade path applied `courses.0003` seed backfill (PY/JA/FS/SE/SP/MS/TA/CL) then `batches.0001_initial` with relationships preserved. Full suite: **138 passed**, 0 failed, 0 skipped. SQLite collision retries and IntegrityError retry path covered; PostgreSQL concurrent-create uniqueness remains a remaining verification requirement (not claimed from SQLite alone). Browser checks used throwaway SQLite `D:/ojas_ims_preview_p013a.sqlite3` on `127.0.0.1:8774`. Viewports: 320, 375, 390, 768, 1024, 1440, 1920 including list, Start New Batch, Edit Batch, faculty load, validation 400, dashboard Ongoing Batches KPI, admissions placeholder. Screenshots: `docs/verification/p013/`. P012A remained a separate commit (`ef66115`).
 

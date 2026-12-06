@@ -58,7 +58,8 @@ Director/Admin org-wide roles may see institute-level combined metrics when modu
 
 ## 5. Unified reporting service (proposed — B1+)
 
-Module: `apps/finance/unified_financial_reporting.py` — **implemented in P020-B1 (C84–C85)** for foundation contracts + representative UF-STU/EXP/FC-VALID adapters. Combined amount calculations remain future phases.
+Module: `apps/finance/unified_financial_reporting.py` — **P020-B1 (C84–C85)** foundation.  
+Activity: `apps/finance/unified_financial_activity.py` — **P020-B2 (C86–C87)** gross/valid/rev/net + combined UF-OUT-VALID/UF-DIFF-CO/UF-DIFF-NET.
 
 Responsibilities:
 
