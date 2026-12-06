@@ -14,6 +14,8 @@ from .models import (
     FacultyCompensationApprovalHistory,
     FacultyCompensationEntitlement,
     FacultyCompensationEntitlementSequence,
+    FacultyCompensationPayout,
+    FacultyCompensationPayoutSequence,
     RecurringExpense,
     RecurringExpenseChangeHistory,
     RecurringExpenseOccurrence,
@@ -842,3 +844,26 @@ class FacultyCompensationApprovalHistoryAdmin(_ExpenseReadOnlyAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(FacultyCompensationPayoutSequence)
+class FacultyCompensationPayoutSequenceAdmin(_ExpenseReadOnlyAdmin):
+    list_display = ("year", "next_value", "created_at", "updated_at")
+    ordering = ("-year",)
+    readonly_fields = ("year", "next_value", "created_at", "updated_at")
+
+
+@admin.register(FacultyCompensationPayout)
+class FacultyCompensationPayoutAdmin(_ExpenseReadOnlyAdmin):
+    list_display = (
+        "payout_number",
+        "faculty_name_snapshot",
+        "amount",
+        "payment_date",
+        "mode",
+        "status",
+    )
+    list_filter = ("status", "mode")
+    search_fields = ("payout_number", "faculty_name_snapshot", "entitlement_number_snapshot")
+    readonly_fields = [f.name for f in FacultyCompensationPayout._meta.fields]
+    ordering = ("-payment_date", "-id")

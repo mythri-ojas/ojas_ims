@@ -44,7 +44,13 @@ def build_scenarios(ctx):
             and ctx.fm().FacultyCompensationEntitlement._meta.app_label == "finance"
         ),
     )
-    add("ARC06 No payout model yet (B4)", lambda: ctx.assert_false(hasattr(ctx.fm(), "FacultyCompensationPayout")))
+    add(
+        "ARC06 Payout lives outside ExpensePayment (B4+)",
+        lambda: ctx.assert_true(
+            hasattr(ctx.fm(), "FacultyCompensationPayout")
+            and ctx.fm().FacultyCompensationPayout._meta.app_label == "finance"
+        ),
+    )
     add("ARC07 EX20 expense tables unused", lambda: ctx.assert_eq(Expense.objects.count(), ctx.baseline_expense))
     add("ARC08 D-P019-01 finance placement", lambda: ctx.assert_eq(FacultyCompensationAgreement._meta.app_label, "finance"))
     add("ARC09 D-P019-02 FIXED+PERCENT", lambda: ctx.assert_true({"FIXED", "PERCENT_COLLECTIONS"} <= set(FacultyCompensationAgreement.Scheme.values)))

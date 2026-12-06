@@ -34,7 +34,13 @@ def build_scenarios(ctx):
     add("ARC02 Entitlement in finance", lambda: ctx.assert_eq(FacultyCompensationEntitlement._meta.app_label, "finance"))
     add("ARC03 Sequence present", lambda: ctx.assert_true(hasattr(ctx.fm(), "FacultyCompensationEntitlementSequence")))
     add("ARC04 Approval history present", lambda: ctx.assert_true(hasattr(ctx.fm(), "FacultyCompensationApprovalHistory")))
-    add("ARC05 No payout model", lambda: ctx.assert_false(hasattr(ctx.fm(), "FacultyCompensationPayout")))
+    add(
+        "ARC05 Payout separate from ExpensePayment",
+        lambda: ctx.assert_true(
+            hasattr(ctx.fm(), "FacultyCompensationPayout")
+            and ctx.fm().FacultyCompensationPayout.__name__ != "ExpensePayment"
+        ),
+    )
     add("ARC06 EX20 expense unused", lambda: ctx.assert_eq(Expense.objects.count(), ctx.baseline_expense))
     add("ARC07 Payment count baseline or test-only growth tracked", lambda: ctx.assert_true(Payment.objects.count() >= ctx.baseline_payment))
     add("ARC08 ExpensePayment unused", lambda: ctx.assert_eq(ExpensePayment.objects.count(), ctx.baseline_epayment))

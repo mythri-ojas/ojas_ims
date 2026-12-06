@@ -4118,3 +4118,184 @@ class FacultyCompensationApprovalHistory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.entitlement_id} {self.event_type} @{self.acted_at}"
+
+
+class FacultyCompensationPayoutSequence(models.Model):
+    """Annual FCPAY-YYYY-#### counter (P019-B4 / FC14)."""
+
+    year = models.PositiveIntegerField(unique=True)
+    next_value = models.PositiveBigIntegerField(
+        default=1,
+        help_text="Next integer to allocate for FCPAY-{year}-#### (padding ≥ 4).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Faculty compensation payout sequence"
+        verbose_name_plural = "Faculty compensation payout sequences"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(next_value__gte=1),
+                name="finance_fcpayseq_next_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(year__gte=2000),
+                name="finance_fcpayseq_year_plausible",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"FCPAY-{self.year} next={self.next_value}"
+
+
+class FacultyCompensationPayout(models.Model):
+    """Posted faculty compensation payout (P019-B4). Not an ExpensePayment."""
+
+    class Mode(models.TextChoices):
+        CASH = "CASH", "Cash"
+        UPI = "UPI", "UPI"
+        BANK_TRANSFER = "BANK_TRANSFER", "Bank Transfer"
+        CARD = "CARD", "Card"
+
+    class Status(models.TextChoices):
+        POSTED = "POSTED", "Posted"
+        REVERSED = "REVERSED", "Reversed"
+
+    payout_number = models.CharField(max_length=32, unique=True, editable=False)
+    entitlement = models.ForeignKey(
+        FacultyCompensationEntitlement,
+        on_delete=models.PROTECT,
+        related_name="payouts",
+    )
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    payment_date = models.DateField(db_index=True)
+    mode = models.CharField(max_length=20, choices=Mode.choices)
+    transaction_reference = models.CharField(max_length=64, blank=True, default="")
+    status = models.CharField(
+        max_length=12,
+        choices=Status.choices,
+        default=Status.POSTED,
+        db_index=True,
+    )
+    remarks = models.TextField(blank=True, default="")
+    backdate_reason = models.TextField(blank=True, default="")
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_payouts_recorded",
+    )
+    recorded_at = models.DateTimeField(auto_now_add=True)
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    reversed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faculty_compensation_payouts_reversed",
+    )
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reversal_reason = models.TextField(blank=True, default="")
+    # Historical attribution snapshots (FC15 / FPAY24).
+    centre = models.ForeignKey(
+        "core.Centre",
+        on_delete=models.PROTECT,
+        related_name="faculty_compensation_payouts",
+    )
+    centre_code_snapshot = models.CharField(max_length=16)
+    centre_name_snapshot = models.CharField(max_length=120)
+    faculty_id_snapshot = models.PositiveIntegerField()
+    faculty_name_snapshot = models.CharField(max_length=100)
+    course_id_snapshot = models.PositiveIntegerField()
+    course_name_snapshot = models.CharField(max_length=120)
+    course_code_snapshot = models.CharField(max_length=16, blank=True, default="")
+    batch_id_snapshot = models.PositiveIntegerField(null=True, blank=True)
+    batch_number_snapshot = models.CharField(max_length=40, blank=True, default="")
+    entitlement_number_snapshot = models.CharField(max_length=32)
+    agreement_number_snapshot = models.CharField(max_length=32, blank=True, default="")
+    scheme_snapshot = models.CharField(max_length=24)
+    approved_amount_snapshot = models.DecimalField(max_digits=12, decimal_places=2)
+
+    class Meta:
+        ordering = ["-payment_date", "-id"]
+        verbose_name = "Faculty compensation payout"
+        verbose_name_plural = "Faculty compensation payouts"
+        indexes = [
+            models.Index(fields=["payment_date"]),
+            models.Index(fields=["status"]),
+            models.Index(fields=["entitlement", "status"]),
+            models.Index(fields=["centre", "status"]),
+            models.Index(fields=["status", "payment_date"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=Decimal("0.01")),
+                name="finance_fcpay_amount_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status="POSTED")
+                        & models.Q(reversed_by__isnull=True)
+                        & models.Q(reversed_at__isnull=True)
+                        & models.Q(reversal_reason="")
+                    )
+                    | (
+                        models.Q(status="REVERSED")
+                        & models.Q(reversed_by__isnull=False)
+                        & models.Q(reversed_at__isnull=False)
+                        & ~models.Q(reversal_reason="")
+                    )
+                ),
+                name="finance_fcpay_reversal_metadata_consistent",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.payout_number} ({self.amount})"
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            previous = FacultyCompensationPayout.objects.filter(pk=self.pk).first()
+            if previous:
+                self.payout_number = previous.payout_number
+                self.entitlement_id = previous.entitlement_id
+                self.amount = previous.amount
+                self.payment_date = previous.payment_date
+                self.mode = previous.mode
+                self.transaction_reference = previous.transaction_reference
+                self.remarks = previous.remarks
+                self.backdate_reason = previous.backdate_reason
+                self.recorded_by_id = previous.recorded_by_id
+                self.idempotency_key = previous.idempotency_key
+                self.centre_id = previous.centre_id
+                self.centre_code_snapshot = previous.centre_code_snapshot
+                self.centre_name_snapshot = previous.centre_name_snapshot
+                self.faculty_id_snapshot = previous.faculty_id_snapshot
+                self.faculty_name_snapshot = previous.faculty_name_snapshot
+                self.course_id_snapshot = previous.course_id_snapshot
+                self.course_name_snapshot = previous.course_name_snapshot
+                self.course_code_snapshot = previous.course_code_snapshot
+                self.batch_id_snapshot = previous.batch_id_snapshot
+                self.batch_number_snapshot = previous.batch_number_snapshot
+                self.entitlement_number_snapshot = previous.entitlement_number_snapshot
+                self.agreement_number_snapshot = previous.agreement_number_snapshot
+                self.scheme_snapshot = previous.scheme_snapshot
+                self.approved_amount_snapshot = previous.approved_amount_snapshot
+                if previous.status == self.Status.REVERSED:
+                    self.status = previous.status
+                    self.reversed_by_id = previous.reversed_by_id
+                    self.reversed_at = previous.reversed_at
+                    self.reversal_reason = previous.reversal_reason
+                elif self.status != self.Status.REVERSED:
+                    self.status = previous.status
+                    self.reversed_by = None
+                    self.reversed_at = None
+                    self.reversal_reason = ""
+        super().save(*args, **kwargs)

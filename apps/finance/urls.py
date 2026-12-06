@@ -52,6 +52,12 @@ from .faculty_compensation_entitlement_views import (
     faculty_compensation_entitlement_submit,
     faculty_compensation_entitlement_withdraw,
 )
+from .faculty_compensation_payout_views import (
+    faculty_compensation_payout_create,
+    faculty_compensation_payout_detail,
+    faculty_compensation_payout_list,
+    faculty_compensation_payout_reverse,
+)
 from .expense_views import (
     expense_approve,
     expense_attachment_download,
@@ -277,6 +283,26 @@ urlpatterns = [
         "faculty-compensation/entitlements/<int:pk>/cancel/",
         faculty_compensation_entitlement_cancel,
         name="faculty_compensation_entitlement_cancel",
+    ),
+    path(
+        "faculty-compensation/payouts/",
+        faculty_compensation_payout_list,
+        name="faculty_compensation_payout_list",
+    ),
+    path(
+        "faculty-compensation/entitlements/<int:entitlement_pk>/payouts/create/",
+        faculty_compensation_payout_create,
+        name="faculty_compensation_payout_create",
+    ),
+    path(
+        "faculty-compensation/payouts/<int:pk>/",
+        faculty_compensation_payout_detail,
+        name="faculty_compensation_payout_detail",
+    ),
+    path(
+        "faculty-compensation/payouts/<int:pk>/reverse/",
+        faculty_compensation_payout_reverse,
+        name="faculty_compensation_payout_reverse",
     ),
     path(
         "fee-dues/",

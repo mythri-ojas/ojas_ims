@@ -14,6 +14,7 @@ from common.permissions import (
     can_cancel_faculty_compensation_entitlements,
     can_decide_faculty_compensation_entitlement,
     can_draft_faculty_compensation_entitlements,
+    can_record_faculty_compensation_payouts,
     can_reopen_faculty_compensation_entitlement,
     can_view_faculty_compensation_entitlements,
     faculty_compensation_entitlement_permission_flags,
@@ -38,6 +39,10 @@ from .faculty_compensation_entitlements import (
     revise_entitlement_draft,
     submit_entitlement,
     withdraw_entitlement,
+)
+from .faculty_compensation_payouts import (
+    has_posted_payouts,
+    settlement_summary,
 )
 from .forms_faculty_compensation_entitlements import FacultyCompensationEntitlementForm
 from .models import FacultyCompensationEntitlement
@@ -206,10 +211,21 @@ def _scoped_or_404(request, pk):
 def faculty_compensation_entitlement_detail(request, pk):
     row = _scoped_or_404(request, pk)
     history = row.approval_history.select_related("actor").all()
+    payouts = row.payouts.select_related("recorded_by", "reversed_by").all()
+    summary = settlement_summary(row)
+    can_pay = (
+        can_record_faculty_compensation_payouts(request.user)
+        and row.approval_status == FacultyCompensationEntitlement.ApprovalStatus.APPROVED
+        and summary.get("outstanding") is not None
+        and summary["outstanding"] > 0
+    )
     context = {
         "page_title": "Faculty Entitlement",
         "entitlement": row,
         "history": history,
+        "payouts": payouts,
+        "settlement": summary,
+        "can_record_payout": can_pay,
         "can_decide_this_entitlement": can_decide_faculty_compensation_entitlement(
             request.user, row
         ),
@@ -220,6 +236,7 @@ def faculty_compensation_entitlement_detail(request, pk):
             can_cancel_faculty_compensation_entitlements(request.user)
             and row.approval_status
             == FacultyCompensationEntitlement.ApprovalStatus.APPROVED
+            and not has_posted_payouts(row)
         ),
     }
     context.update(faculty_compensation_entitlement_permission_flags(request.user))

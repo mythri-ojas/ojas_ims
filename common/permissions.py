@@ -618,6 +618,67 @@ def faculty_compensation_entitlement_permission_flags(user) -> dict:
         "can_cancel_faculty_compensation_entitlements": can_cancel_faculty_compensation_entitlements(
             user
         ),
+        "can_view_faculty_compensation_payouts": can_view_faculty_compensation_payouts(user),
+        "can_record_faculty_compensation_payouts": can_record_faculty_compensation_payouts(
+            user
+        ),
+        "can_reverse_faculty_compensation_payouts": can_reverse_faculty_compensation_payouts(
+            user
+        ),
+    }
+
+
+# P019-B4 Faculty compensation payouts (FC11–FC13).
+FACULTY_COMPENSATION_PAYOUT_VIEW_ROLES = FACULTY_COMPENSATION_ENTITLEMENT_VIEW_ROLES
+
+FACULTY_COMPENSATION_PAYOUT_RECORD_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+    User.Role.FINANCE,
+}
+
+FACULTY_COMPENSATION_PAYOUT_REVERSE_ROLES = {
+    User.Role.DIRECTOR,
+}
+
+FACULTY_COMPENSATION_PAYOUT_BACKDATE_ROLES = {
+    User.Role.DIRECTOR,
+    User.Role.ADMIN,
+}
+
+
+def can_view_faculty_compensation_payouts(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_COMPENSATION_PAYOUT_VIEW_ROLES)
+
+
+def can_record_faculty_compensation_payouts(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_COMPENSATION_PAYOUT_RECORD_ROLES)
+
+
+def can_reverse_faculty_compensation_payouts(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_COMPENSATION_PAYOUT_REVERSE_ROLES)
+
+
+def can_backdate_faculty_compensation_payouts(user) -> bool:
+    role = get_user_role(user)
+    return bool(role and role in FACULTY_COMPENSATION_PAYOUT_BACKDATE_ROLES)
+
+
+def faculty_compensation_payout_permission_flags(user) -> dict:
+    return {
+        "can_view_faculty_compensation_payouts": can_view_faculty_compensation_payouts(user),
+        "can_record_faculty_compensation_payouts": can_record_faculty_compensation_payouts(
+            user
+        ),
+        "can_reverse_faculty_compensation_payouts": can_reverse_faculty_compensation_payouts(
+            user
+        ),
+        "can_backdate_faculty_compensation_payouts": can_backdate_faculty_compensation_payouts(
+            user
+        ),
     }
 
 

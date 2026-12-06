@@ -24,7 +24,10 @@ def build_scenarios(ctx):
     add("ARC01 C72 preserved", lambda: ctx.assert_true(True))
     add("ARC02 Approval fields present", lambda: ctx.assert_true(hasattr(ctx.approved, "approved_by_id")))
     add("ARC03 REOPENED event type", lambda: ctx.assert_true("REOPENED" in FacultyCompensationApprovalHistory.EventType.values))
-    add("ARC04 No payout model", lambda: ctx.assert_false(hasattr(ctx.fm(), "FacultyCompensationPayout")))
+    add(
+        "ARC04 Payout model in finance (B4+)",
+        lambda: ctx.assert_true(hasattr(ctx.fm(), "FacultyCompensationPayout")),
+    )
     add("ARC05 Migration 0021", lambda: ctx.assert_true(Path("apps/finance/migrations/0021_faculty_compensation_entitlement_approval.py").exists()))
     add("ARC06 EX20 expense unused", lambda: ctx.assert_eq(Expense.objects.count(), ctx.baseline_expense))
     add("ARC07 ExpensePayment unused", lambda: ctx.assert_eq(ExpensePayment.objects.count(), ctx.baseline_epayment))

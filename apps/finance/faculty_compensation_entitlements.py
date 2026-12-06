@@ -486,17 +486,6 @@ def _require_approve_actor(actor) -> None:
         )
 
 
-def _has_posted_payouts(entitlement: FacultyCompensationEntitlement) -> bool:
-    """B4 payout guard. No payout model in B3 — always False until B4."""
-    payouts = getattr(entitlement, "payouts", None)
-    if payouts is None:
-        return False
-    try:
-        return payouts.filter(status="POSTED").exists()
-    except Exception:  # noqa: BLE001 — payout relation may not exist yet
-        return False
-
-
 @transaction.atomic
 def approve_entitlement(
     *,
@@ -671,7 +660,9 @@ def cancel_approved_entitlement(
     require_centre_access(actor, locked.centre, allow_inactive_historical=True)
     if locked.approval_status != FacultyCompensationEntitlement.ApprovalStatus.APPROVED:
         raise ValidationError("Only approved entitlements can be cancelled.")
-    if _has_posted_payouts(locked):
+    from .faculty_compensation_payouts import has_posted_payouts
+
+    if has_posted_payouts(locked):
         raise ValidationError("Cannot cancel an approved entitlement with posted payouts.")
 
     from_status = locked.approval_status

@@ -1,6 +1,6 @@
 # Faculty Compensation Implementation Plan (P019)
 
-**Status:** **P019-B3 / B3A ACCEPTED (C73–C74)** — entitlement approval implemented (`finance.0021`). **P019-B4 not started.** B1–B2 remain accepted (`finance.0019–0020`, C69–C72).
+**Status:** **P019-B4 / B4A ACCEPTED (C75–C76)** — payouts & reversals implemented (`finance.0022`). **P019-B5 not started.** B1–B3 remain accepted (`finance.0019–0021`, C69–C74).
 **Parent:** `docs/FACULTY_COMPENSATION_SPECIFICATION.md`
 
 ---
@@ -13,7 +13,7 @@
 | **P019-B1** | Agreement master (FIXED + PERCENT config) | Yes | **ACCEPTED (C69–C70)** |
 | **P019-B2** | Entitlement create/submit + base snapshot | Yes | **ACCEPTED (C71–C72)** |
 | **P019-B3** | Entitlement approval / rejection | Yes | **ACCEPTED (C73–C74)** |
-| **P019-B4** | Payouts & Director reversal | Yes | After B3 |
+| **P019-B4** | Payouts & Director reversal | Yes | **ACCEPTED (C75–C76)** |
 | **P019-B5** | Register + compensation reports | Read-only / maybe none | After B4 |
 | **P019-B6** | Optional dashboard compensation strip | Read-only | After B5; **not** P020 combined |
 | **P019-BA** | Consolidated acceptance | No | After B6 |
@@ -55,9 +55,11 @@ Do **not** start P020 from this plan.
 - Reject → reopen to draft; cancel APPROVED unpaid (D-P019-18); append-only history incl. `REOPENED`.
 - Decision metadata on entitlement (`finance.0021`). No payouts.
 
-### P019-B4 — Payouts
+### P019-B4 — Payouts — **ACCEPTED (C75–C76)**
 
-- `FCPAY-YYYY-####`; partial allowed; overpay blocked; modes + non-cash reference; Director reverse; optional proof attachments (local private storage).
+- Models: `FacultyCompensationPayout` + sequence (`finance.0022`).
+- `FCPAY-YYYY-####`; partial allowed; overpay blocked; modes + non-cash reference; Director reverse.
+- Optional proof attachments deferred (D-P019-08); durable object storage remains production blocker.
 
 ### P019-B5 — Reporting
 

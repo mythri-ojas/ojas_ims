@@ -83,6 +83,10 @@ NAV_SECTIONS = {
         "faculty_compensation_entitlement_reject",
         "faculty_compensation_entitlement_reopen",
         "faculty_compensation_entitlement_cancel",
+        "faculty_compensation_payout_list",
+        "faculty_compensation_payout_create",
+        "faculty_compensation_payout_detail",
+        "faculty_compensation_payout_reverse",
     },
     "centres": {
         "centre_list",
