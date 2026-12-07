@@ -346,8 +346,9 @@ class ExpenseDashboardDateBasisTests(ExpenseDashboardB7Base):
         reverse_expense_payment(
             actor=self.director, payment=pay, reason="December correction"
         )
-        # Freeze dashboard as_of December 6 so Nov obligations are outside current month.
-        as_of = date(2026, 12, 6)
+        # as_of must include the reversal business date (business_today), while
+        # keeping November obligations outside the current calendar month.
+        as_of = business_today()
         ctx = build_expense_dashboard_context(self.director, as_of=as_of)
         cards = {c["key"]: c for c in ctx["expense_financial_cards"]}
         self.assertEqual(cards["approved_obligations_month"]["amount"], Decimal("0.00"))

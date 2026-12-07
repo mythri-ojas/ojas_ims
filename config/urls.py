@@ -15,10 +15,14 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path,include
+from django.urls import path, include
+
+from apps.accounts.views import OjasLoginView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # Custom login must be registered before django.contrib.auth.urls.
+    path("accounts/login/", OjasLoginView.as_view(), name="login"),
     path(
         "accounts/",
         include("django.contrib.auth.urls"),

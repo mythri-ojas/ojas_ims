@@ -27,7 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "apps.accounts",
+    "apps.accounts.apps.AccountsConfig",
     "apps.core",
     "apps.courses",
     "apps.faculty",
@@ -49,6 +49,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.AuthenticationSessionMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -83,6 +84,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 15},
     },
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
@@ -90,7 +92,32 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
+    {
+        "NAME": "apps.accounts.password_validation.MaximumLengthValidator",
+        "OPTIONS": {"max_length": 256},
+    },
 ]
+
+# ---------------------------------------------------------------------------
+# P021-B1 — Authentication / session security policy (C99)
+# ---------------------------------------------------------------------------
+# Absolute cookie lifetime matches absolute authenticated session policy.
+SESSION_COOKIE_AGE = 12 * 60 * 60
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+# Idle/absolute enforcement is handled by AuthenticationSessionMiddleware.
+SESSION_SAVE_EVERY_REQUEST = False
+
+AUTH_SESSION_IDLE_SECONDS = 30 * 60
+AUTH_SESSION_ABSOLUTE_SECONDS = 12 * 60 * 60
+AUTH_LOGIN_FAILURE_LIMIT = 5
+AUTH_LOGIN_RESTRICTION_SECONDS = 15 * 60
+# Higher client threshold slows mass username lockout from one source.
+AUTH_LOGIN_CLIENT_FAILURE_LIMIT = 20
+# Never trust X-Forwarded-For unless explicitly enabled with proxy count.
+AUTH_TRUST_X_FORWARDED_FOR = env.bool("AUTH_TRUST_X_FORWARDED_FOR", default=False)
+AUTH_TRUSTED_PROXY_COUNT = env.int("AUTH_TRUSTED_PROXY_COUNT", default=0)
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Kolkata"
