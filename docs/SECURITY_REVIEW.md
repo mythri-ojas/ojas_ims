@@ -124,7 +124,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P020-B6/B6A ACCEPTED (C94–C95):** Finance Reports workspace; OR of existing domain permissions only; unauthorized Centre fail-closed; domain tabs preserve EX20; read-only GET; no exports; no permission expansion. P021 still required.
 - **P020-BA ACCEPTED (C96):** Consolidated security/isolation/revocation/leakage checks under development acceptance; no permission expansion; production deployment NOT AUTHORIZED. Readiness handoff: `docs/P021_SECURITY_REVIEW_READINESS.md`.
 - **P021-A ACCEPTED (C97–C98):** Security architecture, STRIDE threat model, attack surface, role matrix, findings register, remediation roadmap. Evidence: `docs/verification/p021-a/`.
-- **P021-B1/B1A ACCEPTED (C99–C100):** Authentication / password / session remediation. F-AUTH-01 and F-SESS-01 remediated. Open: F-AUTHZ-01, F-ADM-01, F-FIN-01, F-FILE-01, F-PG-01; deferred F-HDR-02, F-LOG-01, F-AUTHZ-02, F-FIN-02. Evidence: `docs/verification/p021-b1/`. **P021-B2 not started. Production NOT AUTHORIZED.**
+- **P021-B1/B1A ACCEPTED (C99–C100):** Authentication / password / session remediation. F-AUTH-01 and F-SESS-01 remediated. Evidence: `docs/verification/p021-b1/`.
+- **P021-B2/B2A ACCEPTED (C101–C102):** RBAC / object authorization. F-AUTHZ-01 and F-ADM-01 remediated; F-OBJ-01 partially remediated (expense routes). Open/deferred: F-AUTHZ-02, F-FIN-01, F-FILE-01, F-PG-01, F-HDR-02, F-LOG-01, F-FIN-02. Evidence: `docs/verification/p021-b2/`. **P021-B3 not started. Production NOT AUTHORIZED.**
 
 ## Frontend reference
 

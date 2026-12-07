@@ -10,7 +10,7 @@ Legend: **Y** allowed · **N** denied · **P** partial/object-scoped · **—** 
 
 | Module / action | DIR | ADM | MGR | FIN | COU | CRD | REC |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dashboard open | L | L | L | L | L | L | L |
+| Dashboard open | Y | Y | Y | Y | Y | Y | Y |
 | Dashboard finance widgets | Y | Y | Y | Y | Y* | Y* | Y* |
 | Enquiry view | Y | Y | Y | Y | Y | Y | Y |
 | Enquiry manage | Y | Y | Y | N | Y | Y | Y |
@@ -49,8 +49,9 @@ Legend: **Y** allowed · **N** denied · **P** partial/object-scoped · **—** 
 † Follow-up view set is DIR/ADM/MGR/COU/FIN only (not Coordinator/Receptionist).  
 ‡ Exact approve/pay sets: see `EXPENSE_*` / `FACULTY_*` helpers in `common/permissions.py` and domain matrices.
 
-## Gaps called out for remediation planning
+## Gaps (post P021-B2)
 
-1. **Dashboard lacks role_required** — any authenticated user reaches the page (content partially gated).  
-2. **Admin model editing** can bypass service-layer financial rules.  
-3. Template/sidebar visibility is **not** authorization.
+1. ~~Dashboard lacks role_required~~ — **remediated** (`can_access_operations_dashboard` + domain-gated PII).  
+2. ~~Admin model editing via is_staff alone~~ — **remediated** for finance ModelAdmins (business view helpers). DB immutability residual → B4.  
+3. Template/sidebar visibility is **not** authorization (unchanged principle).  
+4. Centre selection helpers / broader object Centre isolation → **B3** (F-AUTHZ-02 / F-OBJ-01 remainder).
