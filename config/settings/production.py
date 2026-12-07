@@ -1,18 +1,22 @@
-from .base import *
+from django.core.exceptions import ImproperlyConfigured
+
+from .base import *  # noqa: F403
 
 DEBUG = False
 
-ALLOWED_HOSTS = env.list(
+ALLOWED_HOSTS = env.list(  # noqa: F405
     "DJANGO_ALLOWED_HOSTS",
     default=[],
 )
 
-CSRF_TRUSTED_ORIGINS = env.list(
+CSRF_TRUSTED_ORIGINS = env.list(  # noqa: F405
     "DJANGO_CSRF_TRUSTED_ORIGINS",
     default=[],
 )
 
 SECURE_SSL_REDIRECT = True
+# Render (and similar) terminate TLS and forward proto — only trust this header
+# when the application is not exposed directly to the public internet.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
@@ -20,7 +24,54 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
+# F-HDR-02 — staged HSTS rollout (initial verification window).
+# includeSubDomains / preload remain disabled until all subdomains and eligibility
+# are operationally verified (see P021_B6_SECURITY_HEADER_POLICY.md).
+SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=300)  # noqa: F405
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+
+# Report-Only until Bootstrap CDN / inline shell script are vendored (F-HDR-01 / P8).
+# Enforcement would require material frontend redesign or unsafe-inline.
+CONTENT_SECURITY_POLICY_REPORT_ONLY = (
+    "default-src 'self'; "
+    "script-src 'self' https://cdn.jsdelivr.net; "
+    "style-src 'self' https://cdn.jsdelivr.net; "
+    "font-src 'self' https://cdn.jsdelivr.net data:; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self'"
+)
+
 # Fail fast in production if the database URL is missing.
 DATABASES = {
-    "default": env.db("DATABASE_URL"),
+    "default": env.db("DATABASE_URL"),  # noqa: F405
 }
+
+# Production fail-closed configuration guards (synthetic checks in B6 tests).
+_FORBIDDEN_SECRET_FRAGMENTS = (
+    "test-only-secret-key",
+    "insecure",
+    "changeme",
+    "django-insecure",
+)
+_secret = SECRET_KEY  # noqa: F405
+if not _secret or len(_secret) < 40:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set to a strong production value.")
+if any(frag in _secret.lower() for frag in _FORBIDDEN_SECRET_FRAGMENTS):
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY appears to be a development/test secret.")
+if not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be explicitly configured in production.")
+if "*" in ALLOWED_HOSTS:
+    raise ImproperlyConfigured("Wildcard ALLOWED_HOSTS is not permitted in production.")
+if not CSRF_TRUSTED_ORIGINS:
+    raise ImproperlyConfigured(
+        "DJANGO_CSRF_TRUSTED_ORIGINS must be explicitly configured in production."
+    )
+for origin in CSRF_TRUSTED_ORIGINS:
+    if not origin.startswith("https://"):
+        raise ImproperlyConfigured(
+            "Production CSRF_TRUSTED_ORIGINS entries must use https://."
+        )

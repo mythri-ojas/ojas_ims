@@ -18,6 +18,12 @@ from django.contrib import admin
 from django.urls import path, include
 
 from apps.accounts.views import OjasLoginView
+from apps.core import error_views
+
+handler400 = "apps.core.error_views.bad_request"
+handler403 = "apps.core.error_views.permission_denied"
+handler404 = "apps.core.error_views.page_not_found"
+handler500 = "apps.core.error_views.server_error"
 
 urlpatterns = [
     path('admin/', admin.site.urls),

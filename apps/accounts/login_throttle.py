@@ -140,6 +140,17 @@ def record_login_failure(*, username: str, client_key: str) -> None:
                 "updated_at",
             ]
         )
+    try:
+        from common.security_logging import AUTH_LOGGER, log_security_event
+
+        log_security_event(
+            AUTH_LOGGER,
+            event="authentication_failed",
+            outcome="denied",
+            reason="credentials_or_throttle",
+        )
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def record_login_success(*, username: str, client_key: str) -> None:
@@ -148,10 +159,19 @@ def record_login_success(*, username: str, client_key: str) -> None:
     if not user_key:
         return
     with transaction.atomic():
-        updated = LoginThrottle.objects.filter(scope=SCOPE_USERNAME, key=user_key).update(
+        LoginThrottle.objects.filter(scope=SCOPE_USERNAME, key=user_key).update(
             failed_count=0,
             restricted_until=None,
             window_started_at=None,
         )
-        if updated == 0:
-            return
+    try:
+        from common.security_logging import AUTH_LOGGER, log_security_event
+
+        log_security_event(
+            AUTH_LOGGER,
+            event="authentication_succeeded",
+            outcome="ok",
+            reason="login",
+        )
+    except Exception:  # noqa: BLE001
+        pass

@@ -1038,6 +1038,20 @@ def role_required(check_func, *, message="You do not have permission for this ac
                 return redirect_to_login(request.get_full_path())
             if not check_func(user):
                 messages.error(request, message)
+                try:
+                    from common.security_logging import AUTHZ_LOGGER, log_security_event
+
+                    log_security_event(
+                        AUTHZ_LOGGER,
+                        event="authorization_denied",
+                        outcome="denied",
+                        request=request,
+                        actor_id=getattr(user, "pk", None),
+                        reason="role_check_failed",
+                        status=403,
+                    )
+                except Exception:  # noqa: BLE001
+                    pass
                 raise PermissionDenied(message)
             return view_func(request, *args, **kwargs)
 

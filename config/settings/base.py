@@ -50,6 +50,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.accounts.middleware.AuthenticationSessionMiddleware",
+    "common.security_middleware.RequestCorrelationMiddleware",
+    "common.security_middleware.ApplicationSecurityHeadersMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -188,3 +190,96 @@ RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED = env.bool(
     "RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED",
     default=False,
 )
+
+# ---------------------------------------------------------------------------
+# P021-B6 — Application security headers / resource limits / logging (C109)
+# ---------------------------------------------------------------------------
+# Frame policy: DENY (clickjacking). XFrameOptionsMiddleware uses this setting.
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+# Local/test may stay HTTP; production overrides referrer + HSTS + Secure cookies.
+SECURE_REFERRER_POLICY = "same-origin"
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=()"
+# CSP Report-Only is enabled in production only (see production.py). Local/test
+# keep this empty so inline shell bootstrap does not flood browser console noise.
+CONTENT_SECURITY_POLICY_REPORT_ONLY = ""
+
+# Request size / upload memory thresholds (distinct from D-P018-19 5MB attachment cap).
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 1000
+
+CSRF_FAILURE_VIEW = "apps.core.error_views.csrf_failure"
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "sensitive_data": {
+            "()": "common.security_logging.SensitiveDataFilter",
+        },
+    },
+    "formatters": {
+        "ojasims": {
+            "format": "%(asctime)s %(levelname)s %(name)s %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["sensitive_data"],
+            "formatter": "ojasims",
+        },
+    },
+    "loggers": {
+        "ojasims": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "ojasims.application": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "ojasims.security": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "ojasims.authentication": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "ojasims.authorization": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "ojasims.finance": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "ojasims.storage": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "django.security": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "WARNING",
+    },
+}

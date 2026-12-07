@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views
+from .health import health_live
 from .centre_membership_views import (
     centre_membership_assign,
     centre_membership_reactivate,
@@ -18,6 +19,7 @@ from .centre_views import (
 )
 
 urlpatterns = [
+    path("health/live/", health_live, name="health_live"),
     path("", views.dashboard, name="dashboard"),
     path("centres/", centre_list, name="centre_list"),
     path("centres/create/", centre_create, name="centre_create"),
