@@ -1,0 +1,4 @@
+record_login_failure_queries=12
+is_login_allowed_queries=4
+successful_login_post_queries=19
+authenticated_dashboard_get_queries=59

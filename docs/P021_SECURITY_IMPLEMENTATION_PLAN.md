@@ -8,7 +8,7 @@
 | Phase | Scope | Primary findings | Migrations? |
 | --- | --- | --- | --- |
 | **P021-A** | Architecture, STRIDE, inventories, findings, roadmap | — | None |
-| **P021-B1** | Authentication, passwords, sessions, login hardening | F-AUTH-01, F-SESS-01 | Prefer none |
+| **P021-B1** | Authentication, passwords, sessions, login hardening | F-AUTH-01, F-SESS-01 | **DONE** — `accounts.0002` LoginThrottle |
 | **P021-B2** | RBAC consistency, object-level authZ, admin policy | F-AUTHZ-01, F-ADM-01, F-OBJ-01 | Prefer none; permissions only if approved |
 | **P021-B3** | Centre isolation + reporting leakage hardening | F-OBJ-01 (Centre), SR08–SR10 | None expected |
 | **P021-B4** | Financial integrity, approvals, reversals, concurrency, bypass hardening | F-FIN-01, F-PG-01, F-ENQ-01 | Only if approved DB constraints |

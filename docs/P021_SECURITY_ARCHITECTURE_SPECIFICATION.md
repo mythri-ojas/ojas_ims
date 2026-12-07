@@ -52,7 +52,7 @@ Adopted under **C97** where compatible with accepted architecture:
 | SR24 | Sensitive logging minimization | Guideline; not fully enforced/audited |
 | SR25 | Secrets outside VCS | `.gitignore` + `.env.example`; `SECRET_KEY` from env |
 | SR26 | Production fails safe | `DEBUG` default False; production SSL cookies; empty ALLOWED_HOSTS by default |
-| SR27 | Session/auth policy | Production secure cookies; base lacks explicit HttpOnly/SameSite overrides (Django defaults) |
+| SR27 | Session/auth policy | **Met in P021-B1** — base HttpOnly/SameSite/AGE; idle/absolute middleware; production Secure cookies |
 | SR28 | Dependency review | Inventory + attempted audit; see findings |
 | SR29 | Safe error handling | Production DEBUG False; local DEBUG True |
 | SR30 | Reporting read-only | P020 |

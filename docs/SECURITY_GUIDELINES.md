@@ -4,13 +4,15 @@ Findings below come from reading the repository. No secret values are included. 
 
 ## Authentication
 
-- Custom user model `accounts.User` with Django’s password hashers and the four default password validators.
-- Login, logout, and password views come from `django.contrib.auth.urls`.
+- Custom user model `accounts.User` with Django’s password hashers.
+- Password validators (P021-B1): minimum length **15**, maximum **256**, common/numeric/similarity checks. Legacy shorter hashes still authenticate; validators apply when setting a new password.
+- App login: `OjasLoginView` + throttled form. Admin login uses the same throttle policy.
+- Login rate limiting: DB-backed `LoginThrottle` (5 failures / 15 minutes per username; higher client-key cap against lockout abuse). No permanent automatic lockout. Do not trust `X-Forwarded-For` unless explicitly configured.
+- Session policy: HttpOnly + SameSite=Lax + 12h cookie age in base; idle **30 minutes** and absolute **12 hours** via `AuthenticationSessionMiddleware`; inactive/deactivated sessions flushed so reactivation cannot restore them.
+- Logout is POST + CSRF (GET returns 405). No remember-me in R1.
 - `LOGIN_URL`, `LOGIN_REDIRECT_URL`, and `LOGOUT_REDIRECT_URL` are set in `config/settings/base.py`.
 - Production sets `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, `SECURE_SSL_REDIRECT`, a proxy SSL header, nosniff, a same-origin referrer policy, and `X_FRAME_OPTIONS = "DENY"`.
 - Local settings force `DEBUG = True` and hosts `127.0.0.1` and `localhost`.
-
-Login is not rate-limited. That is acceptable for the current internal tool and should be revisited before a public URL is shared widely.
 
 ## Authorization
 

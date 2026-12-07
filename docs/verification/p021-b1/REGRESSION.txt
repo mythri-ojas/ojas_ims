@@ -1,0 +1,33 @@
+P021-B1/B1A regression evidence — 7 December 2026
+
+Baseline: e94f87039701beb059ef7accef98266d690ed2ea (P021-A)
+
+Commands:
+  python manage.py check --settings=config.settings.test
+    -> System check identified no issues (0 silenced).
+
+  python manage.py makemigrations --check --dry-run --settings=config.settings.test
+    -> No changes detected
+
+  python manage.py showmigrations accounts --settings=config.settings.test
+    -> accounts.0001 / accounts.0002 present (applied under pytest + isolated upgrade verify)
+
+  Isolated upgrade: accounts.0001 -> accounts.0002 OK
+
+  python -m pytest apps/accounts/tests/ -q
+    -> unit 24 + acceptance 1 (matrix 153 / E2E 20) PASS
+
+  python docs/verification/p021-b1/_browser_verify.py
+    -> TOTAL 70 overflows=0 console=0
+
+  python docs/verification/p021-b1/_orm_measure.py
+    -> record_login_failure=12; is_login_allowed=4; login_post=19; dashboard_get=59
+
+  python -m pytest -q
+    -> 1049 passed
+
+  git diff --check
+    -> clean
+
+Schema: accounts.0002_login_throttle_foundation (additive); finance.0022 unchanged
+Production: NOT AUTHORIZED
