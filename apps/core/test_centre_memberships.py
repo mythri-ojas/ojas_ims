@@ -11,8 +11,10 @@ from apps.core.centre_memberships import (
     can_access_centre,
     get_authorized_centre_ids,
     reactivate_centre_membership,
+    resolve_selected_centre_id,
     revoke_centre_membership,
     set_default_centre_membership,
+    set_selected_centre,
 )
 from apps.core.centres import create_centre, deactivate_centre
 from apps.core.models import UserCentreMembership
@@ -55,9 +57,19 @@ class CentreMembershipTests(TestCase):
         session.save()
         revoke_centre_membership(membership, actor=self.director)
         self.assertFalse(can_access_centre(self.manager, self.centre_a))
-        # Selector re-validates session and clears stale centre id
+        # P021-B3: revoked membership cannot use the selector (F-AUTHZ-02).
         response = self.client.get(reverse("centre_select"))
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 403)
+        # Session preference is not authorization; resolve clears stale ids.
+        from django.test import RequestFactory
+
+        req = RequestFactory().get("/")
+        req.user = self.manager
+        req.session = self.client.session
+        with self.assertRaises(ValidationError):
+            set_selected_centre(req, self.centre_a.pk)
+        self.assertIsNone(resolve_selected_centre_id(req))
+        req.session.save()
         self.assertNotIn(SESSION_SELECTED_CENTRE_ID, self.client.session)
 
     def test_inactive_centre_blocks_new_membership(self):

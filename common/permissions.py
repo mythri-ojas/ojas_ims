@@ -1010,6 +1010,7 @@ def centre_permission_flags(user) -> dict:
         "can_manage_centres": can_manage_centres(user),
         "can_manage_centre_memberships": can_manage_centre_memberships(user),
         "user_has_org_wide_centre_access": user_has_org_wide_centre_access(user),
+        "can_use_centre_selector": can_use_centre_selector(user),
     }
 
 

@@ -1,13 +1,15 @@
-"""Centre membership and selection views (P018-CF-B2/B3)."""
+"""Centre membership and selection views (P018-CF-B2/B3 / P021-B3)."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from common.permissions import (
     can_manage_centre_memberships,
+    can_use_centre_selector,
     centre_permission_flags,
     role_required,
     user_has_org_wide_centre_access,
@@ -25,6 +27,20 @@ from .centre_memberships import (
 )
 from .forms_centre_memberships import CentreMembershipAssignForm, CentreSelectForm
 from .models import Centre, UserCentreMembership
+
+
+def _membership_for_default_or_404(actor, pk: int) -> UserCentreMembership:
+    """Resolve set-default targets without leaking unauthorized memberships (P021-B3)."""
+    membership = get_object_or_404(
+        UserCentreMembership.objects.select_related("centre", "user"), pk=pk
+    )
+    if membership.user_id == actor.pk:
+        if not membership.is_active:
+            raise Http404("Membership not found.")
+        return membership
+    if can_manage_centre_memberships(actor):
+        return membership
+    raise Http404("Membership not found.")
 
 
 @login_required
@@ -113,11 +129,13 @@ def centre_membership_reactivate(request, pk):
 
 
 @login_required
+@role_required(
+    can_use_centre_selector,
+    message="You do not have permission to set a default centre.",
+)
 @require_POST
 def centre_membership_set_default(request, pk):
-    membership = get_object_or_404(
-        UserCentreMembership.objects.select_related("centre", "user"), pk=pk
-    )
+    membership = _membership_for_default_or_404(request.user, pk)
     try:
         set_default_centre_membership(membership, actor=request.user)
     except ValidationError as exc:
@@ -130,6 +148,10 @@ def centre_membership_set_default(request, pk):
 
 
 @login_required
+@role_required(
+    can_use_centre_selector,
+    message="You do not have permission to select a centre.",
+)
 @require_http_methods(["GET", "POST"])
 def centre_select(request):
     """Explicit centre switcher — session convenience only; revalidated each request."""

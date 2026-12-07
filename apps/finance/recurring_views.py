@@ -7,7 +7,6 @@ from datetime import timedelta
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
@@ -33,10 +32,10 @@ from .forms_recurring import (
 from .models import RecurringExpense, RecurringExpenseOccurrence
 from .recurring_expenses import (
     DueClassification,
-    can_access_recurring_expense,
     create_recurring_expense,
     find_virtual_occurrence,
     generate_expense_from_occurrence,
+    get_scoped_recurring_expenses,
     list_eligible_virtual_occurrences,
     list_schedule_with_materialized,
     pause_recurring_expense,
@@ -58,13 +57,11 @@ from .recurring_listing import (
 
 
 def _get_recurring_or_404(user, pk: int) -> RecurringExpense:
-    recurring = get_object_or_404(
-        RecurringExpense.objects.select_related("centre", "category"),
+    """Resolve through Centre/domain-scoped queryset (P021-B3 / F-OBJ-01)."""
+    return get_object_or_404(
+        get_scoped_recurring_expenses(user).select_related("centre", "category"),
         pk=pk,
     )
-    if not can_access_recurring_expense(user, recurring):
-        raise Http404("Recurring expense not found.")
-    return recurring
 
 
 def _list_context(request, filters, page_obj, stats):
