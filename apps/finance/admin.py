@@ -78,8 +78,8 @@ class _BusinessReadOnlyAdmin(admin.ModelAdmin):
         return False
 
     def has_change_permission(self, request, obj=None):
-        # Changelist/detail view-only via readonly fields; still gated by business role.
-        return self._business_allowed(request)
+        # P021-B4 / F-FIN-01: deny change form POSTs; view via has_view_permission only.
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return False

@@ -661,8 +661,8 @@ class P021B1AcceptanceTests(TestCase):
         for fid, phase in [
             ("F-HDR-02", "P021-B6"),
             ("F-LOG-01", "P021-B5/B6"),
-            ("F-AUTHZ-02", "P021-B2/B3"),
-            ("F-FIN-02", "P021-B4/B5"),
+            ("F-FILE-01", "P021-B5"),
+            ("F-PG-01", "P021-B4"),
         ]:
             h.add(
                 f"R56-preserve-{fid}",

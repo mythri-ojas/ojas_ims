@@ -349,7 +349,8 @@ class FeeChangeRequestWorkflowTests(TestCase):
         request = type("R", (), {"user": self.admin})()
         self.assertFalse(ma.has_add_permission(request))
         self.assertFalse(ma.has_delete_permission(request))
-        self.assertTrue(ma.has_change_permission(request))
+        # P021-B4: change POSTs denied; view remains via has_view_permission + readonly fields.
+        self.assertFalse(ma.has_change_permission(request))
         self.assertEqual(
             set(ma.get_readonly_fields(request)),
             {

@@ -6,7 +6,7 @@ from unittest import mock
 from django.contrib.admin.sites import site
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from apps.accounts.models import User
@@ -43,14 +43,28 @@ class ReceiptNumberingFoundationTests(TestCase):
         )
 
     def _pay(self, amount, *, key, mode=PaymentMode.CASH):
-        return record_payment(
-            admission=self.admission,
-            amount=amount,
-            mode=mode,
-            user=self.admin,
-            idempotency_key=key,
-            external_reference="" if mode == PaymentMode.CASH else f"REF-{key}",
-        )
+        # Keep issuance off so numbering tests control create_official_receipt explicitly.
+        with override_settings(
+            RECEIPT_ISSUANCE_ENABLED=False,
+            RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED=False,
+        ):
+            return record_payment(
+                admission=self.admission,
+                amount=amount,
+                mode=mode,
+                user=self.admin,
+                idempotency_key=key,
+                external_reference="" if mode == PaymentMode.CASH else f"REF-{key}",
+            )
+
+    def _issue(self, payment, *, user=None):
+        with override_settings(
+            RECEIPT_ISSUANCE_ENABLED=True,
+            RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED=True,
+            RECEIPT_EXTERNAL_REGISTER_VERIFIED=False,
+            RECEIPT_VOID_INTEGRATION_READY=True,
+        ):
+            return create_official_receipt(payment=payment, user=user or self.admin)
 
     def test_sequence_initialized_to_20270(self):
         seq = ensure_mot_receipt_sequence()
@@ -70,8 +84,8 @@ class ReceiptNumberingFoundationTests(TestCase):
     def test_first_and_subsequent_allocation(self):
         p1 = self._pay("5000.00", key="rcp-1")
         p2 = self._pay("3000.00", key="rcp-2")
-        r1 = create_official_receipt(payment=p1, user=self.admin)
-        r2 = create_official_receipt(payment=p2, user=self.admin)
+        r1 = self._issue(p1)
+        r2 = self._issue(p2)
         self.assertEqual(r1.receipt_number, "MOT20270")
         self.assertEqual(r2.receipt_number, "MOT20271")
         seq = ReceiptSequence.objects.get(key="MOT")
@@ -90,7 +104,7 @@ class ReceiptNumberingFoundationTests(TestCase):
             return_value=date(2027, 1, 1),
         ):
             pay = self._pay("100.00", key="rcp-year")
-            receipt = create_official_receipt(payment=pay, user=self.admin)
+            receipt = self._issue(pay)
         self.assertEqual(receipt.receipt_number, "MOT20999")
         self.assertEqual(ReceiptSequence.objects.get(key="MOT").next_number, 21000)
 
@@ -107,7 +121,7 @@ class ReceiptNumberingFoundationTests(TestCase):
             return_value=date(2027, 4, 1),
         ):
             pay = self._pay("100.00", key="rcp-fy")
-            receipt = create_official_receipt(payment=pay, user=self.admin)
+            receipt = self._issue(pay)
         self.assertEqual(receipt.receipt_number, "MOT20500")
         self.assertEqual(ReceiptSequence.objects.get(key="MOT").next_number, 20501)
 
@@ -119,18 +133,18 @@ class ReceiptNumberingFoundationTests(TestCase):
         seq.next_number = 100000
         seq.save(update_fields=["next_number", "updated_at"])
         pay = self._pay("100.00", key="rcp-wide")
-        receipt = create_official_receipt(payment=pay, user=self.admin)
+        receipt = self._issue(pay)
         self.assertEqual(receipt.receipt_number, "MOT100000")
 
     def test_collision_detection(self):
         pay = self._pay("100.00", key="rcp-col")
-        create_official_receipt(payment=pay, user=self.admin)
+        self._issue(pay)
         conflicts = detect_mot_collision(next_number=20270)
         self.assertIn("MOT20270", conflicts)
 
     def test_ensure_detects_conflict_when_sequence_missing(self):
         pay = self._pay("100.00", key="rcp-conflict-init")
-        create_official_receipt(payment=pay, user=self.admin)
+        self._issue(pay)
         ReceiptSequence.objects.filter(key="MOT").delete()
         with self.assertRaises(ValidationError):
             ensure_mot_receipt_sequence(initial_next=20270)
@@ -139,15 +153,15 @@ class ReceiptNumberingFoundationTests(TestCase):
 
     def test_duplicate_receipt_rejected(self):
         pay = self._pay("100.00", key="rcp-dup")
-        create_official_receipt(payment=pay, user=self.admin)
+        self._issue(pay)
         with self.assertRaises(ValidationError):
-            create_official_receipt(payment=pay, user=self.admin)
+            self._issue(pay)
 
     def test_reversed_payment_rejected(self):
         pay = self._pay("100.00", key="rcp-rev")
         reverse_payment(payment=pay, user=self.director, reason="Wrong entry")
         with self.assertRaises(ValidationError):
-            create_official_receipt(payment=pay, user=self.admin)
+            self._issue(pay)
 
     def test_record_payment_does_not_auto_issue(self):
         before = Receipt.objects.count()
@@ -158,7 +172,7 @@ class ReceiptNumberingFoundationTests(TestCase):
         self.assertIsNone(self.admission.standard_fee_at_admission)
         p1 = self._pay("4000.00", key="rcp-snap1")
         p2 = self._pay("2000.00", key="rcp-snap2")
-        r2 = create_official_receipt(payment=p2, user=self.finance)
+        r2 = self._issue(p2, user=self.finance)
         self.assertEqual(r2.previous_valid_paid_snapshot, Decimal("4000.00"))
         self.assertEqual(r2.payment_amount_snapshot, Decimal("2000.00"))
         self.assertEqual(r2.total_valid_paid_snapshot, Decimal("6000.00"))
@@ -172,7 +186,7 @@ class ReceiptNumberingFoundationTests(TestCase):
 
     def test_immutability_of_number_and_snapshots(self):
         pay = self._pay("100.00", key="rcp-imm")
-        receipt = create_official_receipt(payment=pay, user=self.admin)
+        receipt = self._issue(pay)
         original = receipt.receipt_number
         receipt.receipt_number = "MOT99999"
         receipt.student_name_snapshot = "Tampered"
@@ -194,13 +208,13 @@ class ReceiptNumberingFoundationTests(TestCase):
             side_effect=RuntimeError("boom"),
         ):
             with self.assertRaises(RuntimeError):
-                create_official_receipt(payment=pay, user=self.admin)
+                self._issue(pay)
         self.assertEqual(Receipt.objects.count(), 0)
         self.assertEqual(ReceiptSequence.objects.get(key="MOT").next_number, before)
 
     def test_void_does_not_decrement_sequence(self):
         pay = self._pay("100.00", key="rcp-voidseq")
-        receipt = create_official_receipt(payment=pay, user=self.admin)
+        receipt = self._issue(pay)
         after_issue = ReceiptSequence.objects.get(key="MOT").next_number
         reverse_payment(
             payment=pay,
@@ -231,7 +245,7 @@ class ReceiptNumberingFoundationTests(TestCase):
     def test_unique_receipt_number_constraint(self):
         p1 = self._pay("100.00", key="rcp-u1")
         p2 = self._pay("100.00", key="rcp-u2")
-        r1 = create_official_receipt(payment=p1, user=self.admin)
+        r1 = self._issue(p1)
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Receipt.objects.create(

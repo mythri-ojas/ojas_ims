@@ -3346,10 +3346,64 @@ class ExpensePayment(models.Model):
                 condition=models.Q(amount__gte=Decimal("0.01")),
                 name="finance_exppay_amount_positive",
             ),
+            models.CheckConstraint(
+                condition=(
+                    (
+                        models.Q(status="POSTED")
+                        & models.Q(reversed_by__isnull=True)
+                        & models.Q(reversed_at__isnull=True)
+                        & models.Q(reversal_reason="")
+                    )
+                    | (
+                        models.Q(status="REVERSED")
+                        & models.Q(reversed_by__isnull=False)
+                        & models.Q(reversed_at__isnull=False)
+                        & ~models.Q(reversal_reason="")
+                    )
+                ),
+                name="finance_exppay_reversal_metadata_consistent",
+            ),
         ]
 
     def __str__(self) -> str:
         return f"{self.payment_number} ({self.amount})"
+
+    def save(self, *args, **kwargs):
+        """Freeze posted financial facts (application paths; not DB triggers). P021-B4 / F-FIN-01."""
+        if self.pk:
+            previous = ExpensePayment.objects.filter(pk=self.pk).first()
+            if previous:
+                self.payment_number = previous.payment_number
+                self.expense_id = previous.expense_id
+                self.amount = previous.amount
+                self.payment_date = previous.payment_date
+                self.mode = previous.mode
+                self.transaction_reference = previous.transaction_reference
+                self.recipient = previous.recipient
+                self.payment_kind = previous.payment_kind
+                self.source_of_funds = previous.source_of_funds
+                self.remarks = previous.remarks
+                self.backdate_reason = previous.backdate_reason
+                self.is_retrospective = previous.is_retrospective
+                self.recorded_by_id = previous.recorded_by_id
+                self.idempotency_key = previous.idempotency_key
+                self.expense_number_snapshot = previous.expense_number_snapshot
+                self.centre_id_snapshot = previous.centre_id_snapshot
+                self.centre_code_snapshot = previous.centre_code_snapshot
+                self.centre_name_snapshot = previous.centre_name_snapshot
+                self.approved_amount_snapshot = previous.approved_amount_snapshot
+                if previous.status == self.Status.REVERSED:
+                    self.status = previous.status
+                    self.reversed_by_id = previous.reversed_by_id
+                    self.reversed_at = previous.reversed_at
+                    self.reversal_reason = previous.reversal_reason
+                elif self.status != self.Status.REVERSED:
+                    self.status = previous.status
+                    self.reversed_by = None
+                    self.reversed_at = None
+                    self.reversal_reason = ""
+        super().save(*args, **kwargs)
+
 
 class RecurringExpenseSequence(models.Model):
     """Annual REC-YYYY-#### counter (P018-B5 / RE02)."""

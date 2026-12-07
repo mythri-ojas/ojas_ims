@@ -1463,11 +1463,21 @@ def create_official_receipt(
     When called from ``record_payment``, pass ``admission_already_locked=True``.
     Not an HTTP endpoint. Receipt row is the durable issuance audit record
     (audit app has no event model yet).
+
+    P021-B4 / F-FIN-02: issuance safety gates are enforced here as well as
+    at the ``record_payment`` caller so direct helper invocation cannot bypass
+    RECEIPT_* cutover controls.
     """
     if user is None or not getattr(user, "is_authenticated", False):
         raise ValidationError("An authenticated issuer is required.")
     if payment is None or not getattr(payment, "pk", None):
         raise ValidationError("A valid payment is required.")
+    if not receipt_issuance_is_active():
+        reason = receipt_live_activation_blocked_reason()
+        raise ValidationError(
+            reason
+            or "Official receipt issuance is not active under current RECEIPT_* settings."
+        )
 
     def _issue() -> Receipt:
         if admission_already_locked:
