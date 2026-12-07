@@ -11,7 +11,7 @@
 | **P021-B1** | Authentication, passwords, sessions, login hardening | F-AUTH-01, F-SESS-01 | **DONE** — `accounts.0002` LoginThrottle |
 | **P021-B2** | Role / object / admin / dashboard authorization | F-AUTHZ-01, F-ADM-01, F-OBJ-01 (partial) | **DONE** — no migration |
 | **P021-B3** | Centre isolation + reporting leakage hardening | F-AUTHZ-02, F-OBJ-01 (Centre) | **DONE** — no migration |
-| **P021-B4** | Financial integrity, approvals, reversals, concurrency, bypass hardening | F-FIN-01, F-PG-01, F-ENQ-01 | Only if approved DB constraints |
+| **P021-B4** | Financial integrity, approvals, reversals, concurrency, bypass hardening | F-FIN-01 (partial), F-FIN-02, F-PG-01 (open) | **DONE** additive `finance.0023`; F-PG-01 remains OPEN |
 | **P021-B5** | Private files, receipts, sensitive data, cache headers | F-FILE-01/02, F-LOG-01 | Storage config; no student Centre backfill |
 | **P021-B6** | AppSec headers, CSP/CDN, dependencies, prod config, audit design | F-HDR-01, F-DEP-01, F-AUD-01 | Audit tables only if approved |
 | **P021-BA** | Consolidated security acceptance | All open must be closed or explicitly accepted | Freeze |

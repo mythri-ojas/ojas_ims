@@ -115,6 +115,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P021-B2/B2A — Role/object authorization ACCEPTED (C101–C102).** Evidence `docs/verification/p021-b2/`.
 
-**P021-B3/B3A — Centre isolation and reporting security ACCEPTED (C103–C104).** Evidence `docs/verification/p021-b3/`. **P021-B4 not started. Production NOT AUTHORIZED.**
+**P021-B3/B3A — Centre isolation and reporting security ACCEPTED (C103–C104).** Evidence `docs/verification/p021-b3/`.
 
-**P021-B4 (next) —** Financial integrity, concurrency, and bypass hardening.
+**P021-B4/B4A — Financial integrity ACCEPTED for development gates (C105–C106).** F-FIN-02 done; F-FIN-01 partial; F-PG-01 OPEN. Evidence `docs/verification/p021-b4/`. **P021-B5 not started. Production NOT AUTHORIZED.**
+
+**P021-B5 (next) —** Private files, receipts delivery, and sensitive-data security remediation.

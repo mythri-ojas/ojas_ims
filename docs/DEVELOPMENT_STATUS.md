@@ -235,7 +235,9 @@ P021-B1/B1A (7 December 2026): Authentication, password and session security **A
 
 P021-B2/B2A (7 December 2026): RBAC / object authorization **ACCEPTED (C101–C102)**. Dashboard domain gate; finance admin business permissions; scoped expense routes. Matrix **238**; E2E A–Y; browser **112**; suite **1057**. Evidence: `docs/verification/p021-b2/`.
 
-P021-B3/B3A (7 December 2026): Centre isolation / reporting security **ACCEPTED (C103–C104)**. F-AUTHZ-02 + F-OBJ-01 Centre remainder remediated; FI17 preserved. Matrix **280**; E2E A–AD; browser **140**; suite **1066**. Evidence: `docs/verification/p021-b3/`. **P021-B4 not started. Production deployment NOT AUTHORIZED.**
+P021-B3/B3A (7 December 2026): Centre isolation / reporting security **ACCEPTED (C103–C104)**. F-AUTHZ-02 + F-OBJ-01 Centre remainder remediated; FI17 preserved. Matrix **280**; E2E A–AD; browser **140**; suite **1066**. Evidence: `docs/verification/p021-b3/`.
+
+P021-B4/B4A (7 December 2026): Financial integrity **ACCEPTED for development gates (C105–C106)**. F-FIN-02 remediated; F-FIN-01 partial; F-PG-01 OPEN. Matrix **325**; browser **126**; suite **1075**; `finance.0023`. Evidence: `docs/verification/p021-b4/`. **P021-B5 not started. Production deployment NOT AUTHORIZED.**
 
 P013A acceptance (1 December 2026): `manage.py check` and `makemigrations --check --dry-run` under `config.settings.test` OK. Fresh isolated upgrade path applied `courses.0003` seed backfill (PY/JA/FS/SE/SP/MS/TA/CL) then `batches.0001_initial` with relationships preserved. Full suite: **138 passed**, 0 failed, 0 skipped. SQLite collision retries and IntegrityError retry path covered; PostgreSQL concurrent-create uniqueness remains a remaining verification requirement (not claimed from SQLite alone). Browser checks used throwaway SQLite `D:/ojas_ims_preview_p013a.sqlite3` on `127.0.0.1:8774`. Viewports: 320, 375, 390, 768, 1024, 1440, 1920 including list, Start New Batch, Edit Batch, faculty load, validation 400, dashboard Ongoing Batches KPI, admissions placeholder. Screenshots: `docs/verification/p013/`. P012A remained a separate commit (`ef66115`).
 

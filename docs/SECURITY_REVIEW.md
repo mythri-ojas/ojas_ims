@@ -126,7 +126,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P021-A ACCEPTED (C97–C98):** Security architecture, STRIDE threat model, attack surface, role matrix, findings register, remediation roadmap. Evidence: `docs/verification/p021-a/`.
 - **P021-B1/B1A ACCEPTED (C99–C100):** Authentication / password / session remediation. F-AUTH-01 and F-SESS-01 remediated. Evidence: `docs/verification/p021-b1/`.
 - **P021-B2/B2A ACCEPTED (C101–C102):** RBAC / object authorization. F-AUTHZ-01 and F-ADM-01 remediated; F-OBJ-01 partially remediated (expense routes). Evidence: `docs/verification/p021-b2/`.
-- **P021-B3/B3A ACCEPTED (C103–C104):** Centre isolation and reporting security. F-AUTHZ-02 and F-OBJ-01 Centre remainder remediated; FI17 student Centre unavailability preserved. Open/deferred: F-FIN-01, F-FIN-02, F-FILE-01, F-PG-01, F-HDR-02, F-LOG-01. Evidence: `docs/verification/p021-b3/`. **P021-B4 not started. Production NOT AUTHORIZED.**
+- **P021-B3/B3A ACCEPTED (C103–C104):** Centre isolation and reporting security. F-AUTHZ-02 and F-OBJ-01 Centre remainder remediated; FI17 preserved. Evidence: `docs/verification/p021-b3/`.
+- **P021-B4/B4A ACCEPTED for development gates (C105–C106):** financial integrity. F-FIN-02 remediated; F-FIN-01 partially remediated; F-PG-01 OPEN (no isolated PostgreSQL). Open/deferred: F-FILE-01, F-HDR-02, F-LOG-01, F-PG-01, F-FIN-01 residual. Evidence: `docs/verification/p021-b4/`. **P021-B5 not started. Production NOT AUTHORIZED.**
 
 ## Frontend reference
 
