@@ -3,7 +3,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.http import FileResponse, Http404
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
@@ -440,11 +440,13 @@ def expense_attachment_download(request, pk, attachment_id):
     )
     if not attachment.file:
         raise Http404
-    return FileResponse(
+    from .confidential_delivery import confidential_file_response
+
+    return confidential_file_response(
         attachment.file.open("rb"),
+        filename=attachment.original_filename or "attachment",
+        content_type=attachment.content_type or "application/octet-stream",
         as_attachment=True,
-        filename=attachment.original_filename,
-        content_type=attachment.content_type,
     )
 
 

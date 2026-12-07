@@ -29,6 +29,7 @@ from common.permissions import (
     can_view_expenses,
 )
 
+from .confidential_delivery import extension_matches_kind
 from .fee_followups import business_today
 from .models import Expense, ExpenseAttachment, ExpenseCategory, ExpenseSequence
 
@@ -389,7 +390,11 @@ def _detect_file_kind(head: bytes) -> str | None:
 
 def sanitize_attachment_filename(name: str) -> str:
     base = Path(name or "upload").name
+    # Drop absolute/drive prefixes and traversal segments before basename.
+    base = base.replace("\\", "/").split("/")[-1]
     base = base.replace("..", "").strip() or "upload"
+    # Strip control characters and other unsafe bytes.
+    base = "".join(ch for ch in base if ch.isprintable() and ch not in "\r\n\t")
     cleaned = _FILENAME_UNSAFE.sub("_", base)
     return cleaned[:200] or "upload"
 
@@ -408,11 +413,17 @@ def validate_attachment_upload(upload: UploadedFile) -> tuple[str, str, int]:
     upload.seek(0)
     kind = _detect_file_kind(head)
     allowed = settings.EXPENSE_ATTACHMENT_ALLOWED_CONTENT_TYPES
-    if kind not in allowed:
+    if kind is None or kind not in allowed:
         raise ValidationError(
             {"file": "Only PDF, JPEG, PNG, and WebP files are allowed."}
         )
     filename = sanitize_attachment_filename(upload.name)
+    # Extension alone is insufficient; when present it must agree with sniff.
+    if not extension_matches_kind(filename, kind):
+        raise ValidationError(
+            {"file": "File extension does not match the detected file type."}
+        )
+    # Never trust the client-declared Content-Type.
     return filename, kind, size
 
 

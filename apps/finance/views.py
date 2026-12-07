@@ -460,6 +460,8 @@ def _get_receipt_for_user(pk: int) -> Receipt:
 )
 @require_GET
 def receipt_detail(request, pk):
+    from .confidential_delivery import apply_confidential_headers
+
     receipt = _get_receipt_for_user(pk)
     presentation = build_receipt_presentation(receipt, output_kind="preview")
     log_receipt_output_event(receipt=receipt, user=request.user, action="view")
@@ -470,7 +472,9 @@ def receipt_detail(request, pk):
         "can_print_this_receipt": can_print_receipts(request.user),
     }
     context.update(admission_permission_flags(request.user))
-    return render(request, "finance/receipt_detail.html", context)
+    return apply_confidential_headers(
+        render(request, "finance/receipt_detail.html", context)
+    )
 
 
 @login_required
@@ -480,6 +484,8 @@ def receipt_detail(request, pk):
 )
 @require_GET
 def receipt_print(request, pk):
+    from .confidential_delivery import apply_confidential_headers
+
     receipt = _get_receipt_for_user(pk)
     presentation = build_receipt_presentation(receipt, output_kind="print")
     log_receipt_output_event(receipt=receipt, user=request.user, action="print_view")
@@ -488,7 +494,9 @@ def receipt_print(request, pk):
         "receipt": receipt,
         "rx": presentation,
     }
-    return render(request, "finance/receipt_print.html", context)
+    return apply_confidential_headers(
+        render(request, "finance/receipt_print.html", context)
+    )
 
 
 @login_required
@@ -498,6 +506,8 @@ def receipt_print(request, pk):
 )
 @require_GET
 def receipt_pdf(request, pk):
+    from .confidential_delivery import apply_confidential_headers, safe_content_disposition_filename
+
     receipt = _get_receipt_for_user(pk)
     try:
         pdf_bytes = render_receipt_pdf_bytes(receipt)
@@ -507,11 +517,9 @@ def receipt_pdf(request, pk):
 
     log_receipt_output_event(receipt=receipt, user=request.user, action="pdf_download")
     response = HttpResponse(pdf_bytes, content_type="application/pdf")
-    filename = pdf_download_filename(receipt)
+    filename = safe_content_disposition_filename(pdf_download_filename(receipt))
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
-    response["Cache-Control"] = "private, no-store"
-    response["X-Content-Type-Options"] = "nosniff"
-    return response
+    return apply_confidential_headers(response)
 
 
 @login_required

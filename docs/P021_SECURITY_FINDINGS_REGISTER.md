@@ -15,15 +15,15 @@ Severity: Critical · High · Medium · Low · Informational.
 | F-AUTH-01 | No login rate limiting / lockout / MFA | **Medium** | **Remediated (P021-B1)** — DB `LoginThrottle` (5/15m username; client abuse cap; no permanent lockout; MFA still deferred) | `/accounts/login/` + admin login | `apps/accounts/login_throttle.py`; B1 acceptance | P021-B1 DONE |
 | F-SESS-01 | Session security relies on Django defaults in base; only production sets Secure cookies; rotation-on-login not explicitly verified | **Medium** | **Remediated (P021-B1)** — HttpOnly/SameSite/AGE in base; idle 30m + absolute 12h middleware; login rotation verified; Secure remains production | `config/settings/*` + `AuthenticationSessionMiddleware` | B1 unit/acceptance | P021-B1 DONE |
 | F-AUD-01 | Central `audit` app is stub; enquiry writes historically not fully audited; no immutable centralized security event log | **Medium** | Missing control | `apps/audit` | Empty/stub app; domain histories partial | P021-B6 (design) / later |
-| F-FILE-01 | Private attachments use local filesystem under `MEDIA_ROOT/private`; durable private object storage not production-ready | **High** (prod) | Configuration dependency | `private_storage.py` | Render ephemeral disk; production blocker | P021-B5 + ops |
-| F-FILE-02 | Attachment download authorizes via scoped expense queryset but response may omit explicit no-store Cache-Control (receipts set it) | **Low** | Missing control | `expense_attachment_download` | Compare `receipt_pdf` headers | P021-B5 |
+| F-FILE-01 | Private attachments use local filesystem under `MEDIA_ROOT/private`; durable private object storage not production-ready | **High** (prod) | **Partially remediated (P021-B5)** — app-level private delivery/url rejection/validation hardened; durable production object storage remains PENDING ops | `private_storage.py` | Render ephemeral disk; production blocker | P021-B5 app DONE; prod storage PENDING |
+| F-FILE-02 | Attachment download authorizes via scoped expense queryset but response may omit explicit no-store Cache-Control (receipts set it) | **Low** | **Remediated and verified (P021-B5)** — `confidential_delivery` applies `private, no-store` + nosniff to attachment downloads and receipt HTML/print/PDF | `expense_attachment_download` + receipt views | B5 unit/acceptance/browser | P021-B5 DONE |
 | F-HDR-01 | No Content-Security-Policy; Bootstrap/Icons loaded from jsDelivr CDN | **Medium** | Missing control / supply chain | `templates/layouts/base.html`, settings | `SECURITY_GUIDELINES.md` P8 | P021-B6 |
 | F-HDR-02 | Production settings enable SSL redirect and secure cookies but do not set `SECURE_HSTS_*` | **Low** | Missing control / config | `config/settings/production.py` | Configuration inventory audit | P021-B6 |
 | F-ENQ-01 | Enquiry code allocation uses Max+1 pattern (collision under concurrency) | **Medium** | Confirmed integrity risk | Enquiry create | Guidelines note unique constraint races | P021-B4 (if in scope) / backlog |
 | F-DEP-01 | Continuous CVE monitoring process not established (point-in-time pip-audit was clean) | **Medium** | Process gap | `requirements/*.txt` | pip-audit: no known vulns at A; monitoring still needed | P021-B6 |
-| F-PG-01 | PostgreSQL concurrency / EXPLAIN / isolation for financial locks not verified against Neon | **High** (prod readiness) | **OPEN** — no isolated PostgreSQL in B4; SQLite sequential tests only; Neon access forbidden | Finance services | `P021_B4_POSTGRESQL_CONCURRENCY_VERIFICATION.md` | Infra + future PG verification |
+| F-PG-01 | PostgreSQL concurrency / EXPLAIN / isolation for financial locks not verified against Neon | **High** (prod readiness) | **OPEN** — no isolated PostgreSQL in B4; SQLite sequential tests only; Neon access forbidden | Finance services | `P021_B4_POSTGRESQL_CONCURRENCY_VERIFICATION.md` | P021-B4 OPEN / infra — future PG verification |
 | F-OBJ-01 | Residual IDOR review needed across all `<int:pk>` finance/expense/FC routes for centre + domain consistency | **Medium** | **Remediated and verified (P021-B3)** for Centre-attributed expense/FC/recurring object routes (scoped QS). Student Payment/Receipt Centre-sliced object isolation remains unavailable under FI17 (no Centre FK; no backfill) | Expense / recurring / FC views | B2 + B3 object tests | P021-B3 DONE (FI17 residual accepted limitation) |
-| F-LOG-01 | No project `LOGGING` configuration; sensitive logging minimization is guideline-level only | **Low** | Missing control | settings modules | Configuration inventory: `LOGGING` absent | P021-B5/B6 |
+| F-LOG-01 | No project `LOGGING` configuration; sensitive logging minimization is guideline-level only | **Low** | Missing control — B5 recorded residual only; full LOGGING architecture deferred | settings modules | Configuration inventory: `LOGGING` absent | P021-B5/B6 |
 | F-AUTHZ-02 | `centre_select` / `centre_membership_set_default` are `@login_required` without a dedicated role helper (centre scope enforced in service/view) | **Low** | **Remediated and verified (P021-B3)** — `@role_required(can_use_centre_selector)`; set-default uses non-leaking membership resolution | `apps/core/centre_membership_views.py` | B3 unit/acceptance | P021-B3 DONE |
 | F-FIN-02 | `create_official_receipt` does not re-check issuance env gates internally (callers: `record_payment` + tests) | **Informational** | **Remediated and verified (P021-B4)** — helper enforces `receipt_issuance_is_active()` before MOT allocation | `apps/finance/services.py` | B4 receipt gating tests | P021-B4 DONE |
 
@@ -35,12 +35,12 @@ Severity: Critical · High · Medium · Low · Informational.
 | No `mark_safe` / `\|safe` hits in app search | repo search |
 | No application `RawSQL` / `cursor.execute` hits | repo search (`cursor.execute` only in verification scripts) |
 | Production app `.objects.update` limited | `centre_memberships.py` default-clearing; financial updates are service-path |
-| Receipt PDF `Cache-Control: private, no-store` | `finance/views.py` (HTML print/detail omit Cache-Control) |
+| Receipt HTML/print/PDF + attachment download `Cache-Control: private, no-store` | `confidential_delivery.py` (P021-B5) |
 | No app management commands under `apps/*/management/commands/` | route/inventory audit |
 | Sole JSON endpoint | `GET /batches/eligible-faculty/` role-gated |
 | Receipt issuance fail-closed defaults | `RECEIPT_ISSUANCE_ENABLED=False`, external False |
-| Upload allowlist + size caps | base settings |
-| Private storage `base_url=None` | `private_storage.py` |
+| Upload allowlist + size caps + content sniff + extension match | base settings + `validate_attachment_upload` |
+| Private storage `base_url=""` and `.url` raises | `private_storage.py` (P021-B5) |
 | Financial services use `transaction.atomic` + `select_for_update` | expense/payment/FC modules |
 | Unified reports read-only + domain isolation | P020-BA |
 | Centre revocation fail-closed | P020 tests |
