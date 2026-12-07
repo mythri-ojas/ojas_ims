@@ -119,6 +119,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P021-B4/B4A — Financial integrity ACCEPTED for development gates (C105–C106).** F-FIN-02 done; F-FIN-01 partial; F-PG-01 OPEN. Evidence `docs/verification/p021-b4/`.
 
-**P021-B5/B5A — Private files / receipt delivery ACCEPTED for development gates (C107–C108).** F-FILE-02 done; F-FILE-01 app done / prod storage PENDING; F-PG-01 OPEN. Evidence `docs/verification/p021-b5/`. **P021-B6 not started. Production NOT AUTHORIZED.**
+**P021-B5/B5A — Private files / receipt delivery ACCEPTED for development gates (C107–C108).** F-FILE-02 done; F-FILE-01 app done / prod storage PENDING; F-PG-01 OPEN. Evidence `docs/verification/p021-b5/`.
 
-**P021-B6 (next) —** Application and production security headers, CSP/CDN, dependency monitoring, LOGGING architecture, audit design.
+**P021-B6/B6A — Application / production / operational security ACCEPTED for development gates (C109–C110).** F-HDR-02 app done / deploy PENDING; F-LOG-01 app done / shipping PENDING; F-PG-01 OPEN. Evidence `docs/verification/p021-b6/`. **P021-BA not started. Production NOT AUTHORIZED.**
+
+**P021-BA (next) —** Consolidated security acceptance across B1–B6 with remaining production blockers explicitly tracked.

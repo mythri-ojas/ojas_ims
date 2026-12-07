@@ -128,7 +128,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P021-B2/B2A ACCEPTED (C101–C102):** RBAC / object authorization. F-AUTHZ-01 and F-ADM-01 remediated; F-OBJ-01 partially remediated (expense routes). Evidence: `docs/verification/p021-b2/`.
 - **P021-B3/B3A ACCEPTED (C103–C104):** Centre isolation and reporting security. F-AUTHZ-02 and F-OBJ-01 Centre remainder remediated; FI17 preserved. Evidence: `docs/verification/p021-b3/`.
 - **P021-B4/B4A ACCEPTED for development gates (C105–C106):** financial integrity. F-FIN-02 remediated; F-FIN-01 partially remediated; F-PG-01 OPEN (no isolated PostgreSQL). Evidence: `docs/verification/p021-b4/`.
-- **P021-B5/B5A ACCEPTED for development gates (C107–C108):** private files + receipt delivery. F-FILE-02 remediated; F-FILE-01 application-level remediated; durable production storage PENDING; F-PG-01 OPEN; F-HDR-02/F-LOG-01 → B6; F-FIN-01 residual preserved. Evidence: `docs/verification/p021-b5/`. **P021-B6 not started. Production NOT AUTHORIZED.**
+- **P021-B5/B5A ACCEPTED for development gates (C107–C108):** private files + receipt delivery. F-FILE-02 remediated; F-FILE-01 application-level remediated; durable production storage PENDING; F-PG-01 OPEN; F-FIN-01 residual preserved. Evidence: `docs/verification/p021-b5/`.
+- **P021-B6/B6A ACCEPTED for development gates (C109–C110):** HSTS + LOGGING + headers/health/errors. F-HDR-02 app remediated (deploy PENDING); F-LOG-01 app remediated (shipping PENDING); F-HDR-01 CSP-RO partial; F-PG-01 OPEN; F-FILE-01 prod PENDING. Evidence: `docs/verification/p021-b6/`. **P021-BA not started. Production NOT AUTHORIZED.**
 
 ## Frontend reference
 

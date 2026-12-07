@@ -10,7 +10,12 @@ This checklist supports future production acceptance. **Completing P021-A does n
 - [ ] `DEBUG=False`
 - [ ] `DJANGO_ALLOWED_HOSTS` exact production hosts
 - [ ] `DJANGO_CSRF_TRUSTED_ORIGINS` includes HTTPS origins
-- [ ] `SECURE_SSL_REDIRECT` / proxy SSL header verified behind Render
+- [x] `SECURE_SSL_REDIRECT` / proxy SSL header configured (P021-B6)
+- [ ] `SECURE_SSL_REDIRECT` / proxy SSL header verified behind live Render
+- [x] `SECURE_HSTS_SECONDS` configured (default 300; no includeSubDomains/preload) — P021-B6
+- [ ] Deployed HSTS header verified on HTTPS responses
+- [x] Project `LOGGING` configured with redaction — P021-B6
+- [ ] Production log shipping / monitoring verified
 
 ## B. Cookies / sessions
 

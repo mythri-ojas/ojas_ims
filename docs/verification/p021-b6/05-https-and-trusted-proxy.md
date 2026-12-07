@@ -1,0 +1,3 @@
+﻿ HTTPS / proxy
+
+SECURE_SSL_REDIRECT + SECURE_PROXY_SSL_HEADER; deploy verification PENDING.

@@ -156,4 +156,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P021-B4/B4A ACCEPTED for development gates (C105–C106):** financial integrity harness + unit tests, browser 126, suite 1075; F-PG-01 OPEN. Evidence: `docs/verification/p021-b4/`.
 
-**P021-B5/B5A ACCEPTED for development gates (C107–C108):** private file + receipt delivery harness (272), unit tests, browser 112, suite 1087; F-FILE-02 done; F-FILE-01 app done / prod storage PENDING; F-PG-01 OPEN. Evidence: `docs/verification/p021-b5/`. **P021-B6 not started.**
+**P021-B5/B5A ACCEPTED for development gates (C107–C108):** private file + receipt delivery harness (272), unit tests, browser 112, suite 1087; F-FILE-02 done; F-FILE-01 app done / prod storage PENDING; F-PG-01 OPEN. Evidence: `docs/verification/p021-b5/`.
+
+**P021-B6/B6A ACCEPTED for development gates (C109–C110):** application/production security harness (316), unit tests, browser 126, suite 1096; F-HDR-02/F-LOG-01 app done with deploy/shipping PENDING; F-PG-01 OPEN. Evidence: `docs/verification/p021-b6/`. **P021-BA not started.**

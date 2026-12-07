@@ -13,7 +13,7 @@
 | **P021-B3** | Centre isolation + reporting leakage hardening | F-AUTHZ-02, F-OBJ-01 (Centre) | **DONE** — no migration |
 | **P021-B4** | Financial integrity, approvals, reversals, concurrency, bypass hardening | F-FIN-01 (partial), F-FIN-02, F-PG-01 (open) | **DONE** additive `finance.0023`; F-PG-01 remains OPEN |
 | **P021-B5** | Private files, receipts, sensitive data, cache headers | F-FILE-02 DONE; F-FILE-01 app DONE / prod PENDING; F-LOG-01 residual → B6 | **DONE** — no migration; durable storage ops PENDING |
-| **P021-B6** | AppSec headers, CSP/CDN, dependencies, prod config, audit design | F-HDR-01, F-DEP-01, F-AUD-01 | Audit tables only if approved |
+| **P021-B6** | AppSec headers, CSP/CDN, dependencies, prod config, logging | F-HDR-02 DONE (deploy PENDING); F-LOG-01 DONE (shipping PENDING); F-HDR-01 PARTIAL CSP-RO; F-DEP-01 process residual; F-AUD-01 design deferred | **DONE** — no migration |
 | **P021-BA** | Consolidated security acceptance | All open must be closed or explicitly accepted | Freeze |
 
 ## Cross-cutting rules
