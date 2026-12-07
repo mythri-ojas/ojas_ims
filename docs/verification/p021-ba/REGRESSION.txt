@@ -1,0 +1,12 @@
+# Full regression P021-BA
+
+Settings: config.settings.test
+DATABASE_URL: cleared (isolated test DB)
+Collected: 1097
+Passed: 1097
+Failed: 0
+Skipped: 0
+Errors: 0
+B6 baseline: 1096 passed
+Delta: +1 (apps/core/tests/test_p021_ba_acceptance.py)
+Engine: SQLite (test settings)

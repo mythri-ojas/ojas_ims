@@ -1,6 +1,8 @@
 # P021 Production Security Checklist (readiness — not authorization)
 
-This checklist supports future production acceptance. **Completing P021-A does not authorize deploy.**
+This checklist supports future production acceptance. **Completing P021-BA does not authorize deploy.**
+
+Authoritative readiness summary: `docs/P021_PRODUCTION_SECURITY_READINESS_CHECKLIST.md` · blockers: `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`.
 
 ## A. Secrets & config
 

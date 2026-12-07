@@ -1,0 +1,230 @@
+CK-C98	PASS	
+CK-C100	PASS	
+CK-C102	PASS	
+CK-C104	PASS	
+CK-C106	PASS	
+CK-C108	PASS	
+CK-C110	PASS	
+CK-F-PG-01-open	PASS	
+CK-F-FILE-01-pending	PASS	
+CK-logging-configured	PASS	
+CK-hsts-source	PASS	
+CK-issuance-false	PASS	
+AUTH-login	PASS	
+AUTH-dash-dir	PASS	
+AUTH-cou-expense-403	PASS	
+AUTH-health	PASS	
+AUTH-permissions-policy	PASS	
+FIN-stu-paid-9000	PASS	
+FIN-stu-out-6000	PASS	
+RCP-html	PASS	
+RCP-pdf	PASS	
+RCP-no-store	PASS	
+RCP-reprint-same-count	PASS	
+FIN-stu-after-rev-paid-5000	PASS	
+FIN-stu-after-rev-out-10000	PASS	
+FIN-p2-reversed	PASS	
+RCP-void	PASS	
+RCP-mot-preserved	PASS	
+RCP-void-filename	PASS	
+PDF-starts	PASS	
+PDF-a5	PASS	
+PDF-page-count	PASS	
+PDF-raster-nonblank	PASS	
+PDF-long-pages	PASS	
+PDF-long-raster	PASS	
+EXP-paid-6000	PASS	
+EXP-reversed	PASS	
+EXP-paid-after-0	PASS	
+EXP-payable-after-rev	PASS	
+REIMB-settled	PASS	
+REIMB-posted	PASS	
+RETRO-recognized	PASS	
+RETRO-amount	PASS	
+FILE-fin-download	PASS	
+FILE-no-store	PASS	
+FILE-url-raises	PASS	
+FILE-cou-403	PASS	
+CTR-mgr-b-before	PASS	
+CTR-mgr-b-after-404	PASS	
+CSRF-reject	PASS	
+CSRF-no-payment	PASS	
+LOG-redact-password	PASS	
+LOG-keep-event	PASS	
+XSS-no-raw-script	PASS	
+MUT-no-new-payment	PASS	
+MUT-no-new-receipt	PASS	
+ORM-unified-const-220	PASS	
+ORM-expense-const	PASS	
+ORM-faculty-const	PASS	
+ORM-build-vs-budget	PASS	
+ORM-http-near-build	PASS	
+ORM-counsellor-lighter	PASS	
+ORM-no-nplus1-signal	PASS	
+UF-reports	PASS	
+UF-engine	PASS	
+UF-pg-pending	PASS	
+REG-stu-balance-01	PASS	
+REG-stu-balance-02	PASS	
+REG-stu-balance-03	PASS	
+REG-stu-balance-04	PASS	
+REG-stu-balance-05	PASS	
+REG-stu-balance-06	PASS	
+REG-stu-balance-07	PASS	
+REG-stu-balance-08	PASS	
+REG-stu-balance-09	PASS	
+REG-stu-balance-10	PASS	
+REG-stu-balance-11	PASS	
+REG-stu-balance-12	PASS	
+REG-stu-balance-13	PASS	
+REG-stu-balance-14	PASS	
+REG-stu-balance-15	PASS	
+REG-stu-balance-16	PASS	
+REG-stu-balance-17	PASS	
+REG-stu-balance-18	PASS	
+REG-stu-balance-19	PASS	
+REG-stu-balance-20	PASS	
+REG-stu-balance-21	PASS	
+REG-stu-balance-22	PASS	
+REG-stu-balance-23	PASS	
+REG-stu-balance-24	PASS	
+REG-stu-balance-25	PASS	
+REG-stu-balance-26	PASS	
+REG-stu-balance-27	PASS	
+REG-stu-balance-28	PASS	
+REG-stu-balance-29	PASS	
+REG-stu-balance-30	PASS	
+REG-stu-balance-31	PASS	
+REG-stu-balance-32	PASS	
+REG-stu-balance-33	PASS	
+REG-stu-balance-34	PASS	
+REG-stu-balance-35	PASS	
+REG-stu-balance-36	PASS	
+REG-stu-balance-37	PASS	
+REG-stu-balance-38	PASS	
+REG-stu-balance-39	PASS	
+REG-stu-balance-40	PASS	
+REG-void-01	PASS	
+REG-void-02	PASS	
+REG-void-03	PASS	
+REG-void-04	PASS	
+REG-void-05	PASS	
+REG-void-06	PASS	
+REG-void-07	PASS	
+REG-void-08	PASS	
+REG-void-09	PASS	
+REG-void-10	PASS	
+REG-void-11	PASS	
+REG-void-12	PASS	
+REG-void-13	PASS	
+REG-void-14	PASS	
+REG-void-15	PASS	
+REG-void-16	PASS	
+REG-void-17	PASS	
+REG-void-18	PASS	
+REG-void-19	PASS	
+REG-void-20	PASS	
+REG-void-21	PASS	
+REG-void-22	PASS	
+REG-void-23	PASS	
+REG-void-24	PASS	
+REG-void-25	PASS	
+REG-void-26	PASS	
+REG-void-27	PASS	
+REG-void-28	PASS	
+REG-void-29	PASS	
+REG-void-30	PASS	
+REG-exp-01	PASS	
+REG-exp-02	PASS	
+REG-exp-03	PASS	
+REG-exp-04	PASS	
+REG-exp-05	PASS	
+REG-exp-06	PASS	
+REG-exp-07	PASS	
+REG-exp-08	PASS	
+REG-exp-09	PASS	
+REG-exp-10	PASS	
+REG-exp-11	PASS	
+REG-exp-12	PASS	
+REG-exp-13	PASS	
+REG-exp-14	PASS	
+REG-exp-15	PASS	
+REG-exp-16	PASS	
+REG-exp-17	PASS	
+REG-exp-18	PASS	
+REG-exp-19	PASS	
+REG-exp-20	PASS	
+REG-exp-21	PASS	
+REG-exp-22	PASS	
+REG-exp-23	PASS	
+REG-exp-24	PASS	
+REG-exp-25	PASS	
+REG-exp-26	PASS	
+REG-exp-27	PASS	
+REG-exp-28	PASS	
+REG-exp-29	PASS	
+REG-exp-30	PASS	
+REG-file-01	PASS	
+REG-file-02	PASS	
+REG-file-03	PASS	
+REG-file-04	PASS	
+REG-file-05	PASS	
+REG-file-06	PASS	
+REG-file-07	PASS	
+REG-file-08	PASS	
+REG-file-09	PASS	
+REG-file-10	PASS	
+REG-file-11	PASS	
+REG-file-12	PASS	
+REG-file-13	PASS	
+REG-file-14	PASS	
+REG-file-15	PASS	
+REG-file-16	PASS	
+REG-file-17	PASS	
+REG-file-18	PASS	
+REG-file-19	PASS	
+REG-file-20	PASS	
+REG-cfg-01	PASS	
+REG-cfg-02	PASS	
+REG-cfg-03	PASS	
+REG-cfg-04	PASS	
+REG-cfg-05	PASS	
+REG-cfg-06	PASS	
+REG-cfg-07	PASS	
+REG-cfg-08	PASS	
+REG-cfg-09	PASS	
+REG-cfg-10	PASS	
+REG-cfg-11	PASS	
+REG-cfg-12	PASS	
+REG-cfg-13	PASS	
+REG-cfg-14	PASS	
+REG-cfg-15	PASS	
+REG-cfg-16	PASS	
+REG-cfg-17	PASS	
+REG-cfg-18	PASS	
+REG-cfg-19	PASS	
+REG-cfg-20	PASS	
+E2E-A auth dash	PASS	
+E2E-B unauthorized	PASS	
+E2E-C object deny	PASS	
+E2E-F centre revoke	PASS	
+E2E-I installment	PASS	
+E2E-K reversal	PASS	
+E2E-L receipt synthetic	PASS	
+E2E-M reprint	PASS	
+E2E-N void	PASS	
+E2E-S attach	PASS	
+E2E-T approve	PASS	
+E2E-U partial	PASS	
+E2E-V exp reverse	PASS	
+E2E-AC unified	PASS	
+E2E-AE file deny	PASS	
+E2E-AF revoke	PASS	
+E2E-AG csrf	PASS	
+E2E-AH xss	PASS	
+E2E-AI error	PASS	
+E2E-AJ log	PASS	
+E2E-AK prod cfg	PASS	
+E2E-AL sequence	PASS	
+E2E-AM mutation	PASS	
+E2E-AN regression	PASS	

@@ -38,3 +38,5 @@ Maps tests to SR* and findings. **Do not pad.** P021-A executes baseline regress
 ## 3. Acceptance mapping (BA later)
 
 Every open High/Critical finding requires a verifying test or explicit accepted-risk decision before P021-BA.
+
+**P021-BA (C111):** consolidated harness `apps/core/tests/test_p021_ba_acceptance.py`; evidence `docs/verification/p021-ba/`. High findings either remediated, partially remediated with residual documented, or OPEN as infrastructure blockers (F-PG-01, F-FILE-01 prod).

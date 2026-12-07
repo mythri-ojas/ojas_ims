@@ -1,6 +1,8 @@
-# P021 Attack Surface Inventory (P021-A)
+# P021 Attack Surface Inventory (P021-A → BA)
 
 Generated from live Django URL resolution under `config.settings.test` plus code review. Admin CRUD surfaces summarized; not every admin history/delete path is listed individually.
+
+**P021-BA reconciliation:** see `docs/P021_FINAL_ATTACK_SURFACE_INVENTORY.md` for final consolidated surface table (dashboard authZ gap closed in B2; centre selector remediated in B3; private delivery in B5; headers/logging in B6).
 
 ## 1. Authentication endpoints
 
@@ -15,7 +17,7 @@ Generated from live Django URL resolution under `config.settings.test` plus code
 
 | Route | Mutation | AuthZ |
 | --- | --- | --- |
-| `/` dashboard | GET filters only | `@login_required` only (**gap**) |
+| `/` dashboard | GET filters only | `can_access_operations_dashboard` + domain gates (**F-AUTHZ-01 remediated B2**) |
 | `/centres/` … create/edit/deactivate | POST | Centre manage roles |
 | `/centres/select/` | POST/GET | `@role_required(can_use_centre_selector)` — **F-AUTHZ-02 remediated (P021-B3)** |
 | `/centres/memberships/…` assign/revoke/reactivate | POST | Centre membership manage |

@@ -1,7 +1,8 @@
-# P021 Security Findings Register (P021-A / C98)
+# P021 Security Findings Register (P021-A / C98 → P021-BA / C111)
 
-Status values: **Open** (audit only — no fix in P021-A).  
-Types: Confirmed vulnerability · Missing control · Configuration dependency · Accepted limitation · Deferred · Informational.
+Consolidated authoritative narrative: `docs/P021_CONSOLIDATED_SECURITY_FINDINGS_REGISTER.md`.
+
+Status values track remediation through B1–BA. Infrastructure-dependent items may remain PENDING while application remediation is DONE.
 
 Severity: Critical · High · Medium · Low · Informational.
 

@@ -37,6 +37,10 @@ Also read the docs that match the task: status, decisions, design system, and th
 11. Without autonomous authorization: stop; do not start the next roadmap item. With autonomous authorization: continue through authorized subphases, local-commit after acceptance, then STOP at the overall scope boundary.
 12. Do not push or deploy unless the user explicitly asks. Local commits after acceptance require either an explicit commit request or active autonomous checkpoint authorization.
 
+## Current roadmap boundary (post P021-BA / C111)
+
+P021 application-level security development is **COMPLETE**. Next authorized overall scope when granted: **P022 isolated UAT** (not started). Do not start P022/P023, deploy, Neon access, or MOT cutover without a new overall scope authorization. Production blockers remain open in `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`.
+
 ## Prototype versus code
 
 If a prototype field has no Django model, do not add the column because the HTML shows it. Record the gap in `DECISION_LOG.md` and ask (or accept a documented recommendation under autonomous mode when eligible).
