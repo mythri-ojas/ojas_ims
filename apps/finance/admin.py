@@ -1,5 +1,18 @@
 from django.contrib import admin
 
+from common.permissions import (
+    can_view_expense_categories,
+    can_view_expenses,
+    can_view_faculty_compensation_agreements,
+    can_view_faculty_compensation_entitlements,
+    can_view_faculty_compensation_payouts,
+    can_view_fee_change_requests,
+    can_view_fee_dues,
+    can_view_fee_followups,
+    can_view_payment_details,
+    can_view_receipts,
+)
+
 from .models import (
     Expense,
     ExpenseApprovalHistory,
@@ -42,8 +55,42 @@ from .models import (
 )
 
 
+class _BusinessReadOnlyAdmin(admin.ModelAdmin):
+    """P021-B2: is_staff alone is not enough — require a business view helper."""
+
+    business_permission = staticmethod(lambda user: False)
+
+    def _business_allowed(self, request) -> bool:
+        user = request.user
+        return bool(
+            getattr(user, "is_active", False)
+            and getattr(user, "is_staff", False)
+            and self.business_permission(user)
+        )
+
+    def has_module_permission(self, request):
+        return self._business_allowed(request)
+
+    def has_view_permission(self, request, obj=None):
+        return self._business_allowed(request)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        # Changelist/detail view-only via readonly fields; still gated by business role.
+        return self._business_allowed(request)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        return {}
+
+
 @admin.register(Payment)
-class PaymentAdmin(admin.ModelAdmin):
+class PaymentAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_payment_details)
     list_display = (
         "payment_number",
         "admission",
@@ -86,21 +133,10 @@ class PaymentAdmin(admin.ModelAdmin):
     )
     ordering = ("-payment_date", "-id")
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff  # view-only via readonly fields
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
-
 
 @admin.register(FeeChangeRequest)
-class FeeChangeRequestAdmin(admin.ModelAdmin):
+class FeeChangeRequestAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_fee_change_requests)
     list_display = (
         "id",
         "admission",
@@ -133,39 +169,17 @@ class FeeChangeRequestAdmin(admin.ModelAdmin):
     )
     ordering = ("-requested_at", "-id")
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
-
 
 @admin.register(ReceiptSequence)
-class ReceiptSequenceAdmin(admin.ModelAdmin):
+class ReceiptSequenceAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_receipts)
     list_display = ("key", "prefix", "next_number", "updated_at")
     readonly_fields = ("key", "prefix", "next_number", "updated_at")
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
-
 
 @admin.register(Receipt)
-class ReceiptAdmin(admin.ModelAdmin):
+class ReceiptAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_receipts)
     list_display = (
         "receipt_number",
         "payment",
@@ -213,21 +227,11 @@ class ReceiptAdmin(admin.ModelAdmin):
     )
     ordering = ("-issued_at", "-id")
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
 
 
 @admin.register(FeeSchedule)
-class FeeScheduleAdmin(admin.ModelAdmin):
+class FeeScheduleAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_fee_dues)
     """Diagnostic read-only registration — no operational schedule editing."""
 
     list_display = (
@@ -247,21 +251,11 @@ class FeeScheduleAdmin(admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         return [field.name for field in self.model._meta.fields]
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
 
 
 @admin.register(FeeInstallment)
-class FeeInstallmentAdmin(admin.ModelAdmin):
+class FeeInstallmentAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_fee_dues)
     """Diagnostic read-only registration — no operational installment editing."""
 
     list_display = (
@@ -284,21 +278,11 @@ class FeeInstallmentAdmin(admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         return [field.name for field in self.model._meta.fields]
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
 
 
 @admin.register(FeeScheduleBaselinePayment)
-class FeeScheduleBaselinePaymentAdmin(admin.ModelAdmin):
+class FeeScheduleBaselinePaymentAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_fee_dues)
     """Diagnostic read-only — baseline capture is service-only."""
 
     list_display = ("id", "schedule", "payment", "captured_by", "captured_at")
@@ -311,21 +295,11 @@ class FeeScheduleBaselinePaymentAdmin(admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         return [field.name for field in self.model._meta.fields]
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
 
 
 @admin.register(PaymentAllocation)
-class PaymentAllocationAdmin(admin.ModelAdmin):
+class PaymentAllocationAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_fee_dues)
     """Diagnostic read-only — FIFO allocation is service-only."""
 
     list_display = (
@@ -348,21 +322,11 @@ class PaymentAllocationAdmin(admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         return [field.name for field in self.model._meta.fields]
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
 
 
 @admin.register(FeeScheduleReviewEvent)
-class FeeScheduleReviewEventAdmin(admin.ModelAdmin):
+class FeeScheduleReviewEventAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_fee_dues)
     """Diagnostic read-only — review history is service-only (RC10/RC11)."""
 
     list_display = (
@@ -387,20 +351,10 @@ class FeeScheduleReviewEventAdmin(admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         return [field.name for field in self.model._meta.fields]
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
 
 
-class _FeeFollowUpReadOnlyAdmin(admin.ModelAdmin):
+class _FeeFollowUpReadOnlyAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_fee_followups)
     """Diagnostic read-only — fee follow-up operations are service-only (B3.2+)."""
 
     ordering = ("-id",)
@@ -408,17 +362,6 @@ class _FeeFollowUpReadOnlyAdmin(admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         return [field.name for field in self.model._meta.fields]
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
 
 
 @admin.register(FeeFollowUp)
@@ -583,7 +526,8 @@ class FeeFollowUpSequenceAdmin(_FeeFollowUpReadOnlyAdmin):
 
 
 @admin.register(ExpenseCategory)
-class ExpenseCategoryAdmin(admin.ModelAdmin):
+class ExpenseCategoryAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_expense_categories)
     """Read-only diagnostic admin — mutations go through staff UI services."""
 
     list_display = (
@@ -608,31 +552,10 @@ class ExpenseCategoryAdmin(admin.ModelAdmin):
     )
     ordering = ("name", "id")
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
 
 
-class _ExpenseReadOnlyAdmin(admin.ModelAdmin):
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def get_actions(self, request):
-        return {}
+class _ExpenseReadOnlyAdmin(_BusinessReadOnlyAdmin):
+    business_permission = staticmethod(can_view_expenses)
 
 
 @admin.register(ExpenseSequence)
@@ -767,6 +690,7 @@ class RecurringExpenseChangeHistoryAdmin(_ExpenseReadOnlyAdmin):
 
 @admin.register(FacultyCompensationAgreementSequence)
 class FacultyCompensationAgreementSequenceAdmin(_ExpenseReadOnlyAdmin):
+    business_permission = staticmethod(can_view_faculty_compensation_agreements)
     list_display = ("year", "next_value", "created_at", "updated_at")
     ordering = ("-year",)
     readonly_fields = ("year", "next_value", "created_at", "updated_at")
@@ -774,6 +698,7 @@ class FacultyCompensationAgreementSequenceAdmin(_ExpenseReadOnlyAdmin):
 
 @admin.register(FacultyCompensationAgreement)
 class FacultyCompensationAgreementAdmin(_ExpenseReadOnlyAdmin):
+    business_permission = staticmethod(can_view_faculty_compensation_agreements)
     list_display = (
         "agreement_number",
         "faculty",
@@ -796,6 +721,7 @@ class FacultyCompensationAgreementAdmin(_ExpenseReadOnlyAdmin):
 
 @admin.register(FacultyCompensationAgreementChangeHistory)
 class FacultyCompensationAgreementChangeHistoryAdmin(_ExpenseReadOnlyAdmin):
+    business_permission = staticmethod(can_view_faculty_compensation_agreements)
     list_display = ("agreement", "event_type", "actor", "acted_at")
     list_filter = ("event_type",)
     readonly_fields = [
@@ -809,6 +735,7 @@ class FacultyCompensationAgreementChangeHistoryAdmin(_ExpenseReadOnlyAdmin):
 
 @admin.register(FacultyCompensationEntitlementSequence)
 class FacultyCompensationEntitlementSequenceAdmin(_ExpenseReadOnlyAdmin):
+    business_permission = staticmethod(can_view_faculty_compensation_entitlements)
     list_display = ("year", "next_value", "created_at", "updated_at")
     ordering = ("-year",)
     readonly_fields = ("year", "next_value", "created_at", "updated_at")
@@ -816,6 +743,7 @@ class FacultyCompensationEntitlementSequenceAdmin(_ExpenseReadOnlyAdmin):
 
 @admin.register(FacultyCompensationEntitlement)
 class FacultyCompensationEntitlementAdmin(_ExpenseReadOnlyAdmin):
+    business_permission = staticmethod(can_view_faculty_compensation_entitlements)
     list_display = (
         "entitlement_number",
         "faculty",
@@ -837,6 +765,7 @@ class FacultyCompensationEntitlementAdmin(_ExpenseReadOnlyAdmin):
 
 @admin.register(FacultyCompensationApprovalHistory)
 class FacultyCompensationApprovalHistoryAdmin(_ExpenseReadOnlyAdmin):
+    business_permission = staticmethod(can_view_faculty_compensation_entitlements)
     list_display = ("entitlement", "event_type", "actor", "acted_at")
     list_filter = ("event_type",)
     readonly_fields = [f.name for f in FacultyCompensationApprovalHistory._meta.fields]
@@ -848,6 +777,7 @@ class FacultyCompensationApprovalHistoryAdmin(_ExpenseReadOnlyAdmin):
 
 @admin.register(FacultyCompensationPayoutSequence)
 class FacultyCompensationPayoutSequenceAdmin(_ExpenseReadOnlyAdmin):
+    business_permission = staticmethod(can_view_faculty_compensation_payouts)
     list_display = ("year", "next_value", "created_at", "updated_at")
     ordering = ("-year",)
     readonly_fields = ("year", "next_value", "created_at", "updated_at")
@@ -855,6 +785,7 @@ class FacultyCompensationPayoutSequenceAdmin(_ExpenseReadOnlyAdmin):
 
 @admin.register(FacultyCompensationPayout)
 class FacultyCompensationPayoutAdmin(_ExpenseReadOnlyAdmin):
+    business_permission = staticmethod(can_view_faculty_compensation_payouts)
     list_display = (
         "payout_number",
         "faculty_name_snapshot",

@@ -2,9 +2,14 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 from apps.core.dashboard import build_dashboard_context
+from common.permissions import can_access_operations_dashboard, role_required
 
 
 @login_required
+@role_required(
+    can_access_operations_dashboard,
+    message="You do not have permission to view the operations dashboard.",
+)
 def dashboard(request):
     context = build_dashboard_context(
         user=request.user,

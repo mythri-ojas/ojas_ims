@@ -55,6 +55,11 @@ from .expenses import (
     submit_expense,
     update_expense_draft,
 )
+
+
+def _scoped_expense_or_404(user, pk):
+    """Resolve expense through Centre/domain-scoped queryset (P021-B2 / F-OBJ-01)."""
+    return get_object_or_404(get_scoped_expenses(user), pk=pk)
 from .expense_payments import (
     derive_payment_status,
     expense_payment_summary_stats,
@@ -322,9 +327,10 @@ def expense_detail(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["GET", "POST"])
 def expense_edit(request, pk):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_edit_expense_draft(request.user, expense):
         messages.error(request, "You cannot edit this expense.")
         raise PermissionDenied("You cannot edit this expense.")
@@ -372,9 +378,10 @@ def expense_edit(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_submit(request, pk):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_submit_expenses(request.user) or not can_access_expense(request.user, expense):
         messages.error(request, "You cannot submit this expense.")
         raise PermissionDenied("You cannot submit this expense.")
@@ -392,9 +399,10 @@ def expense_submit(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_attachment_upload(request, pk):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_edit_expense_draft(request.user, expense):
         messages.error(request, "You cannot upload attachments for this expense.")
         raise PermissionDenied("You cannot upload attachments for this expense.")
@@ -421,8 +429,9 @@ def expense_attachment_upload(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 def expense_attachment_download(request, pk, attachment_id):
-    expense = get_object_or_404(get_scoped_expenses(request.user), pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     attachment = get_object_or_404(
         ExpenseAttachment,
         pk=attachment_id,
@@ -440,9 +449,10 @@ def expense_attachment_download(request, pk, attachment_id):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_attachment_remove(request, pk, attachment_id):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     attachment = get_object_or_404(ExpenseAttachment, pk=attachment_id, expense_id=expense.pk)
     if not can_edit_expense_draft(request.user, expense):
         messages.error(request, "You cannot remove attachments from this expense.")
@@ -468,9 +478,10 @@ def _validation_messages(request, exc: ValidationError):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_approve(request, pk):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_decide_expense(request.user, expense):
         messages.error(request, "You cannot approve this expense.")
         raise PermissionDenied("You cannot approve this expense.")
@@ -493,9 +504,10 @@ def expense_approve(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_reject(request, pk):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_decide_expense(request.user, expense):
         messages.error(request, "You cannot reject this expense.")
         raise PermissionDenied("You cannot reject this expense.")
@@ -518,9 +530,10 @@ def expense_reject(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_withdraw(request, pk):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_withdraw_expense(request.user, expense):
         messages.error(request, "You cannot withdraw this expense.")
         raise PermissionDenied("You cannot withdraw this expense.")
@@ -541,9 +554,10 @@ def expense_withdraw(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_reopen(request, pk):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_reopen_rejected_expense(request.user, expense):
         messages.error(request, "You cannot reopen this expense.")
         raise PermissionDenied("You cannot reopen this expense.")
@@ -565,9 +579,10 @@ def expense_reopen(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_cancel(request, pk):
-    expense = get_object_or_404(Expense, pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_cancel_expense(request.user, expense):
         messages.error(request, "You cannot cancel this expense.")
         raise PermissionDenied("You cannot cancel this expense.")
@@ -588,9 +603,10 @@ def expense_cancel(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["GET", "POST"])
 def expense_payment_create(request, pk):
-    expense = get_object_or_404(get_scoped_expenses(request.user), pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     if not can_record_expense_payment(request.user, expense):
         messages.error(request, "You cannot record a payment for this expense.")
         raise PermissionDenied("You cannot record a payment for this expense.")
@@ -637,9 +653,10 @@ def expense_payment_create(request, pk):
 
 
 @login_required
+@role_required(can_view_expenses, message="You do not have permission to view expenses.")
 @require_http_methods(["POST"])
 def expense_payment_reverse(request, pk, payment_id):
-    expense = get_object_or_404(get_scoped_expenses(request.user), pk=pk)
+    expense = _scoped_expense_or_404(request.user, pk)
     payment = get_object_or_404(ExpensePayment, pk=payment_id, expense_id=expense.pk)
     if not can_reverse_expense_payment(request.user, payment):
         messages.error(request, "You cannot reverse this payment.")

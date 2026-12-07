@@ -264,6 +264,25 @@ def can_view_dashboard_finance(user) -> bool:
     return can_view_payment_details(user)
 
 
+def can_access_operations_dashboard(user) -> bool:
+    """P021-B2: authentication alone is not enough to open Operations Dashboard.
+
+    Requires at least one approved domain view permission. Does not expand who
+    may see enquiry/admission/finance data — those sections remain separately gated.
+    """
+    return bool(
+        can_view_enquiries(user)
+        or can_view_admissions(user)
+        or can_view_batches(user)
+        or can_view_courses(user)
+        or can_view_faculty(user)
+        or can_view_dashboard_finance(user)
+        or can_view_fee_dues(user)
+        or can_view_expenses(user)
+        or can_view_faculty_compensation_reports(user)
+    )
+
+
 # P015-B3 / B8: Counsellor requests; Admin/Director approve (no Manager/Finance).
 FEE_CHANGE_REQUEST_ROLES = {
     User.Role.COUNSELLOR,

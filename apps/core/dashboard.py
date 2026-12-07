@@ -35,7 +35,12 @@ from apps.finance.services import (
     todays_unallocated_reversal_adjustments,
 )
 from common.choices import AdmissionStatus, BatchStatus, EnquiryStatus
-from common.permissions import can_view_dashboard_finance
+from common.permissions import (
+    can_view_admissions,
+    can_view_batches,
+    can_view_dashboard_finance,
+    can_view_enquiries,
+)
 
 DASHBOARD_LIST_LIMIT = 10
 
@@ -49,35 +54,60 @@ def build_dashboard_context(
     uf_centre: str | None = None,
 ):
     """Return template context for the operations dashboard."""
-    enquiry_stats = Enquiry.objects.aggregate(
-        total_enquiries=Count("id"),
-        new_enquiries=Count("id", filter=Q(status=EnquiryStatus.NEW)),
-    )
-    follow_up_qs = Enquiry.objects.overdue_follow_ups()
-    follow_up_count = follow_up_qs.count()
-    follow_ups = list(follow_up_qs[:DASHBOARD_LIST_LIMIT])
+    # user=None: assembler used by isolated metric tests — load operational
+    # KPI sources. Request paths always pass request.user and apply RBAC.
+    if user is None:
+        show_enquiries = True
+        show_admissions = True
+        show_batches = True
+        show_finance = False
+    else:
+        show_enquiries = bool(can_view_enquiries(user))
+        show_admissions = bool(can_view_admissions(user))
+        show_batches = bool(can_view_batches(user))
+        show_finance = bool(can_view_dashboard_finance(user))
 
-    recent_enquiries = list(
-        Enquiry.objects.select_related("course", "assigned_to")
-        .order_by("-created_at", "-id")[:DASHBOARD_LIST_LIMIT]
-    )
-    ongoing_batches_count = Batch.objects.filter(status=BatchStatus.ONGOING).count()
-    active_admissions_count = Admission.objects.filter(
-        status=AdmissionStatus.ACTIVE
-    ).count()
+    if show_enquiries:
+        enquiry_stats = Enquiry.objects.aggregate(
+            total_enquiries=Count("id"),
+            new_enquiries=Count("id", filter=Q(status=EnquiryStatus.NEW)),
+        )
+        follow_up_qs = Enquiry.objects.overdue_follow_ups()
+        follow_up_count = follow_up_qs.count()
+        follow_ups = list(follow_up_qs[:DASHBOARD_LIST_LIMIT])
+        recent_enquiries = list(
+            Enquiry.objects.select_related("course", "assigned_to")
+            .order_by("-created_at", "-id")[:DASHBOARD_LIST_LIMIT]
+        )
+    else:
+        enquiry_stats = {"total_enquiries": None, "new_enquiries": None}
+        follow_up_count = None
+        follow_ups = []
+        recent_enquiries = []
 
-    show_finance = bool(user and can_view_dashboard_finance(user))
-    latest_qs = (
-        Admission.objects.filter(status=AdmissionStatus.ACTIVE)
-        .select_related("course", "batch")
-        .order_by("-admission_date", "-id")
+    ongoing_batches_count = (
+        Batch.objects.filter(status=BatchStatus.ONGOING).count() if show_batches else None
     )
-    if show_finance:
-        latest_qs = annotate_financials(latest_qs)
-    latest_admissions = list(latest_qs[:DASHBOARD_LIST_LIMIT])
-    if show_finance:
-        for admission in latest_admissions:
-            admission.finance = financial_summary_from_annotation(admission)
+    active_admissions_count = (
+        Admission.objects.filter(status=AdmissionStatus.ACTIVE).count()
+        if show_admissions
+        else None
+    )
+
+    if show_admissions:
+        latest_qs = (
+            Admission.objects.filter(status=AdmissionStatus.ACTIVE)
+            .select_related("course", "batch")
+            .order_by("-admission_date", "-id")
+        )
+        if show_finance:
+            latest_qs = annotate_financials(latest_qs)
+        latest_admissions = list(latest_qs[:DASHBOARD_LIST_LIMIT])
+        if show_finance:
+            for admission in latest_admissions:
+                admission.finance = financial_summary_from_annotation(admission)
+    else:
+        latest_admissions = []
 
     finance_summary = None
     batch_collections = []
@@ -131,61 +161,86 @@ def build_dashboard_context(
         faculty_comp_dash_ctx=faculty_comp_dash,
     )
 
+    def _kpi(available, value, url, *, reason="", dependency=""):
+        return {
+            "available": available,
+            "value": value if available else None,
+            "url": url if available else "",
+            "unavailable_reason": "" if available else (reason or "Not authorized"),
+            "dependency": dependency,
+        }
+
+    admissions_kpi = _kpi(
+        show_admissions,
+        active_admissions_count,
+        active_admissions_url,
+        reason="Admissions view not authorized",
+        dependency="Admissions",
+    )
+    enquiries_kpi = _kpi(
+        show_enquiries,
+        enquiry_stats["total_enquiries"],
+        enquiry_list_url,
+        reason="Enquiry view not authorized",
+        dependency="Enquiries",
+    )
+    batches_kpi = _kpi(
+        show_batches,
+        ongoing_batches_count,
+        ongoing_batches_url,
+        reason="Batch view not authorized",
+        dependency="Batches",
+    )
+    new_enquiries_kpi = _kpi(
+        show_enquiries,
+        enquiry_stats["new_enquiries"],
+        new_enquiries_url,
+        reason="Enquiry view not authorized",
+        dependency="Enquiries",
+    )
+    followups_kpi = _kpi(
+        show_enquiries,
+        follow_up_count,
+        due_followups_url,
+        reason="Enquiry view not authorized",
+        dependency="Enquiries",
+    )
+
     kpis = [
         {
             "key": "total_admissions",
             "title": "Total Admissions",
             "icon": "bi-mortarboard",
             "tone": "info",
-            "available": True,
-            "value": active_admissions_count,
-            "url": active_admissions_url,
-            "unavailable_reason": "",
-            "dependency": "",
+            **admissions_kpi,
         },
         {
             "key": "total_enquiries",
             "title": "Total Enquiries",
             "icon": "bi-people",
             "tone": "primary",
-            "available": True,
-            "value": enquiry_stats["total_enquiries"],
-            "url": enquiry_list_url,
-            "unavailable_reason": "",
-            "dependency": "",
+            **enquiries_kpi,
         },
         {
             "key": "ongoing_batches",
             "title": "Ongoing Batches",
             "icon": "bi-calendar3",
             "tone": "primary",
-            "available": True,
-            "value": ongoing_batches_count,
-            "url": ongoing_batches_url,
-            "unavailable_reason": "",
-            "dependency": "",
+            **batches_kpi,
         },
         {
             "key": "new_enquiries",
             "title": "New Enquiries",
             "icon": "bi-person-plus",
             "tone": "success",
-            "available": True,
-            "value": enquiry_stats["new_enquiries"],
-            "url": new_enquiries_url,
-            "unavailable_reason": "",
-            "dependency": "",
+            **new_enquiries_kpi,
         },
         {
             "key": "enquiry_follow_ups",
             "title": "Enquiry Follow-ups",
             "icon": "bi-telephone",
             "tone": "warning",
-            "available": True,
-            "value": follow_up_count,
-            "url": due_followups_url,
-            "unavailable_reason": "",
-            "dependency": "",
+            **followups_kpi,
         },
         {
             "key": "dues_follow_ups",
@@ -200,16 +255,19 @@ def build_dashboard_context(
         },
     ]
 
-    # Query budget: base enquiry/admission/finance queries + Fee Dues + Expenses.
-    # After B4A portfolio optimization, Fee Dues overview uses bounded batch
-    # queries (not per-admission N+1). Expense overview reuses B6 aggregates
-    # (bounded; not per-expense N+1).
-    query_budget = 14 if show_finance else 7
+    # Query budget: authorized domain queries only + Fee Dues + Expenses.
+    query_budget = 2  # fee_dues + expense/fc/unified assemblers always called
+    if show_enquiries:
+        query_budget += 4
+    if show_admissions:
+        query_budget += 2
+    if show_batches:
+        query_budget += 1
+    if show_finance:
+        query_budget += 7
     if fee_dues["fee_dues_overview_available"]:
-        # pending summary + bulk portfolio prefetch/aggregation
         query_budget += 12
     if fee_dues["fee_dues_followup_centre_available"]:
-        # date aggregate + missed-promise candidates + closure/reopen/review counts
         query_budget += 8
     query_budget += int(expense_dash.get("expense_query_budget_delta") or 0)
     query_budget += int(faculty_comp_dash.get("faculty_comp_query_budget_delta") or 0)
@@ -219,14 +277,15 @@ def build_dashboard_context(
         "page_title": "Operations Dashboard",
         "kpis": kpis,
         "enquiry_follow_ups": follow_ups,
-        "enquiry_follow_ups_count": follow_up_count,
+        "enquiry_follow_ups_count": follow_up_count if show_enquiries else 0,
         "enquiry_follow_ups_limit": DASHBOARD_LIST_LIMIT,
+        "enquiry_tables_available": show_enquiries,
         "recent_enquiries": recent_enquiries,
         "recent_enquiries_limit": DASHBOARD_LIST_LIMIT,
         "latest_admissions": latest_admissions,
-        "latest_admissions_available": True,
+        "latest_admissions_available": show_admissions,
         "latest_admissions_limit": DASHBOARD_LIST_LIMIT,
-        "show_admission_payment_status": show_finance,
+        "show_admission_payment_status": show_finance and show_admissions,
         "action_centre_available": False,
         "finance_section_available": show_finance,
         "finance_section_unauthorized": bool(user) and not show_finance,
