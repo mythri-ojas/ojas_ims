@@ -96,7 +96,7 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - Application `save()` freezes number, payment link, snapshots; ordinary saves cannot VOID; controlled `_allow_official_void_transition` only; VOID terminal.
 - Inconsistent POSTED+VOID (or unexpected receipt status) blocks reversal; no silent repair.
 - View: `can_view_receipts` (= payment view roles). Print/PDF: `can_print_receipts` (Director/Admin/Finance) — does **not** grant reverse authority.
-- PDF responses use `Cache-Control: private, no-store`; generated in memory; no public media storage; VOID filename `MOT…-VOID.pdf`.
+- PDF / receipt HTML / print / expense attachment downloads use `Cache-Control: private, no-store` via `confidential_delivery` (P021-B5); PDFs generated in memory; no public media storage; VOID filename `MOT…-VOID.pdf`.
 - Rendering does not mutate Receipt/Payment/sequence. Access events logged lightly; reverse/void structured logs (audit app still empty).
 - B19/P021: raw SQL / `QuerySet.update` can still mutate rows.
 - External MOT collision not verified from app data alone — production cutover gate.
@@ -127,7 +127,8 @@ Server-side `@role_required` on every fee-change endpoint; CSRF on approve/rejec
 - **P021-B1/B1A ACCEPTED (C99–C100):** Authentication / password / session remediation. F-AUTH-01 and F-SESS-01 remediated. Evidence: `docs/verification/p021-b1/`.
 - **P021-B2/B2A ACCEPTED (C101–C102):** RBAC / object authorization. F-AUTHZ-01 and F-ADM-01 remediated; F-OBJ-01 partially remediated (expense routes). Evidence: `docs/verification/p021-b2/`.
 - **P021-B3/B3A ACCEPTED (C103–C104):** Centre isolation and reporting security. F-AUTHZ-02 and F-OBJ-01 Centre remainder remediated; FI17 preserved. Evidence: `docs/verification/p021-b3/`.
-- **P021-B4/B4A ACCEPTED for development gates (C105–C106):** financial integrity. F-FIN-02 remediated; F-FIN-01 partially remediated; F-PG-01 OPEN (no isolated PostgreSQL). Open/deferred: F-FILE-01, F-HDR-02, F-LOG-01, F-PG-01, F-FIN-01 residual. Evidence: `docs/verification/p021-b4/`. **P021-B5 not started. Production NOT AUTHORIZED.**
+- **P021-B4/B4A ACCEPTED for development gates (C105–C106):** financial integrity. F-FIN-02 remediated; F-FIN-01 partially remediated; F-PG-01 OPEN (no isolated PostgreSQL). Evidence: `docs/verification/p021-b4/`.
+- **P021-B5/B5A ACCEPTED for development gates (C107–C108):** private files + receipt delivery. F-FILE-02 remediated; F-FILE-01 application-level remediated; durable production storage PENDING; F-PG-01 OPEN; F-HDR-02/F-LOG-01 → B6; F-FIN-01 residual preserved. Evidence: `docs/verification/p021-b5/`. **P021-B6 not started. Production NOT AUTHORIZED.**
 
 ## Frontend reference
 

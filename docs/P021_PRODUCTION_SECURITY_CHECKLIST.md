@@ -29,7 +29,9 @@ This checklist supports future production acceptance. **Completing P021-A does n
 
 ## D. Storage
 
-- [ ] Durable private object storage for attachments
+- [x] Application private delivery path (authorized download; no public `.url`) — P021-B5
+- [x] Upload allowlist + content sniff + confidential response headers — P021-B5
+- [ ] Durable private object storage for attachments (**PENDING** — F-FILE-01 prod)
 - [ ] No reliance on ephemeral local `MEDIA_ROOT`
 - [ ] Backup encryption + access control for DB and private files
 

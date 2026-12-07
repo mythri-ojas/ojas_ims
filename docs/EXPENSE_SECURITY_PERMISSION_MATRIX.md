@@ -92,7 +92,7 @@ D-P018-30 resolved (C55): view expenses = create roles (Director/Admin/Manager/`
 
 ## 6. Attachment access — **B2 implemented**
 
-- Authenticated private download views; no public MEDIA URLs.
+- Authenticated private download views; no public MEDIA URLs; P021-B5 adds `private, no-store` / nosniff on attachment downloads (`confidential_delivery`).
 - Same `can_access_expense` + centre scope as parent expense.
 - Server-side type/size limits (D-P018-19). **No malware scanning in R1** — residual risk; production needs durable private storage (D-P018-20).
 
