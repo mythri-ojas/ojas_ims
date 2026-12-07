@@ -113,6 +113,8 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P021-B1/B1A — Authentication, password and session security ACCEPTED (C99–C100).** Evidence `docs/verification/p021-b1/`. Schema `accounts.0002`.
 
-**P021-B2/B2A — Role/object authorization ACCEPTED (C101–C102).** Evidence `docs/verification/p021-b2/`. **P021-B3 not started. Production NOT AUTHORIZED.**
+**P021-B2/B2A — Role/object authorization ACCEPTED (C101–C102).** Evidence `docs/verification/p021-b2/`.
 
-**P021-B3 (next) —** Centre isolation and reporting security remediation.
+**P021-B3/B3A — Centre isolation and reporting security ACCEPTED (C103–C104).** Evidence `docs/verification/p021-b3/`. **P021-B4 not started. Production NOT AUTHORIZED.**
+
+**P021-B4 (next) —** Financial integrity, concurrency, and bypass hardening.

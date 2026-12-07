@@ -17,9 +17,9 @@ Generated from live Django URL resolution under `config.settings.test` plus code
 | --- | --- | --- |
 | `/` dashboard | GET filters only | `@login_required` only (**gap**) |
 | `/centres/` … create/edit/deactivate | POST | Centre manage roles |
-| `/centres/select/` | POST/GET | `@login_required` (scope in view/service) — **F-AUTHZ-02** |
+| `/centres/select/` | POST/GET | `@role_required(can_use_centre_selector)` — **F-AUTHZ-02 remediated (P021-B3)** |
 | `/centres/memberships/…` assign/revoke/reactivate | POST | Centre membership manage |
-| `/centres/memberships/…/set-default/` | POST | `@login_required` + membership scope — **F-AUTHZ-02** |
+| `/centres/memberships/…/set-default/` | POST | `@role_required(can_use_centre_selector)` + non-leaking membership resolve — **F-AUTHZ-02 remediated (P021-B3)** |
 
 ## 3. Operational modules (summary)
 

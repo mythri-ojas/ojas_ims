@@ -150,4 +150,6 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 
 **P021-B1/B1A ACCEPTED (C99–C100):** Auth security unit + acceptance harness, browser 70, suite 1049. Evidence: `docs/verification/p021-b1/`.
 
-**P021-B2/B2A ACCEPTED (C101–C102):** Authorization acceptance harness + unit tests, browser 112, suite 1057. Evidence: `docs/verification/p021-b2/`. **P021-B3 not started.**
+**P021-B2/B2A ACCEPTED (C101–C102):** Authorization acceptance harness + unit tests, browser 112, suite 1057. Evidence: `docs/verification/p021-b2/`.
+
+**P021-B3/B3A ACCEPTED (C103–C104):** Centre isolation acceptance harness + unit tests, browser 140, suite 1066. Evidence: `docs/verification/p021-b3/`. **P021-B4 not started.**
