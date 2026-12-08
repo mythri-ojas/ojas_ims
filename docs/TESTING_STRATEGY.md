@@ -161,3 +161,7 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 **P021-B6/B6A ACCEPTED for development gates (C109–C110):** application/production security harness (316), unit tests, browser 126, suite 1096; F-HDR-02/F-LOG-01 app done with deploy/shipping PENDING; F-PG-01 OPEN. Evidence: `docs/verification/p021-b6/`.
 
 **P021-BA ACCEPTED (C111):** consolidated security acceptance harness (230), PDF visual raster, browser **238**, suite **1097**; F-PG-01 OPEN; F-FILE-01 prod PENDING. Evidence: `docs/verification/p021-ba/`. **P021 COMPLETE** (application-level). **P022 not started.**
+
+## P022 isolated UAT
+
+**P022-A ACCEPTED (C112):** planning + isolated environment only. Settings: `config.settings.uat` (disposable `.uat/` SQLite + media). Safety: `common.uat_safety`. Commands: `seed_uat_synthetic`, `reset_uat_synthetic`, `cleanup_uat_artifacts`. Automated: `apps/core/tests/test_uat_safety.py`. Environment smoke **30/30**; browser smoke **49/0/0**; full suite **1101 passed**. Business scenario UAT is **not** part of pytest and remains **NOT EXECUTED** until P022-B*. Evidence: `docs/verification/p022-a/`.

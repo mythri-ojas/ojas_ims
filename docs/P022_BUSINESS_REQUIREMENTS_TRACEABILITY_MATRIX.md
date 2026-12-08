@@ -1,0 +1,107 @@
+# P022 Business Requirements Traceability Matrix
+
+**Phase:** P022-A (planning / traceability only)  
+**Baseline HEAD (P021-BA):** `2b36e319fef81d0269c3616b28a28a61c4d459c3`  
+**Parent:** `d6ae10dd46ec647a5b92ac1a2a63cbe6e3eaa375`  
+**Branch:** `feature_1` (ahead 3 at planning start)  
+**Schema:** `finance.0023 / accounts.0002`  
+**P021-BA regression:** **1097 passed** (development evidence — **not** business UAT acceptance)  
+**Business UAT:** **NOT EXECUTED**  
+**Production:** **NOT AUTHORIZED**  
+**Related:** [Master Plan](P022_UAT_MASTER_PLAN.md) · [Scope](P022_UAT_SCOPE_AND_ACCEPTANCE_CRITERIA.md) · [Scenario Catalogue](P022_UAT_SCENARIO_CATALOGUE.md)
+
+---
+
+## 1. Purpose
+
+Consolidate Release 1 approved requirement families into a single UAT-facing traceability view. Rows are **requirement families** (contiguous ranges listed explicitly). Domain IDs are primary keys; `C##` appear as acceptance anchors inside Source / Evidence columns.
+
+**Hard rule:** Automated regression PASS (including P021-BA 1097) does **not** mark UAT status accepted. All business UAT status values in this matrix are **NOT EXECUTED**.
+
+---
+
+## 2. ID namespace collisions (mandatory disambiguation)
+
+| Collision | Namespace used in this matrix | Domain |
+| --- | --- | --- |
+| `FD-01…FD-11` vs `FD01…FD25` | Fee dues keep hyphen (`FD-*`); faculty dashboard written `FD01–FD25 (faculty dash ns)` | Fee dues vs faculty compensation dashboard |
+| `FC01–FC22` vs `FC01–FC05` | `FC01–FC22 (faculty compensation ns)` vs `FC01–FC05 (fee follow-up ns)` | Faculty compensation vs fee follow-up create/assign |
+| `SR01–SR04` vs `SR01–SR40` | `SR01–SR04 (fee-edit ns)` vs `SEC-SR01…SR40` | Fee-edit gates vs security architecture |
+| Two `FI##` catalogues | `FI01–FI25 (integration catalogue C82)` vs `FI01–FI18 (P020 BA orchestration ns)` | Integration rules vs BA orchestration matrix |
+
+---
+
+## 3. Scope classification legend
+
+| Value | Meaning |
+| --- | --- |
+| **IN SCOPE — ISOLATED UAT** | Executable on disposable `.uat/` without Neon/MOT cutover |
+| **REQUIRES HUMAN BUSINESS VALIDATION** | Needs business executor judgment / sign-off beyond automation |
+| **INFRASTRUCTURE VERIFICATION PENDING** | App behavior may be ready; prod/infra PB still open |
+| **DEFERRED** | Explicit R1 exclusion — not a UAT defect |
+| **NOT APPLICABLE** | Does not apply to UAT programme |
+| **OUT OF RELEASE 1 SCOPE** | Not part of R1 product scope |
+
+---
+
+## 4. Traceability matrix
+
+| Requirement ID | Source | Module | Business purpose | Approved rule (brief) | Authorized role | Implementation reference | Automated test reference | Acceptance evidence | Proposed UAT scenario IDs | Expected outcome | UAT status | Known limitations | Production dependencies | Scope classification |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C17 / M6 | DECISION_LOG; P021-B1 | Auth | Password-only login UI | No MFA / Remember Me / self-registration in R1 | All active roles | accounts login forms/templates | test_p021_b1_acceptance.py | p021-b1; C99–C100 | UAT-AUTH-001…010 | Login works; MFA not offered | NOT EXECUTED | MFA deferred (SR27) | — | IN SCOPE — ISOLATED UAT |
+| C99–C100 auth policy | P021_B1_AUTH_SECURITY_SPECIFICATION | Auth | Throttle + session lifetimes | 5 fails/15m; idle 30m; absolute 12h; password min 15 | All users | LoginThrottle; session middleware | test_p021_b1_acceptance.py | p021-b1; p021-ba AUTH | UAT-AUTH-011…025 | Throttle/session match policy | NOT EXECUTED | Legacy short passwords remain login-valid | PB-03/04 Secure cookies on prod | IN SCOPE — ISOLATED UAT |
+| SEC-SR01…SR04 | P021_CONSOLIDATED_SECURITY… (SEC namespace) | Security / AuthZ | AuthN + AuthZ + deny-default + least privilege | Server helpers authoritative; UI hide ≠ authorization | Per common.permissions matrix | common.permissions; login_required | test_p021_b2_acceptance.py | p021-b2; C101–C102 | UAT-AUTH-*; UAT-CENTRE-*; UAT-UX-* | Unauthorized denied server-side | NOT EXECUTED | — | — | IN SCOPE — ISOLATED UAT |
+| C18 + DB01–DB12 | DASHBOARD_SPECIFICATION; p017-b4 | Dashboard | Enquiry + fee-dues dashboard strips | Unavailable KPIs ≠ fabricated zero | can_access_operations_dashboard | apps/core/dashboard.py; fee dues dashboard helpers | apps/core/test_dashboard.py; p017-b4 | C18; C47–C48 | UAT-DASH-001…010 | Enquiry/dues tiles match queries | NOT EXECUTED | Partial historical unavailability | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| UD01–UD30 / DE01–DE25 / FD01–FD25 (faculty dash ns) | UNIFIED_FINANCE_DASHBOARD; EXPENSE_DASHBOARD; FACULTY_COMPENSATION_DASHBOARD | Dashboard | Unified / expense / faculty strips | Read-only assemblers; EX20 separation; UF-DIFF-RP not a completed amount | Director/Admin/Finance/Manager per matrix | unified_financial_dashboard.py; expense_dashboard.py; faculty_compensation_dashboard.py | p020-b5a; p018-b7a; p019-b6a | C65–C66; C79–C80; C92–C93 | UAT-DASH-011…020; UAT-UFIN-* | Tiles match envelopes | NOT EXECUTED | UF-DIFF-RP deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C19–C21 | ENQUIRY_MANAGEMENT_SPECIFICATION | Enquiry | Create/list/follow-up/status | Converted ≠ admission until admission created; B2 multi-course deferred | can_view/manage_enquiries | apps/enquiries/ | apps/enquiries/tests/ | C19–C21 | UAT-ENQ-001…030 | Enquiry lifecycle matches rules | NOT EXECUTED | B2 preferred timings/multi-course deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C22 | COURSE_MASTER_SPECIFICATION | Course | Course master active/inactive | Inactive excluded from new enrolment paths; B3 duration/category open | can_manage_courses | apps/courses/ | courses tests | C22 | UAT-COURSE-001…015 | Active/inactive gates enforced | NOT EXECUTED | B3 open questions | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C23 | FACULTY_MASTER_SPECIFICATION | Faculty master | Faculty master CRUD (not payouts) | Master only; compensation under P019 | can_manage_faculty | faculty master app | faculty master tests | C23 | UAT-FAC-001…020 | Master CRUD/active flags work | NOT EXECUTED | Faculty code deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C24 | BATCH_MANAGEMENT_SPECIFICATION | Batch | Batch lifecycle + capacity | Capacity/status gates; B17 scheduling conflicts open | can_manage_batches | apps/batches/ | batch tests | C24 | UAT-BATCH-001…025 | Capacity/status gates hold | NOT EXECUTED | B17 open | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C25 | ADMISSION_MANAGEMENT_SPECIFICATION | Admission | Enrolment + agreed fee + capacity | Agreed fee server-side; capacity enforced | can_manage_admissions | apps/admissions/ | admission tests | C25 | UAT-ADM-001…030 | Admission + fee agreement correct | NOT EXECUTED | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C26–C30 / P015-* | FINANCE_PAYMENT_SPECIFICATION | Payments | Record / reverse / fee-change gates | Decimal money; approved reverse; refunds/partial-reverse deferred | can_collect_payments; can_reverse_payments; fee-change helpers | finance payment services | payment tests; p021-b4 FIN | C26–C30; C105–C106 | UAT-PAY-001…040 | Payments/reversals audit-consistent | NOT EXECUTED | Refunds deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C31–C32 / P016-* | PAYMENT_RECEIPT_SPECIFICATION | Receipts | Synthetic receipt issue/void/reprint | Operational MOT blocked; GST invoice B11 out | can_print/view_receipts | receipt services + gates | receipt + p021-b5 FILE/RCP | C31–C32; C107–C108 | UAT-RCT-001…025 | Synthetic OK; live MOT denied | NOT EXECUTED | Live MOT / external register | PB-08 | IN SCOPE — ISOLATED UAT |
+| FD-01…FD-11 (fee dues ns) | FEE_DUES_FOLLOWUP_SPECIFICATION | Fee dues | Manual dues, schedules, follow-up roles, auto-close at zero | FD-08 manual only (no SMS/WhatsApp) | can_view_fee_dues; schedule helpers | fee_dues.py; fee_schedules.py | test_fee_dues.py; p017 suites | C33–C34; p017-b3a | UAT-DUES-001…020 | Dues/schedules match outstanding | NOT EXECUTED | Messaging deferred | RC16/OD22 fail-closed | IN SCOPE — ISOLATED UAT |
+| RC01–RC16 | FEE_DUES_* / p017-b2-4 | Fee schedules | Reconciliation / review / activation readiness | RC16 activation fail-closed until authorized | Director/Admin resolve | fee_reconciliation.py | p017-b2-4; B2A guard | C38 | UAT-DUES-021…035 | Review OK; ACTIVE activation blocked | NOT EXECUTED | Operational activation not granted | Activation authorization | IN SCOPE — ISOLATED UAT |
+| OD01–OD22 | FEE_DUES_* / p017-b2-5 | Fee dues | Due / overdue / aging classification | Confirmed totals exclude review-required; OD22 activation blocked | fee dues viewers | fee_installments.py | installment + B2.5A tests | C39 | UAT-DUES-036…055 | Aging buckets correct; activation blocked expected | NOT EXECUTED | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FU01–FU12 | FEE_FOLLOWUP_MANAGEMENT_SPECIFICATION | Fee follow-up | Foundation models, one OPEN, FUP sequence | One OPEN follow-up rules | can_view/create fee followups | fee_followups.py | p017-b3-1 | C41 | UAT-FUP-001…010 | Foundation rules hold | NOT EXECUTED | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FC01–FC05 (fee follow-up ns) | p017-b3a; B3.2 | Fee follow-up | Create / assign / reassign / metadata | Assignment history durable | can_create/assign/update fee followup | create/reassign/update fee followup services | p017-b3-2 | C42 | UAT-FUP-011…020 | Create/assign/reassign audited | NOT EXECUTED | Not faculty FC* | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FP01–FP12 | FEE_FOLLOWUP_MANAGEMENT_SPECIFICATION | Fee follow-up | Promises / baselines / fulfillment | No stored missed flag; dynamic evaluation | can_record_fee_followup_interaction | fee_followup_interactions.py | p017-b3-3 | C43 | UAT-FUP-021…030 | Promises fulfill/miss correctly | NOT EXECUTED | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| CL01–CL23 | FEE_FOLLOWUP_*; C44 | Fee follow-up | Closure / settlement / reopen | Durable PAY:/PAY_REV:/FEE_CHG:/FEE_INC: identities; CL22 legacy snapshots | decide / reopen manage helpers | fee_followup_lifecycle.py | test_fee_followup_lifecycle*.py | C44–C46 | UAT-FUP-031…045 | Closure/reopen/settlement chain correct | NOT EXECUTED | CL22 legacy limitation | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| SR01–SR04 (fee-edit ns) | p017-b3-4 / C44 | Fee change | Fee-edit / FCR gates under admission lock | Direct fee gates under admission lock | can_request/approve_fee_change | fee change services | lifecycle TC + SR tests | C44 | UAT-PAY-*; UAT-FUP-* | Unauthorized fee edits blocked | NOT EXECUTED | Not SEC-SR* | — | IN SCOPE — ISOLATED UAT |
+| TC01–TC07 / WS01–WS12 / DB01–DB12 | p017-b3-4 / b3-5 / b4 | Fee workspace | Constraints + unified workspace + dues strip | WS11 export deferred | fee dues + FU view | fee_dues_workspace.py | B3.4/B3.5/B4 suites | C45–C48 | UAT-DUES-*; UAT-FUP-*; UAT-DASH-* | Workspace metrics match helpers | NOT EXECUTED | WS11 export deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| ARC01–ARC50 / D-CF-01…32 / C52–C54 | CENTRE_FOUNDATION_SPECIFICATION | Centre | Membership, revoke, isolation | Revocation next request; unscoped legacy student modules unchanged | Director/Admin assign; members scoped | centre membership services | test_p021_b3_acceptance.py | C52–C54; C103–C104 | UAT-CENTRE-001…030 | Isolation + revoke hold | NOT EXECUTED | Student Centre backfill deferred (FI17) | — | IN SCOPE — ISOLATED UAT |
+| EX01–EX22 | EXPENSE_MANAGEMENT_SPECIFICATION; EXPENSE_MANAGEMENT_TRACEABILITY_MATRIX | Expenses | Expense domain lifecycle | EX20 faculty excluded; EX22 exports deferred; D-P018-13 amendments deferred; D-P018-17 advances deferred | expense helpers matrix | expense services/models | test_expenses_b*; p018-ba | C49–C67 | UAT-EXP-001…050 | Draft→approve→pay→reverse correct | NOT EXECUTED | Amendments/advances/exports deferred | PB-02 storage | REQUIRES HUMAN BUSINESS VALIDATION |
+| RE01–RE25 | RECURRING_EXPENSE_SPECIFICATION | Recurring | Recurring templates generate occurrences | Generate only; no auto-pay; RE22 no scheduler; RE25 export deferred | expense/recurring helpers | recurring expense services | test_expenses_b5* | C61–C62 | UAT-REC-001…025 | Generate creates drafts; no auto-pay | NOT EXECUTED | No Celery scheduler | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| ER01–ER30 / DE01–DE25 | EXPENSE_REPORTING; EXPENSE_DASHBOARD | Expenses reporting | Expense reports + dashboard overview | ER17 historical as-of deferred; no exports | reporting roles | expense_reports.py; expense_dashboard.py | p018-b6a / b7a | C63–C66 | UAT-EXP-*; UAT-DASH-*; UAT-UFIN-* | Reports match services | NOT EXECUTED | ER17 deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FC01–FC22 (faculty compensation ns) | FACULTY_COMPENSATION_SPECIFICATION | Faculty compensation | Agreements / entitlements / payouts / reverse | Separate from Expense (EX20); entitlement ≠ payout until posted; FC20 exports deferred; D-P019-08 proofs deferred | FC helpers (Director/Admin/Manager/Finance) | faculty compensation services | test_faculty_compensation_* | C68–C81 | UAT-FCOMP-001…045 | Entitlement→payout→reverse audited | NOT EXECUTED | Payroll/tax/exports deferred | PB-02 proofs storage | REQUIRES HUMAN BUSINESS VALIDATION |
+| FR01–FR30 / FD01–FD25 (faculty dash ns) | FACULTY_COMPENSATION_REPORTING; DASHBOARD | Faculty compensation | FC reports + dashboard strip | No P&L; historical as-of deferred; FR29–30 exports/P&L deferred | FC reporting roles | faculty compensation reporting/dashboard | p019-b5a / b6a | C77–C80 | UAT-FCOMP-*; UAT-DASH-* | Metrics match FC domain | NOT EXECUTED | P&L/exports deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FI01–FI25 (integration catalogue C82) | UNIFIED_FINANCE_INTEGRATION_SPECIFICATION | Unified finance | Integration business rules | Reuse authoritative services; unavailable≠zero; FI17 no inferred student Centre; FI12 historical as-of deferred | Independent domain permissions | unified_financial_* services | p020-* acceptance | C82–C96 | UAT-UFIN-001…050 | Envelopes/availability correct | NOT EXECUTED | FI12/FI18 historical deferred | FI17 student Centre | REQUIRES HUMAN BUSINESS VALIDATION |
+| FI01–FI18 (P020 BA orchestration ns) | P020_REQUIREMENTS_TRACEABILITY_MATRIX | Unified finance | BA orchestration / integrity | Distinct from integration FI01–FI25; FI18 / UF-DIFF-RP / EXP / GL deferred markers | UF viewers | evaluate_metric + domain services | test_p020_ba_acceptance.py | C96; p020-ba | UAT-UFIN-*; UAT-E2E-* | Orchestration rules hold on UAT DB | NOT EXECUTED | UF-DIFF-RP / GL / exports deferred | F-PG-01 / PB-01 | REQUIRES HUMAN BUSINESS VALIDATION |
+| UF-B1-01…20 / UF-* metrics / UR01–UR30 | UNIFIED_FINANCE_FOUNDATION; ACTIVITY; BALANCE; REPORTING | Unified finance | Foundation + metric catalogue + reports | UF-DIFF-RP deferred envelope; no exports; Centre slice rules | UF reporting roles | METRIC_REGISTRY; unified_financial_reports.py | p020-b1…b6 / ba | C84–C95 | UAT-UFIN-*; UAT-DASH-* | Registered metrics behave; deferred not completed amounts | NOT EXECUTED | UF-DIFF-RP | PB-01 | REQUIRES HUMAN BUSINESS VALIDATION |
+| SEC-SR05…SR40 | P021_CONSOLIDATED_SECURITY… | Security | Remaining architecture controls | CSRF/safe render/SQLi/session; MFA deferred SR27; PG concurrency blocked SR13/35 | All roles (negative tests) | middleware; helpers; production.py | p021-b6; p021-ba | C109–C111 | UAT-UX-*; UAT-CENTRE-*; UAT-AUTH-* | Negative security checks pass in isolated UAT | NOT EXECUTED | SR27 MFA deferred | PB-01,03,04,05 | IN SCOPE — ISOLATED UAT |
+| FS01–FS48 | P021_B5_PRIVATE_FILE_SECURITY_SPECIFICATION | Security / files | Private file + receipt delivery authZ | FS40–42 prod storage partial/blocked | Object-scoped roles | confidential_delivery; upload validation | p021-b5; BA FILE | C107–C108 | UAT-RCT-*; UAT-EXP-*; UAT-UX-* | Denied downloads stay denied | NOT EXECUTED | Prod object storage | PB-02 / PB-07 | IN SCOPE — ISOLATED UAT |
+| AP01–AP56 | P021_B6_APPLICATION_SECURITY_SPECIFICATION | Security / app | App + production configuration controls | Deployed HTTPS/HSTS/logging verify pending | Ops + eng | production settings; headers; logging | p021-b6; BA | C109–C110 | UAT-UX-* (app-observable portion) | App-level controls observable where applicable in UAT | NOT EXECUTED | Deployed verify pending | PB-03…PB-06, PB-11 | INFRASTRUCTURE VERIFICATION PENDING |
+| Responsive UX (accepted UI packs) | DESIGN_SYSTEM; module browser packs | Responsive | Layouts readable at approved widths | No new design system; record viewports (UA25) | All UAT executors | Bootstrap 5 templates/CSS | Historical browser packs (dev only) | Module B*A browser evidence | UAT-UX-001…020 | No blocking overflow on exercised screens | NOT EXECUTED | A11Y not certified | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| UF-DIFF-RP | P020 RTM | Unified finance | Receivables−payables difference | Deferred envelope — absence as completed amount is expected | N/A | registry deferred marker | BA MET | C83/C88 | — (exclusion) | Not shown as completed amount | NOT EXECUTED | Deferred by design | — | DEFERRED |
+| MFA / SSO / Remember Me / self-service reset | C17; SR27; M6 | Auth | Stronger auth factors | Out of R1 UI | N/A | Not implemented | — | C17 | — | Must not be raised as UAT defect | NOT EXECUTED | Deferred | — | DEFERRED |
+| Exports CSV/XLSX/PDF | EX22; RE25; FC20; FR29; WS11; P020 EXP | Cross-module | Bulk exports | Deferred across modules | N/A | No export endpoints | — | module C## | — | Absence is expected | NOT EXECUTED | Deferred | — | DEFERRED |
+| Payroll / tax / GL / bank / P&L | C81; P020 GL; FR30; B10/B11 | Finance | Accounting subsystems | Out of R1 | N/A | Not implemented | — | C81/C96 | — | Not defects | NOT EXECUTED | Out of R1 | — | OUT OF RELEASE 1 SCOPE |
+| Live MOT / external register cutover | C31; receipt gates | Receipts | Operational MOT issuance | Fail-closed; cutover unauthorized | Director/Ops | RECEIPT_* flags False | CK-issuance BA | C31; PB-08 | UAT-RCT-* (negative) | Operational issuance remains blocked | NOT EXECUTED | Cutover pending | PB-08 | INFRASTRUCTURE VERIFICATION PENDING |
+| Operational fee-schedule ACTIVE activation | RC16 / OD22 | Fee schedules | Go-live schedule activation | Fail-closed by design until authorized | Director/Admin | schedule_activation_is_ready False | B2A guard | C38–C39 | UAT-DUES-* (expected block) | Activation denied is PASS for R1 UAT | NOT EXECUTED | Authorization not granted | Business activation auth | IN SCOPE — ISOLATED UAT |
+| Certificates / enquiry multi-course (B12/B2) | DECISION_LOG B2/B12 | Certificates / Enquiry | Cert app; multi-course timings | Out of R1 / deferred model change | N/A | certificates app empty; enquiry single-course | — | open B## | — | Not defects | NOT EXECUTED | Deferred/out | — | OUT OF RELEASE 1 SCOPE |
+| Student Centre attribution backfill | FI17 | Unified finance / Centre | Centre-sliced student receivables | UNAVAILABLE when attribution absent — not zero | UF viewers | evaluate_metric availability | p020-b4; p021-b3 | C90–C91; C103–C104 | UAT-UFIN-*; UAT-CENTRE-* | Shows unavailable not fabricated zero | NOT EXECUTED | Backfill deferred | — | DEFERRED |
+
+---
+
+## 5. Production blockers linkage (all OPEN)
+
+PB-01…PB-11 remain **OPEN** per `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`. Isolated UAT may proceed without clearing infra PBs; **PB-09** (business UAT sign-off) is owned by P022 execution/BA, not by this planning matrix alone. **PB-08** blocks live MOT scenarios (synthetic path still allowed). **PB-10** blocks deploy.
+
+---
+
+## 6. Hard statements
+
+**BUSINESS UAT NOT EXECUTED.**  
+**UAT NOT ACCEPTED FROM REGRESSION ALONE.**  
+**PRODUCTION NOT AUTHORIZED.**  
+**NEON / LIVE MOT / OPERATIONAL SCHEDULE ACTIVATION NOT AUTHORIZED.**

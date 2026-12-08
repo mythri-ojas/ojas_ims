@@ -29,3 +29,14 @@
 ## Decision
 **READY FOR P022 ISOLATED USER ACCEPTANCE TESTING** (entry).  
 Business acceptance **not** approved. Production **not** authorized.
+
+## P022-A update (8 December 2026 / C112)
+
+P022-A completed planning, RTM, scenario catalogue, isolated `config.settings.uat` environment, synthetic fixtures, defect/sign-off processes, environment smoke **30/30**, browser smoke **49/49**, regression **1101**. Evidence: `docs/verification/p022-a/`, `docs/P022_*.md`.
+
+- [x] Isolated UAT environment prepared
+- [x] Synthetic fixture procedure prepared
+- [ ] Business UAT execution (starts P022-B1 — not started)
+- [ ] UAT sign-off
+
+**READY FOR P022-B1 — INSTITUTE OPERATIONS UAT** (pending separate authorization).
