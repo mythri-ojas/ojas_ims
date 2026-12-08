@@ -32,24 +32,24 @@ P022-A does **not** start B1 execution. C112 is reserved for P022-A acceptance a
 | Decision IDs | D-P022-01…04 reserved; C112 pending |
 | Exit | Planning gates + smoke evidence; not business sign-off |
 
-### P022-B1 — Operations
+### P022-B1 — Operations — **TECHNICAL ACCEPTED (C113 / D-P022-05)**
 
 | Prefixes | Focus |
 | --- | --- |
-| UAT-AUTH, UAT-DASH, UAT-ENQ, UAT-COURSE, UAT-FAC, UAT-BATCH, UAT-CENTRE (partial) | Auth, masters, enquiry, batches, centre membership |
+| UAT-AUTH, UAT-DASH, UAT-ENQ, UAT-COURSE, UAT-FAC, UAT-BATCH, **UAT-ADM** | Auth, ops dashboard, enquiry, masters, batches, admissions (incl. initial-payment boundary) |
 
 **Entry:** P022-A accepted (C112). Fresh seed.  
-**Exit:** No open Critical/High in B1 scope; evidence pack `p022-b1/`.  
-**Planned volume (subset of 565):** AUTH 25 + DASH (ops portion) + ENQ 30 + COURSE 15 + FAC 20 + BATCH 25 + CENTRE partial ≈ **~145–160** depending on DASH/CENTRE split with later phases.
+**Exit (met):** No open Critical/High in B1 scope; evidence pack `docs/verification/p022-b1/`; suite **1110**; browser **140/140**. Human business sign-off **PENDING**.  
+**Actual B1 volume:** AUTH 25 + DASH 20 + ENQ 30 + COURSE 15 + FAC 20 + BATCH 25 + ADM 30 = **165**. CENTRE deep coverage remains B5-owned; ADM authorized in B1 (not deferred to B2).
 
-### P022-B2 — Student finance
+### P022-B2 — Student finance — **NOT STARTED**
 
 | Prefixes | Focus |
 | --- | --- |
-| UAT-ADM, UAT-PAY, UAT-RCT, UAT-DUES, UAT-FUP, UAT-E2E (partial) | Admission → pay → synthetic receipt → dues → follow-up |
+| UAT-PAY, UAT-RCT, UAT-DUES, UAT-FUP, UAT-E2E (finance), residual admission finance depth | Pay → synthetic receipt → dues → follow-up; fee-change / reverse depth |
 
-**Constraints:** MOT operational issuance remains false; schedule ACTIVE activation fail-closed scenarios expected.  
-**Planned volume:** ADM 30 + PAY 40 + RCT 25 + DUES 55 + FUP 45 + E2E partial ≈ **~200+**.
+**Constraints:** MOT operational issuance remains false; schedule ACTIVE activation fail-closed scenarios expected. ADM register/create/convert already technically covered in B1; B2 owns deep finance.  
+**Planned volume:** PAY 40 + RCT 25 + DUES 55 + FUP 45 + E2E finance partial ≈ **~165+** (ADM deep finance scenarios may reuse ADM IDs with B2 evidence, without double-counting identity).
 
 ### P022-B3 — Expense & faculty compensation
 
@@ -128,6 +128,7 @@ Exact dates are owned by the Business UAT Lead; this roadmap does not invent a c
 
 ## 6. Hard statements
 
-**BUSINESS UAT NOT EXECUTED.**  
-**PRODUCTION NOT AUTHORIZED.**  
-**P022-B1 AND LATER PHASES ARE NOT STARTED BY P022-A DOCUMENTATION ALONE.**
+**P022-B1/B1A TECHNICAL EXECUTION ACCEPTED (C113).**  
+**FORMAL HUMAN BUSINESS UAT SIGN-OFF PENDING.**  
+**P022-B2…B5 / BA NOT STARTED.**  
+**PRODUCTION NOT AUTHORIZED.**

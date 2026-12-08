@@ -27,7 +27,7 @@ No Critical / High / Medium / Low product defects were logged from the B1 instit
 | Operational fee-schedule ACTIVE activation | Fail-closed expected |
 | Letter E2E / UAT-DAY overlays | Tracked separately; not additive to 565 |
 | Unrelated P021-BA PNG working-tree changes | Preserve; not B1 defects |
-| Browser / ORM / post-B1 full regression numeric fill | Evidence `PENDING_FILL` until scripts/suite artifacts written — process gap, not product defect |
+| Browser / ORM / full regression numeric evidence | Filled under `docs/verification/p022-b1/` (browser 140/140; ORM SQLite notes; REGRESSION 1110) — not a product defect |
 
 ---
 

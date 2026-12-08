@@ -26,8 +26,8 @@ P022-A mapped `UAT-ADM` primarily to **B2**. This B1 authorization **explicitly 
 
 | ID | Content | Doc status |
 | --- | --- | --- |
-| **D-P022-05** | Accept **IO01–IO40** as institute operations UAT controls | Documented here; formal DECISION_LOG row deferred per pack instructions |
-| **C113** | P022-B1 / B1A acceptance | **ACCEPTED** in final report after technical gates; human business sign-off still pending |
+| **D-P022-05** | Accept **IO01–IO40** as institute operations UAT controls | Recorded in `docs/DECISION_LOG.md`; definitions in §4 below |
+| **C113** | P022-B1 / B1A acceptance | **ACCEPTED** (technical) in DECISION_LOG + final acceptance report; human business sign-off still pending |
 
 ---
 
