@@ -25,8 +25,8 @@ Entry evidence: `docs/P021_UAT_READINESS_HANDOVER.md`, `docs/P021_FINAL_SECURITY
 | Phase | Scope | Business UAT status |
 | --- | --- | --- |
 | **P022-A** | Planning, isolated environment, synthetic fixtures, controls, packs | Planning / env smoke only — **NOT EXECUTED** for business scenarios |
-| **P022-B1** | Operations: auth, dashboard, enquiry, course, faculty master, batch, centre membership | NOT STARTED |
-| **P022-B2** | Student finance: admission, payment, synthetic receipt path, dues, follow-up | NOT STARTED |
+| **P022-B1** | Operations: auth, dashboard, enquiry, course, faculty master, batch, **admission (authorized in B1)**, centre membership (partial) | B1/B1A technical pack (C113); human review pending |
+| **P022-B2** | Student finance: remaining payment/receipt/dues/follow-up depth (ADM already exercised in B1) | NOT STARTED |
 | **P022-B3** | Expense / recurring / faculty compensation | NOT STARTED |
 | **P022-B4** | Unified finance reporting & drill-downs (in-scope metrics only) | NOT STARTED |
 | **P022-B5** | Usability, responsive UX, negative security UAT | NOT STARTED |
@@ -59,6 +59,8 @@ Formal `docs/DECISION_LOG.md` rows are **not** written by this documentation pac
 | **D-P022-03** | Accept defect severity taxonomy and stop/continue rules |
 | **D-P022-04** | Accept business sign-off policy and template usage |
 | **C112** | Reserved for **P022-A acceptance** after evidence pack gates (later) |
+| **D-P022-05** | Accept **IO01–IO40** institute operations UAT controls (P022-B1) |
+| **C113** | Reserved for **P022-B1 / B1A acceptance** after operations UAT gates |
 
 Production blockers **PB-01…PB-11** remain **OPEN** per `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`. PB-09 (business UAT sign-off) is specifically owned by P022 execution phases, not by P022-A planning alone.
 
@@ -103,9 +105,11 @@ These are **process / governance controls**, not new product features.
 
 ---
 
-## 5. Planned scenario inventory (~565)
+## 5. Planned scenario inventory (**565** — not 600)
 
-Counts are **planned** for execution in B1–B5/BA. **No scenario is marked PASS** in P022-A.
+Counts are planned for execution in B1–B5/BA. A round “**600**” figure is an **arithmetic error**; the authoritative module table below sums to **565**. Unique numbered catalogue IDs = **565**, including `UAT-E2E-001…015`. Letter-catalogue **E2E A–AD** and `UAT-DAY-*` are **overlays**, not additive to 565.
+
+P022-A planning alone did not mark business scenarios PASS. P022-B1 technical execution covers the B1 candidate set AUTH25+DASH20+ENQ30+COURSE15+FAC20+BATCH25+**ADM30** = **165** (ADM executed in B1 under B1 authorization even though this table originally listed ADM under B2).
 
 | Prefix | Module focus | Planned count | Target phase |
 | --- | ---: | ---: | --- |
@@ -115,7 +119,7 @@ Counts are **planned** for execution in B1–B5/BA. **No scenario is marked PASS
 | UAT-COURSE | Course master active/inactive | 15 | B1 |
 | UAT-FAC | Faculty master (not compensation payouts) | 20 | B1 |
 | UAT-BATCH | Batch lifecycle / capacity | 25 | B1 |
-| UAT-ADM | Admission create / fee agreement / capacity | 30 | B2 |
+| UAT-ADM | Admission create / fee agreement / capacity | 30 | **B1** (authorized execution; was B2 in P022-A plan) / residual depth B2 |
 | UAT-PAY | Payments, fee change gates, reverse (approved paths) | 40 | B2 |
 | UAT-RCT | Synthetic receipt issue/void/reprint; MOT operational blocked | 25 | B2 |
 | UAT-DUES | Fee dues, overdue, aging, schedule fail-closed | 55 | B2 |
@@ -129,7 +133,7 @@ Counts are **planned** for execution in B1–B5/BA. **No scenario is marked PASS
 | UAT-E2E | Cross-module journeys (enquiry→admission→pay→dues) | 15 | B2–BA |
 | **Total** | | **565** | |
 
-Detailed mapping and acceptance rules: [Scope & Acceptance Criteria](P022_UAT_SCOPE_AND_ACCEPTANCE_CRITERIA.md). Sequencing: [Execution Roadmap](P022_UAT_EXECUTION_ROADMAP.md).
+Detailed mapping and acceptance rules: [Scope & Acceptance Criteria](P022_UAT_SCOPE_AND_ACCEPTANCE_CRITERIA.md). Sequencing: [Execution Roadmap](P022_UAT_EXECUTION_ROADMAP.md). B1 evidence: [`docs/verification/p022-b1/`](verification/p022-b1/README.md).
 
 ---
 
@@ -178,7 +182,7 @@ Full procedure: [Environment Setup Guide](P022_UAT_ENVIRONMENT_SETUP_GUIDE.md).
 | UA01–UA30 / D-P022-01…04 documented | This pack |
 | Isolated settings + safety + seed commands present in repo | Implemented under P022-A engineering |
 | Environment smoke placeholders recorded | See verification pack `06` — results **PENDING / PLACEHOLDER** |
-| Scenario inventory planned (~565) | §5 |
+| Scenario inventory planned (**565**, not 600; overlays non-additive) | §5 |
 | Business scenario execution | **NOT EXECUTED** |
 | C112 formal acceptance | **PENDING** |
 | Production authorization | **NOT AUTHORIZED** |

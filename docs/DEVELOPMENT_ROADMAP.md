@@ -126,3 +126,5 @@ Certificates are an installed empty app. Implement them only after a separate ap
 **P021-BA — Consolidated security acceptance ACCEPTED (C111).** Evidence `docs/verification/p021-ba/` + final consolidated P021 docs. **P021 COMPLETE** (application-level). Production blockers remain OPEN. **P022 (next) — isolated UAT.** Production NOT AUTHORIZED.
 
 **P022-A — UAT planning / traceability / isolated environment ACCEPTED (C112 / D-P022-01…04).** Evidence `docs/verification/p022-a/` + `docs/P022_*.md`. Suite **1101**. Business scenarios **NOT EXECUTED**. **Next: P022-B1** (institute operations UAT) after separate authorization. Production NOT AUTHORIZED.
+
+**P022-B1/B1A — Institute operations UAT technical acceptance ACCEPTED (C113 / D-P022-05).** Evidence `docs/verification/p022-b1/` + `docs/P022_B1_*.md`. Suite **1110**. Browser **140**. Human sign-off pending. **Next: P022-B2** (student finance UAT) after separate authorization. Production NOT AUTHORIZED.

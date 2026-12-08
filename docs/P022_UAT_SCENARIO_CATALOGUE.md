@@ -35,7 +35,11 @@ P022-A default for all business scenarios: **Status = NOT EXECUTED**. No PASS fr
 
 ---
 
-## 2. Planned counts (from Master Plan — total 565)
+## 2. Planned counts (from Master Plan — total **565**, not 600)
+
+The module table below is the authoritative planned inventory and sums to **565**. A “**600**” claim is an **arithmetic error**. Unique numbered catalogue IDs = **565**, including `UAT-E2E-001…015`. Letter-catalogue **E2E A–AD** (section 5) and `UAT-DAY-*` (section 4) are **overlays** — mandatory where noted, but **not additive** to 565.
+
+**P022-B1 candidate set:** AUTH25 + DASH20 + ENQ30 + COURSE15 + FAC20 + BATCH25 + **ADM30** = **165**. ADM is **authorized for B1 execution** under P022-B1 even though P022-A originally mapped ADM primarily to B2. See [`P022_B1_SCENARIO_EXECUTION_MATRIX.md`](P022_B1_SCENARIO_EXECUTION_MATRIX.md).
 
 | Prefix | Module focus | Planned count | Target phase |
 | --- | --- | ---: | --- |
@@ -45,7 +49,7 @@ P022-A default for all business scenarios: **Status = NOT EXECUTED**. No PASS fr
 | UAT-COURSE | Course master | 15 | B1 |
 | UAT-FAC | Faculty master | 20 | B1 |
 | UAT-BATCH | Batch | 25 | B1 |
-| UAT-ADM | Admission | 30 | B2 |
+| UAT-ADM | Admission | 30 | **B1** (authorized) / residual B2 |
 | UAT-PAY | Payments | 40 | B2 |
 | UAT-RCT | Receipts (synthetic) | 25 | B2 |
 | UAT-DUES | Fee dues / schedules | 55 | B2 |
@@ -59,7 +63,7 @@ P022-A default for all business scenarios: **Status = NOT EXECUTED**. No PASS fr
 | UAT-E2E | Cross-module journeys | 15 | B2–BA |
 | **Total** | | **565** | |
 
-Letter-catalogue **E2E A–AD** (section 5) is a **mandatory overlay** for centre/security re-validation and is tracked separately from `UAT-E2E-001…015`.
+Letter-catalogue **E2E A–AD** (section 5) is a **mandatory overlay** for centre/security re-validation and is tracked separately from `UAT-E2E-001…015` (not additive to 565).
 
 ---
 
@@ -360,7 +364,7 @@ Default role focus: `uat_manager / uat_admin` · Default requirement refs: `C24`
 
 ### UAT-ADM — Admission (30)
 
-Default role focus: `uat_manager / uat_admin` · Default requirement refs: `C25` · Phase: `B2`
+Default role focus: `uat_manager / uat_admin` · Default requirement refs: `C25` · Phase: `B1` (authorized under P022-B1; P022-A planned B2) · Execution status: see [`P022_B1_SCENARIO_EXECUTION_MATRIX.md`](P022_B1_SCENARIO_EXECUTION_MATRIX.md)
 
 | Scenario ID | Title | Role | Requirement refs | Status |
 | --- | --- | --- | --- | --- |
@@ -402,7 +406,7 @@ Default role focus: `uat_manager / uat_admin` · Default requirement refs: `C25`
 | Scenario ID | `UAT-ADM-001` |
 | Title | Create admission from eligible enquiry — case 001 |
 | Module / prefix | Admission (`UAT-ADM`) |
-| Phase | B2 |
+| Phase | B1 (authorized; residual depth may remain in B2) |
 | Priority | High |
 | Role / actor | uat_manager / uat_admin |
 | Requirement refs | C25 |

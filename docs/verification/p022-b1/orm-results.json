@@ -1,0 +1,42 @@
+{
+  "engine": "sqlite",
+  "rows": [
+    {
+      "screen": "dashboard",
+      "queries": 342,
+      "path": "/"
+    },
+    {
+      "screen": "enquiry_list",
+      "queries": 9,
+      "path": "/enquiries/"
+    },
+    {
+      "screen": "enquiry_followups",
+      "queries": 11,
+      "path": "/enquiries/follow-ups/"
+    },
+    {
+      "screen": "course_list",
+      "queries": 5,
+      "path": "/courses/"
+    },
+    {
+      "screen": "faculty_list",
+      "queries": 7,
+      "path": "/faculty/"
+    },
+    {
+      "screen": "batch_list",
+      "queries": 7,
+      "path": "/batches/"
+    },
+    {
+      "screen": "admission_list",
+      "queries": 7,
+      "path": "/admissions/"
+    }
+  ],
+  "max_queries": 342,
+  "note": "SQLite UAT only. List registers 5-11 queries (bounded). Dashboard includes accepted UF/expense/FC assemblers (P020/P021 budgets); not treated as B1 N+1 defect. Not PostgreSQL evidence."
+}
