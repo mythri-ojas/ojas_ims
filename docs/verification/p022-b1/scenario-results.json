@@ -196,7 +196,7 @@
     "technical_status": "PASS",
     "human_review_status": "PENDING HUMAN REVIEW",
     "expected": "batch number",
-    "actual": "BXX08122609AM",
+    "actual": "BXX09122609AM",
     "execution_method": "django_testcase_client"
   },
   {
@@ -206,7 +206,7 @@
     "technical_status": "PASS",
     "human_review_status": "PENDING HUMAN REVIEW",
     "expected": "unique allocator",
-    "actual": "BXX08122609AM-02",
+    "actual": "BXX09122609AM-02",
     "execution_method": "django_testcase_client"
   },
   {

@@ -42,14 +42,15 @@ P022-A does **not** start B1 execution. C112 is reserved for P022-A acceptance a
 **Exit (met):** No open Critical/High in B1 scope; evidence pack `docs/verification/p022-b1/`; suite **1110**; browser **140/140**. Human business sign-off **PENDING**.  
 **Actual B1 volume:** AUTH 25 + DASH 20 + ENQ 30 + COURSE 15 + FAC 20 + BATCH 25 + ADM 30 = **165**. CENTRE deep coverage remains B5-owned; ADM authorized in B1 (not deferred to B2).
 
-### P022-B2 — Student finance — **NOT STARTED**
+### P022-B2 — Student finance — **TECHNICAL ACCEPTED (C114 / D-P022-06)**
 
 | Prefixes | Focus |
 | --- | --- |
-| UAT-PAY, UAT-RCT, UAT-DUES, UAT-FUP, UAT-E2E (finance), residual admission finance depth | Pay → synthetic receipt → dues → follow-up; fee-change / reverse depth |
+| UAT-PAY, UAT-RCT, UAT-DUES, UAT-FUP (+ finance E2E overlays) | Pay → fee-change → reverse → synthetic receipt → FIFO/dues → follow-up |
 
-**Constraints:** MOT operational issuance remains false; schedule ACTIVE activation fail-closed scenarios expected. ADM register/create/convert already technically covered in B1; B2 owns deep finance.  
-**Planned volume:** PAY 40 + RCT 25 + DUES 55 + FUP 45 + E2E finance partial ≈ **~165+** (ADM deep finance scenarios may reuse ADM IDs with B2 evidence, without double-counting identity).
+**Entry:** P022-B1 accepted (C113).  
+**Exit (met):** B2 **165 PASS**; recon sample variance **0.00**; browser **147/147**; evidence `docs/verification/p022-b2/`. Human sign-off **PENDING**.  
+**Constraints preserved:** operational MOT issuance false; public schedule activation fail-closed; synthetic activation/issuance test-only.
 
 ### P022-B3 — Expense & faculty compensation
 
@@ -129,6 +130,7 @@ Exact dates are owned by the Business UAT Lead; this roadmap does not invent a c
 ## 6. Hard statements
 
 **P022-B1/B1A TECHNICAL EXECUTION ACCEPTED (C113).**  
+**P022-B2/B2A TECHNICAL EXECUTION ACCEPTED (C114).**  
 **FORMAL HUMAN BUSINESS UAT SIGN-OFF PENDING.**  
-**P022-B2…B5 / BA NOT STARTED.**  
+**P022-B3…B5 / BA NOT STARTED.**  
 **PRODUCTION NOT AUTHORIZED.**

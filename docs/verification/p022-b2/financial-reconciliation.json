@@ -1,0 +1,77 @@
+[
+  {
+    "scenario": "UAT-PAY-002",
+    "agreed": "15000.00",
+    "paid": "3000.00",
+    "outstanding": "12000.00",
+    "variance": "0.00"
+  },
+  {
+    "scenario": "UAT-PAY-008",
+    "agreed": "15000.00",
+    "paid": "15000.00",
+    "outstanding": "0.00",
+    "variance": "0.00"
+  },
+  {
+    "scenario": "UAT-PAY-011",
+    "agreed": "12000.00",
+    "paid": "6000.00",
+    "outstanding": "6000.00",
+    "variance": "0.00"
+  },
+  {
+    "scenario": "UAT-PAY-021",
+    "agreed": "15000.00",
+    "paid": "5000.00",
+    "outstanding": "10000.00",
+    "variance": "0.00"
+  },
+  {
+    "scenario": "UAT-RCT-005",
+    "agreed": "15000.00",
+    "paid_after_void": "5000.00",
+    "outstanding_after_void": "10000.00",
+    "receipt_status": "VOID",
+    "historical_snapshot_paid": "9000.00",
+    "historical_snapshot_outstanding": "6000.00",
+    "variance": "0.00"
+  },
+  {
+    "scenario": "UAT-DUES-003",
+    "agreed": "15000.00",
+    "paid": "8500.00",
+    "outstanding": "6500.00",
+    "alloc_i1": "4000.00",
+    "alloc_i2": "1500.00",
+    "alloc_i3": "0.00",
+    "variance": "0.00"
+  },
+  {
+    "scenario": "UAT-DUES-004",
+    "paid": "12000.00",
+    "outstanding": "3000.00",
+    "unscheduled": "3000.00",
+    "variance": "0.00"
+  },
+  {
+    "scenario": "UAT-DUES-022",
+    "overdue": "4000.00",
+    "due_today": "3000.00",
+    "upcoming": "5000.00",
+    "unscheduled": "0.00",
+    "review_required": "0.00",
+    "total_outstanding": "12000.00",
+    "variance": "0.00"
+  },
+  {
+    "scenario": "UAT-E2E-AN",
+    "agreed": "15000.00",
+    "paid": "8500.00",
+    "outstanding": "6500.00",
+    "receipt": "VOID",
+    "followup": "CLOSED",
+    "review_required": true,
+    "variance": "0.00"
+  }
+]

@@ -1,17 +1,19 @@
 # P022 Business Requirements Traceability Matrix
 
-**Phase:** P022-A planning + P022-B1/B1A technical overlay  
+**Phase:** P022-A planning + P022-B1/B1A + P022-B2/B2A technical overlays  
 **P021-BA baseline:** `2b36e319fef81d0269c3616b28a28a61c4d459c3`  
 **P022-A acceptance:** `74223e4ec904b95ebe2605587ebc2c3f89572db6`  
 **P022-B1 acceptance:** `0609c90e938d28862e5de53dd01283c08b598609`  
+**P022-B2 baseline start:** `7b84165821354be80635f0371d463c0be314be3a`  
 **Branch:** `feature_1`  
 **Schema:** `finance.0023 / accounts.0002`  
-**Regression:** P021-BA **1097** → P022-A **1101** → P022-B1 **1110** (development evidence — **not** business UAT acceptance)  
+**Regression:** P021-BA **1097** → P022-A **1101** → P022-B1 **1110** → P022-B2 recorded in acceptance evidence (development evidence — **not** business UAT acceptance)  
 **Business UAT formal sign-off:** **PENDING** (not fabricated)  
 **B1 technical execution:** **ACCEPTED (C113)** for AUTH/DASH/ENQ/COURSE/FAC/BATCH/ADM  
-**B2–B5 technical execution:** **NOT EXECUTED**  
+**B2 technical execution:** **ACCEPTED (C114)** for PAY/RCT/DUES/FUP  
+**B3–B5 technical execution:** **NOT EXECUTED**  
 **Production:** **NOT AUTHORIZED**  
-**Related:** [Master Plan](P022_UAT_MASTER_PLAN.md) · [Scope](P022_UAT_SCOPE_AND_ACCEPTANCE_CRITERIA.md) · [Scenario Catalogue](P022_UAT_SCENARIO_CATALOGUE.md) · [B1 matrix](P022_B1_SCENARIO_EXECUTION_MATRIX.md) · [IO01–IO40](P022_B1_INSTITUTE_OPERATIONS_UAT_REPORT.md)
+**Related:** [Master Plan](P022_UAT_MASTER_PLAN.md) · [B1 matrix](P022_B1_SCENARIO_EXECUTION_MATRIX.md) · [B2 matrix](P022_B2_SCENARIO_EXECUTION_MATRIX.md) · [SF01–SF50](P022_B2_STUDENT_FINANCE_UAT_REPORT.md)
 
 ---
 
@@ -61,15 +63,15 @@ Consolidate Release 1 approved requirement families into a single UAT-facing tra
 | C23 | FACULTY_MASTER_SPECIFICATION | Faculty master | Faculty master CRUD (not payouts) | Master only; compensation under P019 | can_manage_faculty | faculty master app | faculty master tests; test_p022_b1_operations_uat.py | C23; p022-b1 IO13–IO14/IO27 | UAT-FAC-001…020 | Master CRUD/active flags work | TECHNICAL PASS — PENDING HUMAN REVIEW (B1) | Faculty code deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
 | C24 | BATCH_MANAGEMENT_SPECIFICATION | Batch | Batch lifecycle + capacity | Capacity/status gates; B17 scheduling conflicts open | can_manage_batches | apps/batches/ | batch tests; test_p022_b1_operations_uat.py | C24; p022-b1 IO15–IO19 | UAT-BATCH-001…025 | Capacity/status gates hold | TECHNICAL PASS — PENDING HUMAN REVIEW (B1) | B17 open | — | REQUIRES HUMAN BUSINESS VALIDATION |
 | C25 | ADMISSION_MANAGEMENT_SPECIFICATION | Admission | Enrolment + agreed fee + capacity | Agreed fee server-side; capacity enforced | can_manage_admissions | apps/admissions/ | admission tests; test_p022_b1_operations_uat.py | C25; p022-b1 IO20–IO28 | UAT-ADM-001…030 | Admission + fee agreement correct | TECHNICAL PASS — PENDING HUMAN REVIEW (B1; ADM authorized in B1) | Deep payment/receipt/fee-change remain B2 | — | REQUIRES HUMAN BUSINESS VALIDATION |
-| C26–C30 / P015-* | FINANCE_PAYMENT_SPECIFICATION | Payments | Record / reverse / fee-change gates | Decimal money; approved reverse; refunds/partial-reverse deferred | can_collect_payments; can_reverse_payments; fee-change helpers | finance payment services | payment tests; p021-b4 FIN | C26–C30; C105–C106 | UAT-PAY-001…040 | Payments/reversals audit-consistent | NOT EXECUTED | Refunds deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
-| C31–C32 / P016-* | PAYMENT_RECEIPT_SPECIFICATION | Receipts | Synthetic receipt issue/void/reprint | Operational MOT blocked; GST invoice B11 out | can_print/view_receipts | receipt services + gates | receipt + p021-b5 FILE/RCP | C31–C32; C107–C108 | UAT-RCT-001…025 | Synthetic OK; live MOT denied | NOT EXECUTED | Live MOT / external register | PB-08 | IN SCOPE — ISOLATED UAT |
-| FD-01…FD-11 (fee dues ns) | FEE_DUES_FOLLOWUP_SPECIFICATION | Fee dues | Manual dues, schedules, follow-up roles, auto-close at zero | FD-08 manual only (no SMS/WhatsApp) | can_view_fee_dues; schedule helpers | fee_dues.py; fee_schedules.py | test_fee_dues.py; p017 suites | C33–C34; p017-b3a | UAT-DUES-001…020 | Dues/schedules match outstanding | NOT EXECUTED | Messaging deferred | RC16/OD22 fail-closed | IN SCOPE — ISOLATED UAT |
-| RC01–RC16 | FEE_DUES_* / p017-b2-4 | Fee schedules | Reconciliation / review / activation readiness | RC16 activation fail-closed until authorized | Director/Admin resolve | fee_reconciliation.py | p017-b2-4; B2A guard | C38 | UAT-DUES-021…035 | Review OK; ACTIVE activation blocked | NOT EXECUTED | Operational activation not granted | Activation authorization | IN SCOPE — ISOLATED UAT |
-| OD01–OD22 | FEE_DUES_* / p017-b2-5 | Fee dues | Due / overdue / aging classification | Confirmed totals exclude review-required; OD22 activation blocked | fee dues viewers | fee_installments.py | installment + B2.5A tests | C39 | UAT-DUES-036…055 | Aging buckets correct; activation blocked expected | NOT EXECUTED | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
-| FU01–FU12 | FEE_FOLLOWUP_MANAGEMENT_SPECIFICATION | Fee follow-up | Foundation models, one OPEN, FUP sequence | One OPEN follow-up rules | can_view/create fee followups | fee_followups.py | p017-b3-1 | C41 | UAT-FUP-001…010 | Foundation rules hold | NOT EXECUTED | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
-| FC01–FC05 (fee follow-up ns) | p017-b3a; B3.2 | Fee follow-up | Create / assign / reassign / metadata | Assignment history durable | can_create/assign/update fee followup | create/reassign/update fee followup services | p017-b3-2 | C42 | UAT-FUP-011…020 | Create/assign/reassign audited | NOT EXECUTED | Not faculty FC* | — | REQUIRES HUMAN BUSINESS VALIDATION |
-| FP01–FP12 | FEE_FOLLOWUP_MANAGEMENT_SPECIFICATION | Fee follow-up | Promises / baselines / fulfillment | No stored missed flag; dynamic evaluation | can_record_fee_followup_interaction | fee_followup_interactions.py | p017-b3-3 | C43 | UAT-FUP-021…030 | Promises fulfill/miss correctly | NOT EXECUTED | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
-| CL01–CL23 | FEE_FOLLOWUP_*; C44 | Fee follow-up | Closure / settlement / reopen | Durable PAY:/PAY_REV:/FEE_CHG:/FEE_INC: identities; CL22 legacy snapshots | decide / reopen manage helpers | fee_followup_lifecycle.py | test_fee_followup_lifecycle*.py | C44–C46 | UAT-FUP-031…045 | Closure/reopen/settlement chain correct | NOT EXECUTED | CL22 legacy limitation | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C26–C30 / P015-* | FINANCE_PAYMENT_SPECIFICATION | Payments | Record / reverse / fee-change gates | Decimal money; approved reverse; refunds/partial-reverse deferred | can_collect_payments; can_reverse_payments; fee-change helpers | finance payment services | payment tests; test_p022_b2_student_finance_uat.py | C26–C30; C114; SF02–SF21 | UAT-PAY-001…040 | Payments/reversals audit-consistent | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | Refunds deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| C31–C32 / P016-* | PAYMENT_RECEIPT_SPECIFICATION | Receipts | Synthetic receipt issue/void/reprint | Operational MOT blocked; GST invoice B11 out | can_print/view_receipts | receipt services + gates | receipt suites; test_p022_b2_student_finance_uat.py | C31–C32; C114; SF22–SF30 | UAT-RCT-001…025 | Synthetic OK; live MOT denied | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | Live MOT / external register | PB-08 | IN SCOPE — ISOLATED UAT |
+| FD-01…FD-11 (fee dues ns) | FEE_DUES_FOLLOWUP_SPECIFICATION | Fee dues | Manual dues, schedules, follow-up roles, auto-close at zero | FD-08 manual only (no SMS/WhatsApp) | can_view_fee_dues; schedule helpers | fee_dues.py; fee_schedules.py | test_fee_dues.py; p017; B2 suite | C33–C34; C114; SF31–SF39 | UAT-DUES-001…020 | Dues/schedules match outstanding | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | Messaging deferred | RC16/OD22 fail-closed | IN SCOPE — ISOLATED UAT |
+| RC01–RC16 | FEE_DUES_* / p017-b2-4 | Fee schedules | Reconciliation / review / activation readiness | RC16 activation fail-closed until authorized | Director/Admin resolve | fee_reconciliation.py | p017-b2-4; B2 suite | C38; SF31/SF35 | UAT-DUES-021…035 | Review OK; ACTIVE activation blocked | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | Operational activation not granted | Activation authorization | IN SCOPE — ISOLATED UAT |
+| OD01–OD22 | FEE_DUES_* / p017-b2-5 | Fee dues | Due / overdue / aging classification | Confirmed totals exclude review-required; OD22 activation blocked | fee dues viewers | fee_installments.py | installment suites; B2 suite | C39; SF37–SF39 | UAT-DUES-036…055 | Aging buckets correct; activation blocked expected | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FU01–FU12 | FEE_FOLLOWUP_MANAGEMENT_SPECIFICATION | Fee follow-up | Foundation models, one OPEN, FUP sequence | One OPEN follow-up rules | can_view/create fee followups | fee_followups.py | p017-b3-1; B2 suite | C41; SF40 | UAT-FUP-001…010 | Foundation rules hold | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FC01–FC05 (fee follow-up ns) | p017-b3a; B3.2 | Fee follow-up | Create / assign / reassign / metadata | Assignment history durable | can_create/assign/update fee followup | create/reassign/update fee followup services | p017-b3-2; B2 suite | C42; SF40 | UAT-FUP-011…020 | Create/assign/reassign audited | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | Not faculty FC* | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FP01–FP12 | FEE_FOLLOWUP_MANAGEMENT_SPECIFICATION | Fee follow-up | Promises / baselines / fulfillment | No stored missed flag; dynamic evaluation | can_record_fee_followup_interaction | fee_followup_interactions.py | p017-b3-3; B2 suite | C43; SF41–SF42 | UAT-FUP-021…030 | Promises fulfill/miss correctly | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | — | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| CL01–CL23 | FEE_FOLLOWUP_*; C44 | Fee follow-up | Closure / settlement / reopen | Durable PAY:/PAY_REV:/FEE_CHG:/FEE_INC: identities; CL22 legacy snapshots | decide / reopen manage helpers | fee_followup_lifecycle.py | test_fee_followup_lifecycle*.py; B2 suite | C44–C46; SF43–SF45 | UAT-FUP-031…045 | Closure/reopen/settlement chain correct | TECHNICAL PASS — PENDING HUMAN REVIEW (B2) | CL22 legacy limitation | — | REQUIRES HUMAN BUSINESS VALIDATION |
 | SR01–SR04 (fee-edit ns) | p017-b3-4 / C44 | Fee change | Fee-edit / FCR gates under admission lock | Direct fee gates under admission lock | can_request/approve_fee_change | fee change services | lifecycle TC + SR tests | C44 | UAT-PAY-*; UAT-FUP-* | Unauthorized fee edits blocked | NOT EXECUTED | Not SEC-SR* | — | IN SCOPE — ISOLATED UAT |
 | TC01–TC07 / WS01–WS12 / DB01–DB12 | p017-b3-4 / b3-5 / b4 | Fee workspace | Constraints + unified workspace + dues strip | WS11 export deferred | fee dues + FU view | fee_dues_workspace.py | B3.4/B3.5/B4 suites | C45–C48 | UAT-DUES-*; UAT-FUP-*; UAT-DASH-* | Workspace metrics match helpers | NOT EXECUTED | WS11 export deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
 | ARC01–ARC50 / D-CF-01…32 / C52–C54 | CENTRE_FOUNDATION_SPECIFICATION | Centre | Membership, revoke, isolation | Revocation next request; unscoped legacy student modules unchanged | Director/Admin assign; members scoped | centre membership services | test_p021_b3_acceptance.py | C52–C54; C103–C104 | UAT-CENTRE-001…030 | Isolation + revoke hold | NOT EXECUTED | Student Centre backfill deferred (FI17) | — | IN SCOPE — ISOLATED UAT |
@@ -109,15 +111,25 @@ PB-01…PB-11 remain **OPEN** per `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`. Is
 | IO controls | IO01–IO40 verified; definitions unchanged |
 | B1 scenarios | 165 technical PASS; human review PENDING on every row |
 | Evidence | `docs/verification/p022-b1/`; `docs/P022_B1_*.md` |
-| Shared with later waves | AUTH throttle/session class also relevant to B5; CENTRE/UX/PAY/RCT/DUES/FUP/EXP/REC/FCOMP/UFIN remain NOT EXECUTED for their owning phases |
+
+## 6b. B2 technical overlay (D-P022-06 / C114)
+
+| Item | Value |
+| --- | --- |
+| SF controls | SF01–SF50 verified; definitions do not replace P015–P017 rules |
+| B2 scenarios | 165 technical PASS; human review PENDING on every row |
+| Recon | Sampled mandatory scenarios variance **0.00** |
+| Evidence | `docs/verification/p022-b2/`; `docs/P022_B2_*.md` |
+| Later waves | EXP/REC/FCOMP/UFIN/CENTRE/UX remain NOT EXECUTED for B3–B5 |
 
 ---
 
 ## 7. Hard statements
 
 **B1 TECHNICAL EXECUTION ACCEPTED (C113).**  
+**B2 TECHNICAL EXECUTION ACCEPTED (C114).**  
 **FORMAL HUMAN BUSINESS UAT SIGN-OFF STILL PENDING.**  
-**B2–B5 TECHNICAL UAT NOT EXECUTED.**  
+**B3–B5 TECHNICAL UAT NOT EXECUTED.**  
 **UAT NOT ACCEPTED FROM REGRESSION ALONE.**  
 **PRODUCTION NOT AUTHORIZED.**  
 **NEON / LIVE MOT / OPERATIONAL SCHEDULE ACTIVATION NOT AUTHORIZED.**

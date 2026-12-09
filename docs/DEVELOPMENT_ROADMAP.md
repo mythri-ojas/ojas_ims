@@ -127,4 +127,6 @@ Certificates are an installed empty app. Implement them only after a separate ap
 
 **P022-A — UAT planning / traceability / isolated environment ACCEPTED (C112 / D-P022-01…04).** Evidence `docs/verification/p022-a/` + `docs/P022_*.md`. Suite **1101**. Business scenarios **NOT EXECUTED**. **Next: P022-B1** (institute operations UAT) after separate authorization. Production NOT AUTHORIZED.
 
-**P022-B1/B1A — Institute operations UAT technical acceptance ACCEPTED (C113 / D-P022-05).** Evidence `docs/verification/p022-b1/` + `docs/P022_B1_*.md`. Suite **1110**. Browser **140**. Human sign-off pending. **Next: P022-B2** (student finance UAT) after separate authorization. Production NOT AUTHORIZED.
+**P022-B1/B1A — Institute operations UAT technical acceptance ACCEPTED (C113 / D-P022-05).** Evidence `docs/verification/p022-b1/` + `docs/P022_B1_*.md`. Suite **1110**. Browser **140**. Human sign-off pending. Production NOT AUTHORIZED.
+
+**P022-B2/B2A — Student finance UAT technical acceptance ACCEPTED (C114 / D-P022-06).** Evidence `docs/verification/p022-b2/` + `docs/P022_B2_*.md`. B2 **165 PASS**; browser **147**; recon variance **0.00**. Human sign-off pending. **Next: P022-B3** (expenses and faculty compensation UAT) after separate authorization. Production NOT AUTHORIZED.
