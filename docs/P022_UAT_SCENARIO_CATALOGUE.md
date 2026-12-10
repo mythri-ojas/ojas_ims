@@ -1174,7 +1174,7 @@ Source of titles/expectations: P021-B3 acceptance harness (`apps/accounts/tests/
 | **P022-B2** | Student finance briefing; MOT operational remains False; schedule activation fail-closed understood | ADM, PAY, RCT, DUES, FUP, E2E (partial), E2E A–AD as needed | **NOT STARTED** |
 | **P022-B3** | Expense/FC owners scheduled; EX20 separation briefing | EXP, REC, FCOMP | **NOT STARTED** |
 | **P022-B4** | Seeded finance history from B2/B3; UF-DIFF-RP exclusion briefed | UFIN, DASH (UF), remaining E2E finance | **TECHNICAL EXECUTION COMPLETE (C116); HUMAN REVIEW PENDING** |
-| **P022-B5** | Viewport checklist; CSRF/download negatives | UX, remaining CENTRE/AUTH negatives | **NOT STARTED** |
+| **P022-B5** | Viewport checklist; CSRF/download negatives | UX, remaining CENTRE/AUTH negatives | **TECHNICAL EXECUTION COMPLETE (C117); HUMAN REVIEW PENDING** |
 | **P022-BA** | Defect disposition; reconciliation sample; sign-off template | All 565 + overlays | **NOT STARTED** |
 
 Entry to B1 requires P022-A acceptance (**C112** — pending). This catalogue alone does **not** start B1.

@@ -179,3 +179,7 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 **P022-B2/B2A ACCEPTED (C114):** student finance UAT technical suite `apps/core/tests/test_p022_b2_student_finance_uat.py` (+ browser/ORM/recon packs). B2 **165** scenarios technical PASS; browser **147/0/0**; sampled recon variance **0.00**. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b2/`.
 
 **P022-B3/B3A ACCEPTED (C115):** expense and faculty compensation UAT technical suite `apps/core/tests/test_p022_b3_expense_faculty_uat.py` (+ browser/ORM/recon packs). B3 **120** scenarios technical PASS; browser **182/0/0**; recon variance **0.00**; full suite **1126 passed**. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b3/`.
+
+**P022-B4/B4A ACCEPTED (C116):** unified financial reporting UAT technical suite `apps/core/tests/test_p022_b4_unified_finance_uat.py`. UFIN **50** TECHNICAL PASS; representative browser **21/0/0**; recon variance **0.00**; full suite **1128 passed**. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b4/`.
+
+**P022-B5/B5A ACCEPTED (C117):** usability, security and operational UAT suite `apps/core/tests/test_p022_b5_usability_security_uat.py`. AUTH **25** and UX **20** TECHNICAL PASS; representative browser **27/0/0**; focused regression **31 passed**; accepted B4 full regression **1128** reused. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b5/`.
