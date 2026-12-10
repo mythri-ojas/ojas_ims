@@ -10,6 +10,8 @@
 
 PDF starts %PDF; synthetic-receipt-sample.pdf retained.
 
+Visual raster inspection completed on 10 December 2026. A5 page size 419.53 × 595.28. Issued, VOID, long-content, and large-amount samples retained under `pdf-pages/`. Logo, Student Copy, INR grouping, rupee symbol, amount in words, wrapping, and VOID watermark inspected. See `33-b2a-gap-completion.md`.
+
 ## Notes
 
 - Do not treat technical PASS as business sign-off.

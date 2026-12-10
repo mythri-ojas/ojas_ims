@@ -19,6 +19,10 @@
 | UAT-DUES-004 | unscheduled rem 3000 after 9000 on partial schedule | matched |
 | UAT-DUES-022 | overdue/due_today/upcoming sum to outstanding | matched |
 | UAT-E2E-AN | lifecycle end paid 8500 / out 6500 VOID CLOSED review | matched |
+| Outstanding distribution | overdue 7000 + due today 3000 + upcoming 10000 + unscheduled 5000 + review 2000 = 27000 | matched; variance 0.00 |
+| Dashboard cards | total outstanding 27000 matches category sum | matched; variance 0.00 |
+| Cross-period ₹4,000 | Period A gross 4000 / valid 0; reversal day adjustment 4000 / net -4000 | matched; variance 0.00 |
+| Daily collections | cash 1000 + UPI 2000 + bank 3000 + card 400 = 6400 | matched |
 
 ## Hard statements
 

@@ -51,7 +51,7 @@ Lifecycle and letter overlays PASS (non-additive). Negatives reject without muta
 | --- | --- |
 | Browser | **147/147** |
 | Overflow / console / failed | **0 / 0 / 0** |
-| PDF evidence | `docs/verification/p022-b2/synthetic-receipt-sample.pdf` |
+| PDF evidence | `docs/verification/p022-b2/synthetic-receipt-sample.pdf` plus visual rasters in `docs/verification/p022-b2/pdf-pages/` |
 | ORM | SQLite; dues/admission/receipt/follow-up bounded; dashboard 342 accepted prior budget |
 
 ## 64–69. Recon / counts / defects
@@ -80,7 +80,14 @@ RTM B2 overlay updated. Human review package ready. Docs complete. PB-01…11 OP
 
 ## 79–85. Commits / branch / tree
 
-See Git checkpoint section in the chat acceptance return (acceptance commit hash after local commit).
+| Item | Actual |
+| --- | --- |
+| Implementation commit | None separate; harness included in the acceptance checkpoint |
+| Acceptance commit | `d15408951977dceac18fb40952c3c6176e6acb5f` |
+| Parent | `7b84165821354be80635f0371d463c0be314be3a` |
+| Branch | `feature_1` |
+
+B2A gap-completion evidence is recorded in `docs/verification/p022-b2/33-b2a-gap-completion.md`. The follow-up evidence commit hash is the local checkpoint created after that evidence was written.
 
 ## 86–89. Deferred / next / decision
 

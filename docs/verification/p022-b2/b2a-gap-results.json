@@ -1,0 +1,258 @@
+{
+  "engine": "sqlite",
+  "settings": "config.settings.test",
+  "pdf_visual": {
+    "a5_points": [
+      419.53,
+      595.28
+    ],
+    "issued": {
+      "pdf": "docs/verification/p022-b2/pdf-pages/b2_issued_snapshot.pdf",
+      "bytes": 700445,
+      "signature": "%PDF-1.4",
+      "page_count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "width_pt": 419.53,
+          "height_pt": 595.28,
+          "png": "docs/verification/p022-b2/pdf-pages/b2_issued_snapshot_p1.png",
+          "png_size": [
+            840,
+            1191
+          ]
+        }
+      ],
+      "mot": "MOT20271",
+      "status": "ISSUED",
+      "snapshots": {
+        "standard": "18000.00",
+        "agreed": "15000.00",
+        "previous": "5000.00",
+        "current": "4000.00",
+        "total": "9000.00",
+        "outstanding": "6000.00"
+      },
+      "text": "Mythri Ojas\r\nMythri Ojas Technologies Private Limited\r\n1st Floor, Raghuveera Towers, Kamalanagar, Ananthapur\r\nPhone: 78991 83931 \u00b7 Email: info@mythriojas.com\r\nhttps://mythriojas.com\r\nFEE PAYMENT RECEIPT\r\nReceipt No. MOT20271 \u00b7 Issued 10 Dec 2026 13:49\r\nStatus: Issued \u00b7 Student Copy \u00b7 Authorized copy\r\nSTUDENT\r\nStudent B2A Snapshot Student\r\nAdmission ADM-2026-0001\r\nCourse B2A Visual Course\r\nBatch ABV10122610AM\r\nFEE PARTICULARS\r\nStandard course fee \u20b918,000.00\r\nAgreed course fee \u20b915,000.00\r\nPreviously paid \u20b95,000.00\r\nCurrent payment \u20b94,000.00\r\nTotal paid \u20b99,000.00\r\nOutstanding balance \u20b96,000.00\r\nAMOUNT RECEIVED\r\n\u20b94,000.00 \u2014 Rupees Four Thousand Only\r\nPAYMENT INFORMATION\r\nMode Cash\r\nPayment ID PAY-2026-0002\r\nPayment date 10 Dec 2026\r\nReceived by b2a_fin\r\nThis is a computer-generated receipt.\r\nStudent Copy \u00b7 Thank you for choosing Mythri Ojas."
+    },
+    "void": {
+      "pdf": "docs/verification/p022-b2/pdf-pages/b2_void_snapshot.pdf",
+      "bytes": 700734,
+      "signature": "%PDF-1.4",
+      "page_count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "width_pt": 419.53,
+          "height_pt": 595.28,
+          "png": "docs/verification/p022-b2/pdf-pages/b2_void_snapshot_p1.png",
+          "png_size": [
+            840,
+            1191
+          ]
+        }
+      ],
+      "mot": "MOT20271",
+      "status": "VOID",
+      "snapshots_after_void": {
+        "total": "9000.00",
+        "outstanding": "6000.00"
+      },
+      "live_paid": "5000.00",
+      "live_outstanding": "10000.00",
+      "text": "VOID\r\nMythri Ojas\r\nMythri Ojas Technologies Private Limited\r\n1st Floor, Raghuveera Towers, Kamalanagar, Ananthapur\r\nPhone: 78991 83931 \u00b7 Email: info@mythriojas.com\r\nhttps://mythriojas.com\r\nFEE PAYMENT RECEIPT\r\nReceipt No. MOT20271 \u00b7 Issued 10 Dec 2026 13:49\r\nStatus: VOID \u00b7 Student Copy \u00b7 Authorized copy\r\nVOID \u2014 Not a valid payment\r\nacknowledgement\r\nVoided: 10 Dec 2026 13:49 \u00b7 By: b2a_dir \u00b7 Reason: B2A visual VOID\r\nSTUDENT\r\nStudent B2A Snapshot Student\r\nAdmission ADM-2026-0001\r\nCourse B2A Visual Course\r\nBatch ABV10122610AM\r\nFEE PARTICULARS\r\nStandard course fee \u20b918,000.00\r\nAgreed course fee \u20b915,000.00\r\nPreviously paid \u20b95,000.00\r\nCurrent payment \u20b94,000.00\r\nTotal paid \u20b99,000.00\r\nOutstanding balance \u20b96,000.00\r\nAMOUNT RECEIVED\r\n\u20b94,000.00 \u2014 Rupees Four Thousand Only\r\nPAYMENT INFORMATION\r\nMode Cash\r\nPayment ID PAY-2026-0002\r\nPayment date 10 Dec 2026\r\nReceived by b2a_fin\r\nThis is a computer-generated receipt.\r\nStudent Copy \u00b7 Thank you for choosing Mythri Ojas."
+    },
+    "long": {
+      "pdf": "docs/verification/p022-b2/pdf-pages/b2_long_content.pdf",
+      "bytes": 700537,
+      "signature": "%PDF-1.4",
+      "page_count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "width_pt": 419.53,
+          "height_pt": 595.28,
+          "png": "docs/verification/p022-b2/pdf-pages/b2_long_content_p1.png",
+          "png_size": [
+            840,
+            1191
+          ]
+        }
+      ],
+      "text": "Mythri Ojas\r\nMythri Ojas Technologies Private Limited\r\n1st Floor, Raghuveera Towers, Kamalanagar, Ananthapur\r\nPhone: 78991 83931 \u00b7 Email: info@mythriojas.com\r\nhttps://mythriojas.com\r\nFEE PAYMENT RECEIPT\r\nReceipt No. MOT20272 \u00b7 Issued 10 Dec 2026 13:49\r\nStatus: Issued \u00b7 Student Copy \u00b7 Authorized copy\r\nSTUDENT\r\nStudent AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\nAAAAAAAAAAAAAAAAAAAAAAAAAAAA Student\r\nAdmission ADM-2026-0002\r\nCourse Advanced CourseNameCourseNameCourseNameCourseNameCourseNameCo\r\nurseNameCourseNameCourseName\r\nBatch ABL10122610AM\r\nFEE PARTICULARS\r\nStandard course fee \u20b918,000.00\r\nAgreed course fee \u20b915,000.00\r\nPreviously paid \u20b90.00\r\nCurrent payment \u20b91,100.00\r\nTotal paid \u20b91,100.00\r\nOutstanding balance \u20b913,900.00\r\nAMOUNT RECEIVED\r\n\u20b91,100.00 \u2014 Rupees One Thousand One Hundred Only\r\nPAYMENT INFORMATION\r\nMode UPI\r\nPayment ID PAY-2026-0003\r\nPayment date 10 Dec 2026\r\nReference UPI-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\r\nReceived by b2a_fin\r\nThis is a computer-generated receipt.\r\nStudent Copy \u00b7 Thank you for choosing Mythri Ojas."
+    },
+    "large": {
+      "pdf": "docs/verification/p022-b2/pdf-pages/b2_large_amount.pdf",
+      "bytes": 700553,
+      "signature": "%PDF-1.4",
+      "page_count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "width_pt": 419.53,
+          "height_pt": 595.28,
+          "png": "docs/verification/p022-b2/pdf-pages/b2_large_amount_p1.png",
+          "png_size": [
+            840,
+            1191
+          ]
+        }
+      ],
+      "amount_snapshot": "123456.78",
+      "text": "Mythri Ojas\r\nMythri Ojas Technologies Private Limited\r\n1st Floor, Raghuveera Towers, Kamalanagar, Ananthapur\r\nPhone: 78991 83931 \u00b7 Email: info@mythriojas.com\r\nhttps://mythriojas.com\r\nFEE PAYMENT RECEIPT\r\nReceipt No. MOT20273 \u00b7 Issued 10 Dec 2026 13:49\r\nStatus: Issued \u00b7 Student Copy \u00b7 Authorized copy\r\nSTUDENT\r\nStudent B2A Large Amount Student\r\nAdmission ADM-2026-0003\r\nCourse B2A Large Amount Course\r\nBatch ABG10122610AM\r\nFEE PARTICULARS\r\nStandard course fee \u20b92,50,000.00\r\nAgreed course fee \u20b91,98,765.43\r\nPreviously paid \u20b90.00\r\nCurrent payment \u20b91,23,456.78\r\nTotal paid \u20b91,23,456.78\r\nOutstanding balance \u20b975,308.65\r\nAMOUNT RECEIVED\r\n\u20b91,23,456.78 \u2014 Rupees One Lakh Twenty-Three Thousand Four Hundred Fifty-Six and\r\nSeventy-Eight Paise Only\r\nPAYMENT INFORMATION\r\nMode Cash\r\nPayment ID PAY-2026-0004\r\nPayment date 10 Dec 2026\r\nReceived by b2a_fin\r\nThis is a computer-generated receipt.\r\nStudent Copy \u00b7 Thank you for choosing Mythri Ojas."
+    }
+  },
+  "rollback": [
+    {
+      "case": "payment number allocation failure",
+      "raised": "ValidationError",
+      "payments_before": 0,
+      "payments_after": 0,
+      "paid_after": "0.00",
+      "pass": true
+    },
+    {
+      "case": "reversal save failure",
+      "raised": "RuntimeError",
+      "status_after": "POSTED",
+      "reversed_at": null,
+      "paid_after": "1000.00",
+      "pass": true
+    },
+    {
+      "case": "fee change approval failure",
+      "raised": "RuntimeError",
+      "request_status": "PENDING",
+      "agreed_fee": "15000.00",
+      "pass": true
+    },
+    {
+      "case": "receipt save failure",
+      "raised": "ValidationError",
+      "receipts_before": 4,
+      "receipts_after": 4,
+      "sequence_before": 20274,
+      "sequence_after": 20274,
+      "payments_for_key": 0,
+      "pass": true
+    },
+    {
+      "case": "VOID failure during reversal",
+      "raised": "ValidationError",
+      "payment_status": "POSTED",
+      "receipt_status": "ISSUED",
+      "paid_after": "900.00",
+      "pass": true
+    },
+    {
+      "case": "allocation failure",
+      "raised": "ValidationError",
+      "payments_before": 1,
+      "payments_after": 1,
+      "sequence_before": 20276,
+      "sequence_after": 20276,
+      "paid_after": "3000.00",
+      "pass": true
+    }
+  ],
+  "rollback_all_pass": true,
+  "idempotency": {
+    "same_pk": true,
+    "posted_count": 1,
+    "paid": "3000.00",
+    "pass": true
+  },
+  "cross_period": {
+    "payment_amount": "4000.00",
+    "period_a": {
+      "gross": "4000.00",
+      "valid": "0.00",
+      "rev": "0.00",
+      "net": "4000.00"
+    },
+    "period_b": {
+      "gross": "141456.78",
+      "valid": "137456.78",
+      "rev": "8000.00",
+      "net": "133456.78"
+    },
+    "payment_status": "REVERSED",
+    "payment_date": "2026-11-15",
+    "reversed_at": "2026-12-15T12:00:00+05:30",
+    "expected_event": {
+      "period_a_gross": "4000.00",
+      "period_a_valid_after_reversal": "0.00",
+      "period_b_reversal_adjustment": "4000.00",
+      "period_b_net": "-4000.00"
+    }
+  },
+  "manual_closure": {
+    "status": "CLOSED",
+    "outstanding_before": "10000.00",
+    "outstanding_after": "10000.00",
+    "outstanding_at_closure": "10000.00",
+    "paid_unchanged": "2000.00",
+    "pass": true
+  },
+  "promise_fulfillment": {
+    "baseline_eligible": "0.00",
+    "baseline_remaining": "4000.00",
+    "partial_eligible": "1500.00",
+    "partial_remaining": "2500.00",
+    "partial_status": "Partially Fulfilled",
+    "fulfilled_eligible": "4000.00",
+    "fulfilled": true,
+    "fulfilled_status": "Fulfilled On Time",
+    "after_reverse_eligible": "1500.00",
+    "after_reverse_remaining": "2500.00",
+    "after_reverse_fulfilled": false,
+    "pass": true
+  },
+  "distribution": {
+    "confirmed_overdue": "7000.00",
+    "due_today": "3000.00",
+    "upcoming": "22000.00",
+    "unscheduled": "194808.65",
+    "review_required": "2000.00",
+    "category_sum": "228808.65",
+    "total_outstanding": null,
+    "dashboard_cards": {
+      "total_outstanding": "228808.65",
+      "confirmed_overdue": "7000.00",
+      "due_today_fees": "3000.00",
+      "upcoming_scheduled": "22000.00",
+      "unscheduled": "194808.65"
+    },
+    "dashboard_distribution_keys": [
+      "empty",
+      "parts_sum",
+      "reconciles",
+      "review_required_admission_count",
+      "review_required_portfolio_amount",
+      "segments",
+      "total",
+      "total_display"
+    ],
+    "pending_count": 16,
+    "target": {
+      "confirmed_overdue": "7000.00",
+      "due_today": "3000.00",
+      "upcoming": "10000.00",
+      "unscheduled": "5000.00",
+      "review_required": "2000.00",
+      "total": "27000.00"
+    },
+    "variance_vs_target": "201808.65"
+  },
+  "daily_collections": {
+    "payment_date": "2026-12-10",
+    "posted_by_mode": {
+      "CASH": "180856.78",
+      "UPI": "1100.00",
+      "BANK_TRANSFER": "0.00",
+      "CARD": "0.00"
+    },
+    "posted_total": "181956.78",
+    "reversed_count": 3
+  }
+}
