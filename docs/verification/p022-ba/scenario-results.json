@@ -1,0 +1,335 @@
+[
+  {
+    "scenario_id": "UAT-CENTRE-002",
+    "expected": "membership assigned",
+    "actual": "True",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-003",
+    "expected": "first membership is default",
+    "actual": "True",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-004",
+    "expected": "later membership is not default",
+    "actual": "False",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-005",
+    "expected": "inactive user assignment rejected",
+    "actual": "ValidationError",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-006",
+    "expected": "inactive centre assignment rejected",
+    "actual": "ValidationError",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-007",
+    "expected": "duplicate active assignment rejected",
+    "actual": "ValidationError",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-008",
+    "expected": "manager cannot assign memberships",
+    "actual": "ValidationError",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-010",
+    "expected": "multi-centre access to both centres",
+    "actual": "both accessible",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-011",
+    "expected": "authorized ids contain both centres",
+    "actual": "2",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-012",
+    "expected": "authorized centre switch",
+    "actual": "302",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-013",
+    "expected": "unassigned centre excluded",
+    "actual": "excluded",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-014",
+    "expected": "single-centre scope excludes other centre",
+    "actual": "excluded",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-015",
+    "expected": "organization-wide director access",
+    "actual": "both accessible",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-016",
+    "expected": "one default membership",
+    "actual": "1",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-018",
+    "expected": "revocation removes access",
+    "actual": "access removed",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-019",
+    "expected": "other membership remains",
+    "actual": "centre A remains",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-020",
+    "expected": "revoked membership inactive",
+    "actual": "False",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-021",
+    "expected": "revoked centre stays denied",
+    "actual": "denied",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-022",
+    "expected": "reassignment reactivates membership",
+    "actual": "reactivated",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-023",
+    "expected": "revocation retains history row",
+    "actual": "row retained",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-024",
+    "expected": "unauthorized revoke rejected",
+    "actual": "ValidationError",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-028",
+    "expected": "forged centre remains inaccessible",
+    "actual": "denied",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-029",
+    "expected": "no membership yields empty scope",
+    "actual": "empty",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-CENTRE-030",
+    "expected": "forged selection grants no access",
+    "actual": "200",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-002",
+    "expected": "enquiry follow-up recorded",
+    "actual": "CONTACTED",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-003",
+    "expected": "enquiry converted to admission",
+    "actual": "ADM-2026-0001",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-004",
+    "expected": "admission payment posted",
+    "actual": "2500.00",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-005",
+    "expected": "synthetic receipt issued",
+    "actual": "MOT20270",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-006",
+    "expected": "receipt snapshot preserved",
+    "actual": "ADM-2026-0001",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-007",
+    "expected": "outstanding remains after partial payments",
+    "actual": "7000.00",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-008",
+    "expected": "fee dues workspace available",
+    "actual": "200",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-009",
+    "expected": "fee follow-up created",
+    "actual": "FUP-2026-0001",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-010",
+    "expected": "expense submitted for approval",
+    "actual": "PENDING_APPROVAL",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-011",
+    "expected": "approved expense paid",
+    "actual": "900.00",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-012",
+    "expected": "expense payment reversed",
+    "actual": "REVERSED",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-013",
+    "expected": "faculty entitlement approved",
+    "actual": "APPROVED",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  },
+  {
+    "scenario_id": "UAT-E2E-014",
+    "expected": "faculty payout reversed",
+    "actual": "1000.00",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "execution_method": "django_testcase",
+    "evidence_reference": "docs/verification/p022-ba/scenario-results.json"
+  }
+]

@@ -1,0 +1,114 @@
+{% load static %}
+<article class="ojas-receipt{% if rx.is_void %} ojas-receipt--void{% endif %}" aria-label="Fee payment receipt {{ rx.receipt_number }}">
+  {% if rx.is_void %}
+  <div class="ojas-receipt__void-banner" role="status">
+    <strong>VOID</strong> — Not a valid payment acknowledgement
+    {% if rx.voided_at_display or rx.void_reason %}
+    <span class="ojas-receipt__void-meta">
+      {% if rx.voided_at_display %}Voided {{ rx.voided_at_display }}{% endif %}
+      {% if rx.voided_by and rx.voided_by != "—" %} · {{ rx.voided_by }}{% endif %}
+      {% if rx.void_reason %} · {{ rx.void_reason }}{% endif %}
+    </span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <header class="ojas-receipt__header">
+    <div class="ojas-receipt__brand">
+      <img
+        class="ojas-receipt__logo"
+        src="{% static rx.logo_static_path %}"
+        alt="{{ rx.company_short_name }}"
+        width="72"
+        height="72"
+        onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');"
+      >
+      <div class="ojas-receipt__logo-fallback d-none" aria-hidden="true">{{ rx.company_short_name }}</div>
+      <div class="ojas-receipt__brand-text">
+        <p class="ojas-receipt__short-name">{{ rx.company_short_name }}</p>
+        <p class="ojas-receipt__company">{{ rx.company_name }}</p>
+        {% for line in rx.address_lines %}
+        <p class="ojas-receipt__contact">{{ line }}</p>
+        {% endfor %}
+        <p class="ojas-receipt__contact">Phone: {{ rx.phone }} · Email: {{ rx.email }}</p>
+        <p class="ojas-receipt__contact">{{ rx.website }}</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="ojas-receipt__identity">
+    <h1 class="ojas-receipt__title">{{ rx.document_title }}</h1>
+    <p class="ojas-receipt__meta">
+      <span>Receipt No. <strong>{{ rx.receipt_number }}</strong></span>
+      <span>Issued {{ rx.issued_at_display }}</span>
+      <span>Status: {{ rx.status_label }}</span>
+    </p>
+    <p class="ojas-receipt__copy">{{ rx.copy_label }} · {{ rx.copy_note }}</p>
+  </div>
+
+  <section class="ojas-receipt__section" aria-labelledby="rx-student-heading">
+    <h2 id="rx-student-heading" class="ojas-receipt__section-title">Student</h2>
+    <dl class="ojas-receipt__dl">
+      <div><dt>Student</dt><dd>{{ rx.student_name }}</dd></div>
+      <div><dt>Admission</dt><dd>{{ rx.admission_number }}</dd></div>
+      <div><dt>Course</dt><dd>{{ rx.course_name }}</dd></div>
+      <div><dt>Batch</dt><dd>{{ rx.batch_number }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="ojas-receipt__section" aria-labelledby="rx-fee-heading">
+    <h2 id="rx-fee-heading" class="ojas-receipt__section-title">Fee particulars</h2>
+    <table class="ojas-receipt__fees">
+      <tbody>
+        <tr>
+          <th scope="row">Standard course fee</th>
+          <td class="ojas-receipt__money">{{ rx.standard_fee_display }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Agreed course fee</th>
+          <td class="ojas-receipt__money">{{ rx.agreed_fee_display }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Previously paid</th>
+          <td class="ojas-receipt__money">{{ rx.previous_paid_display }}</td>
+        </tr>
+        <tr class="ojas-receipt__fees-current">
+          <th scope="row">Current payment</th>
+          <td class="ojas-receipt__money">{{ rx.current_payment_display }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Total paid</th>
+          <td class="ojas-receipt__money">{{ rx.total_paid_display }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Outstanding balance</th>
+          <td class="ojas-receipt__money">{{ rx.outstanding_display }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="ojas-receipt__section ojas-receipt__amount" aria-labelledby="rx-amount-heading">
+    <h2 id="rx-amount-heading" class="ojas-receipt__section-title">Amount received</h2>
+    <p class="ojas-receipt__amount-figure">{{ rx.current_payment_display }}</p>
+    <p class="ojas-receipt__amount-words">{{ rx.amount_in_words }}</p>
+  </section>
+
+  <section class="ojas-receipt__section" aria-labelledby="rx-pay-heading">
+    <h2 id="rx-pay-heading" class="ojas-receipt__section-title">Payment information</h2>
+    <dl class="ojas-receipt__dl">
+      <div><dt>Mode</dt><dd>{{ rx.payment_mode }}</dd></div>
+      <div><dt>Payment ID</dt><dd>{{ rx.payment_number }}</dd></div>
+      <div><dt>Payment date</dt><dd>{{ rx.payment_date_display }}</dd></div>
+      {% if rx.external_reference %}
+      <div><dt>Reference</dt><dd class="text-break">{{ rx.external_reference }}</dd></div>
+      {% endif %}
+      <div><dt>Received by</dt><dd>{{ rx.received_by }}</dd></div>
+    </dl>
+  </section>
+
+  <footer class="ojas-receipt__footer">
+    <p>{{ rx.footer_computer_generated }}</p>
+    <p>{{ rx.copy_label }} · {{ rx.footer_thanks }}</p>
+  </footer>
+</article>

@@ -1,0 +1,68 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Cancel promise | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Cancel payment promise</h1>
+        <p class="text-secondary mb-0">{{ follow_up.follow_up_number }} · {{ admission.student_name }}</p>
+    </div>
+    <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Back to detail</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Current promise</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Promised date</dt>
+                    <dd class="col-sm-7">{{ current_promise.promised_payment_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-5">Amount</dt>
+                    <dd class="col-sm-7">
+                        {% if current_promise_summary.amount_specified %}
+                        <span class="tabular-nums">{{ current_promise_summary.promised_amount|inr }}</span>
+                        {% else %}
+                        Amount not specified
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">{{ current_promise_summary.status_label }}</dd>
+                    <dt class="col-sm-5">Outstanding</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.outstanding|inr }}</dd>
+                </dl>
+                <p class="small text-secondary mt-3 mb-0">
+                    Cancellation does not close the follow-up, change fees, reverse payments, or delete interactions.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.expected_current_promise_id }}
+                    {{ form.expected_assignment_history_id }}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.reason.id_for_label }}">Cancellation reason</label>
+                        {{ form.reason }}
+                        {% if form.reason.errors %}<div class="invalid-feedback d-block">{{ form.reason.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="ojas-actions">
+                        <button type="submit" class="btn btn-primary">Cancel promise</button>
+                        <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Keep promise</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

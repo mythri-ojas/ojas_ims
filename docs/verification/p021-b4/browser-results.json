@@ -1,0 +1,890 @@
+{
+  "total": 126,
+  "overflows": 0,
+  "console_errors": 0,
+  "expected": 126,
+  "combinations": [
+    {
+      "screen": "01_payment_form",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_payment_form_320.png"
+    },
+    {
+      "screen": "01_payment_form",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_payment_form_375.png"
+    },
+    {
+      "screen": "01_payment_form",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_payment_form_390.png"
+    },
+    {
+      "screen": "01_payment_form",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_payment_form_768.png"
+    },
+    {
+      "screen": "01_payment_form",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_payment_form_1024.png"
+    },
+    {
+      "screen": "01_payment_form",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_payment_form_1440.png"
+    },
+    {
+      "screen": "01_payment_form",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_payment_form_1920.png"
+    },
+    {
+      "screen": "02_payment_overpay_form",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_payment_overpay_form_320.png"
+    },
+    {
+      "screen": "02_payment_overpay_form",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_payment_overpay_form_375.png"
+    },
+    {
+      "screen": "02_payment_overpay_form",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_payment_overpay_form_390.png"
+    },
+    {
+      "screen": "02_payment_overpay_form",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_payment_overpay_form_768.png"
+    },
+    {
+      "screen": "02_payment_overpay_form",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_payment_overpay_form_1024.png"
+    },
+    {
+      "screen": "02_payment_overpay_form",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_payment_overpay_form_1440.png"
+    },
+    {
+      "screen": "02_payment_overpay_form",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_payment_overpay_form_1920.png"
+    },
+    {
+      "screen": "03_admission_detail",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_admission_detail_320.png"
+    },
+    {
+      "screen": "03_admission_detail",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_admission_detail_375.png"
+    },
+    {
+      "screen": "03_admission_detail",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_admission_detail_390.png"
+    },
+    {
+      "screen": "03_admission_detail",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_admission_detail_768.png"
+    },
+    {
+      "screen": "03_admission_detail",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_admission_detail_1024.png"
+    },
+    {
+      "screen": "03_admission_detail",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_admission_detail_1440.png"
+    },
+    {
+      "screen": "03_admission_detail",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_admission_detail_1920.png"
+    },
+    {
+      "screen": "04_fee_dues",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_fee_dues_320.png"
+    },
+    {
+      "screen": "04_fee_dues",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_fee_dues_375.png"
+    },
+    {
+      "screen": "04_fee_dues",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_fee_dues_390.png"
+    },
+    {
+      "screen": "04_fee_dues",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_fee_dues_768.png"
+    },
+    {
+      "screen": "04_fee_dues",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_fee_dues_1024.png"
+    },
+    {
+      "screen": "04_fee_dues",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_fee_dues_1440.png"
+    },
+    {
+      "screen": "04_fee_dues",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_fee_dues_1920.png"
+    },
+    {
+      "screen": "05_fee_change",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fee_change_320.png"
+    },
+    {
+      "screen": "05_fee_change",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fee_change_375.png"
+    },
+    {
+      "screen": "05_fee_change",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fee_change_390.png"
+    },
+    {
+      "screen": "05_fee_change",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fee_change_768.png"
+    },
+    {
+      "screen": "05_fee_change",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fee_change_1024.png"
+    },
+    {
+      "screen": "05_fee_change",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fee_change_1440.png"
+    },
+    {
+      "screen": "05_fee_change",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fee_change_1920.png"
+    },
+    {
+      "screen": "06_dash_dir",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dash_dir_320.png"
+    },
+    {
+      "screen": "06_dash_dir",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dash_dir_375.png"
+    },
+    {
+      "screen": "06_dash_dir",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dash_dir_390.png"
+    },
+    {
+      "screen": "06_dash_dir",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dash_dir_768.png"
+    },
+    {
+      "screen": "06_dash_dir",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dash_dir_1024.png"
+    },
+    {
+      "screen": "06_dash_dir",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dash_dir_1440.png"
+    },
+    {
+      "screen": "06_dash_dir",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dash_dir_1920.png"
+    },
+    {
+      "screen": "07_reports",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\07_reports_320.png"
+    },
+    {
+      "screen": "07_reports",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\07_reports_375.png"
+    },
+    {
+      "screen": "07_reports",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\07_reports_390.png"
+    },
+    {
+      "screen": "07_reports",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\07_reports_768.png"
+    },
+    {
+      "screen": "07_reports",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\07_reports_1024.png"
+    },
+    {
+      "screen": "07_reports",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\07_reports_1440.png"
+    },
+    {
+      "screen": "07_reports",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\07_reports_1920.png"
+    },
+    {
+      "screen": "08_expenses",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_expenses_320.png"
+    },
+    {
+      "screen": "08_expenses",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_expenses_375.png"
+    },
+    {
+      "screen": "08_expenses",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_expenses_390.png"
+    },
+    {
+      "screen": "08_expenses",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_expenses_768.png"
+    },
+    {
+      "screen": "08_expenses",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_expenses_1024.png"
+    },
+    {
+      "screen": "08_expenses",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_expenses_1440.png"
+    },
+    {
+      "screen": "08_expenses",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_expenses_1920.png"
+    },
+    {
+      "screen": "09_expense_create",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_expense_create_320.png"
+    },
+    {
+      "screen": "09_expense_create",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_expense_create_375.png"
+    },
+    {
+      "screen": "09_expense_create",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_expense_create_390.png"
+    },
+    {
+      "screen": "09_expense_create",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_expense_create_768.png"
+    },
+    {
+      "screen": "09_expense_create",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_expense_create_1024.png"
+    },
+    {
+      "screen": "09_expense_create",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_expense_create_1440.png"
+    },
+    {
+      "screen": "09_expense_create",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_expense_create_1920.png"
+    },
+    {
+      "screen": "10_recurring",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_recurring_320.png"
+    },
+    {
+      "screen": "10_recurring",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_recurring_375.png"
+    },
+    {
+      "screen": "10_recurring",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_recurring_390.png"
+    },
+    {
+      "screen": "10_recurring",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_recurring_768.png"
+    },
+    {
+      "screen": "10_recurring",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_recurring_1024.png"
+    },
+    {
+      "screen": "10_recurring",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_recurring_1440.png"
+    },
+    {
+      "screen": "10_recurring",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_recurring_1920.png"
+    },
+    {
+      "screen": "11_faculty_ent",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_faculty_ent_320.png"
+    },
+    {
+      "screen": "11_faculty_ent",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_faculty_ent_375.png"
+    },
+    {
+      "screen": "11_faculty_ent",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_faculty_ent_390.png"
+    },
+    {
+      "screen": "11_faculty_ent",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_faculty_ent_768.png"
+    },
+    {
+      "screen": "11_faculty_ent",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_faculty_ent_1024.png"
+    },
+    {
+      "screen": "11_faculty_ent",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_faculty_ent_1440.png"
+    },
+    {
+      "screen": "11_faculty_ent",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_faculty_ent_1920.png"
+    },
+    {
+      "screen": "12_faculty_pay",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_faculty_pay_320.png"
+    },
+    {
+      "screen": "12_faculty_pay",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_faculty_pay_375.png"
+    },
+    {
+      "screen": "12_faculty_pay",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_faculty_pay_390.png"
+    },
+    {
+      "screen": "12_faculty_pay",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_faculty_pay_768.png"
+    },
+    {
+      "screen": "12_faculty_pay",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_faculty_pay_1024.png"
+    },
+    {
+      "screen": "12_faculty_pay",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_faculty_pay_1440.png"
+    },
+    {
+      "screen": "12_faculty_pay",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_faculty_pay_1920.png"
+    },
+    {
+      "screen": "13_admin_login",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admin_login_320.png"
+    },
+    {
+      "screen": "13_admin_login",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admin_login_375.png"
+    },
+    {
+      "screen": "13_admin_login",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admin_login_390.png"
+    },
+    {
+      "screen": "13_admin_login",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admin_login_768.png"
+    },
+    {
+      "screen": "13_admin_login",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admin_login_1024.png"
+    },
+    {
+      "screen": "13_admin_login",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admin_login_1440.png"
+    },
+    {
+      "screen": "13_admin_login",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admin_login_1920.png"
+    },
+    {
+      "screen": "14_cou_payment_denied",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\14_cou_payment_denied_320.png"
+    },
+    {
+      "screen": "14_cou_payment_denied",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\14_cou_payment_denied_375.png"
+    },
+    {
+      "screen": "14_cou_payment_denied",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\14_cou_payment_denied_390.png"
+    },
+    {
+      "screen": "14_cou_payment_denied",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\14_cou_payment_denied_768.png"
+    },
+    {
+      "screen": "14_cou_payment_denied",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\14_cou_payment_denied_1024.png"
+    },
+    {
+      "screen": "14_cou_payment_denied",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\14_cou_payment_denied_1440.png"
+    },
+    {
+      "screen": "14_cou_payment_denied",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\14_cou_payment_denied_1920.png"
+    },
+    {
+      "screen": "15_cou_expense_denied",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\15_cou_expense_denied_320.png"
+    },
+    {
+      "screen": "15_cou_expense_denied",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\15_cou_expense_denied_375.png"
+    },
+    {
+      "screen": "15_cou_expense_denied",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\15_cou_expense_denied_390.png"
+    },
+    {
+      "screen": "15_cou_expense_denied",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\15_cou_expense_denied_768.png"
+    },
+    {
+      "screen": "15_cou_expense_denied",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\15_cou_expense_denied_1024.png"
+    },
+    {
+      "screen": "15_cou_expense_denied",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\15_cou_expense_denied_1440.png"
+    },
+    {
+      "screen": "15_cou_expense_denied",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\15_cou_expense_denied_1920.png"
+    },
+    {
+      "screen": "16_mobile_dash",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_mobile_dash_320.png"
+    },
+    {
+      "screen": "16_mobile_dash",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_mobile_dash_375.png"
+    },
+    {
+      "screen": "16_mobile_dash",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_mobile_dash_390.png"
+    },
+    {
+      "screen": "16_mobile_dash",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_mobile_dash_768.png"
+    },
+    {
+      "screen": "16_mobile_dash",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_mobile_dash_1024.png"
+    },
+    {
+      "screen": "16_mobile_dash",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_mobile_dash_1440.png"
+    },
+    {
+      "screen": "16_mobile_dash",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_mobile_dash_1920.png"
+    },
+    {
+      "screen": "17_login",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\17_login_320.png"
+    },
+    {
+      "screen": "17_login",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\17_login_375.png"
+    },
+    {
+      "screen": "17_login",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\17_login_390.png"
+    },
+    {
+      "screen": "17_login",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\17_login_768.png"
+    },
+    {
+      "screen": "17_login",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\17_login_1024.png"
+    },
+    {
+      "screen": "17_login",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\17_login_1440.png"
+    },
+    {
+      "screen": "17_login",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\17_login_1920.png"
+    },
+    {
+      "screen": "18_fin_reports_modes",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\18_fin_reports_modes_320.png"
+    },
+    {
+      "screen": "18_fin_reports_modes",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\18_fin_reports_modes_375.png"
+    },
+    {
+      "screen": "18_fin_reports_modes",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\18_fin_reports_modes_390.png"
+    },
+    {
+      "screen": "18_fin_reports_modes",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\18_fin_reports_modes_768.png"
+    },
+    {
+      "screen": "18_fin_reports_modes",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\18_fin_reports_modes_1024.png"
+    },
+    {
+      "screen": "18_fin_reports_modes",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\18_fin_reports_modes_1440.png"
+    },
+    {
+      "screen": "18_fin_reports_modes",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\18_fin_reports_modes_1920.png"
+    }
+  ]
+}

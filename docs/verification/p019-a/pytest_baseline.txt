@@ -1,0 +1,8 @@
+P019-A baseline regression (config.settings.test, DATABASE_URL cleared)
+
+Command: python -m pytest -q --tb=no
+Result: 862 passed, 0 failed (862 progress markers; exit code 0)
+Duration: ~93s (first run) / ~121s (confirmation run)
+Schema: finance.0018 unchanged; no compensation migrations
+
+Matches P018-BA accepted suite count.

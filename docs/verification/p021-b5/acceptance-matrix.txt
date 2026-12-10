@@ -1,0 +1,272 @@
+STO01 private storage class	PASS	
+STO02 location under private	PASS	
+STO03 url() raises	PASS	
+STO04 media urlpatterns absent	PASS	
+STO05 attachment uses private storage	PASS	
+STO05b url override active	PASS	
+STO06 storage key not original path	PASS	
+STO07 active attachment file present	PASS	
+STO08 max bytes 5MB	PASS	
+STO09 max files 10 (D-P018-19)	PASS	
+STO10 allowed types include pdf/jpeg/png/webp	PASS	
+STO11 private classification	PASS	
+STO12 private classification	PASS	
+STO13 private classification	PASS	
+STO14 private classification	PASS	
+STO15 private classification	PASS	
+STO16 private classification	PASS	
+STO17 private classification	PASS	
+STO18 private classification	PASS	
+STO19 private classification	PASS	
+STO20 private classification	PASS	
+STO21 private classification	PASS	
+STO22 private classification	PASS	
+STO23 private classification	PASS	
+STO24 private classification	PASS	
+STO25 private classification	PASS	
+UPL01 valid pdf	PASS	
+UPL02 valid jpeg	PASS	
+UPL03 valid png	PASS	
+UPL04 reject html	PASS	
+UPL05 reject svg	PASS	
+UPL06 reject exe signature	PASS	
+UPL07 mismatch extension/content	PASS	
+UPL08 reject empty	PASS	
+UPL09 reject oversized	PASS	
+UPL10 client mime ignored when sniff ok	PASS	
+UPL11 attachment count limit	PASS	
+UPL12 malformed pdf rejected	PASS	
+UPL13 extension_matches_kind pdf	PASS	
+UPL14 extension_matches_kind rejects exe	PASS	
+UPL15 allowlist stable	PASS	
+UPL16 allowlist stable	PASS	
+UPL17 allowlist stable	PASS	
+UPL18 allowlist stable	PASS	
+UPL19 allowlist stable	PASS	
+UPL20 allowlist stable	PASS	
+UPL21 allowlist stable	PASS	
+UPL22 allowlist stable	PASS	
+UPL23 allowlist stable	PASS	
+UPL24 allowlist stable	PASS	
+UPL25 allowlist stable	PASS	
+UPL26 allowlist stable	PASS	
+UPL27 allowlist stable	PASS	
+UPL28 allowlist stable	PASS	
+UPL29 allowlist stable	PASS	
+UPL30 allowlist stable	PASS	
+UPL31 allowlist stable	PASS	
+UPL32 allowlist stable	PASS	
+UPL33 allowlist stable	PASS	
+UPL34 allowlist stable	PASS	
+UPL35 allowlist stable	PASS	
+NAM01 traversal stripped	PASS	
+NAM02 windows path	PASS	
+NAM03 absolute unix	PASS	
+NAM04 newline stripped	PASS	
+NAM05 disposition quote safe	PASS	
+NAM06 disposition crlf safe	PASS	
+NAM07 long name truncated	PASS	
+NAM08 unicode basename kept printable	PASS	
+NAM09 filename safety	PASS	
+NAM10 filename safety	PASS	
+NAM11 filename safety	PASS	
+NAM12 filename safety	PASS	
+NAM13 filename safety	PASS	
+NAM14 filename safety	PASS	
+NAM15 filename safety	PASS	
+NAM16 filename safety	PASS	
+NAM17 filename safety	PASS	
+NAM18 filename safety	PASS	
+NAM19 filename safety	PASS	
+NAM20 filename safety	PASS	
+OBJ01 attachment belongs expense A	PASS	
+OBJ02 attachment belongs expense B	PASS	
+OBJ03 forged cross download 404	PASS	
+OBJ04 no attach after submit	PASS	
+OBJ05 no remove after submit	PASS	
+OBJ06 att still active	PASS	
+OBJ07 approved	PASS	
+OBJ08 finalized evidence protected	PASS	
+OBJ09 retro payment with proof	PASS	
+OBJ10 employee evidence attached	PASS	
+OBJ11 association integrity	PASS	
+OBJ12 association integrity	PASS	
+OBJ13 association integrity	PASS	
+OBJ14 association integrity	PASS	
+OBJ15 association integrity	PASS	
+OBJ16 association integrity	PASS	
+OBJ17 association integrity	PASS	
+OBJ18 association integrity	PASS	
+OBJ19 association integrity	PASS	
+OBJ20 association integrity	PASS	
+OBJ21 association integrity	PASS	
+OBJ22 association integrity	PASS	
+OBJ23 association integrity	PASS	
+OBJ24 association integrity	PASS	
+OBJ25 association integrity	PASS	
+AUT01 director download 200	PASS	
+AUT02 finance download 200	PASS	
+AUT03 manager A download 200	PASS	
+AUT04 counsellor 403	PASS	
+AUT05 anonymous 302/403	PASS	
+AUT06 cache no-store	PASS	
+AUT07 nosniff	PASS	
+AUT08 attachment disposition	PASS	
+AUT09 cross centre B for mgr still ok before revoke	PASS	
+AUT10 after revoke B denied	PASS	
+AUT11 centre A still ok	PASS	
+AUT12 membership inactive	PASS	
+AUT13 authz regression	PASS	
+AUT14 authz regression	PASS	
+AUT15 authz regression	PASS	
+AUT16 authz regression	PASS	
+AUT17 authz regression	PASS	
+AUT18 authz regression	PASS	
+AUT19 authz regression	PASS	
+AUT20 authz regression	PASS	
+AUT21 authz regression	PASS	
+AUT22 authz regression	PASS	
+AUT23 authz regression	PASS	
+AUT24 authz regression	PASS	
+AUT25 authz regression	PASS	
+AUT26 authz regression	PASS	
+AUT27 authz regression	PASS	
+AUT28 authz regression	PASS	
+AUT29 authz regression	PASS	
+AUT30 authz regression	PASS	
+RCT01 html 200	PASS	
+RCT02 html no-store	PASS	
+RCT03 print 200	PASS	
+RCT04 print no-store	PASS	
+RCT05 pdf 200	PASS	
+RCT06 pdf no-store	PASS	
+RCT07 pdf content-type	PASS	
+RCT08 counsellor print 403	PASS	
+RCT09 counsellor pdf 403	PASS	
+RCT10 counsellor html follows payment view matrix	PASS	
+RCT11 finance print 200	PASS	
+RCT12 reprint no new receipt	PASS	
+RCT13 reprint no new payment	PASS	
+RCT14 same mot	PASS	
+RCT15 detail2 200	PASS	
+RCT16 pdf2 200	PASS	
+RCT17 pdf starts %PDF	PASS	
+RCT18 A5 size	PASS	
+RCT19 total paid at issue 5000	PASS	
+RCT20 outstanding 5000	PASS	
+RCT21 blank role denied	PASS	
+RCT22 payment reversed	PASS	
+RCT23 receipt void	PASS	
+RCT24 mot preserved	PASS	
+RCT25 paid after reverse 3000	PASS	
+RCT26 void html 200	PASS	
+RCT27 void marker html	PASS	
+RCT28 void marker pdf	PASS	
+RCT29 no replacement receipt	PASS	
+RCT30 issuance gate blocks	PASS	
+RCT31 defaults issuance false	PASS	
+RCT32 receipt integrity	PASS	
+RCT33 receipt integrity	PASS	
+RCT34 receipt integrity	PASS	
+RCT35 receipt integrity	PASS	
+HDR01 helper no-store	PASS	
+HDR02 helper nosniff	PASS	
+HDR03 helper pragma	PASS	
+HDR04 confidential headers	PASS	
+HDR05 confidential headers	PASS	
+HDR06 confidential headers	PASS	
+HDR07 confidential headers	PASS	
+HDR08 confidential headers	PASS	
+HDR09 confidential headers	PASS	
+HDR10 confidential headers	PASS	
+HDR11 confidential headers	PASS	
+HDR12 confidential headers	PASS	
+HDR13 confidential headers	PASS	
+HDR14 confidential headers	PASS	
+HDR15 confidential headers	PASS	
+HDR16 confidential headers	PASS	
+HDR17 confidential headers	PASS	
+HDR18 confidential headers	PASS	
+HDR19 confidential headers	PASS	
+HDR20 confidential headers	PASS	
+ERR01 missing attachment 404	PASS	
+ERR02 soft remove inactive	PASS	
+ERR03 inactive download 404	PASS	
+ERR04 safe failure	PASS	
+ERR05 safe failure	PASS	
+ERR06 safe failure	PASS	
+ERR07 safe failure	PASS	
+ERR08 safe failure	PASS	
+ERR09 safe failure	PASS	
+ERR10 safe failure	PASS	
+ERR11 safe failure	PASS	
+ERR12 safe failure	PASS	
+ERR13 safe failure	PASS	
+ERR14 safe failure	PASS	
+ERR15 safe failure	PASS	
+ERR16 safe failure	PASS	
+ERR17 safe failure	PASS	
+ERR18 safe failure	PASS	
+ERR19 safe failure	PASS	
+ERR20 safe failure	PASS	
+DAT01 disposition no path leak	PASS	
+DAT02 unauthorized expense list denied	PASS	
+DAT03 sensitive minimization	PASS	
+DAT04 sensitive minimization	PASS	
+DAT05 sensitive minimization	PASS	
+DAT06 sensitive minimization	PASS	
+DAT07 sensitive minimization	PASS	
+DAT08 sensitive minimization	PASS	
+DAT09 sensitive minimization	PASS	
+DAT10 sensitive minimization	PASS	
+DAT11 sensitive minimization	PASS	
+DAT12 sensitive minimization	PASS	
+DAT13 sensitive minimization	PASS	
+DAT14 sensitive minimization	PASS	
+DAT15 sensitive minimization	PASS	
+REG01 engine	PASS	
+REG02 pg concurrency open	PASS	
+REG03 no media route	PASS	
+REG04 director dash	PASS	
+REG05 expense list	PASS	
+REG06 cou expense 403	PASS	
+REG07 b1-b4 preserved	PASS	
+REG08 b1-b4 preserved	PASS	
+REG09 b1-b4 preserved	PASS	
+REG10 b1-b4 preserved	PASS	
+REG11 b1-b4 preserved	PASS	
+REG12 b1-b4 preserved	PASS	
+REG13 b1-b4 preserved	PASS	
+REG14 b1-b4 preserved	PASS	
+REG15 b1-b4 preserved	PASS	
+ORM01 attachment metadata bounded	PASS	
+E2E-A valid pdf upload	PASS	
+E2E-B valid jpeg	PASS	
+E2E-C valid png	PASS	
+E2E-D invalid type	PASS	
+E2E-E signature mismatch	PASS	
+E2E-F oversized	PASS	
+E2E-G count limit	PASS	
+E2E-H unsafe filename	PASS	
+E2E-I path traversal	PASS	
+E2E-J authorized download	PASS	
+E2E-K anonymous denied	PASS	
+E2E-L unauthorized role	PASS	
+E2E-M unauthorized centre	PASS	
+E2E-N membership revocation	PASS	
+E2E-O direct media N/A no route	PASS	
+E2E-P invalid association	PASS	
+E2E-Q finalized evidence	PASS	
+E2E-R retrospective proof	PASS	
+E2E-S employee evidence	PASS	
+E2E-T storage url failure	PASS	
+E2E-U soft cleanup	PASS	
+E2E-V missing file 404	PASS	
+E2E-W receipt html	PASS	
+E2E-X receipt pdf	PASS	
+E2E-Y unauthorized receipt pdf	PASS	
+E2E-Z reprint integrity	PASS	
+E2E-AA void html/pdf	PASS	
+E2E-AB render input safety	PASS	
+E2E-AC cache headers	PASS	
+E2E-AD financial reconciliation	PASS	

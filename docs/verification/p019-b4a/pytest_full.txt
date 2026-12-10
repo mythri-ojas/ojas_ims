@@ -1,0 +1,2 @@
+See docs/verification/p019-b4/pytest_full.txt — same checkpoint.
+907 passed; +9 from 898.

@@ -1,0 +1,131 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ centre.name }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ centre.name }}</h1>
+        <p class="text-secondary mb-0">
+            <code>{{ centre.code }}</code>
+            {% if centre.is_active %}
+            · <span class="ojas-status ojas-status--success">Active</span>
+            {% else %}
+            · <span class="ojas-status ojas-status--neutral">Inactive</span>
+            {% endif %}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'centre_list' %}" class="btn btn-light">Back to Centres</a>
+        {% if can_manage_centres %}
+        <a href="{% url 'centre_update' centre.pk %}" class="btn btn-outline-primary">Edit</a>
+        {% if centre.is_active %}
+        <a href="{% url 'centre_deactivate' centre.pk %}" class="btn btn-outline-secondary">Deactivate</a>
+        {% else %}
+        <a href="{% url 'centre_reactivate' centre.pk %}" class="btn btn-outline-success">Reactivate</a>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Centre details</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Address</dt>
+            <dd class="col-sm-9">{% if centre.address %}{{ centre.address }}{% else %}<span class="text-muted">—</span>{% endif %}</dd>
+            <dt class="col-sm-3">City</dt>
+            <dd class="col-sm-9">{% if centre.city %}{{ centre.city }}{% else %}<span class="text-muted">—</span>{% endif %}</dd>
+            <dt class="col-sm-3">State</dt>
+            <dd class="col-sm-9">{% if centre.state %}{{ centre.state }}{% else %}<span class="text-muted">—</span>{% endif %}</dd>
+            <dt class="col-sm-3">Postal code</dt>
+            <dd class="col-sm-9">{% if centre.postal_code %}{{ centre.postal_code }}{% else %}<span class="text-muted">—</span>{% endif %}</dd>
+            <dt class="col-sm-3">Phone</dt>
+            <dd class="col-sm-9">{% if centre.phone %}{{ centre.phone }}{% else %}<span class="text-muted">—</span>{% endif %}</dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">{% if centre.email %}{{ centre.email }}{% else %}<span class="text-muted">—</span>{% endif %}</dd>
+            <dt class="col-sm-3">Updated</dt>
+            <dd class="col-sm-9">{{ centre.updated_at|date:"d M Y, H:i" }}</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Assigned users</h2>
+        {% if membership_manage_ready %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            {% if can_manage_centre_memberships and centre.is_active %}
+            <a href="{% url 'centre_membership_assign' centre.pk %}" class="btn btn-sm btn-primary">Assign user</a>
+            {% endif %}
+        </div>
+        {% if memberships %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">User</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">Assigned</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for membership in memberships %}
+                    <tr>
+                        <td>{{ membership.user.get_username }}</td>
+                        <td>{{ membership.user.get_role_display }}</td>
+                        <td>
+                            {% if membership.is_active %}
+                            <span class="ojas-status ojas-status--success">Active</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--neutral">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{% if membership.is_default %}Yes{% else %}—{% endif %}</td>
+                        <td class="text-nowrap">{{ membership.assigned_at|date:"d M Y" }}</td>
+                        <td>
+                            {% if can_manage_centre_memberships %}
+                            {% if membership.is_active %}
+                            <form method="post" action="{% url 'centre_membership_revoke' membership.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Revoke</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{% url 'centre_membership_reactivate' membership.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-success">Reactivate</button>
+                            </form>
+                            {% endif %}
+                            {% if membership.is_active and not membership.is_default %}
+                            <form method="post" action="{% url 'centre_membership_set_default' membership.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Set default</button>
+                            </form>
+                            {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="mb-0 text-secondary">No memberships assigned to this centre.</p>
+        {% endif %}
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-2 fw-semibold">Membership management arrives next</p>
+            <p class="mb-0 text-secondary">
+                User–centre assignments are implemented in P018-CF-B2.
+                Existing unscoped modules do not require membership.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

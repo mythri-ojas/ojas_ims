@@ -1,0 +1,18 @@
+UNIFIED_DASHBOARD_QUERY_BUDGET=220
+COMPLETE_DASHBOARD_BOUND=400
+complete_dashboard_pop_0: 332
+unified_finance_only_pop_0: 218
+report_overview_pop_0: 187
+complete_dashboard_pop_~10: 340
+unified_finance_only_pop_~10: 224
+report_overview_pop_~10: 188
+report_outflows_pop_~10: 169
+report_payables_pop_~10: 230
+report_monthly_pop_~10: 157
+complete_dashboard_pop_~100stu: 340
+unified_finance_only_pop_~100stu: 224
+delta_complete_100_vs_10=0
+delta_unified_100_vs_10=0
+baseline_complete_0=332
+baseline_unified_0=218
+baseline_report_0=187

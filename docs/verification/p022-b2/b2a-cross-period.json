@@ -1,0 +1,44 @@
+{
+  "event": {
+    "amount": "4000.00",
+    "status": "REVERSED",
+    "payment_date": "2026-11-15",
+    "reversed_at": "2026-12-15T12:00:00+05:30"
+  },
+  "period_a_november": {
+    "gross": "4000.00",
+    "valid": "0.00",
+    "rev": "0.00",
+    "net": "4000.00"
+  },
+  "period_b_reversal_day": {
+    "gross": "0.00",
+    "valid": "0.00",
+    "rev": "4000.00",
+    "net": "-4000.00"
+  },
+  "period_b_december": {
+    "gross": "6400.00",
+    "valid": "6400.00",
+    "rev": "4000.00",
+    "net": "2400.00"
+  },
+  "daily_collections": {
+    "payment_date": "2026-12-10",
+    "posted_by_mode": {
+      "CASH": "1000.00",
+      "UPI": "2000.00",
+      "BANK_TRANSFER": "3000.00",
+      "CARD": "400.00"
+    },
+    "cash": "1000.00",
+    "online": "5400.00",
+    "posted_total": "6400.00"
+  },
+  "variance": {
+    "period_a_gross": "0.00",
+    "period_a_valid": "0.00",
+    "period_b_rev": "0.00",
+    "period_b_net": "0.00"
+  }
+}

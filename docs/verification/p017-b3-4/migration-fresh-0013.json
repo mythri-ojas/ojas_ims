@@ -1,0 +1,89 @@
+{
+  "phase": "fresh_all_migrations",
+  "result": "PASS",
+  "database": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_b34_mig\\fresh.sqlite3",
+  "finance_migrations": [
+    "0001_initial",
+    "0002_payment_batch_at_payment",
+    "0003_fee_change_request",
+    "0004_payment_reversal_metadata",
+    "0005_receipt_mot_numbering",
+    "0006_fee_schedule_foundation",
+    "0007_fee_schedule_baseline_and_payment_allocation",
+    "0008_fee_schedule_review_event_and_activation_snapshots",
+    "0009_fee_schedule_draft_basis_watermarks",
+    "0010_fee_followup_foundation",
+    "0011_fee_followup_change_event",
+    "0012_fee_followup_promise_baseline_and_corrections",
+    "0013_fee_followup_closure_reopen_lifecycle"
+  ],
+  "schema_0013": {
+    "tables": {
+      "finance_feefollowup": {
+        "present": true,
+        "missing_columns": [],
+        "ok": true
+      },
+      "finance_feefollowupclosurerequest": {
+        "present": true,
+        "missing_columns": [],
+        "ok": true
+      },
+      "finance_feefollowuppaymentpromise": {
+        "present": true,
+        "missing_columns": [],
+        "ok": true
+      },
+      "finance_feefollowupreopenreview": {
+        "present": true,
+        "missing_columns": [],
+        "ok": true
+      }
+    },
+    "all_ok": true
+  },
+  "counts": {
+    "admissions": 0,
+    "payments": 0,
+    "posted": 0,
+    "reversed": 0,
+    "receipts": 0,
+    "receipt_sequences": 1,
+    "schedules": 0,
+    "installments": 0,
+    "baselines": 0,
+    "allocations": 0,
+    "fee_changes": 0,
+    "review_events": 0,
+    "fee_follow_ups": 0,
+    "fee_follow_up_interactions": 0,
+    "fee_follow_up_assignments": 0,
+    "fee_follow_up_closure_requests": 0,
+    "fee_follow_up_reopen_reviews": 0,
+    "fee_follow_up_sequences": 0,
+    "fee_follow_up_change_events": 0,
+    "fee_follow_up_promises": 0,
+    "fee_follow_up_promise_baselines": 0,
+    "fee_follow_up_corrections": 0
+  },
+  "sequences": {
+    "mot_next_number": 20270,
+    "mot_row_count": 1,
+    "fup_2026_next_value": null,
+    "fup_sequence_row_count": 0
+  },
+  "has_0012": true,
+  "has_0013": true,
+  "depends_on_0012": true,
+  "schema_0013_fields": true,
+  "no_fabricated_closure_requests": true,
+  "no_fabricated_reopen_reviews": true,
+  "no_fabricated_promises": true,
+  "no_fabricated_baselines": true,
+  "no_fabricated_corrections": true,
+  "no_fabricated_follow_ups": true,
+  "mot_sequence_initialized_not_consumed": true,
+  "fup_sequence_not_created_by_migration": true,
+  "system_check": "ok",
+  "neon_or_production": false
+}

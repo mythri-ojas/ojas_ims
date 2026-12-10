@@ -1,0 +1,2 @@
+vendor=sqlite
+F-PG-01=OPEN

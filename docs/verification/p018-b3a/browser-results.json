@@ -1,0 +1,763 @@
+{
+  "combinations": [
+    {
+      "screen": "pending_list",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_320.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_375.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_390.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_768.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_1024.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_1440.png"
+    },
+    {
+      "screen": "pending_list",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_list_1920.png"
+    },
+    {
+      "screen": "pending_empty_filter",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_empty_filter_320.png"
+    },
+    {
+      "screen": "pending_empty_filter",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_empty_filter_375.png"
+    },
+    {
+      "screen": "pending_empty_filter",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_empty_filter_390.png"
+    },
+    {
+      "screen": "pending_empty_filter",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_empty_filter_768.png"
+    },
+    {
+      "screen": "pending_empty_filter",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_empty_filter_1024.png"
+    },
+    {
+      "screen": "pending_empty_filter",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_empty_filter_1440.png"
+    },
+    {
+      "screen": "pending_empty_filter",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Pending expense approvals | OjasIMS",
+      "screenshot": "screenshots\\pending_empty_filter_1920.png"
+    },
+    {
+      "screen": "expense_list_pending_filter",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_pending_filter_320.png"
+    },
+    {
+      "screen": "expense_list_pending_filter",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_pending_filter_375.png"
+    },
+    {
+      "screen": "expense_list_pending_filter",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_pending_filter_390.png"
+    },
+    {
+      "screen": "expense_list_pending_filter",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_pending_filter_768.png"
+    },
+    {
+      "screen": "expense_list_pending_filter",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_pending_filter_1024.png"
+    },
+    {
+      "screen": "expense_list_pending_filter",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_pending_filter_1440.png"
+    },
+    {
+      "screen": "expense_list_pending_filter",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_pending_filter_1920.png"
+    },
+    {
+      "screen": "review_pending",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\review_pending_320.png"
+    },
+    {
+      "screen": "review_pending",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\review_pending_375.png"
+    },
+    {
+      "screen": "review_pending",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\review_pending_390.png"
+    },
+    {
+      "screen": "review_pending",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\review_pending_768.png"
+    },
+    {
+      "screen": "review_pending",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\review_pending_1024.png"
+    },
+    {
+      "screen": "review_pending",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\review_pending_1440.png"
+    },
+    {
+      "screen": "review_pending",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\review_pending_1920.png"
+    },
+    {
+      "screen": "review_self_restricted",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Director created pending | OjasIMS",
+      "screenshot": "screenshots\\review_self_restricted_320.png"
+    },
+    {
+      "screen": "review_self_restricted",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Director created pending | OjasIMS",
+      "screenshot": "screenshots\\review_self_restricted_375.png"
+    },
+    {
+      "screen": "review_self_restricted",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Director created pending | OjasIMS",
+      "screenshot": "screenshots\\review_self_restricted_390.png"
+    },
+    {
+      "screen": "review_self_restricted",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Director created pending | OjasIMS",
+      "screenshot": "screenshots\\review_self_restricted_768.png"
+    },
+    {
+      "screen": "review_self_restricted",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Director created pending | OjasIMS",
+      "screenshot": "screenshots\\review_self_restricted_1024.png"
+    },
+    {
+      "screen": "review_self_restricted",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Director created pending | OjasIMS",
+      "screenshot": "screenshots\\review_self_restricted_1440.png"
+    },
+    {
+      "screen": "review_self_restricted",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Director created pending | OjasIMS",
+      "screenshot": "screenshots\\review_self_restricted_1920.png"
+    },
+    {
+      "screen": "approved_detail",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Approved sample | OjasIMS",
+      "screenshot": "screenshots\\approved_detail_320.png"
+    },
+    {
+      "screen": "approved_detail",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Approved sample | OjasIMS",
+      "screenshot": "screenshots\\approved_detail_375.png"
+    },
+    {
+      "screen": "approved_detail",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Approved sample | OjasIMS",
+      "screenshot": "screenshots\\approved_detail_390.png"
+    },
+    {
+      "screen": "approved_detail",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Approved sample | OjasIMS",
+      "screenshot": "screenshots\\approved_detail_768.png"
+    },
+    {
+      "screen": "approved_detail",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Approved sample | OjasIMS",
+      "screenshot": "screenshots\\approved_detail_1024.png"
+    },
+    {
+      "screen": "approved_detail",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Approved sample | OjasIMS",
+      "screenshot": "screenshots\\approved_detail_1440.png"
+    },
+    {
+      "screen": "approved_detail",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Approved sample | OjasIMS",
+      "screenshot": "screenshots\\approved_detail_1920.png"
+    },
+    {
+      "screen": "rejected_detail",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Rejected sample | OjasIMS",
+      "screenshot": "screenshots\\rejected_detail_320.png"
+    },
+    {
+      "screen": "rejected_detail",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Rejected sample | OjasIMS",
+      "screenshot": "screenshots\\rejected_detail_375.png"
+    },
+    {
+      "screen": "rejected_detail",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Rejected sample | OjasIMS",
+      "screenshot": "screenshots\\rejected_detail_390.png"
+    },
+    {
+      "screen": "rejected_detail",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Rejected sample | OjasIMS",
+      "screenshot": "screenshots\\rejected_detail_768.png"
+    },
+    {
+      "screen": "rejected_detail",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Rejected sample | OjasIMS",
+      "screenshot": "screenshots\\rejected_detail_1024.png"
+    },
+    {
+      "screen": "rejected_detail",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Rejected sample | OjasIMS",
+      "screenshot": "screenshots\\rejected_detail_1440.png"
+    },
+    {
+      "screen": "rejected_detail",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Rejected sample | OjasIMS",
+      "screenshot": "screenshots\\rejected_detail_1920.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_320.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_375.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_390.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_768.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_1024.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_1440.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_1920.png"
+    },
+    {
+      "screen": "reject_validation",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Second pending | OjasIMS",
+      "screenshot": "screenshots\\reject_validation_320.png"
+    },
+    {
+      "screen": "reject_validation",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Second pending | OjasIMS",
+      "screenshot": "screenshots\\reject_validation_375.png"
+    },
+    {
+      "screen": "reject_validation",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Second pending | OjasIMS",
+      "screenshot": "screenshots\\reject_validation_390.png"
+    },
+    {
+      "screen": "reject_validation",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Second pending | OjasIMS",
+      "screenshot": "screenshots\\reject_validation_768.png"
+    },
+    {
+      "screen": "reject_validation",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Second pending | OjasIMS",
+      "screenshot": "screenshots\\reject_validation_1024.png"
+    },
+    {
+      "screen": "reject_validation",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Second pending | OjasIMS",
+      "screenshot": "screenshots\\reject_validation_1440.png"
+    },
+    {
+      "screen": "reject_validation",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Second pending | OjasIMS",
+      "screenshot": "screenshots\\reject_validation_1920.png"
+    },
+    {
+      "screen": "approve_confirm",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\approve_confirm_320.png"
+    },
+    {
+      "screen": "approve_confirm",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\approve_confirm_375.png"
+    },
+    {
+      "screen": "approve_confirm",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\approve_confirm_390.png"
+    },
+    {
+      "screen": "approve_confirm",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\approve_confirm_768.png"
+    },
+    {
+      "screen": "approve_confirm",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\approve_confirm_1024.png"
+    },
+    {
+      "screen": "approve_confirm",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\approve_confirm_1440.png"
+    },
+    {
+      "screen": "approve_confirm",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\approve_confirm_1920.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_320.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_375.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_390.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_768.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1024.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1440.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Pending review rent | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1920.png"
+    },
+    {
+      "screen": "categories",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_320.png"
+    },
+    {
+      "screen": "categories",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_375.png"
+    },
+    {
+      "screen": "categories",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_390.png"
+    },
+    {
+      "screen": "categories",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_768.png"
+    },
+    {
+      "screen": "categories",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_1024.png"
+    },
+    {
+      "screen": "categories",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_1440.png"
+    },
+    {
+      "screen": "categories",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\categories_1920.png"
+    }
+  ],
+  "console_errors": [],
+  "overflow_count": 0,
+  "total": 84
+}

@@ -1,0 +1,27 @@
+P020-B6 / B6A consolidated regression
+=====================================
+Parent: 33ab82166f41a3b90576176a8b70803b2620db64 (P020-B5/B5A)
+Settings: config.settings.test (DATABASE_URL cleared)
+Date: 2026-12-06
+
+Commands:
+  python manage.py check --settings=config.settings.test
+    → System check identified no issues (0 silenced).
+  python manage.py makemigrations --check --dry-run --settings=config.settings.test
+    → No changes detected
+  Latest finance migration: finance.0022
+  python -m pytest -q
+    → 1022 collected, 1022 passed, 0 failed
+  Browser: docs/verification/p020-b6/_browser_verify.py
+    → 126 combinations, overflows=0, console_errors=0
+  Matrix: 220 PASS; E2E A–Y PASS
+
+ORM notes:
+  Reuses evaluate_metric / TruncMonth monthly series / gated Centre comparison.
+  Report populations paginated at 20; aggregates before pagination.
+  UNIFIED_DASHBOARD_QUERY_BUDGET=220 preserved from B5.
+  PostgreSQL EXPLAIN / concurrency: still pending (do not access Neon).
+
+Defects corrected:
+  Browser empty_fin mobile overflow (offcanvas Escape + text-break / overflow-x-hidden).
+  Counsellor 403 console noise (verify dashboard gate instead of forbidden report URL).

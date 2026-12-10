@@ -1,0 +1,171 @@
+{
+  "results": [
+    {
+      "step": "startup_login_page",
+      "width": 375,
+      "status": 200
+    },
+    {
+      "step": "authorized_login",
+      "width": 375,
+      "status": 200,
+      "url": "http://127.0.0.1:8836/"
+    },
+    {
+      "step": "dashboard",
+      "width": 375,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "enquiries",
+      "width": 375,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "admissions",
+      "width": 375,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "payment",
+      "width": 375,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "dues",
+      "width": 375,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "expenses",
+      "width": 375,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "faculty",
+      "width": 375,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "reports",
+      "width": 375,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "logout",
+      "width": 375,
+      "status": 200
+    },
+    {
+      "step": "startup_login_page",
+      "width": 1440,
+      "status": 200
+    },
+    {
+      "step": "authorized_login",
+      "width": 1440,
+      "status": 200,
+      "url": "http://127.0.0.1:8836/"
+    },
+    {
+      "step": "dashboard",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "enquiries",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "admissions",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "payment",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "dues",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "expenses",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "faculty",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "reports",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "kpi_wrap_allowed": false,
+      "kpi_clipped": false
+    },
+    {
+      "step": "logout",
+      "width": 1440,
+      "status": 200
+    },
+    {
+      "step": "unauthorized_expense_access",
+      "width": 1440,
+      "status": 403
+    }
+  ],
+  "failures": [],
+  "passed": true
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "name": "environment_marker",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "uat_isolated",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "receipt_issuance_blocked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "external_register_unverified",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "synthetic_receipt_allowed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "sqlite_engine",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "disposable_db_path",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "disposable_media",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "users_seeded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "centres_seeded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "courses_seeded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "faculty_seeded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "batches_seeded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "admissions_seeded",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "credentials_file_exists",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "synthetic_authentication",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "client_login",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "access_dashboard",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_course_list",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_faculty_list",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_batch_list",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_admission_list",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_fee_dues_list",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_expense_list",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_faculty_compensation_entitlement_list",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_unified_finance_reports",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "access_centre_list",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "centre_selection",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "logout",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "private_samples",
+    "ok": true,
+    "detail": ""
+  }
+]

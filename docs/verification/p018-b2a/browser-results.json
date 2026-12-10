@@ -1,0 +1,638 @@
+{
+  "combinations": [
+    {
+      "screen": "expense_list",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_320.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_375.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_390.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_768.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_1024.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_1440.png"
+    },
+    {
+      "screen": "expense_list",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_1920.png"
+    },
+    {
+      "screen": "expense_list_filtered",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_filtered_320.png"
+    },
+    {
+      "screen": "expense_list_filtered",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_filtered_375.png"
+    },
+    {
+      "screen": "expense_list_filtered",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_filtered_390.png"
+    },
+    {
+      "screen": "expense_list_filtered",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_filtered_768.png"
+    },
+    {
+      "screen": "expense_list_filtered",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_filtered_1024.png"
+    },
+    {
+      "screen": "expense_list_filtered",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_filtered_1440.png"
+    },
+    {
+      "screen": "expense_list_filtered",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_filtered_1920.png"
+    },
+    {
+      "screen": "expense_create",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_320.png"
+    },
+    {
+      "screen": "expense_create",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_375.png"
+    },
+    {
+      "screen": "expense_create",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_390.png"
+    },
+    {
+      "screen": "expense_create",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_768.png"
+    },
+    {
+      "screen": "expense_create",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_1024.png"
+    },
+    {
+      "screen": "expense_create",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_1440.png"
+    },
+    {
+      "screen": "expense_create",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_1920.png"
+    },
+    {
+      "screen": "expense_edit_draft",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Edit expense | OjasIMS",
+      "screenshot": "screenshots\\expense_edit_draft_320.png"
+    },
+    {
+      "screen": "expense_edit_draft",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Edit expense | OjasIMS",
+      "screenshot": "screenshots\\expense_edit_draft_375.png"
+    },
+    {
+      "screen": "expense_edit_draft",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Edit expense | OjasIMS",
+      "screenshot": "screenshots\\expense_edit_draft_390.png"
+    },
+    {
+      "screen": "expense_edit_draft",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Edit expense | OjasIMS",
+      "screenshot": "screenshots\\expense_edit_draft_768.png"
+    },
+    {
+      "screen": "expense_edit_draft",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Edit expense | OjasIMS",
+      "screenshot": "screenshots\\expense_edit_draft_1024.png"
+    },
+    {
+      "screen": "expense_edit_draft",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Edit expense | OjasIMS",
+      "screenshot": "screenshots\\expense_edit_draft_1440.png"
+    },
+    {
+      "screen": "expense_edit_draft",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Edit expense | OjasIMS",
+      "screenshot": "screenshots\\expense_edit_draft_1920.png"
+    },
+    {
+      "screen": "expense_detail_draft",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Utilities draft | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_draft_320.png"
+    },
+    {
+      "screen": "expense_detail_draft",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Utilities draft | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_draft_375.png"
+    },
+    {
+      "screen": "expense_detail_draft",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Utilities draft | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_draft_390.png"
+    },
+    {
+      "screen": "expense_detail_draft",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Utilities draft | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_draft_768.png"
+    },
+    {
+      "screen": "expense_detail_draft",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Utilities draft | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_draft_1024.png"
+    },
+    {
+      "screen": "expense_detail_draft",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Utilities draft | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_draft_1440.png"
+    },
+    {
+      "screen": "expense_detail_draft",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Utilities draft | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_draft_1920.png"
+    },
+    {
+      "screen": "expense_detail_pending",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Office rent December | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_pending_320.png"
+    },
+    {
+      "screen": "expense_detail_pending",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Office rent December | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_pending_375.png"
+    },
+    {
+      "screen": "expense_detail_pending",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Office rent December | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_pending_390.png"
+    },
+    {
+      "screen": "expense_detail_pending",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Office rent December | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_pending_768.png"
+    },
+    {
+      "screen": "expense_detail_pending",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Office rent December | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_pending_1024.png"
+    },
+    {
+      "screen": "expense_detail_pending",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Office rent December | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_pending_1440.png"
+    },
+    {
+      "screen": "expense_detail_pending",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Office rent December | OjasIMS",
+      "screenshot": "screenshots\\expense_detail_pending_1920.png"
+    },
+    {
+      "screen": "expense_categories",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\expense_categories_320.png"
+    },
+    {
+      "screen": "expense_categories",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\expense_categories_375.png"
+    },
+    {
+      "screen": "expense_categories",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\expense_categories_390.png"
+    },
+    {
+      "screen": "expense_categories",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\expense_categories_768.png"
+    },
+    {
+      "screen": "expense_categories",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\expense_categories_1024.png"
+    },
+    {
+      "screen": "expense_categories",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\expense_categories_1440.png"
+    },
+    {
+      "screen": "expense_categories",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expense Categories | OjasIMS",
+      "screenshot": "screenshots\\expense_categories_1920.png"
+    },
+    {
+      "screen": "expense_list_search",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_search_320.png"
+    },
+    {
+      "screen": "expense_list_search",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_search_375.png"
+    },
+    {
+      "screen": "expense_list_search",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_search_390.png"
+    },
+    {
+      "screen": "expense_list_search",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_search_768.png"
+    },
+    {
+      "screen": "expense_list_search",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_search_1024.png"
+    },
+    {
+      "screen": "expense_list_search",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_search_1440.png"
+    },
+    {
+      "screen": "expense_list_search",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_search_1920.png"
+    },
+    {
+      "screen": "expense_list_drafts",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_drafts_320.png"
+    },
+    {
+      "screen": "expense_list_drafts",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_drafts_375.png"
+    },
+    {
+      "screen": "expense_list_drafts",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_drafts_390.png"
+    },
+    {
+      "screen": "expense_list_drafts",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_drafts_768.png"
+    },
+    {
+      "screen": "expense_list_drafts",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_drafts_1024.png"
+    },
+    {
+      "screen": "expense_list_drafts",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_drafts_1440.png"
+    },
+    {
+      "screen": "expense_list_drafts",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "Expenses | OjasIMS",
+      "screenshot": "screenshots\\expense_list_drafts_1920.png"
+    },
+    {
+      "screen": "expense_create_validation",
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_validation_320.png"
+    },
+    {
+      "screen": "expense_create_validation",
+      "width": 375,
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_validation_375.png"
+    },
+    {
+      "screen": "expense_create_validation",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_validation_390.png"
+    },
+    {
+      "screen": "expense_create_validation",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_validation_768.png"
+    },
+    {
+      "screen": "expense_create_validation",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_validation_1024.png"
+    },
+    {
+      "screen": "expense_create_validation",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_validation_1440.png"
+    },
+    {
+      "screen": "expense_create_validation",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "overflow": false,
+      "title": "New expense | OjasIMS",
+      "screenshot": "screenshots\\expense_create_validation_1920.png"
+    }
+  ],
+  "console_errors": [],
+  "overflow_count": 0,
+  "total": 70,
+  "empty_register_note": true
+}

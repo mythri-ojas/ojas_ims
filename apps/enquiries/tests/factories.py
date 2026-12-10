@@ -21,9 +21,39 @@ def make_user(*, username="counsellor1", role=User.Role.COUNSELLOR, **kwargs):
     return user
 
 
-def make_course(*, name="Python"):
-    course, _ = Course.objects.get_or_create(name=name, defaults={"is_active": True})
-    return course
+def _unique_course_code(preferred: str) -> str:
+    preferred = (preferred or "XX").strip().upper()
+    if len(preferred) != 2 or not preferred.isalpha():
+        preferred = "XX"
+    used = set(Course.objects.values_list("course_code", flat=True))
+    if preferred not in used:
+        return preferred
+    for a in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        for b in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            candidate = f"{a}{b}"
+            if candidate not in used:
+                return candidate
+    raise RuntimeError("No free course codes left in test DB.")
+
+
+def _default_course_code(name: str) -> str:
+    letters = "".join(ch for ch in name.upper() if ch.isalpha())
+    return (letters + "XX")[:2]
+
+
+def make_course(*, name="Python", course_code=None):
+    preferred = (course_code or _default_course_code(name)).strip().upper()
+    course = Course.objects.filter(name=name).first()
+    if course:
+        if not course.course_code:
+            course.course_code = _unique_course_code(preferred)
+            course.save(update_fields=["course_code"])
+        return course
+    return Course.objects.create(
+        name=name,
+        course_code=_unique_course_code(preferred),
+        is_active=True,
+    )
 
 
 def make_enquiry(*, user=None, course=None, **kwargs):

@@ -1,0 +1,104 @@
+{
+  "sizes": {
+    "10": {
+      "outstanding": {
+        "path": "/finance/fee-dues/?tab=outstanding",
+        "queries": 121,
+        "elapsed_ms": 202.1,
+        "result_count": 10
+      },
+      "installments": {
+        "path": "/finance/fee-dues/?tab=installments",
+        "queries": 122,
+        "elapsed_ms": 118.4,
+        "result_count": 10
+      },
+      "followups": {
+        "path": "/finance/fee-dues/?tab=followups",
+        "queries": 70,
+        "elapsed_ms": 99.0,
+        "result_count": 4
+      },
+      "missed_promises": {
+        "path": "/finance/fee-dues/?tab=followups&fu_class=missed_promises",
+        "queries": 64,
+        "elapsed_ms": 70.3,
+        "result_count": 0
+      },
+      "closure_requests": {
+        "path": "/finance/fee-dues/?tab=closure_requests",
+        "queries": 63,
+        "elapsed_ms": 64.9,
+        "result_count": 0
+      },
+      "reopened_reviews": {
+        "path": "/finance/fee-dues/?tab=reopened_reviews",
+        "queries": 63,
+        "elapsed_ms": 60.8,
+        "result_count": 0
+      }
+    },
+    "100": {
+      "outstanding": {
+        "path": "/finance/fee-dues/?tab=outstanding",
+        "queries": 671,
+        "elapsed_ms": 594.4,
+        "result_count": 110
+      },
+      "installments": {
+        "path": "/finance/fee-dues/?tab=installments",
+        "queries": 672,
+        "elapsed_ms": 620.3,
+        "result_count": 110
+      },
+      "followups": {
+        "path": "/finance/fee-dues/?tab=followups",
+        "queries": 570,
+        "elapsed_ms": 522.9,
+        "result_count": 38
+      },
+      "missed_promises": {
+        "path": "/finance/fee-dues/?tab=followups&fu_class=missed_promises",
+        "queries": 564,
+        "elapsed_ms": 611.2,
+        "result_count": 0
+      },
+      "closure_requests": {
+        "path": "/finance/fee-dues/?tab=closure_requests",
+        "queries": 563,
+        "elapsed_ms": 524.1,
+        "result_count": 0
+      },
+      "reopened_reviews": {
+        "path": "/finance/fee-dues/?tab=reopened_reviews",
+        "queries": 563,
+        "elapsed_ms": 513.1,
+        "result_count": 0
+      }
+    },
+    "500": {
+      "outstanding": {
+        "path": "/finance/fee-dues/?tab=outstanding",
+        "queries": 3171,
+        "elapsed_ms": 2714.3,
+        "result_count": 610
+      },
+      "installments": {
+        "path": "/finance/fee-dues/?tab=installments",
+        "queries": 3172,
+        "elapsed_ms": 2725.4,
+        "result_count": 610
+      },
+      "followups": {
+        "path": "/finance/fee-dues/?tab=followups",
+        "queries": 3070,
+        "elapsed_ms": 2532.3,
+        "result_count": 38
+      }
+    }
+  },
+  "notes": [
+    "71-query outstanding budget (5 admissions fixture) = prior B3.4 68 + three constant follow-up metric counts (active / missed-empty / pending closure+reopen shared as +3 net after reuse of dues summary).",
+    "Missed-promise exact filtering uses candidate OPEN+CURRENT fetch then FP service evaluation before pagination \u2014 not date-only approximation."
+  ]
+}

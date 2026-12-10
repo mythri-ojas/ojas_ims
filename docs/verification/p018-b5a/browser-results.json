@@ -1,0 +1,889 @@
+{
+  "combinations": [
+    {
+      "screen": "recurring_register",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\recurring_register_320.png"
+    },
+    {
+      "screen": "recurring_register",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\recurring_register_375.png"
+    },
+    {
+      "screen": "recurring_register",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\recurring_register_390.png"
+    },
+    {
+      "screen": "recurring_register",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\recurring_register_768.png"
+    },
+    {
+      "screen": "recurring_register",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\recurring_register_1024.png"
+    },
+    {
+      "screen": "recurring_register",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\recurring_register_1440.png"
+    },
+    {
+      "screen": "recurring_register",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\recurring_register_1920.png"
+    },
+    {
+      "screen": "empty_register",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\empty_register_320.png"
+    },
+    {
+      "screen": "empty_register",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\empty_register_375.png"
+    },
+    {
+      "screen": "empty_register",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\empty_register_390.png"
+    },
+    {
+      "screen": "empty_register",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\empty_register_768.png"
+    },
+    {
+      "screen": "empty_register",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\empty_register_1024.png"
+    },
+    {
+      "screen": "empty_register",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\empty_register_1440.png"
+    },
+    {
+      "screen": "empty_register",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "Recurring Expenses | OjasIMS",
+      "screenshot": "screenshots\\empty_register_1920.png"
+    },
+    {
+      "screen": "create_form",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\create_form_320.png"
+    },
+    {
+      "screen": "create_form",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\create_form_375.png"
+    },
+    {
+      "screen": "create_form",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\create_form_390.png"
+    },
+    {
+      "screen": "create_form",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\create_form_768.png"
+    },
+    {
+      "screen": "create_form",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\create_form_1024.png"
+    },
+    {
+      "screen": "create_form",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\create_form_1440.png"
+    },
+    {
+      "screen": "create_form",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\create_form_1920.png"
+    },
+    {
+      "screen": "fixed_amount_form",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\fixed_amount_form_320.png"
+    },
+    {
+      "screen": "fixed_amount_form",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\fixed_amount_form_375.png"
+    },
+    {
+      "screen": "fixed_amount_form",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\fixed_amount_form_390.png"
+    },
+    {
+      "screen": "fixed_amount_form",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\fixed_amount_form_768.png"
+    },
+    {
+      "screen": "fixed_amount_form",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\fixed_amount_form_1024.png"
+    },
+    {
+      "screen": "fixed_amount_form",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\fixed_amount_form_1440.png"
+    },
+    {
+      "screen": "fixed_amount_form",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\fixed_amount_form_1920.png"
+    },
+    {
+      "screen": "variable_amount_form",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\variable_amount_form_320.png"
+    },
+    {
+      "screen": "variable_amount_form",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\variable_amount_form_375.png"
+    },
+    {
+      "screen": "variable_amount_form",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\variable_amount_form_390.png"
+    },
+    {
+      "screen": "variable_amount_form",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\variable_amount_form_768.png"
+    },
+    {
+      "screen": "variable_amount_form",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\variable_amount_form_1024.png"
+    },
+    {
+      "screen": "variable_amount_form",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\variable_amount_form_1440.png"
+    },
+    {
+      "screen": "variable_amount_form",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\variable_amount_form_1920.png"
+    },
+    {
+      "screen": "custom_frequency_form",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\custom_frequency_form_320.png"
+    },
+    {
+      "screen": "custom_frequency_form",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\custom_frequency_form_375.png"
+    },
+    {
+      "screen": "custom_frequency_form",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\custom_frequency_form_390.png"
+    },
+    {
+      "screen": "custom_frequency_form",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\custom_frequency_form_768.png"
+    },
+    {
+      "screen": "custom_frequency_form",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\custom_frequency_form_1024.png"
+    },
+    {
+      "screen": "custom_frequency_form",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\custom_frequency_form_1440.png"
+    },
+    {
+      "screen": "custom_frequency_form",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\custom_frequency_form_1920.png"
+    },
+    {
+      "screen": "validation_errors",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\validation_errors_320.png"
+    },
+    {
+      "screen": "validation_errors",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\validation_errors_375.png"
+    },
+    {
+      "screen": "validation_errors",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\validation_errors_390.png"
+    },
+    {
+      "screen": "validation_errors",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\validation_errors_768.png"
+    },
+    {
+      "screen": "validation_errors",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\validation_errors_1024.png"
+    },
+    {
+      "screen": "validation_errors",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\validation_errors_1440.png"
+    },
+    {
+      "screen": "validation_errors",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "New recurring expense | OjasIMS",
+      "screenshot": "screenshots\\validation_errors_1920.png"
+    },
+    {
+      "screen": "template_detail",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\template_detail_320.png"
+    },
+    {
+      "screen": "template_detail",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\template_detail_375.png"
+    },
+    {
+      "screen": "template_detail",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\template_detail_390.png"
+    },
+    {
+      "screen": "template_detail",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\template_detail_768.png"
+    },
+    {
+      "screen": "template_detail",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\template_detail_1024.png"
+    },
+    {
+      "screen": "template_detail",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\template_detail_1440.png"
+    },
+    {
+      "screen": "template_detail",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\template_detail_1920.png"
+    },
+    {
+      "screen": "overdue_occurrence_view",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\overdue_occurrence_view_320.png"
+    },
+    {
+      "screen": "overdue_occurrence_view",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\overdue_occurrence_view_375.png"
+    },
+    {
+      "screen": "overdue_occurrence_view",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\overdue_occurrence_view_390.png"
+    },
+    {
+      "screen": "overdue_occurrence_view",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\overdue_occurrence_view_768.png"
+    },
+    {
+      "screen": "overdue_occurrence_view",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\overdue_occurrence_view_1024.png"
+    },
+    {
+      "screen": "overdue_occurrence_view",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\overdue_occurrence_view_1440.png"
+    },
+    {
+      "screen": "overdue_occurrence_view",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\overdue_occurrence_view_1920.png"
+    },
+    {
+      "screen": "generation_form",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "Generate expense | OjasIMS",
+      "screenshot": "screenshots\\generation_form_320.png"
+    },
+    {
+      "screen": "generation_form",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "Generate expense | OjasIMS",
+      "screenshot": "screenshots\\generation_form_375.png"
+    },
+    {
+      "screen": "generation_form",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "Generate expense | OjasIMS",
+      "screenshot": "screenshots\\generation_form_390.png"
+    },
+    {
+      "screen": "generation_form",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "Generate expense | OjasIMS",
+      "screenshot": "screenshots\\generation_form_768.png"
+    },
+    {
+      "screen": "generation_form",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "Generate expense | OjasIMS",
+      "screenshot": "screenshots\\generation_form_1024.png"
+    },
+    {
+      "screen": "generation_form",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "Generate expense | OjasIMS",
+      "screenshot": "screenshots\\generation_form_1440.png"
+    },
+    {
+      "screen": "generation_form",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "Generate expense | OjasIMS",
+      "screenshot": "screenshots\\generation_form_1920.png"
+    },
+    {
+      "screen": "occurrence_history",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\occurrence_history_320.png"
+    },
+    {
+      "screen": "occurrence_history",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\occurrence_history_375.png"
+    },
+    {
+      "screen": "occurrence_history",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\occurrence_history_390.png"
+    },
+    {
+      "screen": "occurrence_history",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\occurrence_history_768.png"
+    },
+    {
+      "screen": "occurrence_history",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\occurrence_history_1024.png"
+    },
+    {
+      "screen": "occurrence_history",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\occurrence_history_1440.png"
+    },
+    {
+      "screen": "occurrence_history",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "REC-2026-0001 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\occurrence_history_1920.png"
+    },
+    {
+      "screen": "pause_resume_form",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "Pause template | OjasIMS",
+      "screenshot": "screenshots\\pause_resume_form_320.png"
+    },
+    {
+      "screen": "pause_resume_form",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "Pause template | OjasIMS",
+      "screenshot": "screenshots\\pause_resume_form_375.png"
+    },
+    {
+      "screen": "pause_resume_form",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "Pause template | OjasIMS",
+      "screenshot": "screenshots\\pause_resume_form_390.png"
+    },
+    {
+      "screen": "pause_resume_form",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "Pause template | OjasIMS",
+      "screenshot": "screenshots\\pause_resume_form_768.png"
+    },
+    {
+      "screen": "pause_resume_form",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "Pause template | OjasIMS",
+      "screenshot": "screenshots\\pause_resume_form_1024.png"
+    },
+    {
+      "screen": "pause_resume_form",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "Pause template | OjasIMS",
+      "screenshot": "screenshots\\pause_resume_form_1440.png"
+    },
+    {
+      "screen": "pause_resume_form",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "Pause template | OjasIMS",
+      "screenshot": "screenshots\\pause_resume_form_1920.png"
+    },
+    {
+      "screen": "skip_confirmation",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "Skip occurrence | OjasIMS",
+      "screenshot": "screenshots\\skip_confirmation_320.png"
+    },
+    {
+      "screen": "skip_confirmation",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "Skip occurrence | OjasIMS",
+      "screenshot": "screenshots\\skip_confirmation_375.png"
+    },
+    {
+      "screen": "skip_confirmation",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "Skip occurrence | OjasIMS",
+      "screenshot": "screenshots\\skip_confirmation_390.png"
+    },
+    {
+      "screen": "skip_confirmation",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "Skip occurrence | OjasIMS",
+      "screenshot": "screenshots\\skip_confirmation_768.png"
+    },
+    {
+      "screen": "skip_confirmation",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "Skip occurrence | OjasIMS",
+      "screenshot": "screenshots\\skip_confirmation_1024.png"
+    },
+    {
+      "screen": "skip_confirmation",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "Skip occurrence | OjasIMS",
+      "screenshot": "screenshots\\skip_confirmation_1440.png"
+    },
+    {
+      "screen": "skip_confirmation",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "Skip occurrence | OjasIMS",
+      "screenshot": "screenshots\\skip_confirmation_1920.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "title": "REC-2026-0002 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_320.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "title": "REC-2026-0002 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_375.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "title": "REC-2026-0002 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_390.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "title": "REC-2026-0002 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_768.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "title": "REC-2026-0002 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1024.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "title": "REC-2026-0002 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1440.png"
+    },
+    {
+      "screen": "manager_readonly",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "title": "REC-2026-0002 | Recurring | OjasIMS",
+      "screenshot": "screenshots\\manager_readonly_1920.png"
+    }
+  ],
+  "console_errors": [],
+  "overflow_count": 0,
+  "total": 98
+}

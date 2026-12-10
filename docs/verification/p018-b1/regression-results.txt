@@ -1,0 +1,8 @@
+﻿P018-B1 verification summary
+pytest: 712 passed (baseline 690 + 22)
+check: OK
+makemigrations: No changes
+ORM list queries: 0=4, 10=5, 100=5, 500=5, 1000=5
+browser: 56 combinations, 0 overflow
+migration: 0014_expense_category (depends 0013)
+receipt defaults: ISSUANCE=F EXTERNAL=F VOID_READY=T SYNTHETIC=F

@@ -1,0 +1,105 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Create Fee Follow-up | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Create Fee Follow-up</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <a href="{% url 'fee_dues_list' %}" class="btn btn-outline-secondary">Back to Fee Dues</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Admission finance</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Agreed fee</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-5">Valid paid</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-5">Outstanding</dt>
+                    <dd class="col-sm-7 fw-semibold tabular-nums">{{ summary.outstanding|inr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Follow-up details</h2>
+                <p class="small text-muted mb-3">
+                    The follow-up number (FUP-YYYY-####) is assigned automatically when you save.
+                    Only one open follow-up is allowed per admission.
+                </p>
+                {% if not management_assign %}
+                <p class="small text-muted mb-3">
+                    This follow-up will be assigned to you ({{ request.user.get_username }}).
+                </p>
+                {% endif %}
+                <form method="post" novalidate id="feeFollowUpCreateForm">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-3">
+                        {% if management_assign %}
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.assigned_to.id_for_label }}">
+                                Assigned to <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.assigned_to }}
+                            {% if form.assigned_to.errors %}
+                            <div class="invalid-feedback d-block">{{ form.assigned_to.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.priority.id_for_label }}">
+                                Priority <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                            <div class="invalid-feedback d-block">{{ form.priority.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.next_follow_up_date.id_for_label }}">
+                                Next follow-up date <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.next_follow_up_date }}
+                            {% if form.next_follow_up_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.next_follow_up_date.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.past_date_reason.id_for_label }}">
+                                Past date reason
+                            </label>
+                            {{ form.past_date_reason }}
+                            <p class="form-text" id="pastDateHelp">
+                                Required when the next follow-up date is before today.
+                            </p>
+                            {% if form.past_date_reason.errors %}
+                            <div class="invalid-feedback d-block">{{ form.past_date_reason.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary">Create Follow-up</button>
+                        <a href="{% url 'fee_dues_list' %}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

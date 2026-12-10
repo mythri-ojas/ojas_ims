@@ -1,0 +1,652 @@
+[
+  {
+    "scenario_id": "UAT-ADM-001",
+    "requirement": "IO21",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "direct admission",
+    "actual": "ADM-2026-0001",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-005",
+    "requirement": "IO20",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "ADM-YYYY-####",
+    "actual": "ADM-2026-0001",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-010",
+    "requirement": "IO23",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "mismatch rejected",
+    "actual": "ValidationError",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-011",
+    "requirement": "IO23",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "completed rejected",
+    "actual": "ValidationError",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-015",
+    "requirement": "IO22",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "conversion",
+    "actual": "ADM-2026-0002",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-016",
+    "requirement": "IO24",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "no duplicate",
+    "actual": "count=1",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-020",
+    "requirement": "IO28",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "initial payment",
+    "actual": "2500/7500",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-021",
+    "requirement": "IO28",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "overpay rollback",
+    "actual": "no admission",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-022",
+    "requirement": "IO25",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "negative fee rejected",
+    "actual": "400",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-025",
+    "requirement": "IO26",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "cancel blocked with payment",
+    "actual": "ACTIVE",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-026",
+    "requirement": "IO26",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "director cancel",
+    "actual": "CANCELLED",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-030",
+    "requirement": "IO32",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "register",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-AUTH-001",
+    "requirement": "IO01",
+    "role": "DIRECTOR",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "valid login",
+    "actual": "True",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-AUTH-002",
+    "requirement": "IO01",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "invalid login rejected",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-AUTH-003",
+    "requirement": "IO01",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "unknown user rejected",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-AUTH-004",
+    "requirement": "IO01",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "inactive denied",
+    "actual": "False",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-AUTH-010",
+    "requirement": "IO02",
+    "role": "COUNSELLOR",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "dashboard 200",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-AUTH-015",
+    "requirement": "IO01",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "logout",
+    "actual": "302",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-AUTH-020",
+    "requirement": "IO02",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "seven roles",
+    "actual": "ADMIN,COORDINATOR,COUNSELLOR,DIRECTOR,FINANCE,MANAGER,RECEPTIONIST",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-BATCH-001",
+    "requirement": "IO15",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "batch number",
+    "actual": "BXX09122609AM",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-BATCH-005",
+    "requirement": "IO16",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "unique allocator",
+    "actual": "BXX09122609AM-02",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-BATCH-010",
+    "requirement": "IO17",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "invalid duration rejected",
+    "actual": "400",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-BATCH-015",
+    "requirement": "IO19",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "ongoing",
+    "actual": "ONGOING",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-BATCH-020",
+    "requirement": "IO18",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "3 admissions",
+    "actual": "3",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-BATCH-021",
+    "requirement": "IO18",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "4th rejected",
+    "actual": "ValidationError",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-BATCH-022",
+    "requirement": "IO19",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "completed",
+    "actual": "COMPLETED",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-BATCH-025",
+    "requirement": "IO32",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "filter",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-COURSE-001",
+    "requirement": "IO10",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "course create",
+    "actual": "UQ",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-COURSE-005",
+    "requirement": "IO11",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "duplicate rejected",
+    "actual": "400",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-COURSE-006",
+    "requirement": "IO11",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "invalid code rejected",
+    "actual": "400",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-COURSE-010",
+    "requirement": "IO12",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "deactivate",
+    "actual": "False",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-COURSE-012",
+    "requirement": "IO27",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "history preserved",
+    "actual": "FK intact",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-COURSE-015",
+    "requirement": "IO29",
+    "role": "FINANCE",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "403",
+    "actual": "403",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-DASH-001",
+    "requirement": "IO03/IO04",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "KPI reconcile",
+    "actual": "enq=2,new=1,batch=1,adm=1,fu=1",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-DASH-002",
+    "requirement": "IO04",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "total_admissions",
+    "actual": "1",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-DASH-003",
+    "requirement": "IO04",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "ongoing_batches",
+    "actual": "1",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-DASH-004",
+    "requirement": "IO04",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "new_enquiries",
+    "actual": "1",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-DASH-005",
+    "requirement": "IO04",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "enquiry_follow_ups",
+    "actual": "1",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-DASH-010",
+    "requirement": "IO03",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "dashboard renders",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ENQ-002",
+    "requirement": "IO05",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "enquiry created",
+    "actual": "302",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ENQ-003",
+    "requirement": "IO05",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "invalid mobile rejected",
+    "actual": "400",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ENQ-010",
+    "requirement": "IO06",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "edit persists",
+    "actual": "B1 Enquiry Alpha Edited",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ENQ-015",
+    "requirement": "IO07",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "search hit",
+    "actual": "contains",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ENQ-020",
+    "requirement": "IO08",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "status filter",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ENQ-025",
+    "requirement": "IO09",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "follow-up workspace",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ENQ-030",
+    "requirement": "IO29",
+    "role": "FINANCE",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "403",
+    "actual": "403",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-FAC-001",
+    "requirement": "IO13",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "faculty create",
+    "actual": "B1 Faculty Two",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-FAC-008",
+    "requirement": "IO13",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "eligible includes linked",
+    "actual": "[1, 2]",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-FAC-009",
+    "requirement": "IO13",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "ineligible excluded",
+    "actual": "excluded",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-FAC-010",
+    "requirement": "IO14",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "inactive excluded",
+    "actual": "excluded",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-FAC-015",
+    "requirement": "IO27",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "batch history preserved",
+    "actual": "FK intact",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-W",
+    "requirement": "IO04",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "+5 enq +3 adm +3 new +2 ongoing",
+    "actual": "{'before': {'enquiries': 0, 'new': 0, 'admissions': 0, 'ongoing': 0}, 'after': {'enquiries': 5, 'new': 3, 'admissions': 3, 'ongoing': 2}}",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-A",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-C",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-D",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-E",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-F",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-I",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-J",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-N",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-E2E-Q",
+    "requirement": "IO39",
+    "role": "",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "covered",
+    "actual": "B1 suite",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-AUTH-021",
+    "requirement": "IO29",
+    "role": "FINANCE",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "403 enquiry create",
+    "actual": "403",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ENQ-001",
+    "requirement": "IO05",
+    "role": "COUNSELLOR",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "create form 200",
+    "actual": "200",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-028",
+    "requirement": "IO26",
+    "role": "MANAGER",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "cancel POST 403",
+    "actual": "403",
+    "execution_method": "django_testcase_client"
+  },
+  {
+    "scenario_id": "UAT-ADM-027",
+    "requirement": "IO26",
+    "role": "DIRECTOR",
+    "technical_status": "PASS",
+    "human_review_status": "PENDING HUMAN REVIEW",
+    "expected": "cancel POST ok",
+    "actual": "CANCELLED",
+    "execution_method": "django_testcase_client"
+  }
+]

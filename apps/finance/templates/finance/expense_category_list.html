@@ -1,0 +1,319 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Expense Categories | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Expense Categories</h1>
+        <p class="text-secondary mb-0">
+            Manage and organize institute expense categories.
+        </p>
+    </div>
+    {% if can_manage_expense_categories %}
+    <button class="btn btn-primary"
+            type="button"
+            id="openNewExpenseCategoryBtn"
+            data-bs-toggle="modal"
+            data-bs-target="#newExpenseCategoryModal"
+            aria-haspopup="dialog"
+            aria-controls="newExpenseCategoryModal">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Add Category
+    </button>
+    {% endif %}
+</div>
+
+<section class="ojas-kpi-grid mb-4" aria-label="Expense category summary">
+    {% for card in summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+       href="{{ card.url }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-icon" aria-hidden="true">
+                <i class="bi {{ card.icon }}"></i>
+            </span>
+            <span class="ojas-kpi-title">{{ card.label }}</span>
+        </div>
+        <p class="ojas-kpi-value mb-1">{{ card.value }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </a>
+    {% endfor %}
+</section>
+<p class="small text-muted mb-4">
+    Summary cards show overall category counts. The register reflects active search and filters.
+    Categories are organization-wide. Centre-scoped expenses arrive in a later phase.
+</p>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get"
+              action="{% url 'expense_category_list' %}"
+              class="ojas-enquiry-filters"
+              id="expenseCategoryFilterForm">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Category register</h2>
+                <div class="ojas-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel" aria-hidden="true"></i>
+                        Apply Filters
+                    </button>
+                    <a href="{% url 'expense_category_list' %}" class="btn btn-light">Clear filters</a>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-4">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+                    {{ filter_form.status }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
+                    {{ filter_form.page_size }}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        {% if categories %}
+        <div class="ojas-table-wrap d-none d-md-block">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Category Name</th>
+                        <th scope="col">Category Code</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Last Updated</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td class="fw-semibold text-break">{{ category.name }}</td>
+                        <td class="text-nowrap">
+                            {% if category.code %}
+                            <code>{{ category.code }}</code>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-break" style="max-width: 18rem;">
+                            {% if category.description %}
+                            <span class="text-secondary">{{ category.description|truncatechars:120 }}</span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if category.is_active %}
+                            <span class="ojas-status ojas-status--success">Active</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--neutral">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">{{ category.updated_at|date:"d M Y, H:i" }}</td>
+                        <td>
+                            <div class="ojas-actions">
+                                {% if can_manage_expense_categories %}
+                                <a href="{% url 'expense_category_update' category.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Edit
+                                </a>
+                                {% if category.is_active %}
+                                <a href="{% url 'expense_category_deactivate' category.pk %}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    Deactivate
+                                </a>
+                                {% else %}
+                                <a href="{% url 'expense_category_reactivate' category.pk %}"
+                                   class="btn btn-sm btn-outline-success">
+                                    Reactivate
+                                </a>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted small">View only</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-md-none d-flex flex-column gap-3" aria-label="Category cards">
+            {% for category in categories %}
+            <article class="border rounded-3 p-3 bg-white">
+                <div class="d-flex justify-content-between gap-2 mb-2">
+                    <h3 class="h6 mb-0 text-break">{{ category.name }}</h3>
+                    {% if category.is_active %}
+                    <span class="ojas-status ojas-status--success">Active</span>
+                    {% else %}
+                    <span class="ojas-status ojas-status--neutral">Inactive</span>
+                    {% endif %}
+                </div>
+                <p class="mb-1 small">
+                    <span class="text-muted">Code:</span>
+                    {% if category.code %}<code>{{ category.code }}</code>{% else %}—{% endif %}
+                </p>
+                {% if category.description %}
+                <p class="mb-2 small text-secondary text-break">{{ category.description|truncatechars:160 }}</p>
+                {% endif %}
+                <p class="mb-3 small text-muted">Updated {{ category.updated_at|date:"d M Y, H:i" }}</p>
+                {% if can_manage_expense_categories %}
+                <div class="ojas-actions">
+                    <a href="{% url 'expense_category_update' category.pk %}"
+                       class="btn btn-sm btn-outline-primary">Edit</a>
+                    {% if category.is_active %}
+                    <a href="{% url 'expense_category_deactivate' category.pk %}"
+                       class="btn btn-sm btn-outline-secondary">Deactivate</a>
+                    {% else %}
+                    <a href="{% url 'expense_category_reactivate' category.pk %}"
+                       class="btn btn-sm btn-outline-success">Reactivate</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <p class="mb-0 text-secondary small">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ result_count }} categories
+            </p>
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav aria-label="Expense category pagination">
+                <ul class="pagination mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if list_query %}{{ list_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if list_query %}{{ list_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            {% if empty_kind == "search" %}
+                <p class="mb-2 fw-semibold">No matching categories</p>
+                <p class="mb-3 text-secondary">No categories match the selected search or filters.</p>
+                <a href="{% url 'expense_category_list' %}" class="btn btn-light">Clear filters</a>
+            {% elif empty_kind == "active" %}
+                <p class="mb-2 fw-semibold">No active categories</p>
+                <p class="mb-3 text-secondary">There are no active expense categories.</p>
+            {% elif empty_kind == "inactive" %}
+                <p class="mb-2 fw-semibold">No inactive categories</p>
+                <p class="mb-3 text-secondary">There are no inactive expense categories.</p>
+            {% else %}
+                <p class="mb-2 fw-semibold">No expense categories yet</p>
+                <p class="mb-3 text-secondary">
+                    Create the first category to organize future expense records.
+                </p>
+                {% if can_manage_expense_categories %}
+                <button class="btn btn-primary"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#newExpenseCategoryModal">
+                    Add Category
+                </button>
+                {% endif %}
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if can_manage_expense_categories %}
+<div class="modal fade" id="newExpenseCategoryModal" tabindex="-1" aria-labelledby="newExpenseCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="newExpenseCategoryModalLabel">Add Category</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'expense_category_create' %}" novalidate>
+                {% csrf_token %}
+                <div class="modal-body">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.name.id_for_label }}">
+                            Category name <span class="text-danger" aria-hidden="true">*</span>
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                        <div class="invalid-feedback d-block" id="{{ form.name.auto_id }}_error" role="alert">
+                            {{ form.name.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.code.id_for_label }}">Category code</label>
+                        {{ form.code }}
+                        {% if form.code.errors %}
+                        <div class="invalid-feedback d-block" id="{{ form.code.auto_id }}_error" role="alert">
+                            {{ form.code.errors|striptags }}
+                        </div>
+                        {% endif %}
+                        <p class="form-text mb-0">Optional. Letters, numbers, underscore, or hyphen. Stored uppercase.</p>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="invalid-feedback d-block" id="{{ form.description.auto_id }}_error" role="alert">
+                            {{ form.description.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if can_manage_expense_categories and show_create_modal %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var modalElement = document.getElementById("newExpenseCategoryModal");
+    if (modalElement && window.bootstrap) {
+        bootstrap.Modal.getOrCreateInstance(modalElement).show();
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

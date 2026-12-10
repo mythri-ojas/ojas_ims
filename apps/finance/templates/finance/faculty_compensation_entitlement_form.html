@@ -1,0 +1,50 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{% if mode == "revise" %}Revise{% else %}Draft{% endif %} Faculty Entitlement | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">{% if mode == "revise" %}Revise entitlement draft{% else %}Draft faculty entitlement{% endif %}</h1>
+    <p class="text-secondary mb-0">
+        Amounts are calculated from the active configuration. Submit for approval — payouts are not recorded here.
+    </p>
+</div>
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate id="facultyCompensationEntitlementForm">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.agreement.id_for_label }}">Active configuration</label>
+                    {{ form.agreement }}
+                    {% if form.agreement.errors %}<div class="invalid-feedback d-block">{{ form.agreement.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.period_start.id_for_label }}">Period start</label>
+                    {{ form.period_start }}
+                    {% if form.period_start.errors %}<div class="invalid-feedback d-block">{{ form.period_start.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.period_end.id_for_label }}">Period end</label>
+                    {{ form.period_end }}
+                    {% if form.period_end.errors %}<div class="invalid-feedback d-block">{{ form.period_end.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.batch.id_for_label }}">Batch (optional)</label>
+                    {{ form.batch }}
+                    {% if form.batch.errors %}<div class="invalid-feedback d-block">{{ form.batch.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.notes.id_for_label }}">Remarks</label>
+                    {{ form.notes }}
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Save draft</button>
+                <a class="btn btn-light" href="{% if entitlement %}{% url 'faculty_compensation_entitlement_detail' entitlement.pk %}{% else %}{% url 'faculty_compensation_entitlement_list' %}{% endif %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ action_label }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ action_label }}</h1>
+        <p class="text-secondary mb-0">{{ recurring.recurring_number }} · {{ recurring.title }}</p>
+    </div>
+    <a href="{% url 'recurring_expense_detail' recurring.pk %}" class="btn btn-outline-secondary">Cancel</a>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" action="{{ action_url }}" novalidate>
+            {% csrf_token %}
+            {% if hidden_fields %}
+                {% for key, value in hidden_fields.items %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+                {% endfor %}
+            {% endif %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.reason.id_for_label }}">Reason</label>
+                {{ form.reason }}
+                {{ form.reason.errors }}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+                <a href="{% url 'recurring_expense_detail' recurring.pk %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

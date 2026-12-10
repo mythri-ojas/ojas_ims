@@ -1,0 +1,280 @@
+CTR01 selector helper mgr	PASS	
+CTR02 selector helper cou	PASS	
+CTR03 selector helper dir	PASS	
+CTR04 selector helper nomem	PASS	
+CTR05 select get mgr	PASS	
+CTR06 select get cou	PASS	
+CTR07 select get nomem	PASS	
+CTR08 select A ok	PASS	
+CTR09 select B denied	PASS	
+CTR10 invalid centre	PASS	
+CTR11 org-wide select B	PASS	
+CTR12 set-default own	PASS	
+CTR13 set-default cou 403	PASS	
+CTR14 set-default foreign 404	PASS	
+CTR15 dir set-default other	PASS	
+CTR16 auth ids b3a_dir	PASS	
+CTR17 auth ids b3a_adm	PASS	
+CTR18 auth ids b3a_mgr	PASS	
+CTR19 auth ids b3a_fin	PASS	
+CTR20 auth ids b3a_cou	PASS	
+CTR21 auth ids b3a_nom	PASS	
+CTR22 mgr only A	PASS	
+CTR23 fin A+B	PASS	
+CTR24 dir includes A+B	PASS	
+CTR25 nomem empty	PASS	
+CTR26 anonymous empty	PASS	
+CTR27 can_access A mgr	PASS	
+CTR28 can_access B mgr	PASS	
+CTR29 can_access B fin	PASS	
+CTR30 next open path	PASS	
+MEM01 both A	PASS	
+MEM02 both B	PASS	
+MEM03 ids both	PASS	
+MEM04 select B	PASS	
+MEM05 after revoke B denied	PASS	
+MEM06 after revoke A ok	PASS	
+MEM07 selector after revoke	PASS	
+MEM08 select B after revoke	PASS	
+MEM09 expense B 404	PASS	
+MEM10 expense A ok	PASS	
+MEM11 metric B restricted	PASS	
+MEM12 metric A available	PASS	
+MEM13 stale resolve	PASS	
+MEM14 revoke preserves A	PASS	
+MEM15 revoke preserves A	PASS	
+MEM16 revoke preserves A	PASS	
+MEM17 revoke preserves A	PASS	
+MEM18 revoke preserves A	PASS	
+MEM19 revoke preserves A	PASS	
+MEM20 revoke preserves A	PASS	
+MEM21 revoke preserves A	PASS	
+MEM22 revoke preserves A	PASS	
+MEM23 revoke preserves A	PASS	
+MEM24 revoke preserves A	PASS	
+MEM25 revoke preserves A	PASS	
+MEM26 revoke preserves A	PASS	
+MEM27 revoke preserves A	PASS	
+MEM28 revoke preserves A	PASS	
+MEM29 revoke preserves A	PASS	
+MEM30 revoke preserves A	PASS	
+OBJ01 exp B mgr 404	PASS	
+OBJ02 exp A mgr 200	PASS	
+OBJ03 approve B 404	PASS	
+OBJ04 pay B 404	PASS	
+OBJ05 rec B 404	PASS	
+OBJ06 rec B fin 200	PASS	
+OBJ07 cou exp 403	PASS	
+OBJ08 ent B list scoped	PASS	
+OBJ09 cross centre blocked	PASS	
+OBJ10 cross centre blocked	PASS	
+OBJ11 cross centre blocked	PASS	
+OBJ12 cross centre blocked	PASS	
+OBJ13 cross centre blocked	PASS	
+OBJ14 cross centre blocked	PASS	
+OBJ15 cross centre blocked	PASS	
+OBJ16 cross centre blocked	PASS	
+OBJ17 cross centre blocked	PASS	
+OBJ18 cross centre blocked	PASS	
+OBJ19 cross centre blocked	PASS	
+OBJ20 cross centre blocked	PASS	
+OBJ21 cross centre blocked	PASS	
+OBJ22 cross centre blocked	PASS	
+OBJ23 cross centre blocked	PASS	
+OBJ24 cross centre blocked	PASS	
+OBJ25 cross centre blocked	PASS	
+OBJ26 cross centre blocked	PASS	
+OBJ27 cross centre blocked	PASS	
+OBJ28 cross centre blocked	PASS	
+OBJ29 cross centre blocked	PASS	
+OBJ30 cross centre blocked	PASS	
+FIN01 A exp 85k	PASS	
+FIN02 A fc 92500	PASS	
+FIN03 A out 177500	PASS	
+FIN04 A pay 62500	PASS	
+FIN05 B exp 45k	PASS	
+FIN06 B fc 55k	PASS	
+FIN07 B out 100k	PASS	
+FIN08 B pay 38k	PASS	
+FIN09 combined out 277500	PASS	
+FIN10 combined pay 100500	PASS	
+FIN11 mgr A out	PASS	
+FIN12 mgr B denied	PASS	
+FIN13 fin both out	PASS	
+FIN14 nomem none	PASS	
+FIN15 org-wide mode	PASS	
+FIN16 all-auth mode	PASS	
+FIN17 A isolation stable	PASS	
+FIN18 A isolation stable	PASS	
+FIN19 A isolation stable	PASS	
+FIN20 A isolation stable	PASS	
+FIN21 A isolation stable	PASS	
+FIN22 A isolation stable	PASS	
+FIN23 A isolation stable	PASS	
+FIN24 A isolation stable	PASS	
+FIN25 A isolation stable	PASS	
+FIN26 A isolation stable	PASS	
+FIN27 A isolation stable	PASS	
+FIN28 A isolation stable	PASS	
+FIN29 A isolation stable	PASS	
+FIN30 A isolation stable	PASS	
+FIN31 A isolation stable	PASS	
+FIN32 A isolation stable	PASS	
+FIN33 A isolation stable	PASS	
+FIN34 A isolation stable	PASS	
+FIN35 A isolation stable	PASS	
+DAS01 mgr dash builds	PASS	
+DAS02 denied centre card	PASS	
+DAS03 dash isolation	PASS	
+DAS04 dash isolation	PASS	
+DAS05 dash isolation	PASS	
+DAS06 dash isolation	PASS	
+DAS07 dash isolation	PASS	
+DAS08 dash isolation	PASS	
+DAS09 dash isolation	PASS	
+DAS10 dash isolation	PASS	
+DAS11 dash isolation	PASS	
+DAS12 dash isolation	PASS	
+DAS13 dash isolation	PASS	
+DAS14 dash isolation	PASS	
+DAS15 dash isolation	PASS	
+DAS16 dash isolation	PASS	
+DAS17 dash isolation	PASS	
+DAS18 dash isolation	PASS	
+DAS19 dash isolation	PASS	
+DAS20 dash isolation	PASS	
+RPT01 reports dir 200	PASS	
+RPT02 reports cou	PASS	
+RPT03 filter B denied mgr	PASS	
+RPT04 filter B denied mgr	PASS	
+RPT05 filter B denied mgr	PASS	
+RPT06 filter B denied mgr	PASS	
+RPT07 filter B denied mgr	PASS	
+RPT08 filter B denied mgr	PASS	
+RPT09 filter B denied mgr	PASS	
+RPT10 filter B denied mgr	PASS	
+RPT11 filter B denied mgr	PASS	
+RPT12 filter B denied mgr	PASS	
+RPT13 filter B denied mgr	PASS	
+RPT14 filter B denied mgr	PASS	
+RPT15 filter B denied mgr	PASS	
+RPT16 filter B denied mgr	PASS	
+RPT17 filter B denied mgr	PASS	
+RPT18 filter B denied mgr	PASS	
+RPT19 filter B denied mgr	PASS	
+RPT20 filter B denied mgr	PASS	
+RPT21 filter B denied mgr	PASS	
+RPT22 filter B denied mgr	PASS	
+RPT23 filter B denied mgr	PASS	
+RPT24 filter B denied mgr	PASS	
+RPT25 filter B denied mgr	PASS	
+RPT26 filter B denied mgr	PASS	
+RPT27 filter B denied mgr	PASS	
+RPT28 filter B denied mgr	PASS	
+RPT29 filter B denied mgr	PASS	
+RPT30 filter B denied mgr	PASS	
+RPT31 filter B denied mgr	PASS	
+RPT32 filter B denied mgr	PASS	
+RPT33 filter B denied mgr	PASS	
+RPT34 filter B denied mgr	PASS	
+RPT35 filter B denied mgr	PASS	
+NAV01 drill A preserves	PASS	
+NAV02 no expand via B	PASS	
+NAV03 no expand via B	PASS	
+NAV04 no expand via B	PASS	
+NAV05 no expand via B	PASS	
+NAV06 no expand via B	PASS	
+NAV07 no expand via B	PASS	
+NAV08 no expand via B	PASS	
+NAV09 no expand via B	PASS	
+NAV10 no expand via B	PASS	
+NAV11 no expand via B	PASS	
+NAV12 no expand via B	PASS	
+NAV13 no expand via B	PASS	
+NAV14 no expand via B	PASS	
+NAV15 no expand via B	PASS	
+NAV16 no expand via B	PASS	
+NAV17 no expand via B	PASS	
+NAV18 no expand via B	PASS	
+NAV19 no expand via B	PASS	
+NAV20 no expand via B	PASS	
+LEG01 student org amount	PASS	
+LEG02 student centre unavailable	PASS	
+LEG03 no fabricated centre	PASS	
+LEG04 FI17 preserved	PASS	
+LEG05 FI17 preserved	PASS	
+LEG06 FI17 preserved	PASS	
+LEG07 FI17 preserved	PASS	
+LEG08 FI17 preserved	PASS	
+LEG09 FI17 preserved	PASS	
+LEG10 FI17 preserved	PASS	
+LEG11 FI17 preserved	PASS	
+LEG12 FI17 preserved	PASS	
+LEG13 FI17 preserved	PASS	
+LEG14 FI17 preserved	PASS	
+LEG15 FI17 preserved	PASS	
+SEC01 unauthorized mutate no create	PASS	
+SEC02 counts unchanged	PASS	
+SEC03 no side effect	PASS	
+SEC04 no side effect	PASS	
+SEC05 no side effect	PASS	
+SEC06 no side effect	PASS	
+SEC07 no side effect	PASS	
+SEC08 no side effect	PASS	
+SEC09 no side effect	PASS	
+SEC10 no side effect	PASS	
+SEC11 no side effect	PASS	
+SEC12 no side effect	PASS	
+SEC13 no side effect	PASS	
+SEC14 no side effect	PASS	
+SEC15 no side effect	PASS	
+REG01 view expenses mgr	PASS	
+REG02 view expenses cou	PASS	
+REG03 zero empty centre	PASS	
+REG04 safety no issuance	PASS	
+REG05 safety no issuance	PASS	
+REG06 safety no issuance	PASS	
+REG07 safety no issuance	PASS	
+REG08 safety no issuance	PASS	
+REG09 safety no issuance	PASS	
+REG10 safety no issuance	PASS	
+FIN_DOM01 cou no expense list	PASS	
+FIN_DOM02 cou restricted out	PASS	
+REV_ISO01 A out 165k	PASS	
+REV_ISO02 B out unchanged	PASS	
+REV_ISO03 A pay 75k	PASS	
+REV_ISO04 B pay unchanged	PASS	
+REV_ISO05 combined out 265k	PASS	
+REV_ISO06 combined pay 113k	PASS	
+HIST01 rename keeps pk	PASS	
+ORM01 bounded queries	PASS	
+E2E-A auth select	PASS	
+E2E-B unauth select	PASS	
+E2E-C default ok	PASS	
+E2E-D default denied	PASS	
+E2E-E nomem fail closed	PASS	
+E2E-F all authorized	PASS	
+E2E-G org wide	PASS	
+E2E-H forged org	PASS	
+E2E-I revocation	PASS	
+E2E-J stale pref	PASS	
+E2E-K stale form	PASS	
+E2E-L unauth expense	PASS	
+E2E-M unauth approve	PASS	
+E2E-N unauth pay	PASS	
+E2E-O unauth recurring	PASS	
+E2E-P unauth entitlement scope	PASS	
+E2E-Q unauth fc approve blocked by scope	PASS	
+E2E-R unauth payout scope	PASS	
+E2E-S domain restrict	PASS	
+E2E-T legacy student	PASS	
+E2E-U incompatible combined	PASS	
+E2E-V dash isolation	PASS	
+E2E-W report isolation	PASS	
+E2E-X drilldown	PASS	
+E2E-Y attachment centre	PASS	
+E2E-Z search scoped	PASS	
+E2E-AA rename	PASS	
+E2E-AB zero vs unavail	PASS	
+E2E-AC mutate reconcile	PASS	
+E2E-AD authorized workflow	PASS	

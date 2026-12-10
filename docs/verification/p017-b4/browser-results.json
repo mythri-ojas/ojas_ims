@@ -1,0 +1,439 @@
+{
+  "widths": [
+    320,
+    375,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "screen_states": 8,
+  "combinations": 56,
+  "overflow_failures": 0,
+  "console_errors": [],
+  "pages": [
+    {
+      "user": "b4_empty",
+      "slug": "empty-institute",
+      "captures": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b4-empty-institute-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b4-empty-institute-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b4-empty-institute-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b4-empty-institute-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b4-empty-institute-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b4-empty-institute-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b4-empty-institute-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "user": "b4_admin",
+      "slug": "populated",
+      "captures": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b4-populated-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b4-populated-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b4-populated-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b4-populated-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b4-populated-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b4-populated-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b4-populated-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "user": "b4_admin",
+      "slug": "zero-outstanding-card",
+      "captures": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b4-zero-outstanding-card-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b4-zero-outstanding-card-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b4-zero-outstanding-card-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b4-zero-outstanding-card-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b4-zero-outstanding-card-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b4-zero-outstanding-card-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b4-zero-outstanding-card-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "user": "b4_admin",
+      "slug": "review-required",
+      "captures": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b4-review-required-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b4-review-required-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b4-review-required-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b4-review-required-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b4-review-required-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b4-review-required-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b4-review-required-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "user": "b4_admin",
+      "slug": "followups-active-missed",
+      "captures": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b4-followups-active-missed-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b4-followups-active-missed-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b4-followups-active-missed-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b4-followups-active-missed-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b4-followups-active-missed-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b4-followups-active-missed-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b4-followups-active-missed-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "user": "b4_admin",
+      "slug": "closure-reopened",
+      "captures": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b4-closure-reopened-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b4-closure-reopened-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b4-closure-reopened-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b4-closure-reopened-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b4-closure-reopened-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b4-closure-reopened-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b4-closure-reopened-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "user": "b4_rec",
+      "slug": "restricted-receptionist",
+      "captures": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b4-restricted-receptionist-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b4-restricted-receptionist-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b4-restricted-receptionist-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b4-restricted-receptionist-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b4-restricted-receptionist-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b4-restricted-receptionist-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b4-restricted-receptionist-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "user": "b4_admin",
+      "slug": "long-labels",
+      "captures": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b4-long-labels-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b4-long-labels-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b4-long-labels-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b4-long-labels-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b4-long-labels-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b4-long-labels-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b4-long-labels-1920.png",
+          "overflow": false
+        }
+      ]
+    }
+  ],
+  "workflow": [
+    {
+      "step": "dashboard-load",
+      "ok": true
+    },
+    {
+      "step": "mobile-dashboard",
+      "ok": true,
+      "overflow": false
+    }
+  ],
+  "navigation": [
+    {
+      "from": "dues-follow-ups-kpi",
+      "url": "http://127.0.0.1:8796/finance/fee-dues/?tab=followups&fu_class=action_due",
+      "ok": true
+    },
+    {
+      "from": "missed-promises",
+      "url": "http://127.0.0.1:8796/finance/fee-dues/?tab=followups&fu_class=missed_promises",
+      "ok": true
+    },
+    {
+      "from": "total-outstanding",
+      "url": "http://127.0.0.1:8796/finance/fee-dues/?tab=outstanding",
+      "ok": true
+    }
+  ],
+  "seed_users": {
+    "admin": "b4_admin",
+    "counsellor": "b4_cou",
+    "receptionist": "b4_rec",
+    "manager": "b4_mgr",
+    "director": "b4_dir",
+    "empty_admin": "b4_empty"
+  },
+  "playwright": true,
+  "settings": "docs/verification/p017-b4/preview_settings.py"
+}

@@ -1,0 +1,517 @@
+{
+  "verification": "P017-B3.3 seven-width browser",
+  "date": "2026-12-04",
+  "preview": {
+    "settings": "docs/verification/p017-b3-3/preview_settings.py",
+    "host": "127.0.0.1:8793",
+    "database": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_b33_preview\\preview.sqlite3",
+    "neon_or_production": false
+  },
+  "widths": [
+    320,
+    375,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "page_count": 11,
+  "screenshot_count": 77,
+  "overflow_failures": 0,
+  "pages": [
+    {
+      "slug": "detail-history",
+      "path": "/finance/fee-followups/1/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-detail-history-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-detail-history-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-detail-history-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-detail-history-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-detail-history-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-detail-history-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-detail-history-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "record-ordinary",
+      "path": "/finance/fee-followups/2/interactions/record/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-record-ordinary-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-record-ordinary-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-record-ordinary-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-record-ordinary-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-record-ordinary-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-record-ordinary-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-record-ordinary-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "record-promise",
+      "path": "/finance/fee-followups/2/interactions/record/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-record-promise-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-record-promise-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-record-promise-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-record-promise-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-record-promise-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-record-promise-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-record-promise-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "promise-partial",
+      "path": "/finance/fee-followups/3/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-promise-partial-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-promise-partial-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-promise-partial-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-promise-partial-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-promise-partial-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-promise-partial-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-promise-partial-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "promise-missed",
+      "path": "/finance/fee-followups/4/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-promise-missed-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-promise-missed-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-promise-missed-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-promise-missed-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-promise-missed-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-promise-missed-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-promise-missed-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "promise-ontime",
+      "path": "/finance/fee-followups/5/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-promise-ontime-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-promise-ontime-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-promise-ontime-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-promise-ontime-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-promise-ontime-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-promise-ontime-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-promise-ontime-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "promise-late",
+      "path": "/finance/fee-followups/6/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-promise-late-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-promise-late-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-promise-late-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-promise-late-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-promise-late-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-promise-late-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-promise-late-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "promise-replace",
+      "path": "/finance/fee-followups/7/interactions/record/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-promise-replace-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-promise-replace-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-promise-replace-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-promise-replace-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-promise-replace-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-promise-replace-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-promise-replace-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "promise-cancel",
+      "path": "/finance/fee-followups/8/promises/cancel/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-promise-cancel-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-promise-cancel-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-promise-cancel-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-promise-cancel-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-promise-cancel-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-promise-cancel-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-promise-cancel-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "interaction-correct",
+      "path": "/finance/fee-followups/1/interactions/1/correct/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-interaction-correct-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-interaction-correct-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-interaction-correct-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-interaction-correct-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-interaction-correct-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-interaction-correct-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-interaction-correct-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "history-promises-corrections",
+      "path": "/finance/fee-followups/7/",
+      "actor": "b33_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b33-history-promises-corrections-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b33-history-promises-corrections-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b33-history-promises-corrections-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b33-history-promises-corrections-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b33-history-promises-corrections-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b33-history-promises-corrections-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b33-history-promises-corrections-1920.png",
+          "overflow": false
+        }
+      ]
+    }
+  ],
+  "workflow": [
+    {
+      "step": "missing_remarks_validation",
+      "ok": true
+    },
+    {
+      "step": "record_contacted_prg",
+      "ok": true,
+      "url": "http://127.0.0.1:8793/finance/fee-followups/2/"
+    },
+    {
+      "step": "missing_promised_date_validation",
+      "ok": true
+    },
+    {
+      "step": "missing_cancellation_reason",
+      "ok": true
+    },
+    {
+      "step": "cancel_promise_prg",
+      "ok": true,
+      "url": "http://127.0.0.1:8793/finance/fee-followups/8/"
+    },
+    {
+      "step": "unauthenticated_redirect",
+      "ok": true,
+      "url": "http://127.0.0.1:8793/accounts/login/?next=/finance/fee-followups/2/interactions/record/"
+    }
+  ],
+  "console_errors": [],
+  "playwright": true
+}

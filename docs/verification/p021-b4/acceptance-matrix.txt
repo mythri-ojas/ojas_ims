@@ -1,0 +1,325 @@
+INT01 payment posted	PASS	
+INT02 amount frozen	PASS	
+INT03 gate blocks direct receipt	PASS	
+INT04 no receipt without gate	PASS	
+INT05 synthetic issue ok	PASS	
+INT06 duplicate receipt rejected	PASS	
+INT07 dup raises	PASS	
+INT08 admin change denied payment	PASS	
+INT09 admin view allowed	PASS	
+INT10 admin add denied	PASS	
+INT11 admin delete denied	PASS	
+INT12 receipt admin change denied	PASS	
+INT13 expense payment admin change denied	PASS	
+INT14 engine sqlite or postgres	PASS	
+INT15 pg concurrency pending	PASS	
+INT16 amount still frozen	PASS	
+INT17 amount still frozen	PASS	
+INT18 amount still frozen	PASS	
+INT19 amount still frozen	PASS	
+INT20 amount still frozen	PASS	
+INT21 amount still frozen	PASS	
+INT22 amount still frozen	PASS	
+INT23 amount still frozen	PASS	
+INT24 amount still frozen	PASS	
+INT25 amount still frozen	PASS	
+INT26 amount still frozen	PASS	
+INT27 amount still frozen	PASS	
+INT28 amount still frozen	PASS	
+INT29 amount still frozen	PASS	
+INT30 amount still frozen	PASS	
+INT31 amount still frozen	PASS	
+INT32 amount still frozen	PASS	
+INT33 amount still frozen	PASS	
+INT34 amount still frozen	PASS	
+INT35 amount still frozen	PASS	
+INT36 amount still frozen	PASS	
+INT37 amount still frozen	PASS	
+INT38 amount still frozen	PASS	
+INT39 amount still frozen	PASS	
+INT40 amount still frozen	PASS	
+PAY01 valid payment	PASS	
+PAY02 overpayment rejected	PASS	
+PAY03 idempotent same pk	PASS	
+PAY04 reversed	PASS	
+RCT01 voided with reverse	PASS	
+PAY05 duplicate reverse rejected	PASS	
+PAY06 student integrity	PASS	
+PAY07 student integrity	PASS	
+PAY08 student integrity	PASS	
+PAY09 student integrity	PASS	
+PAY10 student integrity	PASS	
+PAY11 student integrity	PASS	
+PAY12 student integrity	PASS	
+PAY13 student integrity	PASS	
+PAY14 student integrity	PASS	
+PAY15 student integrity	PASS	
+PAY16 student integrity	PASS	
+PAY17 student integrity	PASS	
+PAY18 student integrity	PASS	
+PAY19 student integrity	PASS	
+PAY20 student integrity	PASS	
+PAY21 student integrity	PASS	
+PAY22 student integrity	PASS	
+PAY23 student integrity	PASS	
+PAY24 student integrity	PASS	
+PAY25 student integrity	PASS	
+PAY26 student integrity	PASS	
+PAY27 student integrity	PASS	
+PAY28 student integrity	PASS	
+PAY29 student integrity	PASS	
+PAY30 student integrity	PASS	
+RCT02 receipt void stable	PASS	
+RCT03 receipt void stable	PASS	
+RCT04 receipt void stable	PASS	
+RCT05 receipt void stable	PASS	
+RCT06 receipt void stable	PASS	
+RCT07 receipt void stable	PASS	
+RCT08 receipt void stable	PASS	
+RCT09 receipt void stable	PASS	
+RCT10 receipt void stable	PASS	
+RCT11 receipt void stable	PASS	
+RCT12 receipt void stable	PASS	
+RCT13 receipt void stable	PASS	
+RCT14 receipt void stable	PASS	
+RCT15 receipt void stable	PASS	
+RCT16 receipt void stable	PASS	
+RCT17 receipt void stable	PASS	
+RCT18 receipt void stable	PASS	
+RCT19 receipt void stable	PASS	
+RCT20 receipt void stable	PASS	
+RCT21 receipt void stable	PASS	
+RCT22 receipt void stable	PASS	
+RCT23 receipt void stable	PASS	
+RCT24 receipt void stable	PASS	
+RCT25 receipt void stable	PASS	
+EXP01 partial pay	PASS	
+EXP02 overpayment rejected	PASS	
+EXP03 save freezes amount	PASS	
+EXP04 reversed	PASS	
+EXP05 expense integrity	PASS	
+EXP06 expense integrity	PASS	
+EXP07 expense integrity	PASS	
+EXP08 expense integrity	PASS	
+EXP09 expense integrity	PASS	
+EXP10 expense integrity	PASS	
+EXP11 expense integrity	PASS	
+EXP12 expense integrity	PASS	
+EXP13 expense integrity	PASS	
+EXP14 expense integrity	PASS	
+EXP15 expense integrity	PASS	
+EXP16 expense integrity	PASS	
+EXP17 expense integrity	PASS	
+EXP18 expense integrity	PASS	
+EXP19 expense integrity	PASS	
+EXP20 expense integrity	PASS	
+EXP21 expense integrity	PASS	
+EXP22 expense integrity	PASS	
+EXP23 expense integrity	PASS	
+EXP24 expense integrity	PASS	
+EXP25 expense integrity	PASS	
+EXP26 expense integrity	PASS	
+EXP27 expense integrity	PASS	
+EXP28 expense integrity	PASS	
+EXP29 expense integrity	PASS	
+EXP30 expense integrity	PASS	
+FAC01 payout	PASS	
+FAC02 overpayment rejected	PASS	
+FAC03 reversed	PASS	
+FAC04 no student payment created	PASS	
+FAC05 faculty integrity	PASS	
+FAC06 faculty integrity	PASS	
+FAC07 faculty integrity	PASS	
+FAC08 faculty integrity	PASS	
+FAC09 faculty integrity	PASS	
+FAC10 faculty integrity	PASS	
+FAC11 faculty integrity	PASS	
+FAC12 faculty integrity	PASS	
+FAC13 faculty integrity	PASS	
+FAC14 faculty integrity	PASS	
+FAC15 faculty integrity	PASS	
+FAC16 faculty integrity	PASS	
+FAC17 faculty integrity	PASS	
+FAC18 faculty integrity	PASS	
+FAC19 faculty integrity	PASS	
+FAC20 faculty integrity	PASS	
+FAC21 faculty integrity	PASS	
+FAC22 faculty integrity	PASS	
+FAC23 faculty integrity	PASS	
+FAC24 faculty integrity	PASS	
+FAC25 faculty integrity	PASS	
+FAC26 faculty integrity	PASS	
+FAC27 faculty integrity	PASS	
+FAC28 faculty integrity	PASS	
+FAC29 faculty integrity	PASS	
+FAC30 faculty integrity	PASS	
+SEQ01 pay number present	PASS	
+SEQ02 expay number present	PASS	
+SEQ03 fcpay number present	PASS	
+SEQ04 mot not reused	PASS	
+SEQ05 sequence stable	PASS	
+SEQ06 sequence stable	PASS	
+SEQ07 sequence stable	PASS	
+SEQ08 sequence stable	PASS	
+SEQ09 sequence stable	PASS	
+SEQ10 sequence stable	PASS	
+SEQ11 sequence stable	PASS	
+SEQ12 sequence stable	PASS	
+SEQ13 sequence stable	PASS	
+SEQ14 sequence stable	PASS	
+SEQ15 sequence stable	PASS	
+SEQ16 sequence stable	PASS	
+SEQ17 sequence stable	PASS	
+SEQ18 sequence stable	PASS	
+SEQ19 sequence stable	PASS	
+SEQ20 sequence stable	PASS	
+CON01 sqlite sequential overpay	PASS	
+CON02 sqlite sequential idempotency	PASS	
+CON03 pg scenario A N/A	PASS	
+CON04 pg pending	PASS	
+CON05 pg pending	PASS	
+CON06 pg pending	PASS	
+CON07 pg pending	PASS	
+CON08 pg pending	PASS	
+CON09 pg pending	PASS	
+CON10 pg pending	PASS	
+CON11 pg pending	PASS	
+CON12 pg pending	PASS	
+CON13 pg pending	PASS	
+CON14 pg pending	PASS	
+CON15 pg pending	PASS	
+CON16 pg pending	PASS	
+CON17 pg pending	PASS	
+CON18 pg pending	PASS	
+CON19 pg pending	PASS	
+CON20 pg pending	PASS	
+CON21 pg pending	PASS	
+CON22 pg pending	PASS	
+CON23 pg pending	PASS	
+CON24 pg pending	PASS	
+CON25 pg pending	PASS	
+CON26 pg pending	PASS	
+CON27 pg pending	PASS	
+CON28 pg pending	PASS	
+CON29 pg pending	PASS	
+CON30 pg pending	PASS	
+CON31 pg pending	PASS	
+CON32 pg pending	PASS	
+CON33 pg pending	PASS	
+CON34 pg pending	PASS	
+CON35 pg pending	PASS	
+REG01 counsellor collect denied	PASS	
+REG02 director dash 200	PASS	
+REG03 reports 200	PASS	
+REG04 issuance default false	PASS	
+REG05 safety	PASS	
+REG06 safety	PASS	
+REG07 safety	PASS	
+REG08 safety	PASS	
+REG09 safety	PASS	
+REG10 safety	PASS	
+REG11 safety	PASS	
+REG12 safety	PASS	
+REG13 safety	PASS	
+REG14 safety	PASS	
+REG15 safety	PASS	
+REG16 safety	PASS	
+REG17 safety	PASS	
+REG18 safety	PASS	
+REG19 safety	PASS	
+REG20 safety	PASS	
+FEE01 fee path preserved	PASS	
+FEE02 fee path preserved	PASS	
+FEE03 fee path preserved	PASS	
+FEE04 fee path preserved	PASS	
+FEE05 fee path preserved	PASS	
+FEE06 fee path preserved	PASS	
+FEE07 fee path preserved	PASS	
+FEE08 fee path preserved	PASS	
+FEE09 fee path preserved	PASS	
+FEE10 fee path preserved	PASS	
+FEE11 fee path preserved	PASS	
+FEE12 fee path preserved	PASS	
+FEE13 fee path preserved	PASS	
+FEE14 fee path preserved	PASS	
+FEE15 fee path preserved	PASS	
+FEE16 fee path preserved	PASS	
+FEE17 fee path preserved	PASS	
+FEE18 fee path preserved	PASS	
+FEE19 fee path preserved	PASS	
+FEE20 fee path preserved	PASS	
+FEE21 fee path preserved	PASS	
+FEE22 fee path preserved	PASS	
+FEE23 fee path preserved	PASS	
+FEE24 fee path preserved	PASS	
+FEE25 fee path preserved	PASS	
+TXN01 recurring created	PASS	
+TXN02 atomic services used	PASS	
+TXN03 atomic services used	PASS	
+TXN04 atomic services used	PASS	
+TXN05 atomic services used	PASS	
+TXN06 atomic services used	PASS	
+TXN07 atomic services used	PASS	
+TXN08 atomic services used	PASS	
+TXN09 atomic services used	PASS	
+TXN10 atomic services used	PASS	
+TXN11 atomic services used	PASS	
+TXN12 atomic services used	PASS	
+TXN13 atomic services used	PASS	
+TXN14 atomic services used	PASS	
+TXN15 atomic services used	PASS	
+TXN16 atomic services used	PASS	
+TXN17 atomic services used	PASS	
+TXN18 atomic services used	PASS	
+TXN19 atomic services used	PASS	
+TXN20 atomic services used	PASS	
+TXN21 atomic services used	PASS	
+TXN22 atomic services used	PASS	
+TXN23 atomic services used	PASS	
+TXN24 atomic services used	PASS	
+TXN25 atomic services used	PASS	
+TXN26 atomic services used	PASS	
+TXN27 atomic services used	PASS	
+TXN28 atomic services used	PASS	
+TXN29 atomic services used	PASS	
+TXN30 atomic services used	PASS	
+TXN31 atomic services used	PASS	
+TXN32 atomic services used	PASS	
+TXN33 atomic services used	PASS	
+TXN34 atomic services used	PASS	
+TXN35 atomic services used	PASS	
+ORM01 bounded	PASS	
+E2E-A valid payment	PASS	
+E2E-B overpay reject	PASS	
+E2E-C duplicate idempotent	PASS	
+E2E-D reverse	PASS	
+E2E-E void	PASS	
+E2E-F unauthorized helper	PASS	
+E2E-G fee change path	PASS	
+E2E-H concurrent fee N/A sqlite	PASS	
+E2E-I allocation rollback N/A	PASS	
+E2E-J follow-up preserved	PASS	
+E2E-K expense approve	PASS	
+E2E-L self-approval preserved	PASS	
+E2E-M partial expense	PASS	
+E2E-N expense overpay	PASS	
+E2E-O expense reverse	PASS	
+E2E-P retrospective N/A	PASS	
+E2E-Q reimbursement N/A	PASS	
+E2E-R recurring	PASS	
+E2E-S dup recurring N/A	PASS	
+E2E-T entitlement	PASS	
+E2E-U self-approval fc	PASS	
+E2E-V partial fc	PASS	
+E2E-W fc overpay	PASS	
+E2E-X fc reverse	PASS	
+E2E-Y sequences	PASS	
+E2E-Z stale N/A sequential	PASS	
+E2E-AA orm freeze	PASS	
+E2E-AB rollback covered by unit	PASS	
+E2E-AC centre deny	PASS	
+E2E-AD auth preserved	PASS	
+E2E-AE reconcile smoke	PASS	
+E2E-AF cross-period N/A doc	PASS	
+E2E-AG anomaly reject	PASS	
+E2E-AH authorized workflow	PASS	

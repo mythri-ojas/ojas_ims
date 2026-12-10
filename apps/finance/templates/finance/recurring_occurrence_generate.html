@@ -1,0 +1,71 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Generate expense | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Generate expense</h1>
+        <p class="text-secondary mb-0">Creates a DRAFT organization obligation. No payment or EXPPAY allocation occurs here.</p>
+    </div>
+    <a href="{% url 'recurring_expense_detail' recurring.pk %}" class="btn btn-outline-secondary">Cancel</a>
+</div>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Template</dt><dd class="col-sm-9">{{ recurring.recurring_number }}</dd>
+            <dt class="col-sm-3">Centre</dt><dd class="col-sm-9">{{ recurring.centre_name_snapshot }}</dd>
+            <dt class="col-sm-3">Category</dt><dd class="col-sm-9">{{ recurring.category_name_snapshot }}</dd>
+            <dt class="col-sm-3">Title</dt><dd class="col-sm-9">{{ recurring.title }}</dd>
+            <dt class="col-sm-3">Vendor</dt><dd class="col-sm-9">{{ recurring.vendor_name }}</dd>
+            <dt class="col-sm-3">Period</dt><dd class="col-sm-9">{{ virtual.period_key }}</dd>
+            <dt class="col-sm-3">Due date</dt><dd class="col-sm-9">{{ virtual.due_date|date:"d M Y" }}</dd>
+            <dt class="col-sm-3">Expected</dt>
+            <dd class="col-sm-9 tabular-nums">{% if virtual.expected_amount %}{{ virtual.expected_amount|inr }}{% else %}—{% endif %}</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="period_key" value="{{ period_key }}">
+            <input type="hidden" name="series_index" value="{{ series_index }}">
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.actual_amount.id_for_label }}">Actual amount</label>
+                    {{ form.actual_amount }}
+                    {{ form.actual_amount.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.expense_date.id_for_label }}">Expense date</label>
+                    {{ form.expense_date }}
+                    {{ form.expense_date.errors }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.amount_deviation_reason.id_for_label }}">Amount deviation reason</label>
+                    {{ form.amount_deviation_reason }}
+                    {{ form.amount_deviation_reason.errors }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">Description override</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Create draft expense</button>
+                <a href="{% url 'recurring_expense_detail' recurring.pk %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

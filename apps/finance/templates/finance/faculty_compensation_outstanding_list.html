@@ -1,0 +1,113 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Faculty outstanding payables | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Faculty outstanding payables</h1>
+        <p class="text-secondary mb-0">
+            Current outstanding as of <span class="fw-semibold">{{ as_of|date:"d M Y" }} (IST)</span>.
+            Not historical month-end outstanding. No overdue/aging without contractual due dates.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light" href="{% url 'faculty_compensation_entitlement_list' %}">Entitlements</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_payout_list' %}">Payouts</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_reports' %}">Reports</a>
+    </div>
+</div>
+
+<section class="ojas-kpi-grid mb-4" aria-label="Outstanding summary">
+    <div class="ojas-kpi-card ojas-kpi-card--warning">
+        <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Total outstanding</span></div>
+        <p class="ojas-kpi-value tabular-nums mb-1">{{ snapshot.outstanding_amount|inr }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ snapshot.outstanding_entitlement_count }} entitlements</p>
+    </div>
+    <div class="ojas-kpi-card ojas-kpi-card--info">
+        <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Approved obligations</span></div>
+        <p class="ojas-kpi-value tabular-nums mb-1">{{ snapshot.approved_amount|inr }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ snapshot.approved_count }} approved</p>
+    </div>
+    <div class="ojas-kpi-card ojas-kpi-card--success">
+        <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Valid paid</span></div>
+        <p class="ojas-kpi-value tabular-nums mb-1">{{ snapshot.valid_paid_amount|inr }}</p>
+        <p class="ojas-kpi-meta mb-0">POSTED only</p>
+    </div>
+</section>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" class="ojas-enquiry-filters">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4"><label class="form-label" for="{{ filter_form.centre.id_for_label }}">Centre</label>{{ filter_form.centre }}</div>
+                <div class="col-md-4"><label class="form-label" for="{{ filter_form.scheme.id_for_label }}">Model</label>{{ filter_form.scheme }}</div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Apply</button></div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        {% if entitlements %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Faculty</th>
+                        <th>Batch</th>
+                        <th>Course</th>
+                        <th>Centre</th>
+                        <th>Approved</th>
+                        <th>Valid paid</th>
+                        <th>Outstanding</th>
+                        <th>Settlement</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in entitlements %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ row.faculty_name_snapshot }}</div>
+                            <div class="small text-muted">{{ row.entitlement_number }}</div>
+                        </td>
+                        <td>{{ row.batch_number_snapshot|default:"—" }}</td>
+                        <td>{{ row.course_name_snapshot }}</td>
+                        <td>{{ row.centre_name_snapshot }}</td>
+                        <td class="tabular-nums">{{ row.calculated_amount|inr }}</td>
+                        <td class="tabular-nums">{{ row.valid_paid_amount|inr }}</td>
+                        <td class="tabular-nums fw-semibold">{{ row.outstanding_amount|inr }}</td>
+                        <td>{{ row.settlement_label }}</td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'faculty_compensation_entitlement_detail' row.pk %}">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-3" aria-label="Outstanding pagination">
+            <ul class="pagination mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <p class="fw-semibold mb-1">No outstanding faculty payables.</p>
+            <p class="text-secondary mb-0">Fully settled approved entitlements are excluded.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

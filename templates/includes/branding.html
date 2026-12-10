@@ -1,0 +1,67 @@
+{% load static %}
+{% if variant == "topbar" %}
+<a class="app-topbar-brand ojas-branding ojas-branding--topbar"
+   href="{% url 'dashboard' %}"
+   aria-label="{{ branding.app_name }} home">
+    <span class="ojas-branding-product">{{ branding.app_name }}</span>
+</a>
+{% elif variant == "text" %}
+<span class="ojas-branding ojas-branding--text">
+    <span class="ojas-branding-product">{{ branding.app_name }}</span>
+    <span class="ojas-branding-company">{{ branding.company_display_name }}</span>
+</span>
+{% elif variant == "logo" %}
+<span class="ojas-branding ojas-branding--logo" data-ojas-branding>
+    <img class="ojas-brand-logo-img"
+         src="{% static branding.logo_static_path %}"
+         alt="{{ branding.logo_alt }}"
+         width="128"
+         height="128"
+         decoding="async"
+         data-ojas-brand-logo>
+    <span class="ojas-branding-fallback" hidden>
+        <span class="ojas-branding-product">{{ branding.app_name }}</span>
+        <span class="ojas-branding-company">{{ branding.company_display_name }}</span>
+    </span>
+</span>
+{% elif variant == "auth" %}
+<div class="ojas-branding ojas-branding--auth" data-ojas-branding>
+    <img class="ojas-brand-logo-img ojas-brand-logo-img--auth"
+         src="{% static branding.logo_static_path %}"
+         alt="{{ branding.logo_alt }}"
+         width="112"
+         height="112"
+         decoding="async"
+         data-ojas-brand-logo>
+    <span class="ojas-branding-fallback" hidden>
+        <span class="ojas-branding-product">{{ branding.app_name }}</span>
+        <span class="ojas-branding-company">{{ branding.company_display_name }}</span>
+    </span>
+    <p class="ojas-branding-product auth-brand-product">{{ branding.app_name }}</p>
+    <p class="ojas-branding-full auth-brand-full">{{ branding.app_full_name }}</p>
+</div>
+{% else %}
+<a class="app-brand-link ojas-branding ojas-branding--sidebar"
+   href="{% url 'dashboard' %}"
+   data-ojas-branding
+   aria-label="{{ branding.app_name }} home">
+    <span class="app-brand-logo" data-brand-slot="logo">
+        <img class="ojas-brand-logo-img"
+             src="{% static branding.logo_static_path %}"
+             alt=""
+             width="72"
+             height="72"
+             decoding="async"
+             data-ojas-brand-logo>
+    </span>
+    <span class="app-brand-compact" aria-hidden="true">{{ branding.compact_mark }}</span>
+    <span class="app-brand-copy">
+        <span class="app-brand-name" id="appBrandName">{{ branding.app_name }}</span>
+        <span class="app-brand-company ojas-branding-company-fallback">{{ branding.company_display_name }}</span>
+    </span>
+    <span class="ojas-branding-fallback" hidden>
+        <span class="ojas-branding-product">{{ branding.app_name }}</span>
+        <span class="ojas-branding-company">{{ branding.company_display_name }}</span>
+    </span>
+</a>
+{% endif %}

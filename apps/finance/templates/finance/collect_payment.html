@@ -1,0 +1,158 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Collect Payment | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Collect Payment</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-secondary">Back to Admission</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Admission summary</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Admission</dt>
+                    <dd class="col-sm-7">{{ admission.admission_number }}</dd>
+                    <dt class="col-sm-5">Student</dt>
+                    <dd class="col-sm-7">{{ admission.student_name }}</dd>
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }}</dd>
+                    <dt class="col-sm-5">Batch</dt>
+                    <dd class="col-sm-7">{{ admission.batch.batch_number }}</dd>
+                    <dt class="col-sm-5">Agreed fee</dt>
+                    <dd class="col-sm-7">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-5">Total paid</dt>
+                    <dd class="col-sm-7">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-5">Outstanding</dt>
+                    <dd class="col-sm-7 fw-semibold">{{ summary.outstanding|inr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Payment details</h2>
+                <form method="post" novalidate id="collectPaymentForm" data-outstanding="{{ summary.outstanding }}">
+                    {% csrf_token %}
+                    {{ form.idempotency_key }}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.amount.id_for_label }}">
+                                Amount (₹) <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.amount }}
+                            {% if form.amount.errors %}
+                            <div class="invalid-feedback d-block" id="{{ form.amount.id_for_label }}_error">
+                                {{ form.amount.errors|striptags }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.mode.id_for_label }}">
+                                Payment mode <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.mode }}
+                            {% if form.mode.errors %}
+                            <div class="invalid-feedback d-block" id="{{ form.mode.id_for_label }}_error">
+                                {{ form.mode.errors|striptags }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.external_reference.id_for_label }}">
+                                Transaction reference
+                            </label>
+                            {{ form.external_reference }}
+                            {% if form.external_reference.errors %}
+                            <div class="invalid-feedback d-block" id="{{ form.external_reference.id_for_label }}_error">
+                                {{ form.external_reference.errors|striptags }}
+                            </div>
+                            {% endif %}
+                            <p class="form-text mb-0">Required for UPI, bank transfer, and card.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.payment_date.id_for_label }}">
+                                Payment date <span class="text-danger" aria-hidden="true">*</span>
+                            </label>
+                            {{ form.payment_date }}
+                            {% if form.payment_date.errors %}
+                            <div class="invalid-feedback d-block" id="{{ form.payment_date.id_for_label }}_error">
+                                {{ form.payment_date.errors|striptags }}
+                            </div>
+                            {% endif %}
+                            <p class="form-text mb-0">Current date only (backdating not approved).</p>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.remarks.id_for_label }}">Remarks</label>
+                            {{ form.remarks }}
+                            {% if form.remarks.errors %}
+                            <div class="invalid-feedback d-block" id="{{ form.remarks.id_for_label }}_error">
+                                {{ form.remarks.errors|striptags }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0" id="balancePreview" aria-live="polite">
+                        Remaining after this payment: {{ summary.outstanding|inr }}
+                    </p>
+                    <div class="ojas-actions mt-4">
+                        <button type="submit" class="btn btn-primary" id="collectPaymentSubmit">
+                            Record Payment
+                        </button>
+                        <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+  const form = document.getElementById("collectPaymentForm");
+  if (!form) return;
+  const amountInput = form.querySelector("#id_amount");
+  const preview = document.getElementById("balancePreview");
+  const outstanding = Number(form.dataset.outstanding || "0");
+  const submitBtn = document.getElementById("collectPaymentSubmit");
+  let submitted = false;
+  form.addEventListener("submit", function (evt) {
+    if (submitted) {
+      evt.preventDefault();
+      return;
+    }
+    if (typeof form.checkValidity === "function" && !form.checkValidity()) {
+      return;
+    }
+    submitted = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Recording…";
+    }
+  });
+  if (amountInput && preview) {
+    const refresh = function () {
+      const raw = Number(amountInput.value || "0");
+      const remaining = Math.max(0, outstanding - (Number.isFinite(raw) ? raw : 0));
+      preview.textContent = "Remaining after this payment: ₹" + remaining.toFixed(2);
+    };
+    amountInput.addEventListener("input", refresh);
+  }
+})();
+</script>
+
+{% endblock %}

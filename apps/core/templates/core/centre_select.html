@@ -1,0 +1,47 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Select Centre | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">Select Centre</h1>
+    <p class="text-secondary mb-0">
+        Session preference only. Every centre-dependent request re-checks current authorization.
+        {% if is_org_wide %}You have organization-wide centre access.{% endif %}
+    </p>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        {% if centres %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if request.GET.next %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+            <div class="mb-4">
+                <label class="form-label" for="{{ form.centre.id_for_label }}">Authorized centre</label>
+                {{ form.centre }}
+                {% if form.centre.errors %}
+                <div class="invalid-feedback d-block" role="alert">{{ form.centre.errors|striptags }}</div>
+                {% endif %}
+            </div>
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-primary">Use selected centre</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-2 fw-semibold">No authorized centres</p>
+            <p class="mb-0 text-secondary">
+                Centre-dependent features are unavailable until a Director or Admin assigns a membership.
+                Existing unscoped modules remain available under your role permissions.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

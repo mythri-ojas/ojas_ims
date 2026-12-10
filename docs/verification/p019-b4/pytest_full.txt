@@ -1,0 +1,5 @@
+907 passed in full suite (collect-only 907; progress 100%; exit 0).
+Baseline P019-B3A was 898 (+9).
+Browser: 98 combinations, overflows=0, console=0.
+Django check: 0 issues.
+makemigrations --check: No changes detected.

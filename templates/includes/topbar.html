@@ -1,18 +1,42 @@
+{% load branding shell %}
+<button type="button" class="app-sidebar-toggle" id="sidebarToggle" aria-controls="appSidebar" aria-expanded="false" aria-label="Open menu">
+    <i class="bi bi-list" aria-hidden="true"></i>
+</button>
 
-<header class="app-topbar">
-    <h5 class="mb-0">{{ page_title|default:"OjasIMS" }}</h5>
+{% branding_mark variant="topbar" %}
 
-    <div class="d-flex align-items-center gap-3">
-        <span>
-            <i class="bi bi-person-circle"></i>
-            {{ request.user.username }}
+<div class="dropdown app-user-menu">
+    <button type="button"
+            class="app-user-button dropdown-toggle"
+            id="userMenuButton"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="Account menu for {{ request.user|user_label }}">
+        <span class="app-user-avatar" aria-hidden="true">{{ request.user|user_initials }}</span>
+        <span class="app-user-meta d-none d-lg-flex">
+            <span class="app-user-name">{{ request.user|user_label }}</span>
+            {% if request.user|user_role_label %}
+            <span class="app-user-role">{{ request.user|user_role_label }}</span>
+            {% endif %}
         </span>
-
-        <form method="post" action="{% url 'logout' %}">
+    </button>
+    <div class="dropdown-menu dropdown-menu-end app-user-dropdown" aria-labelledby="userMenuButton">
+        <div class="app-user-dropdown-id">
+            <span class="app-user-avatar" aria-hidden="true">{{ request.user|user_initials }}</span>
+            <div class="app-user-dropdown-copy">
+                <div class="app-user-name">{{ request.user|user_label }}</div>
+                {% if request.user|user_role_label %}
+                <div class="app-user-role">{{ request.user|user_role_label }}</div>
+                {% endif %}
+            </div>
+        </div>
+        <hr class="dropdown-divider">
+        <form method="post" action="{% url 'logout' %}" class="app-logout-form">
             {% csrf_token %}
-            <button class="btn btn-outline-danger btn-sm" type="submit">
+            <button type="submit" class="dropdown-item app-logout-button">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                 Logout
             </button>
         </form>
     </div>
-</header>
+</div>

@@ -1,0 +1,13 @@
+P018-CF-A architecture-only regression (config.settings.test / SQLite memory)
+
+Previous P018-B1A accepted: 727 passed
+Current collected: 727
+Passed: 727
+Failed: 0
+Skipped: 0
+Errors: 0
+
+Django check --settings=config.settings.test: OK
+makemigrations --check --dry-run --settings=config.settings.test: No changes detected
+
+No application behavior changes in P018-CF-A.

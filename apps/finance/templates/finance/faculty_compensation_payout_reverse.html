@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Reverse Faculty Payout | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">Reverse faculty payout</h1>
+    <p class="text-secondary mb-0">
+        Reversal corrects a recorded payment. It does not automatically recover cash.
+    </p>
+</div>
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Payment</dt><dd class="col-sm-8">{{ payout.payout_number }}</dd>
+            <dt class="col-sm-4">Faculty</dt><dd class="col-sm-8">{{ payout.faculty_name_snapshot }}</dd>
+            <dt class="col-sm-4">Amount</dt><dd class="col-sm-8">₹{{ payout.amount }}</dd>
+            <dt class="col-sm-4">Payment date</dt><dd class="col-sm-8">{{ payout.payment_date|date:"d M Y" }}</dd>
+            <dt class="col-sm-4">Current valid paid</dt><dd class="col-sm-8">₹{{ summary.valid_paid }}</dd>
+            <dt class="col-sm-4">Expected outstanding after</dt><dd class="col-sm-8">{% if expected_outstanding != None %}₹{{ expected_outstanding }}{% else %}—{% endif %}</dd>
+        </dl>
+    </div>
+</div>
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <label class="form-label" for="{{ form.reason.id_for_label }}">Reversal reason</label>
+            {{ form.reason }}
+            {% if form.reason.errors %}<div class="invalid-feedback d-block">{{ form.reason.errors|striptags }}</div>{% endif %}
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-danger">Confirm reversal</button>
+                <a class="btn btn-light" href="{% url 'faculty_compensation_payout_detail' payout.pk %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

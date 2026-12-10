@@ -1,0 +1,10 @@
+P018-BA regression
+B6 baseline: 845
+B7 baseline: 857
+Collected/Passed dots: 862
+Passed: 862
+Failed: 0
+Browser: 196 combinations, overflow=0, console=0
+Migration: none (BA); finance latest 0018
+Matrix: 325/325 PASS
+Delta vs B7: +5

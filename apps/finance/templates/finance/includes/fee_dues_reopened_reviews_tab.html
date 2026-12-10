@@ -1,0 +1,181 @@
+{% load finance_extras %}
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'fee_dues_list' %}" class="ojas-enquiry-filters" id="feeReopenFilterForm">
+            <input type="hidden" name="tab" value="reopened_reviews">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Reopened outstanding reviews</h2>
+                <div class="ojas-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel" aria-hidden="true"></i>
+                        Apply Filters
+                    </button>
+                    <a href="{{ clear_url }}" class="btn btn-light">Clear Filters</a>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.reopen_status.id_for_label }}">Status</label>
+                    {{ filter_form.reopen_status }}
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.course.id_for_label }}">Course</label>
+                    {{ filter_form.course }}
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.batch.id_for_label }}">Batch</label>
+                    {{ filter_form.batch }}
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
+                    {{ filter_form.page_size }}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        {% if reopened_reviews %}
+        <p class="small text-muted mb-3">
+            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ result_count }} matching review{{ result_count|pluralize }}.
+            Historical trigger snapshots are preserved separately from current outstanding.
+        </p>
+
+        <div class="d-md-none ojas-student-card-list">
+            {% for review in reopened_reviews %}
+            <article class="ojas-student-card mb-3">
+                <h3 class="h6 mb-1 text-break">{{ review.admission.student_name }}</h3>
+                <p class="small mb-1">{{ review.admission.admission_number }}
+                    {% if review.previous_closed_follow_up %}
+                    · Prev {{ review.previous_closed_follow_up.follow_up_number }}
+                    {% endif %}
+                </p>
+                <p class="small mb-2">
+                    {{ review.get_trigger_type_display }} · {{ review.get_status_display }}
+                </p>
+                <p class="small mb-2">
+                    Snapshot after <span class="tabular-nums">{{ review.outstanding_after_snapshot|inr }}</span>
+                    · Current <span class="tabular-nums">{{ review.finance.outstanding|inr }}</span>
+                </p>
+                <div class="ojas-actions flex-wrap">
+                    {% for action in review.quick_actions %}
+                    <a class="btn btn-sm btn-{{ action.tone }}" href="{{ action.url }}">{{ action.label }}</a>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="d-none d-md-block ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Student / Admission</th>
+                        <th scope="col">Previous FUP</th>
+                        <th scope="col">Trigger</th>
+                        <th scope="col" class="text-end">Before / After snapshot</th>
+                        <th scope="col" class="text-end">Current outstanding</th>
+                        <th scope="col">Status / Resolution</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for review in reopened_reviews %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold text-break">{{ review.admission.student_name }}</div>
+                            <div class="small text-muted">{{ review.admission.admission_number }}</div>
+                            <div class="small text-break">{{ review.admission.course.name }} · {{ review.admission.batch.batch_number }}</div>
+                        </td>
+                        <td class="text-nowrap">
+                            {% if review.previous_closed_follow_up %}
+                            {{ review.previous_closed_follow_up.follow_up_number }}
+                            {% else %}
+                            <span class="text-muted">Not recorded</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div>{{ review.get_trigger_type_display }}</div>
+                            <div class="small text-muted">{{ review.triggered_at|date:"d M Y H:i" }}</div>
+                            <div class="small text-break">{{ review.reason|truncatechars:80 }}</div>
+                        </td>
+                        <td class="text-end tabular-nums">
+                            <div>{{ review.outstanding_before_snapshot|inr }}</div>
+                            <div class="fw-semibold">{{ review.outstanding_after_snapshot|inr }}</div>
+                        </td>
+                        <td class="text-end tabular-nums fw-semibold">
+                            {{ review.finance.outstanding|inr }}
+                        </td>
+                        <td>
+                            <span class="badge text-bg-secondary">{{ review.get_status_display }}</span>
+                            {% if review.resolution_type %}
+                            <div class="small mt-1">{{ review.get_resolution_type_display }}</div>
+                            {% endif %}
+                            {% if review.replacement_follow_up %}
+                            <div class="small text-muted">{{ review.replacement_follow_up.follow_up_number }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="ojas-actions">
+                                {% for action in review.quick_actions %}
+                                <a class="btn btn-sm btn-{{ action.tone }}" href="{{ action.url }}">{{ action.label }}</a>
+                                {% endfor %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-3" aria-label="Reopened review pagination">
+            <ul class="pagination mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}{% if list_query %}&amp;{{ list_query }}{% endif %}">Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}{% if list_query %}&amp;{{ list_query }}{% endif %}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-1 fw-semibold">
+                {% if has_active_filters %}
+                No matching reopened reviews
+                {% else %}
+                No pending reopened outstanding reviews
+                {% endif %}
+            </p>
+            <p class="mb-0 small">
+                {% if has_active_filters %}
+                Try the Resolved filter or clear filters.
+                {% else %}
+                There are no pending reopened outstanding reviews in your authorized scope.
+                {% endif %}
+            </p>
+            {% if has_active_filters %}
+            <a href="{{ clear_url }}" class="btn btn-light mt-3">Clear Filters</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>

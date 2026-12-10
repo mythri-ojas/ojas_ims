@@ -1,0 +1,10 @@
+P021-B2/B2A regression — 7 December 2026
+
+Baseline: 1e13b102167f1e8784f93428e2d83c93a2378260
+
+python manage.py check --settings=config.settings.test -> OK
+python manage.py makemigrations --check --dry-run --settings=config.settings.test -> No changes
+python -m pytest -q -> 1057 passed
+Browser: TOTAL 112 overflows=0 console=0
+Schema: accounts.0002 / finance.0022 (no B2 migration)
+Production: NOT AUTHORIZED

@@ -1,0 +1,8 @@
+﻿P018-B3A regression
+Previous B2: 776
+Collected: 794
+Passed: 794
+Failed: 0
+Browser: 84 combinations, overflow=0, console=0
+Migration: finance.0016_expense_approval_foundation
+Matrix: 160/160 PASS

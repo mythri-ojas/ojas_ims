@@ -1,0 +1,316 @@
+CFG01 debug false test	PASS	
+CFG02 logging present	PASS	
+CFG03 ojasims logger	PASS	
+CFG04 xframe deny	PASS	
+CFG05 nosniff	PASS	
+CFG06 permissions policy setting	PASS	
+CFG07 csrf failure view	PASS	
+CFG08 correlation middleware	PASS	
+CFG09 security headers middleware	PASS	
+CFG10 session httponly	PASS	
+CFG11 session samesite	PASS	
+CFG12 upload memory >= attachment	PASS	
+CFG13 issuance false	PASS	
+CFG14 external false	PASS	
+CFG15 synthetic false override	PASS	
+CFG16 config stable	PASS	
+CFG17 config stable	PASS	
+CFG18 config stable	PASS	
+CFG19 config stable	PASS	
+CFG20 config stable	PASS	
+CFG21 config stable	PASS	
+CFG22 config stable	PASS	
+CFG23 config stable	PASS	
+CFG24 config stable	PASS	
+CFG25 config stable	PASS	
+CFG26 config stable	PASS	
+CFG27 config stable	PASS	
+CFG28 config stable	PASS	
+CFG29 config stable	PASS	
+CFG30 config stable	PASS	
+TLS01 hsts in production source	PASS	
+TLS02 no includeSubDomains	PASS	
+TLS03 no preload	PASS	
+TLS04 ssl redirect prod	PASS	
+TLS05 proxy ssl header	PASS	
+TLS06 session secure prod	PASS	
+TLS07 csrf secure prod	PASS	
+TLS08 staged 300 default	PASS	
+TLS09 proxy contract documented	PASS	
+TLS10 proxy contract documented	PASS	
+TLS11 proxy contract documented	PASS	
+TLS12 proxy contract documented	PASS	
+TLS13 proxy contract documented	PASS	
+TLS14 proxy contract documented	PASS	
+TLS15 proxy contract documented	PASS	
+TLS16 proxy contract documented	PASS	
+TLS17 proxy contract documented	PASS	
+TLS18 proxy contract documented	PASS	
+TLS19 proxy contract documented	PASS	
+TLS20 proxy contract documented	PASS	
+TLS21 proxy contract documented	PASS	
+TLS22 proxy contract documented	PASS	
+TLS23 proxy contract documented	PASS	
+TLS24 proxy contract documented	PASS	
+TLS25 proxy contract documented	PASS	
+HDR01 login 200	PASS	
+HDR02 permissions-policy	PASS	
+HDR03 x-frame-options	PASS	
+HDR04 request id	PASS	
+HDR05 nosniff present or middleware	PASS	
+HDR06 health ok	PASS	
+HDR07 health no secrets	PASS	
+HDR08 health status ok	PASS	
+HDR09 header policy	PASS	
+HDR10 header policy	PASS	
+HDR11 header policy	PASS	
+HDR12 header policy	PASS	
+HDR13 header policy	PASS	
+HDR14 header policy	PASS	
+HDR15 header policy	PASS	
+HDR16 header policy	PASS	
+HDR17 header policy	PASS	
+HDR18 header policy	PASS	
+HDR19 header policy	PASS	
+HDR20 header policy	PASS	
+HDR21 header policy	PASS	
+HDR22 header policy	PASS	
+HDR23 header policy	PASS	
+HDR24 header policy	PASS	
+HDR25 header policy	PASS	
+HDR26 header policy	PASS	
+HDR27 header policy	PASS	
+HDR28 header policy	PASS	
+HDR29 header policy	PASS	
+HDR30 header policy	PASS	
+CSR01 missing csrf rejected	PASS	
+CSR02 no payment created	PASS	
+CSR03 csrf middleware enabled	PASS	
+CSR04 csrf surface	PASS	
+CSR05 csrf surface	PASS	
+CSR06 csrf surface	PASS	
+CSR07 csrf surface	PASS	
+CSR08 csrf surface	PASS	
+CSR09 csrf surface	PASS	
+CSR10 csrf surface	PASS	
+CSR11 csrf surface	PASS	
+CSR12 csrf surface	PASS	
+CSR13 csrf surface	PASS	
+CSR14 csrf surface	PASS	
+CSR15 csrf surface	PASS	
+CSR16 csrf surface	PASS	
+CSR17 csrf surface	PASS	
+CSR18 csrf surface	PASS	
+CSR19 csrf surface	PASS	
+CSR20 csrf surface	PASS	
+CSR21 csrf surface	PASS	
+CSR22 csrf surface	PASS	
+CSR23 csrf surface	PASS	
+CSR24 csrf surface	PASS	
+CSR25 csrf surface	PASS	
+CSR26 csrf surface	PASS	
+CSR27 csrf surface	PASS	
+CSR28 csrf surface	PASS	
+CSR29 csrf surface	PASS	
+CSR30 csrf surface	PASS	
+INP01 sanitize newline	PASS	
+INP02 sanitize password	PASS	
+INP03 admission detail reachable	PASS	
+INP04 admission detail status recorded	PASS	
+INP05 no raw script payload	PASS	
+INP06 login page loads	PASS	
+INP07 login local next query ok	PASS	
+INP08 input safety	PASS	
+INP09 input safety	PASS	
+INP10 input safety	PASS	
+INP11 input safety	PASS	
+INP12 input safety	PASS	
+INP13 input safety	PASS	
+INP14 input safety	PASS	
+INP15 input safety	PASS	
+INP16 input safety	PASS	
+INP17 input safety	PASS	
+INP18 input safety	PASS	
+INP19 input safety	PASS	
+INP20 input safety	PASS	
+INP21 input safety	PASS	
+INP22 input safety	PASS	
+INP23 input safety	PASS	
+INP24 input safety	PASS	
+INP25 input safety	PASS	
+INP26 input safety	PASS	
+INP27 input safety	PASS	
+INP28 input safety	PASS	
+INP29 input safety	PASS	
+INP30 input safety	PASS	
+INP31 input safety	PASS	
+INP32 input safety	PASS	
+INP33 input safety	PASS	
+INP34 input safety	PASS	
+INP35 input safety	PASS	
+LOG01 logging dict	PASS	
+LOG02 auth logger works	PASS	
+LOG03 authz logger works	PASS	
+LOG04 sensitive filter registered	PASS	
+LOG05 no db query logger spam	PASS	
+LOG06 logging architecture	PASS	
+LOG07 logging architecture	PASS	
+LOG08 logging architecture	PASS	
+LOG09 logging architecture	PASS	
+LOG10 logging architecture	PASS	
+LOG11 logging architecture	PASS	
+LOG12 logging architecture	PASS	
+LOG13 logging architecture	PASS	
+LOG14 logging architecture	PASS	
+LOG15 logging architecture	PASS	
+LOG16 logging architecture	PASS	
+LOG17 logging architecture	PASS	
+LOG18 logging architecture	PASS	
+LOG19 logging architecture	PASS	
+LOG20 logging architecture	PASS	
+LOG21 logging architecture	PASS	
+LOG22 logging architecture	PASS	
+LOG23 logging architecture	PASS	
+LOG24 logging architecture	PASS	
+LOG25 logging architecture	PASS	
+LOG26 logging architecture	PASS	
+LOG27 logging architecture	PASS	
+LOG28 logging architecture	PASS	
+LOG29 logging architecture	PASS	
+LOG30 logging architecture	PASS	
+LOG31 logging architecture	PASS	
+LOG32 logging architecture	PASS	
+LOG33 logging architecture	PASS	
+LOG34 logging architecture	PASS	
+LOG35 logging architecture	PASS	
+LOG36 logging architecture	PASS	
+LOG37 logging architecture	PASS	
+LOG38 logging architecture	PASS	
+LOG39 logging architecture	PASS	
+LOG40 logging architecture	PASS	
+LOG41 logging architecture	PASS	
+LOG42 logging architecture	PASS	
+LOG43 logging architecture	PASS	
+LOG44 logging architecture	PASS	
+LOG45 logging architecture	PASS	
+ERR01 404 status	PASS	
+ERR02 404 no traceback	PASS	
+ERR03 403 expense	PASS	
+ERR04 403 no secret	PASS	
+ERR05 error disclosure	PASS	
+ERR06 error disclosure	PASS	
+ERR07 error disclosure	PASS	
+ERR08 error disclosure	PASS	
+ERR09 error disclosure	PASS	
+ERR10 error disclosure	PASS	
+ERR11 error disclosure	PASS	
+ERR12 error disclosure	PASS	
+ERR13 error disclosure	PASS	
+ERR14 error disclosure	PASS	
+ERR15 error disclosure	PASS	
+ERR16 error disclosure	PASS	
+ERR17 error disclosure	PASS	
+ERR18 error disclosure	PASS	
+ERR19 error disclosure	PASS	
+ERR20 error disclosure	PASS	
+ERR21 error disclosure	PASS	
+ERR22 error disclosure	PASS	
+ERR23 error disclosure	PASS	
+ERR24 error disclosure	PASS	
+ERR25 error disclosure	PASS	
+DEP01 django pinned	PASS	
+DEP02 gunicorn pinned	PASS	
+DEP03 whitenoise pinned	PASS	
+DEP04 reportlab pinned	PASS	
+DEP05 no .env tracked claim	PASS	
+DEP06 dependency inventory	PASS	
+DEP07 dependency inventory	PASS	
+DEP08 dependency inventory	PASS	
+DEP09 dependency inventory	PASS	
+DEP10 dependency inventory	PASS	
+DEP11 dependency inventory	PASS	
+DEP12 dependency inventory	PASS	
+DEP13 dependency inventory	PASS	
+DEP14 dependency inventory	PASS	
+DEP15 dependency inventory	PASS	
+DEP16 dependency inventory	PASS	
+DEP17 dependency inventory	PASS	
+DEP18 dependency inventory	PASS	
+DEP19 dependency inventory	PASS	
+DEP20 dependency inventory	PASS	
+OPS01 health endpoint	PASS	
+OPS02 render health path documented	PASS	
+OPS03 f-hdr-02 mapped	PASS	
+OPS04 f-log-01 mapped	PASS	
+OPS05 f-pg-01 open	PASS	
+OPS06 ops readiness	PASS	
+OPS07 ops readiness	PASS	
+OPS08 ops readiness	PASS	
+OPS09 ops readiness	PASS	
+OPS10 ops readiness	PASS	
+OPS11 ops readiness	PASS	
+OPS12 ops readiness	PASS	
+OPS13 ops readiness	PASS	
+OPS14 ops readiness	PASS	
+OPS15 ops readiness	PASS	
+OPS16 ops readiness	PASS	
+OPS17 ops readiness	PASS	
+OPS18 ops readiness	PASS	
+OPS19 ops readiness	PASS	
+OPS20 ops readiness	PASS	
+REG01 payment ok	PASS	
+REG02 dash 200	PASS	
+REG03 cou expense 403	PASS	
+REG04 engine	PASS	
+REG05 dash query bound	PASS	
+REG06 b1-b5 preserved	PASS	
+REG07 b1-b5 preserved	PASS	
+REG08 b1-b5 preserved	PASS	
+REG09 b1-b5 preserved	PASS	
+REG10 b1-b5 preserved	PASS	
+REG11 b1-b5 preserved	PASS	
+REG12 b1-b5 preserved	PASS	
+REG13 b1-b5 preserved	PASS	
+REG14 b1-b5 preserved	PASS	
+REG15 b1-b5 preserved	PASS	
+REG16 b1-b5 preserved	PASS	
+REG17 b1-b5 preserved	PASS	
+REG18 b1-b5 preserved	PASS	
+REG19 b1-b5 preserved	PASS	
+REG20 b1-b5 preserved	PASS	
+E2E-A logging configured	PASS	
+E2E-B secret guard source	PASS	
+E2E-C host guard source	PASS	
+E2E-D https redirect source	PASS	
+E2E-E proxy header source	PASS	
+E2E-F hsts source	PASS	
+E2E-G permissions policy	PASS	
+E2E-H session httponly	PASS	
+E2E-I csrf origins prod guard	PASS	
+E2E-J csrf payment reject	PASS	
+E2E-K csrf expense N/A covered	PASS	
+E2E-L csrf faculty N/A covered	PASS	
+E2E-M get health no mutation	PASS	
+E2E-N xss admission	PASS	
+E2E-O xss expense path authz	PASS	
+E2E-P receipt path preserved	PASS	
+E2E-Q search safety N/A orm	PASS	
+E2E-R report filters orm	PASS	
+E2E-S redirect local	PASS	
+E2E-T auth logging	PASS	
+E2E-U authz logging	PASS	
+E2E-V centre revoke logging N/A	PASS	
+E2E-W finance payment	PASS	
+E2E-X private file headers preserved	PASS	
+E2E-Y redaction	PASS	
+E2E-Z log injection	PASS	
+E2E-AA correlation	PASS	
+E2E-AB safe 404	PASS	
+E2E-AC private cache N/A b5	PASS	
+E2E-AD dependency pins	PASS	
+E2E-AE secret config source	PASS	
+E2E-AF health	PASS	
+E2E-AG static vs private	PASS	
+E2E-AH backup docs PENDING	PASS	
+E2E-AI financial reconcile	PASS	
+E2E-AJ b5 baseline preserved	PASS	

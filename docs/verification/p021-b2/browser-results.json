@@ -1,0 +1,792 @@
+{
+  "total": 112,
+  "overflows": 0,
+  "console_errors": 0,
+  "expected": 112,
+  "combinations": [
+    {
+      "screen": "01_dir_dash",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_dir_dash_320.png"
+    },
+    {
+      "screen": "01_dir_dash",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_dir_dash_375.png"
+    },
+    {
+      "screen": "01_dir_dash",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_dir_dash_390.png"
+    },
+    {
+      "screen": "01_dir_dash",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_dir_dash_768.png"
+    },
+    {
+      "screen": "01_dir_dash",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_dir_dash_1024.png"
+    },
+    {
+      "screen": "01_dir_dash",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_dir_dash_1440.png"
+    },
+    {
+      "screen": "01_dir_dash",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\01_dir_dash_1920.png"
+    },
+    {
+      "screen": "02_adm_dash",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_adm_dash_320.png"
+    },
+    {
+      "screen": "02_adm_dash",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_adm_dash_375.png"
+    },
+    {
+      "screen": "02_adm_dash",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_adm_dash_390.png"
+    },
+    {
+      "screen": "02_adm_dash",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_adm_dash_768.png"
+    },
+    {
+      "screen": "02_adm_dash",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_adm_dash_1024.png"
+    },
+    {
+      "screen": "02_adm_dash",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_adm_dash_1440.png"
+    },
+    {
+      "screen": "02_adm_dash",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\02_adm_dash_1920.png"
+    },
+    {
+      "screen": "03_mgr_dash",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_mgr_dash_320.png"
+    },
+    {
+      "screen": "03_mgr_dash",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_mgr_dash_375.png"
+    },
+    {
+      "screen": "03_mgr_dash",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_mgr_dash_390.png"
+    },
+    {
+      "screen": "03_mgr_dash",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_mgr_dash_768.png"
+    },
+    {
+      "screen": "03_mgr_dash",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_mgr_dash_1024.png"
+    },
+    {
+      "screen": "03_mgr_dash",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_mgr_dash_1440.png"
+    },
+    {
+      "screen": "03_mgr_dash",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\03_mgr_dash_1920.png"
+    },
+    {
+      "screen": "04_cou_dash",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_cou_dash_320.png"
+    },
+    {
+      "screen": "04_cou_dash",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_cou_dash_375.png"
+    },
+    {
+      "screen": "04_cou_dash",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_cou_dash_390.png"
+    },
+    {
+      "screen": "04_cou_dash",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_cou_dash_768.png"
+    },
+    {
+      "screen": "04_cou_dash",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_cou_dash_1024.png"
+    },
+    {
+      "screen": "04_cou_dash",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_cou_dash_1440.png"
+    },
+    {
+      "screen": "04_cou_dash",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\04_cou_dash_1920.png"
+    },
+    {
+      "screen": "05_fin_dash",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fin_dash_320.png"
+    },
+    {
+      "screen": "05_fin_dash",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fin_dash_375.png"
+    },
+    {
+      "screen": "05_fin_dash",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fin_dash_390.png"
+    },
+    {
+      "screen": "05_fin_dash",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fin_dash_768.png"
+    },
+    {
+      "screen": "05_fin_dash",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fin_dash_1024.png"
+    },
+    {
+      "screen": "05_fin_dash",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fin_dash_1440.png"
+    },
+    {
+      "screen": "05_fin_dash",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\05_fin_dash_1920.png"
+    },
+    {
+      "screen": "06_dir_expenses",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dir_expenses_320.png"
+    },
+    {
+      "screen": "06_dir_expenses",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dir_expenses_375.png"
+    },
+    {
+      "screen": "06_dir_expenses",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dir_expenses_390.png"
+    },
+    {
+      "screen": "06_dir_expenses",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dir_expenses_768.png"
+    },
+    {
+      "screen": "06_dir_expenses",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dir_expenses_1024.png"
+    },
+    {
+      "screen": "06_dir_expenses",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dir_expenses_1440.png"
+    },
+    {
+      "screen": "06_dir_expenses",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\06_dir_expenses_1920.png"
+    },
+    {
+      "screen": "07_cou_expenses_denied",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\07_cou_expenses_denied_320.png"
+    },
+    {
+      "screen": "07_cou_expenses_denied",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\07_cou_expenses_denied_375.png"
+    },
+    {
+      "screen": "07_cou_expenses_denied",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\07_cou_expenses_denied_390.png"
+    },
+    {
+      "screen": "07_cou_expenses_denied",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\07_cou_expenses_denied_768.png"
+    },
+    {
+      "screen": "07_cou_expenses_denied",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\07_cou_expenses_denied_1024.png"
+    },
+    {
+      "screen": "07_cou_expenses_denied",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\07_cou_expenses_denied_1440.png"
+    },
+    {
+      "screen": "07_cou_expenses_denied",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 1,
+      "screenshot": "screenshots\\07_cou_expenses_denied_1920.png"
+    },
+    {
+      "screen": "08_fin_expenses",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_fin_expenses_320.png"
+    },
+    {
+      "screen": "08_fin_expenses",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_fin_expenses_375.png"
+    },
+    {
+      "screen": "08_fin_expenses",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_fin_expenses_390.png"
+    },
+    {
+      "screen": "08_fin_expenses",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_fin_expenses_768.png"
+    },
+    {
+      "screen": "08_fin_expenses",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_fin_expenses_1024.png"
+    },
+    {
+      "screen": "08_fin_expenses",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_fin_expenses_1440.png"
+    },
+    {
+      "screen": "08_fin_expenses",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\08_fin_expenses_1920.png"
+    },
+    {
+      "screen": "09_mgr_expenses",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_mgr_expenses_320.png"
+    },
+    {
+      "screen": "09_mgr_expenses",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_mgr_expenses_375.png"
+    },
+    {
+      "screen": "09_mgr_expenses",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_mgr_expenses_390.png"
+    },
+    {
+      "screen": "09_mgr_expenses",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_mgr_expenses_768.png"
+    },
+    {
+      "screen": "09_mgr_expenses",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_mgr_expenses_1024.png"
+    },
+    {
+      "screen": "09_mgr_expenses",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_mgr_expenses_1440.png"
+    },
+    {
+      "screen": "09_mgr_expenses",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\09_mgr_expenses_1920.png"
+    },
+    {
+      "screen": "10_admin_login",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_admin_login_320.png"
+    },
+    {
+      "screen": "10_admin_login",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_admin_login_375.png"
+    },
+    {
+      "screen": "10_admin_login",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_admin_login_390.png"
+    },
+    {
+      "screen": "10_admin_login",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_admin_login_768.png"
+    },
+    {
+      "screen": "10_admin_login",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_admin_login_1024.png"
+    },
+    {
+      "screen": "10_admin_login",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_admin_login_1440.png"
+    },
+    {
+      "screen": "10_admin_login",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\10_admin_login_1920.png"
+    },
+    {
+      "screen": "11_login_page",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_login_page_320.png"
+    },
+    {
+      "screen": "11_login_page",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_login_page_375.png"
+    },
+    {
+      "screen": "11_login_page",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_login_page_390.png"
+    },
+    {
+      "screen": "11_login_page",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_login_page_768.png"
+    },
+    {
+      "screen": "11_login_page",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_login_page_1024.png"
+    },
+    {
+      "screen": "11_login_page",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_login_page_1440.png"
+    },
+    {
+      "screen": "11_login_page",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\11_login_page_1920.png"
+    },
+    {
+      "screen": "12_enquiries",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_enquiries_320.png"
+    },
+    {
+      "screen": "12_enquiries",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_enquiries_375.png"
+    },
+    {
+      "screen": "12_enquiries",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_enquiries_390.png"
+    },
+    {
+      "screen": "12_enquiries",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_enquiries_768.png"
+    },
+    {
+      "screen": "12_enquiries",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_enquiries_1024.png"
+    },
+    {
+      "screen": "12_enquiries",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_enquiries_1440.png"
+    },
+    {
+      "screen": "12_enquiries",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\12_enquiries_1920.png"
+    },
+    {
+      "screen": "13_admissions",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admissions_320.png"
+    },
+    {
+      "screen": "13_admissions",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admissions_375.png"
+    },
+    {
+      "screen": "13_admissions",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admissions_390.png"
+    },
+    {
+      "screen": "13_admissions",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admissions_768.png"
+    },
+    {
+      "screen": "13_admissions",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admissions_1024.png"
+    },
+    {
+      "screen": "13_admissions",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admissions_1440.png"
+    },
+    {
+      "screen": "13_admissions",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\13_admissions_1920.png"
+    },
+    {
+      "screen": "14_mobile_nav_dir",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\14_mobile_nav_dir_320.png"
+    },
+    {
+      "screen": "14_mobile_nav_dir",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\14_mobile_nav_dir_375.png"
+    },
+    {
+      "screen": "14_mobile_nav_dir",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\14_mobile_nav_dir_390.png"
+    },
+    {
+      "screen": "14_mobile_nav_dir",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\14_mobile_nav_dir_768.png"
+    },
+    {
+      "screen": "14_mobile_nav_dir",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\14_mobile_nav_dir_1024.png"
+    },
+    {
+      "screen": "14_mobile_nav_dir",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\14_mobile_nav_dir_1440.png"
+    },
+    {
+      "screen": "14_mobile_nav_dir",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\14_mobile_nav_dir_1920.png"
+    },
+    {
+      "screen": "15_mobile_nav_cou",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\15_mobile_nav_cou_320.png"
+    },
+    {
+      "screen": "15_mobile_nav_cou",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\15_mobile_nav_cou_375.png"
+    },
+    {
+      "screen": "15_mobile_nav_cou",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\15_mobile_nav_cou_390.png"
+    },
+    {
+      "screen": "15_mobile_nav_cou",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\15_mobile_nav_cou_768.png"
+    },
+    {
+      "screen": "15_mobile_nav_cou",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\15_mobile_nav_cou_1024.png"
+    },
+    {
+      "screen": "15_mobile_nav_cou",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\15_mobile_nav_cou_1440.png"
+    },
+    {
+      "screen": "15_mobile_nav_cou",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\15_mobile_nav_cou_1920.png"
+    },
+    {
+      "screen": "16_fin_reports",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_fin_reports_320.png"
+    },
+    {
+      "screen": "16_fin_reports",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_fin_reports_375.png"
+    },
+    {
+      "screen": "16_fin_reports",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_fin_reports_390.png"
+    },
+    {
+      "screen": "16_fin_reports",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_fin_reports_768.png"
+    },
+    {
+      "screen": "16_fin_reports",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_fin_reports_1024.png"
+    },
+    {
+      "screen": "16_fin_reports",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_fin_reports_1440.png"
+    },
+    {
+      "screen": "16_fin_reports",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\16_fin_reports_1920.png"
+    }
+  ]
+}

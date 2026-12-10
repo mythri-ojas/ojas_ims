@@ -1,0 +1,57 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Record Faculty Payout | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">Record faculty payout</h1>
+    <p class="text-secondary mb-0">
+        {{ entitlement.entitlement_number }} — approved ₹{{ summary.approved_amount }},
+        paid ₹{{ valid_paid }}, outstanding ₹{{ outstanding }}.
+    </p>
+</div>
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate id="facultyCompensationPayoutForm">
+            {% csrf_token %}
+            {{ form.idempotency_key }}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.amount.id_for_label }}">Payment amount</label>
+                    {{ form.amount }}
+                    {% if form.amount.errors %}<div class="invalid-feedback d-block">{{ form.amount.errors|striptags }}</div>{% endif %}
+                    <div class="form-text">Maximum outstanding ₹{{ outstanding }}</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.mode.id_for_label }}">Payment mode</label>
+                    {{ form.mode }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.transaction_reference.id_for_label }}">Transaction reference</label>
+                    {{ form.transaction_reference }}
+                    {% if form.transaction_reference.errors %}<div class="invalid-feedback d-block">{{ form.transaction_reference.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="{{ form.payment_date.id_for_label }}">Actual payment date</label>
+                    {{ form.payment_date }}
+                    {% if form.payment_date.errors %}<div class="invalid-feedback d-block">{{ form.payment_date.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="{{ form.backdate_reason.id_for_label }}">Backdate reason</label>
+                    {{ form.backdate_reason }}
+                    {% if form.backdate_reason.errors %}<div class="invalid-feedback d-block">{{ form.backdate_reason.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.remarks.id_for_label }}">Remarks</label>
+                    {{ form.remarks }}
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Record payout</button>
+                <a class="btn btn-light" href="{% url 'faculty_compensation_entitlement_detail' entitlement.pk %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

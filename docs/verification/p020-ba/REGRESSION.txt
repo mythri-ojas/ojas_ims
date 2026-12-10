@@ -1,0 +1,33 @@
+P020-BA consolidated regression
+================================
+Parent: d3ee2be372b1e44c9d5094ef24736bb3e6f906c2 (P020-B6/B6A)
+Settings: config.settings.test (DATABASE_URL cleared)
+Date: 2026-12-06
+Decision: C96
+
+Commands:
+  python manage.py check --settings=config.settings.test
+    → System check identified no issues (0 silenced).
+  python manage.py makemigrations --check --dry-run --settings=config.settings.test
+    → No changes detected
+  Latest finance migration: finance.0022
+  python -m pytest -q
+    → 1024 collected, 1024 passed, 0 failed
+  Browser: docs/verification/p020-ba/_browser_verify.py
+    → 196 combinations, overflows=0, console_errors=0
+  Matrix: 400 PASS; E2E A–AH PASS (34)
+  ORM: docs/verification/p020-ba/orm-measurements.txt
+    → complete dashboard ≤400; UNIFIED_DASHBOARD_QUERY_BUDGET=220 preserved
+    → delta_complete_100_vs_10=0; delta_unified_100_vs_10=0
+
+B6 baseline retrieved:
+  Suite 1022; matrix 220; browser 126; budget 220; schema finance.0022
+
+Regression delta:
+  +2 pytest tests (BA acceptance + ORM budget)
+  1022 → 1024 passed
+
+PostgreSQL EXPLAIN / concurrency: still pending (do not access Neon).
+
+Defects corrected during BA:
+  None required (B6 empty_fin / counsellor 403 already corrected; retested PASS).

@@ -1,0 +1,5 @@
+# 10 — Role-based scenarios
+
+Status: PREPARED (NOT EXECUTED)
+
+See docs/P022_UAT_ROLE_AND_RESPONSIBILITY_MATRIX.md and docs/P022_UAT_SCENARIO_CATALOGUE.md

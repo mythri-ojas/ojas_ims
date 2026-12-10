@@ -1,0 +1,100 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Compensation Configuration | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Compensation configuration</h1>
+        <p class="text-secondary mb-0">
+            {{ agreement.agreement_number|default:"Draft (unnumbered)" }} — not an earning, payable, expense, or payment.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light" href="{% url 'faculty_compensation_agreement_list' %}">Back to register</a>
+        {% if can_manage_faculty_compensation_agreements %}
+            {% if agreement.status == "DRAFT" or agreement.status == "ACTIVE" %}
+            <a class="btn btn-outline-primary" href="{% url 'faculty_compensation_agreement_revise' agreement.pk %}">Revise</a>
+            {% endif %}
+            {% if agreement.status == "DRAFT" %}
+            <form method="post" action="{% url 'faculty_compensation_agreement_activate' agreement.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Activate</button>
+            </form>
+            {% endif %}
+            {% if agreement.status == "DRAFT" or agreement.status == "ACTIVE" %}
+            <form method="post" action="{% url 'faculty_compensation_agreement_deactivate' agreement.pk %}" class="d-flex flex-wrap gap-2">
+                {% csrf_token %}
+                <label class="visually-hidden" for="deactivateReason">Deactivation reason</label>
+                <input class="form-control" style="max-width:14rem" id="deactivateReason" name="reason" required placeholder="Reason required">
+                <button type="submit" class="btn btn-outline-danger">Deactivate</button>
+            </form>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Configuration details</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Faculty</dt>
+                    <dd class="col-sm-8">{{ agreement.faculty_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Course</dt>
+                    <dd class="col-sm-8">{{ agreement.course_name_snapshot }}{% if agreement.course_code_snapshot %} ({{ agreement.course_code_snapshot }}){% endif %}</dd>
+                    <dt class="col-sm-4">Centre</dt>
+                    <dd class="col-sm-8">{{ agreement.centre_name_snapshot }} ({{ agreement.centre_code_snapshot }})</dd>
+                    <dt class="col-sm-4">Model</dt>
+                    <dd class="col-sm-8">{{ agreement.get_scheme_display }}</dd>
+                    <dt class="col-sm-4">Configured rate</dt>
+                    <dd class="col-sm-8">
+                        {% if agreement.scheme == "FIXED" %}₹{{ agreement.fixed_amount }}
+                        {% else %}{{ agreement.percent_rate }}% of attributed collections (calculated in a later phase){% endif %}
+                    </dd>
+                    <dt class="col-sm-4">Effective period</dt>
+                    <dd class="col-sm-8">
+                        {{ agreement.effective_from|date:"d M Y" }}
+                        {% if agreement.effective_to %}– {{ agreement.effective_to|date:"d M Y" }}{% else %}– open-ended{% endif %}
+                    </dd>
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">{{ agreement.get_status_display }}</dd>
+                    <dt class="col-sm-4">Remarks</dt>
+                    <dd class="col-sm-8">{{ agreement.notes|default:"—" }}</dd>
+                    <dt class="col-sm-4">Created</dt>
+                    <dd class="col-sm-8">{{ agreement.created_at|date:"d M Y H:i" }}{% if agreement.created_by %} by {{ agreement.created_by.get_username }}{% endif %}</dd>
+                    <dt class="col-sm-4">Updated</dt>
+                    <dd class="col-sm-8">{{ agreement.updated_at|date:"d M Y H:i" }}{% if agreement.updated_by %} by {{ agreement.updated_by.get_username }}{% endif %}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Configuration history</h2>
+                {% if history %}
+                <ol class="list-group list-group-flush">
+                    {% for event in history %}
+                    <li class="list-group-item px-0">
+                        <div class="fw-semibold">{{ event.get_event_type_display }}</div>
+                        <div class="small text-muted">
+                            {{ event.acted_at|date:"d M Y H:i" }}
+                            {% if event.actor %} · {{ event.actor.get_username }}{% endif %}
+                            {% if event.from_status or event.to_status %}
+                             · {{ event.from_status|default:"—" }} → {{ event.to_status|default:"—" }}
+                            {% endif %}
+                        </div>
+                        {% if event.reason %}<div class="small">{{ event.reason }}</div>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="text-secondary mb-0">No history events.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

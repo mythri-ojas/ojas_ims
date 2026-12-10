@@ -1,0 +1,2 @@
+﻿Browser re-run P018-B1A: TOTAL 56 overflows=0 console_errors=0
+See docs/verification/p018-b1/browser-results.json and screenshots/

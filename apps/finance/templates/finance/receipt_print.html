@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print {{ rx.receipt_number }} · OjasIMS</title>
+  <link rel="stylesheet" href="{% static 'css/design-tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/typography.css' %}">
+  <link rel="stylesheet" href="{% static 'css/receipt.css' %}">
+</head>
+<body class="ojas-receipt-print-page">
+  <div class="ojas-receipt-print-toolbar no-print">
+    <p class="mb-2">Browser and printer settings may override A5 paper size or margins.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+      <a class="btn btn-outline-primary" href="{% url 'receipt_detail' receipt.pk %}">Back to receipt</a>
+    </div>
+  </div>
+  {% include "finance/includes/receipt_document.html" with rx=rx %}
+</body>
+</html>

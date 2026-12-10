@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}{{ page_title }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Record payment</h1>
+        <p class="text-secondary mb-0">
+            {{ expense.expense_number }} · Outstanding {{ outstanding_amount|inr }}
+        </p>
+    </div>
+    <a href="{% url 'expense_detail' expense.pk %}" class="btn btn-outline-secondary">Back to expense</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.amount.id_for_label }}">Amount</label>
+                        {{ form.amount }}
+                        {% if form.amount.errors %}<div class="text-danger small">{{ form.amount.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.payment_date.id_for_label }}">Payment date</label>
+                        {{ form.payment_date }}
+                        {% if form.payment_date.errors %}<div class="text-danger small">{{ form.payment_date.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.mode.id_for_label }}">Mode</label>
+                        {{ form.mode }}
+                        {% if form.mode.errors %}<div class="text-danger small">{{ form.mode.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.transaction_reference.id_for_label }}">Transaction reference</label>
+                        {{ form.transaction_reference }}
+                        <p class="form-text">Required for UPI, bank transfer, and card.</p>
+                        {% if form.transaction_reference.errors %}<div class="text-danger small">{{ form.transaction_reference.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.recipient.id_for_label }}">Recipient</label>
+                        {{ form.recipient }}
+                        {% if form.recipient.errors %}<div class="text-danger small">{{ form.recipient.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.backdate_reason.id_for_label }}">Backdate reason</label>
+                        {{ form.backdate_reason }}
+                        {% if form.backdate_reason.errors %}<div class="text-danger small">{{ form.backdate_reason.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.remarks.id_for_label }}">Remarks</label>
+                        {{ form.remarks }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Post payment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
