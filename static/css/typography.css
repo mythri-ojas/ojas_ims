@@ -184,3 +184,20 @@ label,
         font-size: 2rem;
     }
 }
+
+/* Keep currency amounts on one line in narrow KPI cards. */
+.ojas-kpi-value {
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .ojas-kpi-value {
+        font-size: 1.125rem;
+    }
+}
+
+@media (min-width: 1440px) {
+    .ojas-kpi-value {
+        font-size: 1.25rem;
+    }
+}
