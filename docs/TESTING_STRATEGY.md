@@ -169,3 +169,5 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 **P022-B1/B1A ACCEPTED (C113):** institute operations UAT technical suite `apps/core/tests/test_p022_b1_operations_uat.py` (+ browser/ORM packs). Full suite **1110 passed**; browser **140/0/0**. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b1/`.
 
 **P022-B2/B2A ACCEPTED (C114):** student finance UAT technical suite `apps/core/tests/test_p022_b2_student_finance_uat.py` (+ browser/ORM/recon packs). B2 **165** scenarios technical PASS; browser **147/0/0**; sampled recon variance **0.00**. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b2/`.
+
+**P022-B3/B3A ACCEPTED (C115):** expense and faculty compensation UAT technical suite `apps/core/tests/test_p022_b3_expense_faculty_uat.py` (+ browser/ORM/recon packs). B3 **120** scenarios technical PASS; browser **182/0/0**; recon variance **0.00**; full suite **1126 passed**. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b3/`.

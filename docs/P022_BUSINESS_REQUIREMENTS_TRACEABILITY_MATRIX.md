@@ -1,6 +1,6 @@
 # P022 Business Requirements Traceability Matrix
 
-**Phase:** P022-A planning + P022-B1/B1A + P022-B2/B2A technical overlays  
+**Phase:** P022-A planning + P022-B1/B1A + P022-B2/B2A + P022-B3/B3A technical overlays  
 **P021-BA baseline:** `2b36e319fef81d0269c3616b28a28a61c4d459c3`  
 **P022-A acceptance:** `74223e4ec904b95ebe2605587ebc2c3f89572db6`  
 **P022-B1 acceptance:** `0609c90e938d28862e5de53dd01283c08b598609`  
@@ -11,7 +11,8 @@
 **Business UAT formal sign-off:** **PENDING** (not fabricated)  
 **B1 technical execution:** **ACCEPTED (C113)** for AUTH/DASH/ENQ/COURSE/FAC/BATCH/ADM  
 **B2 technical execution:** **ACCEPTED (C114)** for PAY/RCT/DUES/FUP  
-**B3–B5 technical execution:** **NOT EXECUTED**  
+**B3 technical execution:** **ACCEPTED (C115)** for EXP/REC/FCOMP  
+**B4–B5 technical execution:** **NOT EXECUTED**  
 **Production:** **NOT AUTHORIZED**  
 **Related:** [Master Plan](P022_UAT_MASTER_PLAN.md) · [B1 matrix](P022_B1_SCENARIO_EXECUTION_MATRIX.md) · [B2 matrix](P022_B2_SCENARIO_EXECUTION_MATRIX.md) · [SF01–SF50](P022_B2_STUDENT_FINANCE_UAT_REPORT.md)
 
@@ -75,11 +76,11 @@ Consolidate Release 1 approved requirement families into a single UAT-facing tra
 | SR01–SR04 (fee-edit ns) | p017-b3-4 / C44 | Fee change | Fee-edit / FCR gates under admission lock | Direct fee gates under admission lock | can_request/approve_fee_change | fee change services | lifecycle TC + SR tests | C44 | UAT-PAY-*; UAT-FUP-* | Unauthorized fee edits blocked | NOT EXECUTED | Not SEC-SR* | — | IN SCOPE — ISOLATED UAT |
 | TC01–TC07 / WS01–WS12 / DB01–DB12 | p017-b3-4 / b3-5 / b4 | Fee workspace | Constraints + unified workspace + dues strip | WS11 export deferred | fee dues + FU view | fee_dues_workspace.py | B3.4/B3.5/B4 suites | C45–C48 | UAT-DUES-*; UAT-FUP-*; UAT-DASH-* | Workspace metrics match helpers | NOT EXECUTED | WS11 export deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
 | ARC01–ARC50 / D-CF-01…32 / C52–C54 | CENTRE_FOUNDATION_SPECIFICATION | Centre | Membership, revoke, isolation | Revocation next request; unscoped legacy student modules unchanged | Director/Admin assign; members scoped | centre membership services | test_p021_b3_acceptance.py | C52–C54; C103–C104 | UAT-CENTRE-001…030 | Isolation + revoke hold | NOT EXECUTED | Student Centre backfill deferred (FI17) | — | IN SCOPE — ISOLATED UAT |
-| EX01–EX22 | EXPENSE_MANAGEMENT_SPECIFICATION; EXPENSE_MANAGEMENT_TRACEABILITY_MATRIX | Expenses | Expense domain lifecycle | EX20 faculty excluded; EX22 exports deferred; D-P018-13 amendments deferred; D-P018-17 advances deferred | expense helpers matrix | expense services/models | test_expenses_b*; p018-ba | C49–C67 | UAT-EXP-001…050 | Draft→approve→pay→reverse correct | NOT EXECUTED | Amendments/advances/exports deferred | PB-02 storage | REQUIRES HUMAN BUSINESS VALIDATION |
-| RE01–RE25 | RECURRING_EXPENSE_SPECIFICATION | Recurring | Recurring templates generate occurrences | Generate only; no auto-pay; RE22 no scheduler; RE25 export deferred | expense/recurring helpers | recurring expense services | test_expenses_b5* | C61–C62 | UAT-REC-001…025 | Generate creates drafts; no auto-pay | NOT EXECUTED | No Celery scheduler | — | REQUIRES HUMAN BUSINESS VALIDATION |
-| ER01–ER30 / DE01–DE25 | EXPENSE_REPORTING; EXPENSE_DASHBOARD | Expenses reporting | Expense reports + dashboard overview | ER17 historical as-of deferred; no exports | reporting roles | expense_reports.py; expense_dashboard.py | p018-b6a / b7a | C63–C66 | UAT-EXP-*; UAT-DASH-*; UAT-UFIN-* | Reports match services | NOT EXECUTED | ER17 deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
-| FC01–FC22 (faculty compensation ns) | FACULTY_COMPENSATION_SPECIFICATION | Faculty compensation | Agreements / entitlements / payouts / reverse | Separate from Expense (EX20); entitlement ≠ payout until posted; FC20 exports deferred; D-P019-08 proofs deferred | FC helpers (Director/Admin/Manager/Finance) | faculty compensation services | test_faculty_compensation_* | C68–C81 | UAT-FCOMP-001…045 | Entitlement→payout→reverse audited | NOT EXECUTED | Payroll/tax/exports deferred | PB-02 proofs storage | REQUIRES HUMAN BUSINESS VALIDATION |
-| FR01–FR30 / FD01–FD25 (faculty dash ns) | FACULTY_COMPENSATION_REPORTING; DASHBOARD | Faculty compensation | FC reports + dashboard strip | No P&L; historical as-of deferred; FR29–30 exports/P&L deferred | FC reporting roles | faculty compensation reporting/dashboard | p019-b5a / b6a | C77–C80 | UAT-FCOMP-*; UAT-DASH-* | Metrics match FC domain | NOT EXECUTED | P&L/exports deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| EX01–EX22 | EXPENSE_MANAGEMENT_SPECIFICATION; EXPENSE_MANAGEMENT_TRACEABILITY_MATRIX | Expenses | Expense domain lifecycle | EX20 faculty excluded; EX22 exports deferred; D-P018-13 amendments deferred; D-P018-17 advances deferred | expense helpers matrix | expense services/models | test_expenses_b*; p018-ba; test_p022_b3_expense_faculty_uat.py | C49–C67; C115; EF01–EF34 | UAT-EXP-001…050 | Draft→approve→pay→reverse correct | TECHNICAL PASS — PENDING HUMAN REVIEW (B3) | Amendments/advances/exports deferred | PB-02 storage | REQUIRES HUMAN BUSINESS VALIDATION |
+| RE01–RE25 | RECURRING_EXPENSE_SPECIFICATION | Recurring | Recurring templates generate occurrences | Generate only; no auto-pay; RE22 no scheduler; RE25 export deferred | expense/recurring helpers | recurring expense services | test_expenses_b5*; test_p022_b3_expense_faculty_uat.py | C61–C62; C115; EF28–EF34 | UAT-REC-001…025 | Generate creates drafts; no auto-pay | TECHNICAL PASS — PENDING HUMAN REVIEW (B3) | No Celery scheduler | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| ER01–ER30 / DE01–DE25 | EXPENSE_REPORTING; EXPENSE_DASHBOARD | Expenses reporting | Expense reports + dashboard overview | ER17 historical as-of deferred; no exports | reporting roles | expense_reports.py; expense_dashboard.py | p018-b6a / b7a; test_p022_b3_expense_faculty_uat.py | C63–C66; C115; EF45–EF46 | UAT-EXP-*; UAT-DASH-* | Reports match services | TECHNICAL PASS — PENDING HUMAN REVIEW (B3 expense reports/dashboard) | ER17 deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
+| FC01–FC22 (faculty compensation ns) | FACULTY_COMPENSATION_SPECIFICATION | Faculty compensation | Agreements / entitlements / payouts / reverse | Separate from Expense (EX20); entitlement ≠ payout until posted; FC20 exports deferred; D-P019-08 proofs deferred | FC helpers (Director/Admin/Manager/Finance) | faculty compensation services | test_faculty_compensation_*; test_p022_b3_expense_faculty_uat.py | C68–C81; C115; EF35–EF44 | UAT-FCOMP-001…045 | Entitlement→payout→reverse audited | TECHNICAL PASS — PENDING HUMAN REVIEW (B3) | Payroll/tax/exports deferred | PB-02 proofs storage | REQUIRES HUMAN BUSINESS VALIDATION |
+| FR01–FR30 / FD01–FD25 (faculty dash ns) | FACULTY_COMPENSATION_REPORTING; DASHBOARD | Faculty compensation | FC reports + dashboard strip | No P&L; historical as-of deferred; FR29–30 exports/P&L deferred | FC reporting roles | faculty compensation reporting/dashboard | p019-b5a / b6a; test_p022_b3_expense_faculty_uat.py | C77–C80; C115; EF45–EF46 | UAT-FCOMP-*; UAT-DASH-* | Metrics match FC domain | TECHNICAL PASS — PENDING HUMAN REVIEW (B3 faculty reports/dashboard) | P&L/exports deferred | — | REQUIRES HUMAN BUSINESS VALIDATION |
 | FI01–FI25 (integration catalogue C82) | UNIFIED_FINANCE_INTEGRATION_SPECIFICATION | Unified finance | Integration business rules | Reuse authoritative services; unavailable≠zero; FI17 no inferred student Centre; FI12 historical as-of deferred | Independent domain permissions | unified_financial_* services | p020-* acceptance | C82–C96 | UAT-UFIN-001…050 | Envelopes/availability correct | NOT EXECUTED | FI12/FI18 historical deferred | FI17 student Centre | REQUIRES HUMAN BUSINESS VALIDATION |
 | FI01–FI18 (P020 BA orchestration ns) | P020_REQUIREMENTS_TRACEABILITY_MATRIX | Unified finance | BA orchestration / integrity | Distinct from integration FI01–FI25; FI18 / UF-DIFF-RP / EXP / GL deferred markers | UF viewers | evaluate_metric + domain services | test_p020_ba_acceptance.py | C96; p020-ba | UAT-UFIN-*; UAT-E2E-* | Orchestration rules hold on UAT DB | NOT EXECUTED | UF-DIFF-RP / GL / exports deferred | F-PG-01 / PB-01 | REQUIRES HUMAN BUSINESS VALIDATION |
 | UF-B1-01…20 / UF-* metrics / UR01–UR30 | UNIFIED_FINANCE_FOUNDATION; ACTIVITY; BALANCE; REPORTING | Unified finance | Foundation + metric catalogue + reports | UF-DIFF-RP deferred envelope; no exports; Centre slice rules | UF reporting roles | METRIC_REGISTRY; unified_financial_reports.py | p020-b1…b6 / ba | C84–C95 | UAT-UFIN-*; UAT-DASH-* | Registered metrics behave; deferred not completed amounts | NOT EXECUTED | UF-DIFF-RP | PB-01 | REQUIRES HUMAN BUSINESS VALIDATION |
@@ -120,7 +121,20 @@ PB-01…PB-11 remain **OPEN** per `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`. Is
 | B2 scenarios | 165 technical PASS; human review PENDING on every row |
 | Recon | Sampled mandatory scenarios variance **0.00** |
 | Evidence | `docs/verification/p022-b2/`; `docs/P022_B2_*.md` |
-| Later waves | EXP/REC/FCOMP/UFIN/CENTRE/UX remain NOT EXECUTED for B3–B5 |
+| Later waves | UFIN/CENTRE/UX remain NOT EXECUTED for B4–B5 |
+
+## 6c. B3 technical overlay (D-P022-07 / C115)
+
+| Item | Value |
+| --- | --- |
+| EF controls | EF01–EF50 verified; definitions do not replace EX01–EX22, EX20, C59, C68, or P018/P019 rules |
+| B3 scenarios | 120 technical PASS; human review PENDING on every row |
+| Overlays | 41 letter workflows PASS; non-additive |
+| Recon | Recorded B3 reconciliation rows variance **0.00** |
+| EX20 | Faculty compensation remains separate from ordinary Expense and ExpensePayment records |
+| Evidence | `docs/verification/p022-b3/`; `docs/verification/p022-b3a/`; `docs/P022_B3_*.md` |
+| Defects | None opened |
+| Later waves | UFIN and consolidated UX remain NOT EXECUTED for B4–B5 |
 
 ---
 
@@ -128,8 +142,9 @@ PB-01…PB-11 remain **OPEN** per `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`. Is
 
 **B1 TECHNICAL EXECUTION ACCEPTED (C113).**  
 **B2 TECHNICAL EXECUTION ACCEPTED (C114).**  
+**B3 TECHNICAL EXECUTION ACCEPTED (C115).**  
 **FORMAL HUMAN BUSINESS UAT SIGN-OFF STILL PENDING.**  
-**B3–B5 TECHNICAL UAT NOT EXECUTED.**  
+**B4–B5 TECHNICAL UAT NOT EXECUTED.**  
 **UAT NOT ACCEPTED FROM REGRESSION ALONE.**  
 **PRODUCTION NOT AUTHORIZED.**  
 **NEON / LIVE MOT / OPERATIONAL SCHEDULE ACTIVATION NOT AUTHORIZED.**

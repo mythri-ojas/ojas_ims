@@ -5,6 +5,7 @@
 **Schema:** `finance.0023 / accounts.0002`  
 **P021-BA regression:** **1097 passed** (not business UAT)  
 **Business UAT:** **NOT EXECUTED**  
+**B3 technical overlay:** UAT-EXP-001…050, UAT-REC-001…025, and UAT-FCOMP-001…045 are technically executed (**120 PASS**, PENDING HUMAN REVIEW). Catalogue planning status remains the business status. Later B4/B5 families remain NOT EXECUTED.  
 **Production:** **NOT AUTHORIZED**  
 **Related:** [Master Plan](P022_UAT_MASTER_PLAN.md) · [BR Traceability](P022_BUSINESS_REQUIREMENTS_TRACEABILITY_MATRIX.md) · [Roadmap](P022_UAT_EXECUTION_ROADMAP.md) · [Roles](P022_UAT_ROLE_AND_RESPONSIBILITY_MATRIX.md)
 

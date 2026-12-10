@@ -52,13 +52,13 @@ P022-A does **not** start B1 execution. C112 is reserved for P022-A acceptance a
 **Exit (met):** B2 **165 PASS**; recon sample variance **0.00**; browser **147/147**; evidence `docs/verification/p022-b2/`. Human sign-off **PENDING**.  
 **Constraints preserved:** operational MOT issuance false; public schedule activation fail-closed; synthetic activation/issuance test-only.
 
-### P022-B3 — Expense & faculty compensation
+### P022-B3 — Expense & faculty compensation — **TECHNICAL ACCEPTED (C115 / D-P022-07)**
 
 | Prefixes | Focus |
 | --- | --- |
 | UAT-EXP, UAT-REC, UAT-FCOMP | Draft→approve→pay→reverse; recurring generate; entitlement→payout→reverse |
 
-**Planned volume:** 50 + 25 + 45 = **120**.
+**Actual B3 volume:** 50 + 25 + 45 = **120** technical PASS. Letter overlays are non-additive. Human sign-off **PENDING**. Evidence: `docs/verification/p022-b3/`.
 
 ### P022-B4 — Reporting / unified finance
 
@@ -131,6 +131,7 @@ Exact dates are owned by the Business UAT Lead; this roadmap does not invent a c
 
 **P022-B1/B1A TECHNICAL EXECUTION ACCEPTED (C113).**  
 **P022-B2/B2A TECHNICAL EXECUTION ACCEPTED (C114).**  
+**P022-B3/B3A TECHNICAL EXECUTION ACCEPTED (C115).**  
 **FORMAL HUMAN BUSINESS UAT SIGN-OFF PENDING.**  
-**P022-B3…B5 / BA NOT STARTED.**  
+**P022-B4…B5 / BA NOT STARTED.**  
 **PRODUCTION NOT AUTHORIZED.**

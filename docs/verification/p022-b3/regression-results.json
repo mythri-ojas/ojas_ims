@@ -1,0 +1,16 @@
+{
+  "baseline": 1119,
+  "collected": 1126,
+  "passed": 1126,
+  "failed": 0,
+  "skipped": 0,
+  "errors": 0,
+  "warnings": 2,
+  "subtests_passed": 1578,
+  "duration_seconds": 280.30,
+  "delta": 7,
+  "engine": "sqlite",
+  "settings": "config.settings.test",
+  "schema": "finance.0023 / accounts.0002",
+  "note": "A prior full-suite run inherited DJANGO_SETTINGS_MODULE=config.settings.uat and is not the accepted regression result. Under config.settings.test, 1126 passed, 0 failed."
+}
