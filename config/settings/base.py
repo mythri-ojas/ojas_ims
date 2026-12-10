@@ -135,6 +135,11 @@ STATICFILES_DIRS = [
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Private uploads stay available for local, test, and isolated UAT storage.
+# Production disables them until durable private storage is configured.
+PRIVATE_STORAGE_DURABLE = env.bool("PRIVATE_STORAGE_DURABLE", default=False)
+PRIVATE_UPLOADS_ENABLED = env.bool("PRIVATE_UPLOADS_ENABLED", default=True)
+
 # P018-B2 expense attachment limits (D-P018-19).
 EXPENSE_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024
 EXPENSE_ATTACHMENT_MAX_FILES = 10

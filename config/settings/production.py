@@ -50,6 +50,53 @@ DATABASES = {
     "default": env.db("DATABASE_URL"),  # noqa: F405
 }
 
+_database = DATABASES["default"]
+if _database.get("ENGINE") != "django.db.backends.postgresql":
+    raise ImproperlyConfigured("Production DATABASE_URL must use PostgreSQL.")
+if not _database.get("NAME"):
+    raise ImproperlyConfigured("Production DATABASE_URL must name a database.")
+
+_options = dict(_database.get("OPTIONS") or {})
+_sslmode = str(_options.get("sslmode") or "").strip().lower()
+if _sslmode in {"disable", "allow", "prefer"}:
+    raise ImproperlyConfigured("Production PostgreSQL connections must require SSL.")
+if not _sslmode:
+    _options["sslmode"] = "require"
+    _database["OPTIONS"] = _options
+elif _sslmode not in {"require", "verify-ca", "verify-full"}:
+    raise ImproperlyConfigured("Production PostgreSQL sslmode is not accepted.")
+
+_database["CONN_MAX_AGE"] = env.int("DATABASE_CONN_MAX_AGE", default=60)  # noqa: F405
+_database["CONN_HEALTH_CHECKS"] = True
+
+_render_host = env("RENDER_EXTERNAL_HOSTNAME", default="").strip()  # noqa: F405
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, _render_host]
+if _render_host:
+    _render_origin = f"https://{_render_host}"
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS = [*CSRF_TRUSTED_ORIGINS, _render_origin]
+
+# Render terminates TLS and forwards the client address through one proxy hop.
+AUTH_TRUST_X_FORWARDED_FOR = env.bool(  # noqa: F405
+    "AUTH_TRUST_X_FORWARDED_FOR",
+    default=True,
+)
+AUTH_TRUSTED_PROXY_COUNT = env.int("AUTH_TRUSTED_PROXY_COUNT", default=1)  # noqa: F405
+
+# Hosted validation keeps operational receipt issuance disabled.
+RECEIPT_ISSUANCE_ENABLED = False
+RECEIPT_EXTERNAL_REGISTER_VERIFIED = False
+RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED = False
+
+# Render Free Tier local disk is ephemeral. Do not accept operational uploads
+# until durable private storage is explicitly configured.
+PRIVATE_STORAGE_DURABLE = env.bool("PRIVATE_STORAGE_DURABLE", default=False)  # noqa: F405
+PRIVATE_UPLOADS_ENABLED = bool(PRIVATE_STORAGE_DURABLE) and env.bool(  # noqa: F405
+    "PRIVATE_UPLOADS_ENABLED",
+    default=False,
+)
+
 # Production fail-closed configuration guards (synthetic checks in B6 tests).
 _FORBIDDEN_SECRET_FRAGMENTS = (
     "test-only-secret-key",

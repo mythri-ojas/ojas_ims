@@ -136,7 +136,7 @@
                 {% else %}
                 <p class="text-secondary">No attachments yet.</p>
                 {% endif %}
-                {% if can_edit %}
+                {% if can_edit and private_uploads_enabled %}
                 <form method="post" action="{% url 'expense_attachment_upload' expense.pk %}" enctype="multipart/form-data">
                     {% csrf_token %}
                     <div class="mb-2">
@@ -149,6 +149,8 @@
                     </div>
                     <button type="submit" class="btn btn-sm btn-primary">Upload</button>
                 </form>
+                {% elif can_edit %}
+                <p class="text-secondary mb-0">Private attachment uploads are unavailable until durable storage is configured. Record a missing-document reason when supporting documents cannot be attached. Already-paid expenses still require payment proof.</p>
                 {% endif %}
             </div>
         </div>

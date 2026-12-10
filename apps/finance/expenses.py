@@ -308,10 +308,17 @@ def _validate_submit_readiness(expense: Expense) -> None:
             document_type=ExpenseAttachment.DocumentType.PAYMENT_PROOF,
         ).exists()
         if not has_proof:
-            errors["funding_classification"] = (
-                "At least one payment proof attachment is required when marking "
-                "the expense as already paid."
-            )
+            if not getattr(settings, "PRIVATE_UPLOADS_ENABLED", True):
+                errors["funding_classification"] = (
+                    "Already-paid organization expenses require a payment proof "
+                    "attachment. Uploads remain unavailable until durable private "
+                    "storage is configured."
+                )
+            else:
+                errors["funding_classification"] = (
+                    "At least one payment proof attachment is required when marking "
+                    "the expense as already paid."
+                )
     if errors:
         raise ValidationError(errors)
 
@@ -435,6 +442,10 @@ def add_expense_attachment(
     upload: UploadedFile,
     document_type: str,
 ) -> ExpenseAttachment:
+    if not getattr(settings, "PRIVATE_UPLOADS_ENABLED", True):
+        raise ValidationError(
+            "Private attachment uploads are disabled until durable storage is available."
+        )
     if not can_edit_expense_draft(actor, expense):
         raise ValidationError("You cannot attach files to this expense.")
     locked_centre = Centre.objects.select_for_update().get(pk=expense.centre_id)

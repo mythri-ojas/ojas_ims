@@ -1,5 +1,6 @@
 """Expense workspace views (P018-B2)."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -321,6 +322,7 @@ def expense_detail(request, pk):
         and expense.approval_status == Expense.ApprovalStatus.APPROVED
         and outstanding is not None
         and outstanding > 0,
+        "private_uploads_enabled": getattr(settings, "PRIVATE_UPLOADS_ENABLED", True),
     }
     context.update(expense_permission_flags(request.user))
     return render(request, "finance/expense_detail.html", context)
