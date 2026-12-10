@@ -5,7 +5,7 @@
 **Schema:** `finance.0023 / accounts.0002`  
 **P021-BA regression:** **1097 passed** (not business UAT)  
 **Business UAT:** **NOT EXECUTED**  
-**B3 technical overlay:** UAT-EXP-001…050, UAT-REC-001…025, and UAT-FCOMP-001…045 are technically executed (**120 PASS**, PENDING HUMAN REVIEW). Catalogue planning status remains the business status. Later B4/B5 families remain NOT EXECUTED.  
+**BA technical overlay:** all 565 unique identities have technical PASS evidence. Catalogue planning status remains the business status **NOT EXECUTED** until human review. Human business acceptance remains **PENDING REVIEW**.
 **Production:** **NOT AUTHORIZED**  
 **Related:** [Master Plan](P022_UAT_MASTER_PLAN.md) · [BR Traceability](P022_BUSINESS_REQUIREMENTS_TRACEABILITY_MATRIX.md) · [Roadmap](P022_UAT_EXECUTION_ROADMAP.md) · [Roles](P022_UAT_ROLE_AND_RESPONSIBILITY_MATRIX.md)
 
@@ -1170,12 +1170,12 @@ Source of titles/expectations: P021-B3 acceptance harness (`apps/accounts/tests/
 | Phase | Preparation (planning only) | Prefixes ready to execute after C112 | Execution status |
 | --- | --- | --- | --- |
 | **P022-A** | Docs, UA01–UA30, isolated env, seed/reset commands, this catalogue | — | Planning / env smoke placeholders only |
-| **P022-B1** | Fresh seed; ops role briefing; centre fixtures confirmed | AUTH, DASH (ops), ENQ, COURSE, FAC, BATCH, CENTRE (partial) | **NOT STARTED** |
-| **P022-B2** | Student finance briefing; MOT operational remains False; schedule activation fail-closed understood | ADM, PAY, RCT, DUES, FUP, E2E (partial), E2E A–AD as needed | **NOT STARTED** |
-| **P022-B3** | Expense/FC owners scheduled; EX20 separation briefing | EXP, REC, FCOMP | **NOT STARTED** |
+| **P022-B1** | Fresh seed; ops role briefing; centre fixtures confirmed | AUTH, DASH (ops), ENQ, COURSE, FAC, BATCH, CENTRE (partial) | **TECHNICAL EXECUTION COMPLETE (C113); HUMAN REVIEW PENDING** |
+| **P022-B2** | Student finance briefing; MOT operational remains False; schedule activation fail-closed understood | ADM, PAY, RCT, DUES, FUP, E2E (partial), E2E A–AD as needed | **TECHNICAL EXECUTION COMPLETE (C114); HUMAN REVIEW PENDING** |
+| **P022-B3** | Expense/FC owners scheduled; EX20 separation briefing | EXP, REC, FCOMP | **TECHNICAL EXECUTION COMPLETE (C115); HUMAN REVIEW PENDING** |
 | **P022-B4** | Seeded finance history from B2/B3; UF-DIFF-RP exclusion briefed | UFIN, DASH (UF), remaining E2E finance | **TECHNICAL EXECUTION COMPLETE (C116); HUMAN REVIEW PENDING** |
 | **P022-B5** | Viewport checklist; CSRF/download negatives | UX, remaining CENTRE/AUTH negatives | **TECHNICAL EXECUTION COMPLETE (C117); HUMAN REVIEW PENDING** |
-| **P022-BA** | Defect disposition; reconciliation sample; sign-off template | All 565 + overlays | **NOT STARTED** |
+| **P022-BA** | Defect disposition; reconciliation sample; sign-off template | All 565 + overlays | **TECHNICAL CONSOLIDATION COMPLETE (C118); HUMAN REVIEW PENDING** |
 
 Entry to B1 requires P022-A acceptance (**C112** — pending). This catalogue alone does **not** start B1.
 

@@ -183,3 +183,5 @@ Cover allocation/baseline reversal, fee-change review events, payment during rev
 **P022-B4/B4A ACCEPTED (C116):** unified financial reporting UAT technical suite `apps/core/tests/test_p022_b4_unified_finance_uat.py`. UFIN **50** TECHNICAL PASS; representative browser **21/0/0**; recon variance **0.00**; full suite **1128 passed**. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b4/`.
 
 **P022-B5/B5A ACCEPTED (C117):** usability, security and operational UAT suite `apps/core/tests/test_p022_b5_usability_security_uat.py`. AUTH **25** and UX **20** TECHNICAL PASS; representative browser **27/0/0**; focused regression **31 passed**; accepted B4 full regression **1128** reused. Human business UAT sign-off remains pending. Evidence: `docs/verification/p022-b5/`.
+
+**P022-BA ACCEPTED (C118):** consolidated technical acceptance suite `apps/core/tests/test_p022_ba_consolidated_uat.py`. Catalogue **565 TECHNICAL PASS**; focused regression collected **33**, exit code **0**; full suite collected **1133**, exit code **0**. Human business acceptance remains pending. Evidence: `docs/verification/p022-ba/`.

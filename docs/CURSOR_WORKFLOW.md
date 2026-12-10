@@ -41,9 +41,9 @@ Also read the docs that match the task: status, decisions, design system, and th
 
 When the owner authorizes risk-based verification, follow D-P022-09: targeted tests for affected functionality, reuse of valid prior evidence, reduced repetitive browser and large-volume ORM checks, and one full regression at final acceptance where practical. Record deferred noncritical coverage separately. Do not mark deferred or skipped checks as PASS. Always select `config.settings.test` explicitly for regression.
 
-## Current roadmap boundary (post P022-B5/B5A / C117)
+## Current roadmap boundary (post P022-BA / C118)
 
-P022-B5/B5A usability, security and operational UAT technical acceptance is **COMPLETE**. Next authorized overall scope when granted: **P022-BA consolidated UAT and business acceptance**. Do not start P022-BA, P023, deploy, Neon access, business sign-off fabrication, operational MOT cutover, or operational fee-schedule activation without a new overall scope authorization. Production blockers remain open in `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`.
+P022-BA consolidated UAT technical acceptance is **COMPLETE**. Human business acceptance remains **PENDING REVIEW**. Next authorized overall scope when granted: **P023 production preparation**, subject to documented prerequisites. Do not start P023, deploy, Neon access, business sign-off fabrication, operational MOT cutover, or operational fee-schedule activation without a new overall scope authorization. Production blockers remain open in `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`.
 
 ## Prototype versus code
 
