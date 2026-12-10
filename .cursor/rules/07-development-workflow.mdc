@@ -21,7 +21,7 @@ When **controlled autonomous development** is authorized for the current task, a
 
 - Preserve working enquiry, auth, course, layout, and finance behavior outside the authorized change.
 - Migrations are additive. Do not reset the database.
-- Add tests in the same change. Run the relevant pytest modules.
+- Add tests in the same change. Run the relevant pytest modules. Under the owner-approved risk-based policy, prefer targeted tests and reuse valid prior evidence; do not mark deferred checks as PASS.
 - Do not refactor unrelated apps.
 - Do not push or deploy unless the user asks. Local commits after acceptance are allowed only when the user authorized autonomous checkpoints or explicitly asked to commit.
 

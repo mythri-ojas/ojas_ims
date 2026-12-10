@@ -1,5 +1,13 @@
 # Testing Strategy
 
+## Risk-based verification policy (owner-approved, D-P022-09)
+
+Prioritize accurate business functionality. Avoid repeated full regression execution. Reuse existing valid acceptance evidence. Do not repeat unchanged successful scenarios unnecessarily. Prefer targeted tests for affected functionality. Reduce repetitive browser verification and unnecessary large-volume ORM testing. Consolidate verification documentation. Time-box noncritical verification. Defer excessive long-running noncritical tests with documented reasons.
+
+Do not fabricate test results. Do not mark skipped or deferred tests as PASS. Do not suppress actual test failures. Do not remove existing regression tests merely to reduce execution time. Do not weaken approved financial or security controls.
+
+Mandatory financial calculation, authorization, data isolation, migration, and financial integrity checks must still pass. Run the full regression suite once at final acceptance where practical, with `DJANGO_SETTINGS_MODULE` set explicitly to `config.settings.test`. If full regression exceeds a reasonable execution budget, preserve actual completed results, report the interruption, and defer remaining coverage. Do not claim full regression success when it has not completed.
+
 ## Automated tests
 
 Runner: pytest with pytest-django. `pytest.ini` sets:

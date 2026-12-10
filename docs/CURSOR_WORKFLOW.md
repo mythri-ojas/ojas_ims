@@ -37,9 +37,13 @@ Also read the docs that match the task: status, decisions, design system, and th
 11. Without autonomous authorization: stop; do not start the next roadmap item. With autonomous authorization: continue through authorized subphases, local-commit after acceptance, then STOP at the overall scope boundary.
 12. Do not push or deploy unless the user explicitly asks. Local commits after acceptance require either an explicit commit request or active autonomous checkpoint authorization.
 
-## Current roadmap boundary (post P022-B3/B3A / C115)
+## Risk-based verification
 
-P022-B3/B3A expense and faculty compensation UAT technical acceptance is **COMPLETE**. Next authorized overall scope when granted: **P022-B4 unified financial reporting UAT**. Do not start P022-B4/B5/BA, P023, deploy, Neon access, business sign-off fabrication, operational MOT cutover, or operational fee-schedule activation without a new overall scope authorization. Production blockers remain open in `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`.
+When the owner authorizes risk-based verification, follow D-P022-09: targeted tests for affected functionality, reuse of valid prior evidence, reduced repetitive browser and large-volume ORM checks, and one full regression at final acceptance where practical. Record deferred noncritical coverage separately. Do not mark deferred or skipped checks as PASS. Always select `config.settings.test` explicitly for regression.
+
+## Current roadmap boundary (post P022-B4/B4A / C116)
+
+P022-B4/B4A unified financial reporting and management UAT technical acceptance is **COMPLETE**. Next authorized overall scope when granted: **P022-B5 usability, security, and operational UAT**. Do not start P022-B5/BA, P023, deploy, Neon access, business sign-off fabrication, operational MOT cutover, or operational fee-schedule activation without a new overall scope authorization. Production blockers remain open in `docs/P021_PRODUCTION_BLOCKER_REGISTER.md`.
 
 ## Prototype versus code
 

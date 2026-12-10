@@ -33,3 +33,7 @@ def test_finance_cannot_create_enquiry(self):
 ```
 
 Responsive and accessibility checks are manual until a browser suite is approved. Record the viewports exercised in the task report.
+
+## Risk-based verification
+
+When the owner authorizes risk-based verification, reuse valid prior evidence, prefer targeted tests, and avoid repeating unchanged successful scenarios. Deferred or skipped checks must not be marked PASS. Always set `DJANGO_SETTINGS_MODULE` to `config.settings.test` for regression so `config.settings.uat` cannot leak into the suite.

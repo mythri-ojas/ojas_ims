@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "overflow": false,
+  "console_errors": 0,
+  "failed_requests": 0,
+  "mentions_centre": true,
+  "prompt_only": false,
+  "excerpt": "Centre comparison\n\nActivity: This month 2026-12-01 \u2192 2026-12-10 (IST) \u00b7 Payables: Current as of 2026-12-10 \u00b7 IST\n\nStudent Centre collections/receivables are unavailable without reliable Centre attribution (FI17).\n\nCentre\tExpense\tFaculty\tOutflows\tVendor\tReimb\tFC pay\tPayables\nUATA \u2014 UAT Centre A\t\u20b90.00\t\u20b90.00\t\u20b90.00\t\u20b90.00\t\u20b90.00\t\u20b90.00\t\u20b90.00"
+}

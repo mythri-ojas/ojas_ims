@@ -892,56 +892,56 @@ Default role focus: `uat_director / uat_finance` · Default requirement refs: `F
 
 | Scenario ID | Title | Role | Requirement refs | Status |
 | --- | --- | --- | --- | --- |
-| `UAT-UFIN-001` | Activity gross/valid/rev/net comprehension — case 001 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-002` | Activity gross/valid/rev/net comprehension — case 002 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-003` | Activity gross/valid/rev/net comprehension — case 003 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-004` | Activity gross/valid/rev/net comprehension — case 004 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-005` | Activity gross/valid/rev/net comprehension — case 005 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-006` | Activity gross/valid/rev/net comprehension — case 006 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-007` | Activity gross/valid/rev/net comprehension — case 007 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-008` | Activity gross/valid/rev/net comprehension — case 008 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-009` | Activity gross/valid/rev/net comprehension — case 009 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-010` | Activity gross/valid/rev/net comprehension — case 010 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-011` | Current receivables/payables balances — case 011 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-012` | Current receivables/payables balances — case 012 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-013` | Current receivables/payables balances — case 013 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-014` | Current receivables/payables balances — case 014 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-015` | Current receivables/payables balances — case 015 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-016` | Current receivables/payables balances — case 016 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-017` | Current receivables/payables balances — case 017 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-018` | Current receivables/payables balances — case 018 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-019` | Current receivables/payables balances — case 019 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-020` | Current receivables/payables balances — case 020 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-021` | Centre slice + FI17 unavailable behavior — case 021 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-022` | Centre slice + FI17 unavailable behavior — case 022 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-023` | Centre slice + FI17 unavailable behavior — case 023 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-024` | Centre slice + FI17 unavailable behavior — case 024 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-025` | Centre slice + FI17 unavailable behavior — case 025 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-026` | Centre slice + FI17 unavailable behavior — case 026 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-027` | Centre slice + FI17 unavailable behavior — case 027 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-028` | Centre slice + FI17 unavailable behavior — case 028 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-029` | Centre slice + FI17 unavailable behavior — case 029 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-030` | Centre slice + FI17 unavailable behavior — case 030 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-031` | Reports/drill-downs exact populations — case 031 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-032` | Reports/drill-downs exact populations — case 032 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-033` | Reports/drill-downs exact populations — case 033 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-034` | Reports/drill-downs exact populations — case 034 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-035` | Reports/drill-downs exact populations — case 035 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-036` | Reports/drill-downs exact populations — case 036 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-037` | Reports/drill-downs exact populations — case 037 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-038` | Reports/drill-downs exact populations — case 038 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-039` | Reports/drill-downs exact populations — case 039 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-040` | Reports/drill-downs exact populations — case 040 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-041` | Restricted/unavailable envelopes — case 041 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-042` | Restricted/unavailable envelopes — case 042 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-043` | Restricted/unavailable envelopes — case 043 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-044` | Restricted/unavailable envelopes — case 044 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-045` | Restricted/unavailable envelopes — case 045 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-046` | Restricted/unavailable envelopes — case 046 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-047` | UF-DIFF-RP deferred exclusion checks — case 047 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-048` | UF-DIFF-RP deferred exclusion checks — case 048 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-049` | UF-DIFF-RP deferred exclusion checks — case 049 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
-| `UAT-UFIN-050` | UF-DIFF-RP deferred exclusion checks — case 050 | uat_director / uat_finance | FI* integration; UF-*; UR* | NOT EXECUTED |
+| `UAT-UFIN-001` | Activity gross/valid/rev/net comprehension — case 001 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-002` | Activity gross/valid/rev/net comprehension — case 002 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-003` | Activity gross/valid/rev/net comprehension — case 003 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-004` | Activity gross/valid/rev/net comprehension — case 004 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-005` | Activity gross/valid/rev/net comprehension — case 005 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-006` | Activity gross/valid/rev/net comprehension — case 006 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-007` | Activity gross/valid/rev/net comprehension — case 007 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-008` | Activity gross/valid/rev/net comprehension — case 008 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-009` | Activity gross/valid/rev/net comprehension — case 009 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-010` | Activity gross/valid/rev/net comprehension — case 010 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-011` | Current receivables/payables balances — case 011 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-012` | Current receivables/payables balances — case 012 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-013` | Current receivables/payables balances — case 013 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-014` | Current receivables/payables balances — case 014 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-015` | Current receivables/payables balances — case 015 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-016` | Current receivables/payables balances — case 016 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-017` | Current receivables/payables balances — case 017 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-018` | Current receivables/payables balances — case 018 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-019` | Current receivables/payables balances — case 019 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-020` | Current receivables/payables balances — case 020 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-021` | Centre slice + FI17 unavailable behavior — case 021 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-022` | Centre slice + FI17 unavailable behavior — case 022 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-023` | Centre slice + FI17 unavailable behavior — case 023 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-024` | Centre slice + FI17 unavailable behavior — case 024 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-025` | Centre slice + FI17 unavailable behavior — case 025 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-026` | Centre slice + FI17 unavailable behavior — case 026 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-027` | Centre slice + FI17 unavailable behavior — case 027 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-028` | Centre slice + FI17 unavailable behavior — case 028 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-029` | Centre slice + FI17 unavailable behavior — case 029 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-030` | Centre slice + FI17 unavailable behavior — case 030 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-031` | Reports/drill-downs exact populations — case 031 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-032` | Reports/drill-downs exact populations — case 032 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-033` | Reports/drill-downs exact populations — case 033 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-034` | Reports/drill-downs exact populations — case 034 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-035` | Reports/drill-downs exact populations — case 035 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-036` | Reports/drill-downs exact populations — case 036 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-037` | Reports/drill-downs exact populations — case 037 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-038` | Reports/drill-downs exact populations — case 038 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-039` | Reports/drill-downs exact populations — case 039 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-040` | Reports/drill-downs exact populations — case 040 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-041` | Restricted/unavailable envelopes — case 041 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-042` | Restricted/unavailable envelopes — case 042 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-043` | Restricted/unavailable envelopes — case 043 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-044` | Restricted/unavailable envelopes — case 044 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-045` | Restricted/unavailable envelopes — case 045 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-046` | Restricted/unavailable envelopes — case 046 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-047` | UF-DIFF-RP deferred exclusion checks — case 047 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-048` | UF-DIFF-RP deferred exclusion checks — case 048 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-049` | UF-DIFF-RP deferred exclusion checks — case 049 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
+| `UAT-UFIN-050` | UF-DIFF-RP deferred exclusion checks — case 050 | uat_director / uat_finance | FI* integration; UF-*; UR* | TECHNICAL PASS / PENDING HUMAN REVIEW |
 
 ### Representative fully specified scenario — `UAT-UFIN-001`
 
@@ -1121,7 +1121,7 @@ Derived from `docs/P021_UAT_READINESS_HANDOVER.md` recommended outline. These ar
 | UAT-DAY-06 | Expense draft → approve → pay → reverse | UAT-EXP | NOT EXECUTED |
 | UAT-DAY-07 | Recurring generate (no auto-pay) | UAT-REC | NOT EXECUTED |
 | UAT-DAY-08 | Faculty entitlement → payout → reverse | UAT-FCOMP | NOT EXECUTED |
-| UAT-DAY-09 | Unified finance totals comprehension (not P&L) | UAT-UFIN/DASH | NOT EXECUTED |
+| UAT-DAY-09 | Unified finance totals comprehension (not P&L) | UAT-UFIN/DASH | TECHNICAL PASS / PENDING HUMAN REVIEW |
 | UAT-DAY-10 | Negatives: unauthorized URLs, CSRF, denied downloads | UAT-UX/AUTH/CENTRE | NOT EXECUTED |
 
 ---
@@ -1173,7 +1173,7 @@ Source of titles/expectations: P021-B3 acceptance harness (`apps/accounts/tests/
 | **P022-B1** | Fresh seed; ops role briefing; centre fixtures confirmed | AUTH, DASH (ops), ENQ, COURSE, FAC, BATCH, CENTRE (partial) | **NOT STARTED** |
 | **P022-B2** | Student finance briefing; MOT operational remains False; schedule activation fail-closed understood | ADM, PAY, RCT, DUES, FUP, E2E (partial), E2E A–AD as needed | **NOT STARTED** |
 | **P022-B3** | Expense/FC owners scheduled; EX20 separation briefing | EXP, REC, FCOMP | **NOT STARTED** |
-| **P022-B4** | Seeded finance history from B2/B3; UF-DIFF-RP exclusion briefed | UFIN, DASH (UF), remaining E2E finance | **NOT STARTED** |
+| **P022-B4** | Seeded finance history from B2/B3; UF-DIFF-RP exclusion briefed | UFIN, DASH (UF), remaining E2E finance | **TECHNICAL EXECUTION COMPLETE (C116); HUMAN REVIEW PENDING** |
 | **P022-B5** | Viewport checklist; CSRF/download negatives | UX, remaining CENTRE/AUTH negatives | **NOT STARTED** |
 | **P022-BA** | Defect disposition; reconciliation sample; sign-off template | All 565 + overlays | **NOT STARTED** |
 

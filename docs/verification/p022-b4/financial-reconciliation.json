@@ -1,0 +1,261 @@
+[
+  {
+    "metric": "collections",
+    "expected": "200000.00",
+    "actual": "200000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "expense",
+    "expected": "70000.00",
+    "actual": "70000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "faculty",
+    "expected": "40000.00",
+    "actual": "40000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "outflows",
+    "expected": "110000.00",
+    "actual": "110000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "difference",
+    "expected": "90000.00",
+    "actual": "90000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "receivables",
+    "expected": "75000.00",
+    "actual": "75000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "vendor",
+    "expected": "30000.00",
+    "actual": "30000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "reimb",
+    "expected": "5000.00",
+    "actual": "5000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "faculty_pay",
+    "expected": "20000.00",
+    "actual": "20000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "pay_total",
+    "expected": "55000.00",
+    "actual": "55000.00",
+    "variance": "0.00",
+    "stage": "before_reversal"
+  },
+  {
+    "metric": "collections_after",
+    "expected": "190000.00",
+    "actual": "190000.00",
+    "variance": "0.00",
+    "stage": "after_reversal"
+  },
+  {
+    "metric": "expense_after",
+    "expected": "65000.00",
+    "actual": "65000.00",
+    "variance": "0.00",
+    "stage": "after_reversal"
+  },
+  {
+    "metric": "faculty_after",
+    "expected": "35000.00",
+    "actual": "35000.00",
+    "variance": "0.00",
+    "stage": "after_reversal"
+  },
+  {
+    "metric": "outflows_after",
+    "expected": "100000.00",
+    "actual": "100000.00",
+    "variance": "0.00",
+    "stage": "after_reversal"
+  },
+  {
+    "metric": "difference_after",
+    "expected": "90000.00",
+    "actual": "90000.00",
+    "variance": "0.00",
+    "stage": "after_reversal"
+  },
+  {
+    "metric": "receivables_after",
+    "expected": "85000.00",
+    "actual": "85000.00",
+    "variance": "0.00",
+    "stage": "after_reversal"
+  },
+  {
+    "metric": "payables_after",
+    "expected": "65000.00",
+    "actual": "65000.00",
+    "variance": "0.00",
+    "stage": "after_reversal"
+  },
+  {
+    "metric": "workflow_A",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_B",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_C",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_D",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_E",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_F",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_G",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_H",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_I",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_J",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_K",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_L",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_M",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_N",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_O",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_P",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_Q",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_R",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_S",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  },
+  {
+    "metric": "workflow_T",
+    "expected": "PASS",
+    "actual": "PASS",
+    "variance": "0.00",
+    "stage": "workflow"
+  }
+]

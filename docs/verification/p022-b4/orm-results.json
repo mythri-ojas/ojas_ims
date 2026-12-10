@@ -1,0 +1,20 @@
+[
+  {
+    "path": "unified reporting small population",
+    "queries": 294,
+    "population": 3,
+    "engine": "sqlite"
+  },
+  {
+    "path": "unified reporting population near 10 extra payments",
+    "queries": 212,
+    "population": 13,
+    "engine": "sqlite"
+  },
+  {
+    "path": "unified reporting population 100",
+    "queries": 221,
+    "population": 100,
+    "engine": "sqlite"
+  }
+]
