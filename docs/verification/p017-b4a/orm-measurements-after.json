@@ -1,0 +1,87 @@
+{
+  "phase": "after_optimization",
+  "note": "Eliminated build_reconciliation_summary N+1 from due breakdown; bulk-prefetched review-required remainder. Growth should be near-constant batch queries, not ~5/admission.",
+  "prior_b4_report": {
+    "n_0": 22,
+    "n_10": 73,
+    "n_100": 523,
+    "n_500": 2523
+  },
+  "measurements": [
+    {
+      "label": "n_0",
+      "dataset_size": 0,
+      "engine": "sqlite",
+      "dashboard_query_count": 22,
+      "dashboard_budget": 58,
+      "dashboard_duration_ms": 206.34,
+      "portfolio_query_count": 2,
+      "portfolio_duration_ms": 3.75,
+      "fee_dues_assembler_query_count": 8,
+      "fee_dues_assembler_duration_ms": 11.77,
+      "total_outstanding": "0.00",
+      "dues_follow_ups": 0,
+      "distribution_reconciles": true
+    },
+    {
+      "label": "n_10",
+      "dataset_size": 10,
+      "engine": "sqlite",
+      "dashboard_query_count": 25,
+      "dashboard_budget": 58,
+      "dashboard_duration_ms": 31.36,
+      "portfolio_query_count": 5,
+      "portfolio_duration_ms": 8.65,
+      "fee_dues_assembler_query_count": 11,
+      "fee_dues_assembler_duration_ms": 16.06,
+      "total_outstanding": "70000.00",
+      "dues_follow_ups": 10,
+      "distribution_reconciles": true
+    },
+    {
+      "label": "n_100",
+      "dataset_size": 100,
+      "engine": "sqlite",
+      "dashboard_query_count": 25,
+      "dashboard_budget": 58,
+      "dashboard_duration_ms": 49.01,
+      "portfolio_query_count": 5,
+      "portfolio_duration_ms": 23.08,
+      "fee_dues_assembler_query_count": 11,
+      "fee_dues_assembler_duration_ms": 40.28,
+      "total_outstanding": "700000.00",
+      "dues_follow_ups": 100,
+      "distribution_reconciles": true
+    },
+    {
+      "label": "n_500",
+      "dataset_size": 500,
+      "engine": "sqlite",
+      "dashboard_query_count": 25,
+      "dashboard_budget": 58,
+      "dashboard_duration_ms": 140.39,
+      "portfolio_query_count": 5,
+      "portfolio_duration_ms": 125.23,
+      "fee_dues_assembler_query_count": 11,
+      "fee_dues_assembler_duration_ms": 117.5,
+      "total_outstanding": "3500000.00",
+      "dues_follow_ups": 500,
+      "distribution_reconciles": true
+    },
+    {
+      "label": "n_1000",
+      "dataset_size": 1000,
+      "engine": "sqlite",
+      "dashboard_query_count": 25,
+      "dashboard_budget": 58,
+      "dashboard_duration_ms": 220.73,
+      "portfolio_query_count": 5,
+      "portfolio_duration_ms": 188.8,
+      "fee_dues_assembler_query_count": 11,
+      "fee_dues_assembler_duration_ms": 210.88,
+      "total_outstanding": "7000000.00",
+      "dues_follow_ups": 1000,
+      "distribution_reconciles": true
+    }
+  ]
+}

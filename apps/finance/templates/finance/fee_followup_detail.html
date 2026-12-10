@@ -1,0 +1,457 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}{{ follow_up.follow_up_number }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ follow_up.follow_up_number }}</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'fee_dues_list' %}" class="btn btn-outline-secondary">Fee Dues</a>
+        <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-secondary">Admission</a>
+        {% if can_request_closure %}
+        <a href="{% url 'fee_followup_closure_request' follow_up.pk %}" class="btn btn-outline-secondary">Request Closure</a>
+        {% endif %}
+        {% if can_decide_closure %}
+        <a href="{% url 'fee_followup_closure_approve' follow_up.pk %}" class="btn btn-primary">Approve Closure</a>
+        <a href="{% url 'fee_followup_closure_reject' follow_up.pk %}" class="btn btn-outline-danger">Reject Closure</a>
+        {% endif %}
+        {% if can_withdraw_pending %}
+        <a href="{% url 'fee_followup_closure_withdraw' follow_up.pk %}" class="btn btn-outline-secondary">Withdraw Request</a>
+        {% endif %}
+        {% if can_create_after_close %}
+        <a href="{% url 'fee_followup_create' admission.pk %}" class="btn btn-primary">Create New Follow-up</a>
+        {% endif %}
+        {% if can_record_interaction %}
+        <a href="{% url 'fee_followup_record_interaction' follow_up.pk %}" class="btn btn-primary">Record Interaction</a>
+        {% endif %}
+        {% if can_update %}
+        <a href="{% url 'fee_followup_update' follow_up.pk %}" class="btn btn-outline-primary">Update Details</a>
+        {% endif %}
+        {% if can_reassign %}
+        <a href="{% url 'fee_followup_reassign' follow_up.pk %}" class="btn btn-outline-primary">Reassign</a>
+        {% endif %}
+        {% if can_manage_promise and current_promise %}
+        <a href="{% url 'fee_followup_cancel_promise' follow_up.pk %}" class="btn btn-outline-secondary">Cancel Promise</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if inactive_owner %}
+<div class="alert alert-warning" role="alert">
+    <p class="mb-0 fw-semibold">Assigned owner account is inactive</p>
+    <p class="mb-0 small">Reassign this follow-up to an active staff member when possible.</p>
+</div>
+{% endif %}
+
+{% if pending_closure_request %}
+<div class="alert alert-warning" role="status">
+    <p class="mb-0 fw-semibold">Pending closure request</p>
+    <p class="mb-0 small">
+        Submitted by {{ pending_closure_request.requested_by.username }}
+        on {{ pending_closure_request.requested_at|date:"d M Y H:i" }}:
+        {{ pending_closure_request.request_reason }}
+    </p>
+</div>
+{% endif %}
+
+{% if show_zero_outstanding_open_notice %}
+<div class="alert alert-info" role="status">
+    Financial outstanding is ₹0.00, but this follow-up remains open.
+    It will close automatically when settlement is recorded, or submit a manual closure request.
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Follow-up</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Number</dt>
+                    <dd class="col-sm-7">{{ follow_up.follow_up_number }}</dd>
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">
+                        {% if follow_up.status == "OPEN" %}
+                        <span class="ojas-status ojas-status--warning">Open</span>
+                        {% else %}
+                        <span class="ojas-status ojas-status--neutral">Closed</span>
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Priority</dt>
+                    <dd class="col-sm-7">{{ follow_up.get_priority_display }}</dd>
+                    <dt class="col-sm-5">Next follow-up date</dt>
+                    <dd class="col-sm-7">{{ follow_up.next_follow_up_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-5">Assigned to</dt>
+                    <dd class="col-sm-7">
+                        {{ follow_up.assigned_to.get_full_name|default:follow_up.assigned_to.username }}
+                    </dd>
+                    <dt class="col-sm-5">Created</dt>
+                    <dd class="col-sm-7">
+                        {{ follow_up.created_at|date:"d M Y H:i" }}
+                        {% if follow_up.created_by %}· {{ follow_up.created_by.username }}{% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Last updated</dt>
+                    <dd class="col-sm-7">
+                        {{ follow_up.updated_at|date:"d M Y H:i" }}
+                        {% if follow_up.updated_by %}· {{ follow_up.updated_by.username }}{% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Admission finance</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Agreed fee</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-5">Valid paid</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-5">Outstanding (current)</dt>
+                    <dd class="col-sm-7 fw-semibold tabular-nums">{{ summary.outstanding|inr }}</dd>
+                    {% if follow_up.status == "CLOSED" %}
+                    <dt class="col-sm-5">Outstanding at closure</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ follow_up.outstanding_at_closure|inr }}</dd>
+                    <dt class="col-sm-5">Agreed fee at closure</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ follow_up.agreed_fee_at_closure|inr }}</dd>
+                    <dt class="col-sm-5">Valid paid at closure</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ follow_up.valid_paid_at_closure|inr }}</dd>
+                    {% endif %}
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }}</dd>
+                    <dt class="col-sm-5">Batch</dt>
+                    <dd class="col-sm-7">{{ admission.batch.batch_number }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if follow_up.status == "CLOSED" %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Closure record</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Closed at</dt>
+            <dd class="col-sm-8">
+                {% if follow_up.closed_at %}{{ follow_up.closed_at|date:"d M Y H:i" }}{% else %}—{% endif %}
+                {% if follow_up.closed_by %}· {{ follow_up.closed_by.username }}{% endif %}
+            </dd>
+            <dt class="col-sm-4">Closure type</dt>
+            <dd class="col-sm-8">{{ follow_up.get_closure_type_display }}</dd>
+            <dt class="col-sm-4">Closure reason</dt>
+            <dd class="col-sm-8">{{ follow_up.closure_reason|default:"—" }}</dd>
+            {% if follow_up.closure_source_event_identity %}
+            <dt class="col-sm-4">Source event</dt>
+            <dd class="col-sm-8"><code class="small">{{ follow_up.closure_source_event_identity }}</code></dd>
+            {% endif %}
+            {% if follow_up.approved_closure_request_id %}
+            <dt class="col-sm-4">Approved request</dt>
+            <dd class="col-sm-8">#{{ follow_up.approved_closure_request_id }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+</div>
+{% endif %}
+
+{% if closure_request_history %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Closure request history</h2>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Request reason</th>
+                        <th scope="col">By</th>
+                        <th scope="col">Decision / withdrawal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in closure_request_history %}
+                    <tr>
+                        <td class="text-nowrap">{{ req.requested_at|date:"d M Y H:i" }}</td>
+                        <td>{{ req.get_status_display }}</td>
+                        <td>{{ req.request_reason }}</td>
+                        <td>{{ req.requested_by.username }}</td>
+                        <td class="small">
+                            {% if req.decided_by_id %}
+                            {{ req.get_status_display }} by {{ req.decided_by.username }}
+                            {% if req.decision_reason %}· {{ req.decision_reason }}{% endif %}
+                            {% elif req.withdrawn_by_id %}
+                            Withdrawn by {{ req.withdrawn_by.username }}· {{ req.withdrawal_reason }}
+                            {% elif req.status == "SUPERSEDED_BY_SETTLEMENT" %}
+                            Superseded by settlement
+                            {% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if current_promise_summary %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Current payment promise</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Promised date</dt>
+            <dd class="col-sm-8">{{ current_promise.promised_payment_date|date:"d M Y" }}</dd>
+            <dt class="col-sm-4">Promised amount</dt>
+            <dd class="col-sm-8">
+                {% if current_promise_summary.amount_specified %}
+                <span class="tabular-nums">{{ current_promise_summary.promised_amount|inr }}</span>
+                {% else %}
+                Amount not specified
+                {% endif %}
+            </dd>
+            <dt class="col-sm-4">Eligible valid paid</dt>
+            <dd class="col-sm-8 tabular-nums">{{ current_promise_summary.eligible_valid_paid|inr }}</dd>
+            {% if current_promise_summary.amount_specified %}
+            <dt class="col-sm-4">Remaining promised amount</dt>
+            <dd class="col-sm-8 tabular-nums">{{ current_promise_summary.remaining_promised_amount|inr }}</dd>
+            <dt class="col-sm-4">Fulfillment</dt>
+            <dd class="col-sm-8">{{ current_promise_summary.fulfillment_percent }}%</dd>
+            {% endif %}
+            <dt class="col-sm-4">Calculated status</dt>
+            <dd class="col-sm-8">{{ current_promise_summary.status_label }}</dd>
+            <dt class="col-sm-4">Fulfillment basis</dt>
+            <dd class="col-sm-8">
+                {% if current_promise_summary.fulfillment_basis == "payment" %}
+                Eligible payment
+                {% elif current_promise_summary.fulfillment_basis == "settlement" %}
+                Actual financial settlement
+                {% if not current_promise_summary.fulfillment_timing_available %}
+                <span class="text-secondary">(timing unavailable)</span>
+                {% endif %}
+                {% else %}
+                —
+                {% endif %}
+            </dd>
+            <dt class="col-sm-4">Actual outstanding</dt>
+            <dd class="col-sm-8 tabular-nums">{{ summary.outstanding|inr }}</dd>
+            <dt class="col-sm-4">Recorded by</dt>
+            <dd class="col-sm-8">
+                {{ current_promise.created_by.username }} · {{ current_promise.created_at|date:"d M Y H:i" }}
+            </dd>
+        </dl>
+        <p class="small text-secondary mt-3 mb-0">Remaining promised amount is not the same as actual outstanding.</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Interaction history</h2>
+        {% if interactions %}
+        <div class="table-responsive ojas-table-wrap" style="max-height: 28rem; overflow: auto;">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">Method</th>
+                        <th scope="col">Outcome</th>
+                        <th scope="col">Remarks</th>
+                        <th scope="col">Next date</th>
+                        <th scope="col">By</th>
+                        <th scope="col">Corrections</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in interactions %}
+                    <tr>
+                        <td class="text-nowrap">{{ row.recorded_at|date:"d M Y H:i" }}</td>
+                        <td>{{ row.get_contact_method_display }}</td>
+                        <td>{{ row.get_outcome_display }}</td>
+                        <td>{{ row.remarks }}</td>
+                        <td class="text-nowrap">
+                            {% if row.next_follow_up_date %}{{ row.next_follow_up_date|date:"d M Y" }}{% else %}—{% endif %}
+                            {% if row.promised_payment_date %}
+                            <div class="small text-secondary">
+                                Promise {{ row.promised_payment_date|date:"d M Y" }}
+                                {% if row.promised_payment_amount %}· {{ row.promised_payment_amount|inr }}{% endif %}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.recorded_by.username }}</td>
+                        <td>
+                            {% for correction in row.corrections.all %}
+                            <div class="small mb-1">
+                                {{ correction.corrected_at|date:"d M Y H:i" }} · {{ correction.corrected_by.username }}
+                                {% if correction.corrected_contact_method %}· method {{ correction.get_corrected_contact_method_display }}{% endif %}
+                                {% if correction.corrected_remarks %}· {{ correction.corrected_remarks }}{% endif %}
+                            </div>
+                            {% empty %}
+                            <span class="text-muted">—</span>
+                            {% endfor %}
+                            {% if can_record_interaction %}
+                            <a class="small" href="{% url 'fee_followup_correct_interaction' follow_up.pk row.pk %}">Correct</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No interactions recorded yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if historical_promises %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Promise history</h2>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Lifecycle</th>
+                        <th scope="col">Promised date</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Recorded</th>
+                        <th scope="col">Context</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for promise in historical_promises %}
+                    <tr>
+                        <td>{{ promise.get_lifecycle_status_display }}</td>
+                        <td>{{ promise.promised_payment_date|date:"d M Y" }}</td>
+                        <td>
+                            {% if promise.promised_payment_amount %}
+                            <span class="tabular-nums">{{ promise.promised_payment_amount|inr }}</span>
+                            {% else %}
+                            Amount not specified
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ promise.created_by.username }} · {{ promise.created_at|date:"d M Y H:i" }}
+                        </td>
+                        <td class="small">
+                            {% if promise.lifecycle_status == "CANCELLED" %}
+                            Cancelled {{ promise.cancelled_at|date:"d M Y H:i" }}
+                            by {{ promise.cancelled_by.username }}:
+                            {{ promise.cancellation_reason }}
+                            {% elif promise.lifecycle_status == "REPLACED" %}
+                            Replaced {{ promise.replaced_at|date:"d M Y H:i" }}
+                            by {{ promise.replaced_by.username }}
+                            {% elif promise.lifecycle_status == "ENDED_BY_FOLLOWUP_CLOSURE" %}
+                            Ended at closure {{ promise.ended_by_closure_at|date:"d M Y H:i" }}
+                            {% if promise.closure_fulfillment_label %}
+                            · {{ promise.get_closure_fulfillment_label_display }}
+                            {% endif %}
+                            {% if promise.closure_eligible_paid_snapshot is not None %}
+                            · eligible paid {{ promise.closure_eligible_paid_snapshot|inr }}
+                            {% endif %}
+                            {% if promise.closure_remaining_promise_snapshot is not None %}
+                            · remaining promise {{ promise.closure_remaining_promise_snapshot|inr }}
+                            {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Assignment history</h2>
+        {% if assignment_history %}
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">Previous owner</th>
+                        <th scope="col">New owner</th>
+                        <th scope="col">Assigned by</th>
+                        <th scope="col">Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in assignment_history %}
+                    <tr>
+                        <td class="text-nowrap">{{ row.assigned_at|date:"d M Y H:i" }}</td>
+                        <td>
+                            {% if row.previous_assigned_to %}
+                            {{ row.previous_assigned_to.username }}
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.new_assigned_to.username }}</td>
+                        <td>{{ row.assigned_by.username }}</td>
+                        <td>{{ row.reason|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No assignment history recorded.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if change_events %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Metadata change events</h2>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">Event</th>
+                        <th scope="col">Details</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in change_events %}
+                    <tr>
+                        <td class="text-nowrap">{{ event.changed_at|date:"d M Y H:i" }}</td>
+                        <td>{{ event.get_event_type_display }}</td>
+                        <td class="small">
+                            {% if event.previous_priority or event.new_priority %}
+                            Priority: {{ event.previous_priority|default:"—" }} → {{ event.new_priority|default:"—" }}<br>
+                            {% endif %}
+                            {% if event.previous_next_follow_up_date or event.new_next_follow_up_date %}
+                            Next date:
+                            {% if event.previous_next_follow_up_date %}{{ event.previous_next_follow_up_date|date:"d M Y" }}{% else %}—{% endif %}
+                            →
+                            {% if event.new_next_follow_up_date %}{{ event.new_next_follow_up_date|date:"d M Y" }}{% else %}—{% endif %}
+                            {% endif %}
+                        </td>
+                        <td>{{ event.reason|default:"—" }}</td>
+                        <td>{{ event.changed_by.username }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

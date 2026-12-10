@@ -1,0 +1,3 @@
+FRESH_OK
+REVIEW_TABLE=finance_feeschedulereviewevent
+ACTIVATION_FIELDS_PRESENT=yes

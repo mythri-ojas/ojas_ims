@@ -1,0 +1,8 @@
+P019-B1A full regression (config.settings.test, DATABASE_URL cleared)
+
+Command: python -m pytest -q --tb=no
+Result: 874 passed, 0 failed (exit code 0)
+Prior P019-A / P018-BA baseline: 862
+Delta: +12 (faculty compensation B1/B1A modules)
+Schema: finance.0019_faculty_compensation_agreement_foundation
+Duration: ~99s (final green run)

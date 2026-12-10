@@ -1,0 +1,4 @@
+Focused rollback tests: 8 passed
+Focused promise/revision/reopen/receipt tests: 13 passed
+Settings: config.settings.test
+Engine: SQLite

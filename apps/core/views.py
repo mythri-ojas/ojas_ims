@@ -1,19 +1,21 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
-from apps.enquiries.models import Enquiry
+from apps.core.dashboard import build_dashboard_context
+from common.permissions import can_access_operations_dashboard, role_required
 
 
 @login_required
+@role_required(
+    can_access_operations_dashboard,
+    message="You do not have permission to view the operations dashboard.",
+)
 def dashboard(request):
-    overdue_follow_ups = Enquiry.objects.overdue_follow_ups()[:10]
-    context = {
-        "page_title": "Dashboard",
-        "total_enquiries": Enquiry.objects.count(),
-        "overdue_follow_ups_count": Enquiry.objects.overdue_follow_ups().count(),
-        "overdue_follow_ups": overdue_follow_ups,
-        # Placeholders until Admissions / Finance modules are built.
-        "total_admissions": 0,
-        "todays_collection": 0,
-    }
+    context = build_dashboard_context(
+        user=request.user,
+        uf_period=request.GET.get("uf_period"),
+        uf_start=request.GET.get("uf_start"),
+        uf_end=request.GET.get("uf_end"),
+        uf_centre=request.GET.get("uf_centre"),
+    )
     return render(request, "core/dashboard.html", context)

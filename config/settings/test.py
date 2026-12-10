@@ -25,3 +25,10 @@ DATABASES = {
         "NAME": ":memory:",
     }
 }
+
+# Synthetic issuance may be toggled per-test via override_settings.
+# External register remains unverified (do not claim cutover complete).
+RECEIPT_ISSUANCE_ENABLED = False
+RECEIPT_EXTERNAL_REGISTER_VERIFIED = False
+RECEIPT_VOID_INTEGRATION_READY = False
+RECEIPT_SYNTHETIC_ISSUANCE_ALLOWED = True

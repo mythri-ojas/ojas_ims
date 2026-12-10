@@ -1,0 +1,121 @@
+{
+  "distribution_rows": [
+    {
+      "admission": "Dist Overdue",
+      "outstanding": "7000.00",
+      "overdue": "7000.00",
+      "due_today": "0.00",
+      "upcoming": "0.00",
+      "unscheduled": "0.00",
+      "review_required": "0.00",
+      "review_flag": false
+    },
+    {
+      "admission": "Dist Due Today",
+      "outstanding": "3000.00",
+      "overdue": "0.00",
+      "due_today": "3000.00",
+      "upcoming": "0.00",
+      "unscheduled": "0.00",
+      "review_required": "0.00",
+      "review_flag": false
+    },
+    {
+      "admission": "Dist Upcoming",
+      "outstanding": "10000.00",
+      "overdue": "0.00",
+      "due_today": "0.00",
+      "upcoming": "10000.00",
+      "unscheduled": "0.00",
+      "review_required": "0.00",
+      "review_flag": false
+    },
+    {
+      "admission": "Dist Unscheduled",
+      "outstanding": "5000.00",
+      "overdue": "0.00",
+      "due_today": "0.00",
+      "upcoming": "0.00",
+      "unscheduled": "5000.00",
+      "review_required": "0.00",
+      "review_flag": false
+    },
+    {
+      "admission": "Dist Review",
+      "outstanding": "2000.00",
+      "overdue": "0.00",
+      "due_today": "0.00",
+      "upcoming": "0.00",
+      "unscheduled": "0.00",
+      "review_required": "2000.00",
+      "review_flag": true
+    }
+  ],
+  "distribution": {
+    "confirmed_overdue": "7000.00",
+    "due_today": "3000.00",
+    "upcoming": "10000.00",
+    "unscheduled": "5000.00",
+    "review_required": "2000.00",
+    "category_sum": "27000.00",
+    "outstanding_sum": "27000.00",
+    "variance": "0.00"
+  },
+  "dashboard": {
+    "cards": {
+      "total_outstanding": "27000.00",
+      "confirmed_overdue": "7000.00",
+      "due_today_fees": "3000.00",
+      "upcoming_scheduled": "10000.00",
+      "unscheduled": "5000.00"
+    },
+    "distribution_total": "27000.00",
+    "distribution_parts_sum": "27000.00",
+    "reconciles": true,
+    "review_required_portfolio_amount": "2000.00",
+    "portfolio": {
+      "confirmed_overdue": "7000.00",
+      "due_today": "3000.00",
+      "upcoming": "10000.00",
+      "unscheduled": "5000.00",
+      "review_required": "2000.00"
+    },
+    "pending_count": 5,
+    "card_variance": {
+      "confirmed_overdue": "0.00",
+      "due_today_fees": "0.00",
+      "upcoming_scheduled": "0.00",
+      "unscheduled": "0.00",
+      "total_outstanding_vs_category_sum": "0.00"
+    }
+  },
+  "cross_period": {
+    "amount": "4000.00",
+    "status": "REVERSED",
+    "payment_date": "2026-11-15",
+    "reversed_at": "2026-12-15T12:00:00+05:30",
+    "period_a": {
+      "gross": "4000.00",
+      "valid": "0.00",
+      "rev": "0.00",
+      "net": "4000.00"
+    },
+    "period_b": {
+      "gross": "40000.00",
+      "valid": "38000.00",
+      "rev": "6000.00",
+      "net": "34000.00"
+    },
+    "paid_after": "0.00",
+    "outstanding_after": "15000.00"
+  },
+  "daily_collections": {
+    "payment_date": "2026-12-10",
+    "posted_by_mode": {
+      "CASH": "38000.00",
+      "UPI": "0.00",
+      "BANK_TRANSFER": "0.00",
+      "CARD": "0.00"
+    }
+  }
+}

@@ -1,0 +1,117 @@
+/* OjasIMS design tokens. Colors come from the approved Mythri Ojas palette. */
+
+:root {
+    /* Mythri Ojas Brand Identity */
+    --ojas-brand-navy: #071B36;
+    --ojas-brand-teal: #167D83;
+    --ojas-brand-blue: #225B78;
+    --ojas-brand-green: #86AE62;
+
+    /* Primary Actions */
+    --ojas-primary: #167D83;
+    --ojas-primary-hover: #11666D;
+    --ojas-primary-light: #E7F3F2;
+
+    --ojas-secondary: #225B78;
+
+    /* Navigation */
+    --ojas-sidebar: #071B36;
+    --ojas-sidebar-hover: #132D48;
+    --ojas-sidebar-active: #167D83;
+    --ojas-sidebar-text: #CBD5E1;
+
+    /* Application Surfaces */
+    --ojas-background: #F5F8FB;
+    --ojas-surface: #FFFFFF;
+    --ojas-border: #E2E8F0;
+
+    /* Text Colors */
+    --ojas-text-primary: #172B42;
+    --ojas-text-secondary: #475569;
+    --ojas-text-muted: #64748B;
+
+    /* Semantic Colors */
+    --ojas-success: #15803D;
+    --ojas-success-light: #F0FDF4;
+
+    --ojas-warning: #B45309;
+    --ojas-warning-light: #FFFBEB;
+
+    --ojas-danger: #DC2626;
+    --ojas-danger-light: #FEF2F2;
+
+    --ojas-info: #0369A1;
+    --ojas-info-light: #F0F9FF;
+
+    /* Typography */
+    --ojas-font-heading:
+        "Plus Jakarta Sans", system-ui, "Segoe UI", Arial, sans-serif;
+
+    --ojas-font-body:
+        "Inter", system-ui, "Segoe UI", Arial, sans-serif;
+
+    /* Border Radius */
+    --ojas-radius-sm: 6px;
+    --ojas-radius-md: 10px;
+    --ojas-radius-lg: 14px;
+
+    /* Shadows */
+    --ojas-shadow-sm:
+        0 2px 8px rgba(7, 27, 54, 0.05);
+
+    --ojas-shadow-md:
+        0 6px 20px rgba(7, 27, 54, 0.08);
+
+    /* Spacing */
+    --ojas-space-1: 4px;
+    --ojas-space-2: 8px;
+    --ojas-space-3: 12px;
+    --ojas-space-4: 16px;
+    --ojas-space-5: 20px;
+    --ojas-space-6: 24px;
+    --ojas-space-8: 32px;
+    --ojas-space-10: 40px;
+
+    /* Channel values for Bootstrap rgb() utilities. Same colors as above. */
+    --ojas-primary-rgb: 22, 125, 131;
+    --ojas-secondary-rgb: 34, 91, 120;
+    --ojas-success-rgb: 21, 128, 61;
+    --ojas-warning-rgb: 180, 83, 9;
+    --ojas-danger-rgb: 220, 38, 38;
+    --ojas-info-rgb: 3, 105, 161;
+
+    /* Bootstrap 5.3 theme bridge. */
+    --bs-primary: var(--ojas-primary);
+    --bs-primary-rgb: var(--ojas-primary-rgb);
+    --bs-secondary: var(--ojas-secondary);
+    --bs-secondary-rgb: var(--ojas-secondary-rgb);
+    --bs-success: var(--ojas-success);
+    --bs-success-rgb: var(--ojas-success-rgb);
+    --bs-warning: var(--ojas-warning);
+    --bs-warning-rgb: var(--ojas-warning-rgb);
+    --bs-danger: var(--ojas-danger);
+    --bs-danger-rgb: var(--ojas-danger-rgb);
+    --bs-info: var(--ojas-info);
+    --bs-info-rgb: var(--ojas-info-rgb);
+    --bs-body-font-family: var(--ojas-font-body);
+    --bs-body-font-size: 0.875rem;
+    --bs-body-line-height: 1.5;
+    --bs-body-color: var(--ojas-text-primary);
+    --bs-body-bg: var(--ojas-background);
+    --bs-secondary-color: var(--ojas-text-secondary);
+    --bs-tertiary-color: var(--ojas-text-muted);
+    --bs-border-color: var(--ojas-border);
+    --bs-link-color: var(--ojas-primary-hover);
+    --bs-link-hover-color: var(--ojas-brand-navy);
+    --bs-focus-ring-color: rgba(17, 102, 109, 0.35);
+    --bs-border-radius: var(--ojas-radius-sm);
+    --bs-border-radius-sm: var(--ojas-radius-sm);
+    --bs-border-radius-lg: var(--ojas-radius-md);
+    --bs-border-radius-xl: var(--ojas-radius-lg);
+    --bs-heading-color: var(--ojas-text-primary);
+
+    /* Application shell. 992px matches Bootstrap's lg breakpoint. */
+    --ojas-sidebar-width: 256px;
+    --ojas-sidebar-width-collapsed: 76px;
+    --ojas-topbar-height: 64px;
+}

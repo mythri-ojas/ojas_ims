@@ -1,0 +1,3 @@
+P019-B1A baseline: 874 passed
+P019-B2/B2A current: 888 passed
+Delta: +14

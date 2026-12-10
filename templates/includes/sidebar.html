@@ -1,23 +1,164 @@
+{% load branding shell %}
+{% nav_current "dashboard" as dashboard_current %}
+{% nav_current "enquiry" as enquiry_current %}
+{% nav_current "courses" as courses_current %}
+{% nav_current "faculty" as faculty_current %}
+{% nav_current "batches" as batches_current %}
+{% nav_current "admissions" as admissions_current %}
+{% nav_current "fee_dues" as fee_dues_current %}
+{% nav_current "expenses" as expenses_current %}
+{% nav_current "faculty_compensation" as faculty_compensation_current %}
+{% nav_current "centres" as centres_current %}
+{% user_can_view_fee_dues request.user as show_fee_dues %}
+{% user_can_view_expenses request.user as show_expenses %}
+{% user_can_view_faculty_compensation request.user as show_faculty_compensation %}
+{% user_can_view_unified_finance_reports request.user as show_finance_reports %}
+{% user_can_view_centres request.user as show_centres %}
+{% nav_current "finance_reports" as finance_reports_current %}
+{% get_branding as branding %}
+<aside id="appSidebar" class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-labelledby="appBrandName">
+    <div class="app-sidebar-top">
+        <div class="app-brand">
+            {% branding_mark variant="sidebar" %}
+        </div>
+        <button type="button" class="btn-close btn-close-white app-sidebar-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Close menu"></button>
+    </div>
 
-<aside class="app-sidebar">
-    <h4 class="mb-4">OjasIMS</h4>
+    <div class="offcanvas-body app-sidebar-body">
+        <nav class="app-nav" aria-label="Main">
+            <p class="app-nav-heading">Navigation</p>
+            <ul class="app-nav-list">
+                <li>
+                    <a href="{% url 'dashboard' %}"
+                       class="sidebar-link{% if dashboard_current %} is-active{% endif %}"
+                       data-nav="dashboard"
+                       data-sidebar-tooltip="Dashboard"
+                       {% if dashboard_current %}aria-current="{{ dashboard_current }}"{% endif %}>
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                        <span class="sidebar-label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'enquiry_list' %}"
+                       class="sidebar-link{% if enquiry_current %} is-active{% endif %}"
+                       data-nav="enquiry"
+                       data-sidebar-tooltip="Enquiry"
+                       {% if enquiry_current %}aria-current="{{ enquiry_current }}"{% endif %}>
+                        <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                        <span class="sidebar-label">Enquiry</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'course_list' %}"
+                       class="sidebar-link{% if courses_current %} is-active{% endif %}"
+                       data-nav="courses"
+                       data-sidebar-tooltip="Courses"
+                       {% if courses_current %}aria-current="{{ courses_current }}"{% endif %}>
+                        <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+                        <span class="sidebar-label">Courses</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'faculty_list' %}"
+                       class="sidebar-link{% if faculty_current %} is-active{% endif %}"
+                       data-nav="faculty"
+                       data-sidebar-tooltip="Faculty"
+                       {% if faculty_current %}aria-current="{{ faculty_current }}"{% endif %}>
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <span class="sidebar-label">Faculty</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'batch_list' %}"
+                       class="sidebar-link{% if batches_current %} is-active{% endif %}"
+                       data-nav="batches"
+                       data-sidebar-tooltip="Batches"
+                       {% if batches_current %}aria-current="{{ batches_current }}"{% endif %}>
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                        <span class="sidebar-label">Batches</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admission_list' %}"
+                       class="sidebar-link{% if admissions_current %} is-active{% endif %}"
+                       data-nav="admissions"
+                       data-sidebar-tooltip="Admissions"
+                       {% if admissions_current %}aria-current="{{ admissions_current }}"{% endif %}>
+                        <i class="bi bi-person-check" aria-hidden="true"></i>
+                        <span class="sidebar-label">Admissions</span>
+                    </a>
+                </li>
+                {% if show_fee_dues %}
+                <li>
+                    <a href="{% url 'fee_dues_list' %}"
+                       class="sidebar-link{% if fee_dues_current %} is-active{% endif %}"
+                       data-nav="fee_dues"
+                       data-sidebar-tooltip="Fee Dues"
+                       {% if fee_dues_current %}aria-current="{{ fee_dues_current }}"{% endif %}>
+                        <i class="bi bi-wallet2" aria-hidden="true"></i>
+                        <span class="sidebar-label">Fee Dues</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if show_finance_reports %}
+                <li>
+                    <a href="{% url 'unified_finance_reports' %}"
+                       class="sidebar-link{% if finance_reports_current %} is-active{% endif %}"
+                       data-nav="finance_reports"
+                       data-sidebar-tooltip="Finance Reports"
+                       {% if finance_reports_current %}aria-current="{{ finance_reports_current }}"{% endif %}>
+                        <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                        <span class="sidebar-label">Finance Reports</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if show_expenses %}
+                <li>
+                    <a href="{% url 'expense_list' %}"
+                       class="sidebar-link{% if expenses_current %} is-active{% endif %}"
+                       data-nav="expenses"
+                       data-sidebar-tooltip="Expenses"
+                       {% if expenses_current %}aria-current="{{ expenses_current }}"{% endif %}>
+                        <i class="bi bi-cash-stack" aria-hidden="true"></i>
+                        <span class="sidebar-label">Expenses</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if show_faculty_compensation %}
+                <li>
+                    <a href="{% url 'faculty_compensation_agreement_list' %}"
+                       class="sidebar-link{% if faculty_compensation_current %} is-active{% endif %}"
+                       data-nav="faculty_compensation"
+                       data-sidebar-tooltip="Faculty Compensation"
+                       {% if faculty_compensation_current %}aria-current="{{ faculty_compensation_current }}"{% endif %}>
+                        <i class="bi bi-person-badge" aria-hidden="true"></i>
+                        <span class="sidebar-label">Faculty Compensation</span>
+                    </a>
+                </li>
+                {% endif %}
+                {% if show_centres %}
+                <li>
+                    <a href="{% url 'centre_list' %}"
+                       class="sidebar-link{% if centres_current %} is-active{% endif %}"
+                       data-nav="centres"
+                       data-sidebar-tooltip="Centres"
+                       {% if centres_current %}aria-current="{{ centres_current }}"{% endif %}>
+                        <i class="bi bi-building" aria-hidden="true"></i>
+                        <span class="sidebar-label">Centres</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
 
-    <nav class="d-flex flex-column gap-2">
-
-        <a href="{% url 'dashboard' %}" class="sidebar-link">
-            <i class="bi bi-speedometer2"></i>
-            Dashboard
-        </a>
-
-        <a href="{% url 'enquiry_list' %}" class="sidebar-link">
-            <i class="bi bi-person-lines-fill"></i>
-            Enquiry
-        </a>
-
-        <a href="{% url 'admission_list' %}" class="sidebar-link">
-            <i class="bi bi-person-check"></i>
-            Admissions
-        </a>
-
-    </nav>
+        <div class="app-sidebar-meta">
+            <p class="app-sidebar-branch">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                <span class="sidebar-label">{{ branding.centre_label }}</span>
+            </p>
+            <p class="app-sidebar-version">
+                <span class="sidebar-label">{{ branding.release_label }}</span>
+            </p>
+        </div>
+    </div>
 </aside>

@@ -1,0 +1,9 @@
+P018-B7A regression
+Previous B6: 845
+Collected/Passed dots: 857
+Passed: 857
+Failed: 0
+Browser: 112 combinations, overflow=0, console=0
+Migration: none (dashboard-only); finance latest 0018
+Matrix: 220/220 PASS
+Delta: +12

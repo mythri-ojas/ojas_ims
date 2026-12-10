@@ -1,0 +1,667 @@
+{
+  "verification": "P017-B3.4 seven-width browser",
+  "date": "2026-12-04",
+  "preview": {
+    "settings": "docs/verification/p017-b3-4/preview_settings.py",
+    "host": "127.0.0.1:8794",
+    "database": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_b34_preview\\preview.sqlite3",
+    "neon_or_production": false
+  },
+  "widths": [
+    320,
+    375,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "page_count": 14,
+  "screenshot_count": 98,
+  "expected_combinations": 98,
+  "overflow_failures": 0,
+  "pages": [
+    {
+      "slug": "open-detail",
+      "path": "/finance/fee-followups/1/",
+      "actor": "b34_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-open-detail-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-open-detail-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-open-detail-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-open-detail-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-open-detail-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-open-detail-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-open-detail-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "closure-request-form",
+      "path": "/finance/fee-followups/1/closure/request/",
+      "actor": "b34_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-closure-request-form-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-closure-request-form-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-closure-request-form-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-closure-request-form-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-closure-request-form-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-closure-request-form-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-closure-request-form-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "pending-detail",
+      "path": "/finance/fee-followups/2/",
+      "actor": "b34_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-pending-detail-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-pending-detail-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-pending-detail-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-pending-detail-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-pending-detail-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-pending-detail-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-pending-detail-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "closure-approve",
+      "path": "/finance/fee-followups/2/closure/approve/",
+      "actor": "b34_mgr_a",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-closure-approve-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-closure-approve-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-closure-approve-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-closure-approve-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-closure-approve-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-closure-approve-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-closure-approve-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "closure-reject",
+      "path": "/finance/fee-followups/2/closure/reject/",
+      "actor": "b34_mgr_a",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-closure-reject-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-closure-reject-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-closure-reject-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-closure-reject-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-closure-reject-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-closure-reject-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-closure-reject-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "closure-withdraw",
+      "path": "/finance/fee-followups/2/closure/withdraw/",
+      "actor": "b34_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-closure-withdraw-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-closure-withdraw-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-closure-withdraw-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-closure-withdraw-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-closure-withdraw-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-closure-withdraw-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-closure-withdraw-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "manual-closed-detail",
+      "path": "/finance/fee-followups/3/",
+      "actor": "b34_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-manual-closed-detail-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-manual-closed-detail-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-manual-closed-detail-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-manual-closed-detail-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-manual-closed-detail-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-manual-closed-detail-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-manual-closed-detail-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "auto-closed-detail",
+      "path": "/finance/fee-followups/4/",
+      "actor": "b34_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-auto-closed-detail-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-auto-closed-detail-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-auto-closed-detail-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-auto-closed-detail-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-auto-closed-detail-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-auto-closed-detail-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-auto-closed-detail-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "superseded-history-detail",
+      "path": "/finance/fee-followups/5/",
+      "actor": "b34_cou",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-superseded-history-detail-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-superseded-history-detail-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-superseded-history-detail-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-superseded-history-detail-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-superseded-history-detail-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-superseded-history-detail-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-superseded-history-detail-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "reopen-review-pending",
+      "path": "/finance/fee-followup-reopen-reviews/1/",
+      "actor": "b34_mgr_a",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-reopen-review-pending-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-reopen-review-pending-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-reopen-review-pending-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-reopen-review-pending-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-reopen-review-pending-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-reopen-review-pending-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-reopen-review-pending-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "reopen-resolve-new",
+      "path": "/finance/fee-followup-reopen-reviews/1/",
+      "actor": "b34_mgr_a",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-reopen-resolve-new-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-reopen-resolve-new-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-reopen-resolve-new-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-reopen-resolve-new-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-reopen-resolve-new-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-reopen-resolve-new-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-reopen-resolve-new-1920.png",
+          "overflow": false
+        }
+      ],
+      "equivalence_note": "Same reopen review detail URL; resolution_path pre-selected for new fields visibility."
+    },
+    {
+      "slug": "reopen-resolve-existing",
+      "path": "/finance/fee-followup-reopen-reviews/2/",
+      "actor": "b34_mgr_a",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-reopen-resolve-existing-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-reopen-resolve-existing-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-reopen-resolve-existing-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-reopen-resolve-existing-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-reopen-resolve-existing-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-reopen-resolve-existing-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-reopen-resolve-existing-1920.png",
+          "overflow": false
+        }
+      ],
+      "equivalence_note": "Same reopen review detail URL; resolution_path pre-selected for existing fields visibility."
+    },
+    {
+      "slug": "reopen-resolve-without",
+      "path": "/finance/fee-followup-reopen-reviews/1/",
+      "actor": "b34_mgr_a",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-reopen-resolve-without-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-reopen-resolve-without-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-reopen-resolve-without-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-reopen-resolve-without-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-reopen-resolve-without-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-reopen-resolve-without-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-reopen-resolve-without-1920.png",
+          "overflow": false
+        }
+      ],
+      "equivalence_note": "Same reopen review detail URL; resolution_path pre-selected for without fields visibility."
+    },
+    {
+      "slug": "reopen-review-resolved",
+      "path": "/finance/fee-followup-reopen-reviews/3/",
+      "actor": "b34_mgr_a",
+      "widths": [
+        {
+          "width": 320,
+          "path": "screenshots/b34-reopen-review-resolved-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "path": "screenshots/b34-reopen-review-resolved-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "path": "screenshots/b34-reopen-review-resolved-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "path": "screenshots/b34-reopen-review-resolved-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "path": "screenshots/b34-reopen-review-resolved-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "path": "screenshots/b34-reopen-review-resolved-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "path": "screenshots/b34-reopen-review-resolved-1920.png",
+          "overflow": false
+        }
+      ]
+    }
+  ],
+  "workflow": [
+    {
+      "step": "closure_request_missing_reason",
+      "ok": true
+    },
+    {
+      "step": "closure_request_submit_prg",
+      "ok": true,
+      "url": "http://127.0.0.1:8794/finance/fee-followups/10/"
+    },
+    {
+      "step": "closure_reject_missing_reason",
+      "ok": true
+    },
+    {
+      "step": "closure_reject_prg",
+      "ok": true,
+      "url": "http://127.0.0.1:8794/finance/fee-followups/12/"
+    },
+    {
+      "step": "closure_self_approval_blocked",
+      "ok": true,
+      "url": "http://127.0.0.1:8794/finance/fee-followups/11/"
+    },
+    {
+      "step": "closure_withdraw_prg",
+      "ok": true,
+      "url": "http://127.0.0.1:8794/finance/fee-followups/13/"
+    },
+    {
+      "step": "closure_approve_prg",
+      "ok": true,
+      "url": "http://127.0.0.1:8794/finance/fee-followups/14/"
+    },
+    {
+      "step": "reopen_resolve_missing_reason",
+      "ok": true
+    },
+    {
+      "step": "reopen_resolve_prg",
+      "ok": true,
+      "url": "http://127.0.0.1:8794/finance/fee-followup-reopen-reviews/4/"
+    },
+    {
+      "step": "unauthenticated_redirect",
+      "ok": true,
+      "url": "http://127.0.0.1:8794/accounts/login/?next=/finance/fee-followups/1/closure/request/"
+    }
+  ],
+  "console_errors": [],
+  "playwright": true
+}

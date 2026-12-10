@@ -1,0 +1,989 @@
+{
+  "total": 140,
+  "screens": 20,
+  "overflows": 0,
+  "console_error_screens": 0,
+  "failed_request_screens": 0,
+  "results": [
+    {
+      "screen": "01_login",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_dashboard",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_dashboard",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_dashboard",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_dashboard",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_dashboard",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_dashboard",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_dashboard",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_enquiry_list",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_enquiry_list",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_enquiry_list",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_enquiry_list",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_enquiry_list",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_enquiry_list",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_enquiry_list",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_enquiry_create",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_enquiry_create",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_enquiry_create",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_enquiry_create",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_enquiry_create",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_enquiry_create",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_enquiry_create",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_enquiry_followups",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_enquiry_followups",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_enquiry_followups",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_enquiry_followups",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_enquiry_followups",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_enquiry_followups",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_enquiry_followups",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_course_list",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_course_list",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_course_list",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_course_list",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_course_list",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_course_list",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_course_list",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_course_create",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_course_create",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_course_create",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_course_create",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_course_create",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_course_create",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_course_create",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "08_faculty_list",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "08_faculty_list",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "08_faculty_list",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "08_faculty_list",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "08_faculty_list",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "08_faculty_list",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "08_faculty_list",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "09_faculty_create",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "09_faculty_create",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "09_faculty_create",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "09_faculty_create",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "09_faculty_create",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "09_faculty_create",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "09_faculty_create",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "10_batch_list",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "10_batch_list",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "10_batch_list",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "10_batch_list",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "10_batch_list",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "10_batch_list",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "10_batch_list",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "11_batch_create",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "11_batch_create",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "11_batch_create",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "11_batch_create",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "11_batch_create",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "11_batch_create",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "11_batch_create",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "12_admission_list",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "12_admission_list",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "12_admission_list",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "12_admission_list",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "12_admission_list",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "12_admission_list",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "12_admission_list",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "13_admission_create",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "13_admission_create",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "13_admission_create",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "13_admission_create",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "13_admission_create",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "13_admission_create",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "13_admission_create",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "14_enquiry_edit",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "14_enquiry_edit",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "14_enquiry_edit",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "14_enquiry_edit",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "14_enquiry_edit",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "14_enquiry_edit",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "14_enquiry_edit",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "15_enquiry_convert",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "15_enquiry_convert",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "15_enquiry_convert",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "15_enquiry_convert",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "15_enquiry_convert",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "15_enquiry_convert",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "15_enquiry_convert",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "16_admission_detail",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "16_admission_detail",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "16_admission_detail",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "16_admission_detail",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "16_admission_detail",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "16_admission_detail",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "16_admission_detail",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "17_centre_list",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "17_centre_list",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "17_centre_list",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "17_centre_list",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "17_centre_list",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "17_centre_list",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "17_centre_list",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "18_centre_select",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "18_centre_select",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "18_centre_select",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "18_centre_select",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "18_centre_select",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "18_centre_select",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "18_centre_select",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "19_dashboard_cou",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "19_dashboard_cou",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "19_dashboard_cou",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "19_dashboard_cou",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "19_dashboard_cou",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "19_dashboard_cou",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "19_dashboard_cou",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "20_enquiry_search",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "20_enquiry_search",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "20_enquiry_search",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "20_enquiry_search",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "20_enquiry_search",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "20_enquiry_search",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "20_enquiry_search",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    }
+  ]
+}

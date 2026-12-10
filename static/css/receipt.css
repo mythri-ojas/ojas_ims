@@ -1,0 +1,336 @@
+/* Official fee payment receipt — screen preview + A5 print (P016-B3) */
+
+:root {
+  --rx-navy: #071b36;
+  --rx-teal: #167d83;
+  --rx-blue: #225b78;
+  --rx-text: #172b42;
+  --rx-muted: #64748b;
+  --rx-border: #e2e8f0;
+  --rx-surface: #ffffff;
+  --rx-light-teal: #e7f3f2;
+  --rx-void: #b91c1c;
+}
+
+.ojas-receipt-preview-wrap {
+  max-width: 148mm;
+  margin-inline: auto;
+}
+
+.ojas-receipt {
+  position: relative;
+  background: var(--rx-surface);
+  color: var(--rx-text);
+  border: 1px solid var(--rx-border);
+  border-radius: 0.5rem;
+  padding: 1.25rem 1.35rem;
+  font-family: "Inter", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.ojas-receipt__header {
+  margin-bottom: 0.75rem;
+}
+
+.ojas-receipt__brand {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+
+.ojas-receipt__logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ojas-receipt__logo-fallback {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rx-light-teal);
+  color: var(--rx-navy);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-align: center;
+  padding: 0.25rem;
+  flex-shrink: 0;
+}
+
+.ojas-receipt__short-name {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--rx-navy);
+}
+
+.ojas-receipt__company,
+.ojas-receipt__contact {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  color: var(--rx-text);
+  line-height: 1.35;
+}
+
+.ojas-receipt__identity {
+  text-align: center;
+  border-top: 2px solid var(--rx-teal);
+  padding-top: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.ojas-receipt__title {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rx-navy);
+}
+
+.ojas-receipt__meta,
+.ojas-receipt__copy {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: var(--rx-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  justify-content: center;
+}
+
+.ojas-receipt__section {
+  margin-bottom: 0.85rem;
+}
+
+.ojas-receipt__section-title {
+  margin: 0 0 0.35rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rx-teal);
+}
+
+.ojas-receipt__dl {
+  margin: 0;
+  display: grid;
+  gap: 0.25rem 0.75rem;
+}
+
+.ojas-receipt__dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.35rem;
+}
+
+.ojas-receipt__dl dt {
+  margin: 0;
+  color: var(--rx-muted);
+  font-weight: 500;
+  font-size: 0.82rem;
+}
+
+.ojas-receipt__dl dd {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--rx-text);
+  overflow-wrap: anywhere;
+}
+
+.ojas-receipt__fees {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ojas-receipt__fees th,
+.ojas-receipt__fees td {
+  border: 1px solid var(--rx-border);
+  padding: 0.35rem 0.5rem;
+}
+
+.ojas-receipt__fees th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--rx-muted);
+}
+
+.ojas-receipt__money {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ojas-receipt__fees-current {
+  background: var(--rx-light-teal);
+}
+
+.ojas-receipt__fees-current th,
+.ojas-receipt__fees-current td {
+  color: var(--rx-navy);
+  font-weight: 700;
+}
+
+.ojas-receipt__amount {
+  background: var(--rx-light-teal);
+  border-radius: 0.35rem;
+  padding: 0.65rem 0.75rem;
+}
+
+.ojas-receipt__amount-figure {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--rx-navy);
+}
+
+.ojas-receipt__amount-words {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--rx-text);
+}
+
+.ojas-receipt__footer {
+  border-top: 1px solid var(--rx-border);
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  text-align: center;
+  color: var(--rx-muted);
+  font-size: 0.78rem;
+}
+
+.ojas-receipt__footer p {
+  margin: 0.15rem 0;
+}
+
+.ojas-receipt__void-banner {
+  border: 2px solid var(--rx-void);
+  color: var(--rx-void);
+  background: #fef2f2;
+  text-align: center;
+  padding: 0.5rem 0.65rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.ojas-receipt__void-meta {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.ojas-receipt--void::before {
+  content: "VOID";
+  position: absolute;
+  inset: 35% 0 auto;
+  text-align: center;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--rx-void);
+  opacity: 0.12;
+  transform: rotate(-28deg);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ojas-receipt--void > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ojas-receipt-print-page {
+  margin: 0;
+  background: #f8fafc;
+  color: var(--rx-text);
+}
+
+.ojas-receipt-print-toolbar {
+  max-width: 148mm;
+  margin: 1rem auto;
+  padding: 0 1rem;
+}
+
+.ojas-receipt-print-page .ojas-receipt {
+  max-width: 148mm;
+  margin: 0 auto 1.5rem;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 8%);
+}
+
+@media (max-width: 575.98px) {
+  .ojas-receipt {
+    padding: 1rem;
+  }
+
+  .ojas-receipt__dl > div {
+    grid-template-columns: 1fr;
+  }
+
+  .ojas-receipt__brand {
+    flex-direction: column;
+  }
+}
+
+@page {
+  size: A5 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  .no-print,
+  .ojas-receipt-print-toolbar,
+  .ojas-shell,
+  .ojas-sidebar,
+  .ojas-topbar,
+  .ojas-breadcrumb,
+  .ojas-page-header,
+  .ojas-receipt-actions,
+  .btn {
+    display: none !important;
+  }
+
+  body,
+  .ojas-receipt-print-page {
+    background: #fff !important;
+  }
+
+  .ojas-receipt-preview-wrap,
+  .ojas-receipt-print-page .ojas-receipt {
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .ojas-receipt {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    break-inside: avoid;
+  }
+
+  .ojas-receipt--void::before {
+    opacity: 0.22;
+    color: #000;
+  }
+
+  .ojas-receipt__void-banner {
+    background: #fff;
+    border-color: #000;
+    color: #000;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
+}

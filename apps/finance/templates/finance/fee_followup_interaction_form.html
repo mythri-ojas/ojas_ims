@@ -1,0 +1,139 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Record interaction | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Record interaction</h1>
+        <p class="text-secondary mb-0">
+            {{ follow_up.follow_up_number }} · {{ admission.admission_number }} · {{ admission.student_name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Back to detail</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Read-only context</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Admission</dt>
+                    <dd class="col-sm-7">{{ admission.admission_number }}</dd>
+                    <dt class="col-sm-5">Student</dt>
+                    <dd class="col-sm-7">{{ admission.student_name }}</dd>
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }}</dd>
+                    <dt class="col-sm-5">Agreed fee</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-5">Valid paid</dt>
+                    <dd class="col-sm-7 tabular-nums">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-5">Outstanding</dt>
+                    <dd class="col-sm-7 fw-semibold tabular-nums">{{ summary.outstanding|inr }}</dd>
+                    <dt class="col-sm-5">Current owner</dt>
+                    <dd class="col-sm-7">{{ follow_up.assigned_to.get_full_name|default:follow_up.assigned_to.username }}</dd>
+                </dl>
+                {% if current_promise_summary %}
+                <hr>
+                <h3 class="h6 text-secondary">Current promise</h3>
+                <p class="mb-1">Status: {{ current_promise_summary.status_label }}</p>
+                <p class="mb-1">Promised date: {{ current_promise.promised_payment_date|date:"d M Y" }}</p>
+                <p class="mb-0">
+                    Amount:
+                    {% if current_promise_summary.amount_specified %}
+                    <span class="tabular-nums">{{ current_promise_summary.promised_amount|inr }}</span>
+                    {% else %}
+                    Amount not specified
+                    {% endif %}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Interaction</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.expected_current_promise_id }}
+                    {{ form.expected_assignment_history_id }}
+                    {{ form.expected_change_event_id }}
+                    {{ form.expected_latest_interaction_id }}
+                    {{ form.idempotency_key }}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.contact_method.id_for_label }}">Contact method</label>
+                        {{ form.contact_method }}
+                        {% if form.contact_method.errors %}<div class="invalid-feedback d-block">{{ form.contact_method.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.outcome.id_for_label }}">Communication outcome</label>
+                        {{ form.outcome }}
+                        {% if form.outcome.errors %}<div class="invalid-feedback d-block">{{ form.outcome.errors|striptags }}</div>{% endif %}
+                        <div class="form-text">Closed is reserved for the approved closure workflow and is not available here.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.remarks.id_for_label }}">Remarks</label>
+                        {{ form.remarks }}
+                        {% if form.remarks.errors %}<div class="invalid-feedback d-block">{{ form.remarks.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.next_follow_up_date.id_for_label }}">Next follow-up date</label>
+                        {{ form.next_follow_up_date }}
+                        {% if form.next_follow_up_date.errors %}<div class="invalid-feedback d-block">{{ form.next_follow_up_date.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.past_next_date_reason.id_for_label }}">Past next-date reason</label>
+                        {{ form.past_next_date_reason }}
+                        {% if form.past_next_date_reason.errors %}<div class="invalid-feedback d-block">{{ form.past_next_date_reason.errors|striptags }}</div>{% endif %}
+                        <div class="form-text">Required only when the next follow-up date is before today.</div>
+                    </div>
+
+                    <div class="border rounded p-3 mb-3" id="promise-fields">
+                        <h3 class="h6">Promised to Pay details</h3>
+                        <p class="small text-secondary">Complete these fields when the outcome is Promised to Pay. Selecting WhatsApp or Email records the method only — no message is sent.</p>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.promised_payment_date.id_for_label }}">Promised payment date</label>
+                            {{ form.promised_payment_date }}
+                            {% if form.promised_payment_date.errors %}<div class="invalid-feedback d-block">{{ form.promised_payment_date.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.promised_payment_amount.id_for_label }}">Promised amount (optional)</label>
+                            {{ form.promised_payment_amount }}
+                            {% if form.promised_payment_amount.errors %}<div class="invalid-feedback d-block">{{ form.promised_payment_amount.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.past_promised_date_reason.id_for_label }}">Past promised-date reason</label>
+                            {{ form.past_promised_date_reason }}
+                            {% if form.past_promised_date_reason.errors %}<div class="invalid-feedback d-block">{{ form.past_promised_date_reason.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% if has_current_promise %}
+                        <div class="form-check">
+                            {{ form.replace_current_promise }}
+                            <label class="form-check-label" for="{{ form.replace_current_promise.id_for_label }}">
+                                Replace the current payment promise and preserve its history
+                            </label>
+                            {% if form.replace_current_promise.errors %}<div class="invalid-feedback d-block">{{ form.replace_current_promise.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="ojas-actions">
+                        <button type="submit" class="btn btn-primary">Save interaction</button>
+                        <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

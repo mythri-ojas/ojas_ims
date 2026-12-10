@@ -1,0 +1,5 @@
+﻿P018-A isolated verification
+check: OK
+makemigrations --check --dry-run: No changes detected
+pytest: 690 collected, 690 passed (exit 0)
+receipt base defaults: ISSUANCE=False EXTERNAL=False VOID_READY=True SYNTHETIC=False

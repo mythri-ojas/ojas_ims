@@ -1,0 +1,74 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Approve closure | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Approve closure request</h1>
+        <p class="text-secondary mb-0">{{ follow_up.follow_up_number }} · {{ admission.student_name }}</p>
+    </div>
+    <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Back to follow-up</a>
+</div>
+
+<div class="alert alert-warning" role="alert">
+    <p class="mb-0 fw-semibold">Closing this follow-up does not waive fees or change the admission ledger.</p>
+    <p class="mb-0 small">Outstanding amounts remain collectible after closure.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Request</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Requested by</dt>
+                    <dd class="col-sm-7">{{ closure_request.requested_by.username }}</dd>
+                    <dt class="col-sm-5">Requested at</dt>
+                    <dd class="col-sm-7">{{ closure_request.requested_at|date:"d M Y H:i" }}</dd>
+                    <dt class="col-sm-5">Reason</dt>
+                    <dd class="col-sm-7">{{ closure_request.request_reason }}</dd>
+                    <dt class="col-sm-5">Current outstanding</dt>
+                    <dd class="col-sm-7 fw-semibold tabular-nums">{{ summary.outstanding|inr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <form method="post" novalidate
+                      onsubmit="return confirm('Approve closure for this follow-up? Fees are not waived.');">
+                    {% csrf_token %}
+                    {{ form.expected_request_id }}
+                    {{ form.expected_assignment_history_id }}
+                    {{ form.expected_change_event_id }}
+                    {{ form.expected_interaction_id }}
+                    {{ form.expected_current_promise_id }}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.shown_outstanding.id_for_label }}">Outstanding at approval</label>
+                        {{ form.shown_outstanding }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.decision_reason.id_for_label }}">Decision remarks (optional)</label>
+                        {{ form.decision_reason }}
+                        {% if form.decision_reason.errors %}
+                        <div class="invalid-feedback d-block">{{ form.decision_reason.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="ojas-actions">
+                        <button type="submit" class="btn btn-primary">Approve closure</button>
+                        <a href="{% url 'fee_followup_detail' follow_up.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,73 +1,665 @@
+/* Application shell. Colors and sizes come from design-tokens.css. */
 
 body {
     margin: 0;
-    background: #f5f7fb;
-    font-family: Arial, sans-serif;
+}
+
+.skip-link {
+    position: absolute;
+    left: var(--ojas-space-3);
+    top: 0;
+    transform: translateY(-150%);
+    z-index: 1080;
+    padding: var(--ojas-space-2) var(--ojas-space-4);
+    background: var(--ojas-surface);
+    color: var(--ojas-brand-navy);
+    border: 1px solid var(--ojas-border);
+    border-radius: var(--ojas-radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: var(--ojas-space-3);
+    transform: none;
 }
 
 .app-wrapper {
     display: flex;
+    align-items: stretch;
     min-height: 100vh;
+    max-width: 100%;
+    background: var(--ojas-background);
 }
 
-.app-sidebar {
-    width: 240px;
-    min-height: 100vh;
-    flex-shrink: 0;
-    background: #17324d;
-    color: white;
-    padding: 24px 16px;
+.app-sidebar.offcanvas-lg {
+    --bs-offcanvas-width: min(18rem, calc(100vw - 2.5rem));
+    --bs-offcanvas-bg: var(--ojas-sidebar);
+    background-color: var(--ojas-sidebar);
+    color: var(--ojas-sidebar-text);
+    border: 0;
 }
 
-.sidebar-link {
+.app-sidebar-top,
+.app-sidebar-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.app-sidebar-top {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ojas-space-2);
+    padding: var(--ojas-space-5) var(--ojas-space-3) var(--ojas-space-3);
+}
+
+.app-sidebar-body {
+    flex: 1 1 auto;
+    gap: var(--ojas-space-4);
+    padding: 0 var(--ojas-space-3) var(--ojas-space-4);
+    overflow: hidden;
+}
+
+.app-sidebar-close {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    flex: 0 0 44px;
+    opacity: 1;
+}
+
+.app-brand {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.app-brand-link {
     display: flex;
     align-items: center;
-    gap: 12px;
-    color: white;
+    gap: var(--ojas-space-3);
+    min-width: 0;
+    min-height: 44px;
+    color: var(--ojas-surface);
     text-decoration: none;
-    padding: 12px 15px;
-    border-radius: 8px;
 }
 
-.sidebar-link:hover {
-    background: #284e70;
-    color: white;
+.app-brand-link:hover {
+    color: var(--ojas-surface);
 }
 
-.app-main {
-    flex: 1;
+.app-brand-logo {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: 0.2rem;
+    background: var(--ojas-brand-navy);
+    border-radius: var(--ojas-radius-sm);
+}
+
+.app-brand-logo:empty {
+    display: none;
+}
+
+.ojas-brand-logo-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 4.5rem;
+    max-height: 4.5rem;
+    object-fit: contain;
+    object-position: center;
+    border-radius: calc(var(--ojas-radius-sm) - 1px);
+}
+
+.app-brand-compact {
+    display: none;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ojas-radius-sm);
+    background: color-mix(in srgb, var(--ojas-brand-teal) 22%, var(--ojas-brand-navy));
+    font-family: var(--ojas-font-heading);
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--ojas-surface);
+}
+
+.app-brand-copy {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
 }
 
-.app-topbar {
+.app-brand-name {
+    font-family: var(--ojas-font-heading);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ojas-surface);
+}
+
+.app-brand-company {
+    margin-top: 2px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--ojas-sidebar-text);
+}
+
+/* Logo already carries the company lockup; keep the subtitle for fallback only. */
+.ojas-branding--sidebar:not(.is-logo-fallback) .ojas-branding-company-fallback {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.ojas-branding--sidebar.is-logo-fallback .app-brand-logo {
+    display: none;
+}
+
+.ojas-branding--sidebar .ojas-branding-fallback {
+    display: none;
+}
+
+.ojas-branding--sidebar.is-logo-fallback .ojas-branding-fallback {
+    display: none;
+}
+
+.ojas-branding--logo {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ojas-space-2);
+}
+
+.ojas-branding--logo .ojas-brand-logo-img {
+    width: 8rem;
+    height: 8rem;
+    max-width: 8rem;
+    max-height: 8rem;
+}
+
+.ojas-branding--logo.is-logo-fallback .ojas-brand-logo-img {
+    display: none;
+}
+
+.ojas-branding--logo .ojas-branding-fallback[hidden] {
+    display: none !important;
+}
+
+.ojas-branding--logo.is-logo-fallback .ojas-branding-fallback {
+    display: flex;
+    flex-direction: column;
+}
+
+.ojas-branding--text,
+.ojas-branding-fallback {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.ojas-branding-product {
+    font-family: var(--ojas-font-heading);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: inherit;
+}
+
+.ojas-branding--text .ojas-branding-product,
+.ojas-branding-fallback .ojas-branding-product {
+    font-size: 1.25rem;
+    color: var(--ojas-brand-navy);
+}
+
+.ojas-branding--text .ojas-branding-company,
+.ojas-branding-fallback .ojas-branding-company {
+    font-size: 0.75rem;
+    color: var(--ojas-text-secondary);
+}
+
+.app-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.app-nav-heading {
+    margin: var(--ojas-space-2) 0 var(--ojas-space-2);
+    padding-inline: var(--ojas-space-3);
+    font-family: var(--ojas-font-body);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--ojas-sidebar-text);
+}
+
+.app-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ojas-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-sidebar .sidebar-link {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 16px 24px;
-    background: white;
-    border-bottom: 1px solid #e5e7eb;
+    gap: var(--ojas-space-3);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--ojas-space-2) var(--ojas-space-3);
+    border-radius: var(--ojas-radius-sm);
+    color: var(--ojas-sidebar-text);
+    font-family: var(--ojas-font-body);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-sidebar .sidebar-link .bi {
+    flex: 0 0 1.25rem;
+    width: 1.25rem;
+    font-size: 1.125rem;
+    text-align: center;
+}
+
+.app-sidebar .sidebar-link:hover {
+    background: var(--ojas-sidebar-hover);
+    color: var(--ojas-sidebar-text);
+}
+
+.app-sidebar .sidebar-link.is-active {
+    background: var(--ojas-sidebar-active);
+    color: var(--ojas-surface);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--ojas-surface);
+}
+
+.app-sidebar .sidebar-link.is-active:hover {
+    background: var(--ojas-primary-hover);
+    color: var(--ojas-surface);
+}
+
+.app-sidebar-meta {
+    margin-top: auto;
+    padding-top: var(--ojas-space-3);
+    border-top: 1px solid color-mix(in srgb, var(--ojas-sidebar-text) 22%, transparent);
+}
+
+.app-sidebar-branch,
+.app-sidebar-version {
+    display: flex;
+    align-items: center;
+    gap: var(--ojas-space-2);
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--ojas-sidebar-text);
+}
+
+.app-sidebar-version {
+    margin-top: var(--ojas-space-1);
+}
+
+.app-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 100vh;
+    background: var(--ojas-background);
+}
+
+.app-topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "toggle context account";
+    align-items: center;
+    column-gap: var(--ojas-space-3);
+    flex: 0 0 auto;
+    min-height: var(--ojas-topbar-height);
+    padding: 0 var(--ojas-space-3);
+    position: relative;
+    z-index: 1020;
+    background: var(--ojas-surface);
+    border-bottom: 1px solid var(--ojas-border);
+    box-shadow: var(--ojas-shadow-sm);
+}
+
+.app-sidebar-toggle {
+    grid-area: toggle;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ojas-radius-sm);
+    background: transparent;
+    color: var(--ojas-text-primary);
+    font-size: 1.375rem;
+}
+
+.app-sidebar-toggle:hover {
+    background: var(--ojas-background);
+}
+
+.app-topbar-brand,
+.app-breadcrumbs {
+    grid-area: context;
+    min-width: 0;
+}
+
+.app-topbar-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ojas-brand-navy);
+    font-family: var(--ojas-font-heading);
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+}
+
+.app-breadcrumbs {
+    display: none;
+}
+
+.app-breadcrumbs .breadcrumb {
+    display: flex;
+    flex-wrap: nowrap;
+    min-width: 0;
+    margin: 0;
+    --bs-breadcrumb-divider: "/";
+}
+
+.app-breadcrumbs .breadcrumb-item {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ojas-text-secondary);
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-breadcrumbs .breadcrumb-item:not(:last-child) {
+    flex: 0 1 auto;
+}
+
+.app-breadcrumbs .breadcrumb-item:last-child {
+    flex: 1 1 auto;
+}
+
+.app-breadcrumbs .breadcrumb-item.active {
+    color: var(--ojas-text-primary);
+    font-weight: 600;
+}
+
+.app-breadcrumbs .breadcrumb-item a {
+    color: var(--ojas-text-secondary);
+    text-decoration: none;
+}
+
+.app-breadcrumbs .breadcrumb-item a:hover {
+    color: var(--ojas-primary-hover);
+    text-decoration: underline;
+}
+
+.app-user-menu {
+    grid-area: account;
+    justify-self: end;
+    min-width: 0;
+}
+
+.app-user-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ojas-space-2);
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--ojas-space-1) var(--ojas-space-2);
+    border: 0;
+    border-radius: var(--ojas-radius-md);
+    background: transparent;
+    color: var(--ojas-text-primary);
+}
+
+.app-user-button:hover {
+    background: var(--ojas-background);
+}
+
+.app-user-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 999px;
+    background: var(--ojas-primary-light);
+    color: var(--ojas-brand-navy);
+    font-family: var(--ojas-font-heading);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.app-user-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    line-height: 1.2;
+}
+
+.app-user-name,
+.app-user-role {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-user-name {
+    color: var(--ojas-text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.app-user-role {
+    color: var(--ojas-text-secondary);
+    font-size: 0.75rem;
+}
+
+.app-user-dropdown {
+    min-width: 15rem;
+    max-width: min(18rem, calc(100vw - 1.5rem));
+    padding: var(--ojas-space-2);
+}
+
+.app-user-dropdown-id {
+    display: flex;
+    align-items: center;
+    gap: var(--ojas-space-3);
+    min-width: 0;
+    padding: var(--ojas-space-2);
+}
+
+.app-user-dropdown-copy {
+    min-width: 0;
+}
+
+.app-user-dropdown .app-user-name,
+.app-user-dropdown .app-user-role {
+    max-width: none;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.app-logout-form {
+    margin: 0;
+}
+
+.app-user-dropdown .dropdown-item.app-logout-button {
+    display: flex;
+    align-items: center;
+    gap: var(--ojas-space-2);
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ojas-danger);
+    font-weight: 600;
+    text-align: left;
+}
+
+.app-user-dropdown .dropdown-item.app-logout-button:hover,
+.app-user-dropdown .dropdown-item.app-logout-button:focus {
+    background: var(--ojas-danger-light);
+    color: var(--ojas-danger);
 }
 
 .app-content {
-    padding: 24px;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--ojas-space-3);
+    overflow-x: clip;
+    overflow-wrap: break-word;
 }
 
-.card {
-    border-radius: 12px;
+.app-messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ojas-space-3);
+    margin-bottom: var(--ojas-space-4);
 }
 
-@media (max-width: 768px) {
-    .app-wrapper {
-        flex-direction: column;
+@media (min-width: 576px) {
+    .app-content {
+        padding: var(--ojas-space-4);
+    }
+}
+
+@media (min-width: 768px) {
+    .app-topbar {
+        padding-inline: var(--ojas-space-5);
     }
 
-    .app-sidebar {
-        width: 100%;
-        min-height: auto;
+    .app-topbar-brand {
+        display: none;
+    }
+
+    .app-breadcrumbs {
+        display: block;
+    }
+
+    .app-content {
+        padding: var(--ojas-space-5);
+    }
+}
+
+@media (min-width: 992px) {
+    .app-sidebar.offcanvas-lg {
+        display: flex !important;
+        flex-direction: column !important;
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        flex: 0 0 var(--ojas-sidebar-width);
+        width: var(--ojas-sidebar-width) !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow: hidden;
+        visibility: visible !important;
+        background-color: var(--ojas-sidebar) !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-right: 1px solid color-mix(in srgb, var(--ojas-sidebar-text) 16%, transparent) !important;
+    }
+
+    .app-sidebar.offcanvas-lg .offcanvas-body {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        flex-direction: column !important;
+        min-height: 0;
+        padding: 0 var(--ojas-space-3) var(--ojas-space-4);
+        overflow: hidden;
+    }
+
+    .app-sidebar.offcanvas-lg .app-sidebar-meta {
+        margin-top: auto;
+    }
+
+    html.sidebar-collapsed .app-sidebar.offcanvas-lg {
+        flex-basis: var(--ojas-sidebar-width-collapsed);
+        width: var(--ojas-sidebar-width-collapsed) !important;
+    }
+
+    html.sidebar-collapsed .app-brand-compact {
+        display: inline-flex;
+    }
+
+    html.sidebar-collapsed .app-brand-logo,
+    html.sidebar-collapsed .app-brand-copy,
+    html.sidebar-collapsed .sidebar-label,
+    html.sidebar-collapsed .app-nav-heading,
+    html.sidebar-collapsed .app-sidebar-meta {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    html.sidebar-collapsed .app-brand-link,
+    html.sidebar-collapsed .app-sidebar .sidebar-link {
+        justify-content: center;
+        gap: 0;
+        padding-inline: 0;
+    }
+
+    html.sidebar-collapsed .app-sidebar-top {
+        justify-content: center;
+        padding-inline: var(--ojas-space-2);
+    }
+
+    html.sidebar-collapsed .app-brand {
+        flex: 0 0 auto;
     }
 
     .app-topbar {
-        flex-wrap: wrap;
-        gap: 12px;
+        padding-inline: var(--ojas-space-6);
+    }
+
+    .app-content {
+        padding: var(--ojas-space-6);
     }
 }

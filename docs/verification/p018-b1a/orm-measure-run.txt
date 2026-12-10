@@ -1,0 +1,10 @@
+﻿categories N=0 queries=4
+categories N=10 queries=5
+categories N=100 queries=5
+categories N=500 queries=5
+categories N=1000 queries=5
+dashboard N=0 queries=22
+dashboard N=10 queries=25
+dashboard N=100 queries=25
+dashboard N=500 queries=25
+dashboard N=1000 queries=25

@@ -1,0 +1,352 @@
+{
+  "total": 49,
+  "expected": 49,
+  "overflows": 0,
+  "console_error_screens": 0,
+  "failed_request_screens": 0,
+  "results": [
+    {
+      "screen": "01_login",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "01_login",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_director_dashboard",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_director_dashboard",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_director_dashboard",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_director_dashboard",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_director_dashboard",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_director_dashboard",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "02_director_dashboard",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_counsellor_enquiries",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_counsellor_enquiries",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_counsellor_enquiries",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_counsellor_enquiries",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_counsellor_enquiries",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_counsellor_enquiries",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "03_counsellor_enquiries",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_admission_list",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_admission_list",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_admission_list",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_admission_list",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_admission_list",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_admission_list",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "04_admission_list",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_expense_list",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_expense_list",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_expense_list",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_expense_list",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_expense_list",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_expense_list",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "05_expense_list",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_faculty_compensation",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_faculty_compensation",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_faculty_compensation",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_faculty_compensation",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_faculty_compensation",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_faculty_compensation",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "06_faculty_compensation",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_unified_finance",
+      "width": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_unified_finance",
+      "width": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_unified_finance",
+      "width": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_unified_finance",
+      "width": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_unified_finance",
+      "width": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_unified_finance",
+      "width": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    },
+    {
+      "screen": "07_unified_finance",
+      "width": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "failed_requests": 0
+    }
+  ]
+}

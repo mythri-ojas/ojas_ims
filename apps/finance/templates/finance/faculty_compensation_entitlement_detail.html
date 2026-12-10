@@ -1,0 +1,160 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Faculty Entitlement | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Faculty entitlement</h1>
+        <p class="text-secondary mb-0">
+            {{ entitlement.entitlement_number|default:"Draft (unnumbered)" }} — obligation and settlement (payouts are not expenses).
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-start">
+        <a class="btn btn-light" href="{% url 'faculty_compensation_entitlement_list' %}">Back</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_payout_list' %}">Payouts</a>
+        {% if can_draft_faculty_compensation_entitlements %}
+            {% if entitlement.approval_status == "DRAFT" %}
+            <a class="btn btn-outline-primary" href="{% url 'faculty_compensation_entitlement_revise' entitlement.pk %}">Revise</a>
+            <form method="post" action="{% url 'faculty_compensation_entitlement_submit' entitlement.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Submit for approval</button>
+            </form>
+            {% endif %}
+            {% if entitlement.approval_status == "PENDING_APPROVAL" %}
+            <form method="post" action="{% url 'faculty_compensation_entitlement_withdraw' entitlement.pk %}" class="d-flex flex-wrap gap-2">
+                {% csrf_token %}
+                <input class="form-control" style="max-width:14rem" name="reason" required placeholder="Withdraw reason">
+                <button type="submit" class="btn btn-outline-danger">Withdraw</button>
+            </form>
+            {% endif %}
+            {% if can_reopen_this_entitlement %}
+            <form method="post" action="{% url 'faculty_compensation_entitlement_reopen' entitlement.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary">Reopen to draft</button>
+            </form>
+            {% endif %}
+        {% endif %}
+        {% if can_decide_this_entitlement %}
+        <form method="post" action="{% url 'faculty_compensation_entitlement_approve' entitlement.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">Approve</button>
+        </form>
+        <form method="post" action="{% url 'faculty_compensation_entitlement_reject' entitlement.pk %}" class="d-flex flex-wrap gap-2">
+            {% csrf_token %}
+            <input class="form-control" style="max-width:14rem" name="reason" required placeholder="Rejection reason">
+            <button type="submit" class="btn btn-outline-danger">Reject</button>
+        </form>
+        {% endif %}
+        {% if can_cancel_this_entitlement %}
+        <form method="post" action="{% url 'faculty_compensation_entitlement_cancel' entitlement.pk %}" class="d-flex flex-wrap gap-2">
+            {% csrf_token %}
+            <input class="form-control" style="max-width:14rem" name="reason" required placeholder="Cancel reason">
+            <button type="submit" class="btn btn-outline-danger">Cancel approved</button>
+        </form>
+        {% endif %}
+        {% if can_record_payout %}
+        <a class="btn btn-primary" href="{% url 'faculty_compensation_payout_create' entitlement.pk %}">Record payout</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if entitlement.approval_status == "APPROVED" %}
+<section class="ojas-kpi-grid mb-4" aria-label="Settlement summary">
+    <div class="ojas-kpi-card ojas-kpi-card--primary">
+        <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Approved</span></div>
+        <p class="ojas-kpi-value mb-0">₹{{ settlement.approved_amount }}</p>
+    </div>
+    <div class="ojas-kpi-card ojas-kpi-card--success">
+        <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Valid paid</span></div>
+        <p class="ojas-kpi-value mb-0">₹{{ settlement.valid_paid }}</p>
+    </div>
+    <div class="ojas-kpi-card ojas-kpi-card--neutral">
+        <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Outstanding</span></div>
+        <p class="ojas-kpi-value mb-0">₹{{ settlement.outstanding }}</p>
+    </div>
+    <div class="ojas-kpi-card ojas-kpi-card--neutral">
+        <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Settlement</span></div>
+        <p class="ojas-kpi-value mb-0">{{ settlement.settlement_status }}</p>
+    </div>
+</section>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0 mb-4">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Obligation details</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Faculty</dt><dd class="col-sm-8">{{ entitlement.faculty_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Course</dt><dd class="col-sm-8">{{ entitlement.course_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Centre</dt><dd class="col-sm-8">{{ entitlement.centre_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Configuration</dt><dd class="col-sm-8">{{ entitlement.agreement_number_snapshot|default:entitlement.agreement_id }}</dd>
+                    <dt class="col-sm-4">Scheme</dt><dd class="col-sm-8">{{ entitlement.get_scheme_snapshot_display }}</dd>
+                    <dt class="col-sm-4">Period</dt><dd class="col-sm-8">{{ entitlement.period_start|date:"d M Y" }} – {{ entitlement.period_end|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Batch</dt><dd class="col-sm-8">{{ entitlement.batch_number_snapshot|default:"All matching batches" }}</dd>
+                    <dt class="col-sm-4">Calculated amount</dt><dd class="col-sm-8">₹{{ entitlement.calculated_amount }}</dd>
+                    <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ entitlement.get_approval_status_display }}</dd>
+                    {% if entitlement.approved_by %}<dt class="col-sm-4">Approved by</dt><dd class="col-sm-8">{{ entitlement.approved_by.get_username }} · {{ entitlement.approved_at|date:"d M Y H:i" }}</dd>{% endif %}
+                    <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">{{ entitlement.notes|default:"—" }}</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Payment history</h2>
+                {% if payouts %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Number</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Mode</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pay in payouts %}
+                            <tr>
+                                <td>{{ pay.payout_number }}</td>
+                                <td>{{ pay.payment_date|date:"d M Y" }}</td>
+                                <td>₹{{ pay.amount }}</td>
+                                <td>{{ pay.get_mode_display }}</td>
+                                <td>{{ pay.get_status_display }}</td>
+                                <td><a class="btn btn-sm btn-outline-primary" href="{% url 'faculty_compensation_payout_detail' pay.pk %}">View</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-secondary mb-0">No payouts recorded.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Lifecycle history</h2>
+                {% if history %}
+                <ol class="list-group list-group-flush">
+                    {% for event in history %}
+                    <li class="list-group-item px-0">
+                        <div class="fw-semibold">{{ event.get_event_type_display }}</div>
+                        <div class="small text-muted">{{ event.acted_at|date:"d M Y H:i" }}{% if event.actor %} · {{ event.actor.get_username }}{% endif %}</div>
+                        {% if event.reason %}<div class="small">{{ event.reason }}</div>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="text-secondary mb-0">No history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+﻿P018-CF consolidated regression
+Previous B1A: 727
+Collected: 748
+Passed: 748
+Failed: 0
+Centre tests: 13
+Membership tests: 8

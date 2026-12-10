@@ -1,0 +1,457 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Expense reports | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Expense reports</h1>
+        <p class="text-secondary mb-0">
+            Authoritative obligations vs recorded payments.
+            Period: <span class="fw-semibold">{{ period.label }}</span>.
+            Payable balances are <span class="fw-semibold">current as of {{ overview.as_of|date:"d M Y" }} (IST)</span> — not historical as-of reconstructions.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary">Expense register</a>
+        {% if can_view_recurring_expenses %}
+        <a href="{% url 'recurring_expense_list' %}" class="btn btn-outline-primary">Recurring</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'expense_reports' %}" class="ojas-enquiry-filters">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.report.id_for_label }}">Report</label>
+                    {{ filter_form.report }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.period.id_for_label }}">Period</label>
+                    {{ filter_form.period }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.date_from.id_for_label }}">Custom from</label>
+                    {{ filter_form.date_from }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.date_to.id_for_label }}">Custom to</label>
+                    {{ filter_form.date_to }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.centre.id_for_label }}">Centre</label>
+                    {{ filter_form.centre }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.category.id_for_label }}">Category</label>
+                    {{ filter_form.category }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.funding_classification.id_for_label }}">Classification</label>
+                    {{ filter_form.funding_classification }}
+                </div>
+                {% if report == "payables" %}
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.payable_kind.id_for_label }}">Payable kind</label>
+                    {{ filter_form.payable_kind }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="{{ filter_form.payment_status.id_for_label }}">Payable status</label>
+                    {{ filter_form.payment_status }}
+                </div>
+                {% endif %}
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Apply</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if report == "overview" %}
+<section class="mb-4" aria-label="Approved obligations">
+    <h2 class="h5 mb-3">Approved obligations <span class="text-secondary fw-normal small">(current balances)</span></h2>
+    <div class="ojas-kpi-grid">
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--success" href="{{ drilldowns.approved }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Approved amount</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.obligations.approved_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ overview.obligations.approved_count }} expenses</p>
+        </a>
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--warning" href="{{ drilldowns.unpaid }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Vendor payables</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.obligations.vendor_payable|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">Current outstanding</p>
+        </a>
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--info" href="{{ drilldowns.reimbursement }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Reimbursement payables</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.obligations.reimbursement_payable|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">Employee claims outstanding</p>
+        </a>
+        <div class="ojas-kpi-card ojas-kpi-card--primary">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Combined payable</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.obligations.combined_payable|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">Vendor + reimbursement</p>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4" aria-label="Payment activity">
+    <h2 class="h5 mb-3">Payment activity <span class="text-secondary fw-normal small">(actual payment / reversal dates in period)</span></h2>
+    <div class="ojas-kpi-grid">
+        <div class="ojas-kpi-card ojas-kpi-card--success">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Valid posted</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.payments.valid_posted_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ overview.payments.valid_posted_count }} payments · payment_date</p>
+        </div>
+        <div class="ojas-kpi-card ojas-kpi-card--primary">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Gross recorded</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.payments.gross_recorded_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">By payment_date (incl. later reversed)</p>
+        </div>
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--danger" href="{{ drilldowns.reversals }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Reversal adjustments</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.payments.reversal_adjustment_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ overview.payments.reversal_count }} · by reversal date · not a refund</p>
+        </a>
+        <div class="ojas-kpi-card ojas-kpi-card--neutral">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Net adjusted</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.payments.net_adjusted_amount|inr }}</p>
+            <p class="ojas-kpi-meta mb-0">Gross − reversals in period</p>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4" aria-label="Operational">
+    <h2 class="h5 mb-3">Operational</h2>
+    <div class="ojas-kpi-grid">
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--warning" href="{{ drilldowns.pending }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Pending approval</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.operational.pending_approval_count }}</p>
+            <p class="ojas-kpi-meta mb-0">{{ overview.operational.pending_approval_amount|inr }}</p>
+        </a>
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--info" href="{{ drilldowns.retrospective }}">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Retrospective pending</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.operational.retrospective_recognition_pending_count }}</p>
+            <p class="ojas-kpi-meta mb-0">Approved, recognition unpaid</p>
+        </a>
+        <div class="ojas-kpi-card ojas-kpi-card--danger">
+            <div class="ojas-kpi-card-top"><span class="ojas-kpi-title">Exceptions</span></div>
+            <p class="ojas-kpi-value tabular-nums mb-1">{{ overview.operational.anomaly_count }}</p>
+            <p class="ojas-kpi-meta mb-0">Integrity flags (read-only)</p>
+        </div>
+    </div>
+</section>
+
+{% if category_distribution %}
+<section class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <h2 class="h5">Category share of current approved obligations</h2>
+        <ul class="list-unstyled mb-0">
+            {% for row in category_distribution %}
+            <li class="mb-3">
+                <div class="d-flex justify-content-between gap-2">
+                    <a href="{{ row.url }}">{{ row.category_name }}</a>
+                    <span class="tabular-nums">{{ row.approved_amount|inr }} ({{ row.percent|floatformat:1 }}%)</span>
+                </div>
+                <div class="progress" style="height: 8px;" aria-hidden="true">
+                    <div class="progress-bar" style="width: {{ row.percent }}%;"></div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        <p class="text-secondary small mb-0 mt-3">{{ overview.historical_balance_limitation }}</p>
+    </div>
+</section>
+{% endif %}
+{% endif %}
+
+{% if report == "category" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Category-wise approved obligations</h2>
+        <p class="text-secondary small">Date basis: current approved expenses (cohort filters apply). Historical category snapshots preserved.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Category</th><th>Count</th><th class="text-end">Approved</th><th class="text-end">Settled</th><th class="text-end">Outstanding</th></tr></thead>
+                <tbody>
+                    {% for row in category_rows %}
+                    <tr>
+                        <td><a href="{% url 'expense_list' %}?status=APPROVED&category={{ row.category_id }}">{{ row.category_name }}</a></td>
+                        <td class="tabular-nums">{{ row.expense_count }}</td>
+                        <td class="text-end tabular-nums">{{ row.approved_amount|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.settled_amount|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.outstanding_amount|inr }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-secondary">No approved obligations in scope.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "centre" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Centre-wise summary</h2>
+        <p class="text-secondary small">Authorized centres only. Approved/outstanding are current; payments use period payment_date.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Centre</th><th class="text-end">Approved</th><th class="text-end">Outstanding</th><th class="text-end">Valid payments</th><th>Pending</th></tr></thead>
+                <tbody>
+                    {% for row in centre_rows %}
+                    <tr>
+                        <td>{{ row.centre_code }} — {{ row.centre_name }}</td>
+                        <td class="text-end tabular-nums">{{ row.approved_amount|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.outstanding_amount|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.valid_payments|inr }}</td>
+                        <td class="tabular-nums">{{ row.pending_approval_count }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-secondary">No centre activity in scope.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "monthly" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Monthly analysis</h2>
+        <p class="text-secondary small">Series use distinct date bases — do not sum columns into one total.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th class="text-end">Approved (expense date)</th>
+                        <th class="text-end">Valid paid (payment date)</th>
+                        <th class="text-end">Gross recorded</th>
+                        <th class="text-end">Reversals (reversal date)</th>
+                        <th class="text-end">Net adjusted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in monthly_rows %}
+                    <tr>
+                        <td>{{ row.month|date:"M Y" }}</td>
+                        <td class="text-end tabular-nums">{{ row.approved_obligations_expense_date|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.valid_payments_payment_date|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.gross_recorded_payment_date|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.reversal_adjustments_reversal_date|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.net_adjusted|inr }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-secondary">No monthly activity in this period.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "vendor" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Vendor-wise vendor obligations</h2>
+        <p class="text-secondary small">Exact vendor_name grouping. Employee reimbursements excluded.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Vendor</th><th>Count</th><th class="text-end">Approved</th><th class="text-end">Settled</th><th class="text-end">Payable</th></tr></thead>
+                <tbody>
+                    {% for row in vendor_rows %}
+                    <tr>
+                        <td>{{ row.vendor_name }}</td>
+                        <td class="tabular-nums">{{ row.expense_count }}</td>
+                        <td class="text-end tabular-nums">{{ row.approved_amount|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.settled_amount|inr }}</td>
+                        <td class="text-end tabular-nums">{{ row.outstanding_amount|inr }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-secondary">No vendor obligations.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "payables" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Outstanding payables</h2>
+        <p class="text-secondary small">Current balances. Aging uses explicit due dates only; unscheduled are not overdue.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Number</th><th>Title</th><th>Classification</th><th>Due</th>
+                        <th class="text-end">Approved</th><th class="text-end">Settled</th><th class="text-end">Outstanding</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exp in payables %}
+                    <tr>
+                        <td><a href="{% url 'expense_detail' exp.pk %}">{{ exp.expense_number|default:"—" }}</a></td>
+                        <td>{{ exp.title }}</td>
+                        <td>{{ exp.get_funding_classification_display }}</td>
+                        <td>{% if exp.due_date %}{{ exp.due_date|date:"d M Y" }}{% else %}<span class="text-secondary">No due date</span>{% endif %}</td>
+                        <td class="text-end tabular-nums">{{ exp.amount|inr }}</td>
+                        <td class="text-end tabular-nums">{{ exp.paid_amount|inr }}</td>
+                        <td class="text-end tabular-nums">{{ exp.outstanding_amount|inr }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-secondary">No outstanding payables match these filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "payment_mode" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Payment mode analysis</h2>
+        <p class="text-secondary small">Valid POSTED payments by actual payment_date. Mode totals allocate payment amounts, not whole expenses.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Mode</th><th>Count</th><th class="text-end">Amount</th></tr></thead>
+                <tbody>
+                    {% for row in mode_rows %}
+                    <tr {% if row.mode == "_TOTAL" %}class="fw-semibold"{% endif %}>
+                        <td>{{ row.mode_label }}</td>
+                        <td class="tabular-nums">{{ row.payment_count }}</td>
+                        <td class="text-end tabular-nums">{{ row.amount|inr }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "approval" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Approval status</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Status</th><th>Count</th><th class="text-end">Amount</th><th></th></tr></thead>
+                <tbody>
+                    {% for row in approval.rows %}
+                    <tr>
+                        <td>{{ row.label }}</td>
+                        <td class="tabular-nums">{{ row.count }}</td>
+                        <td class="text-end tabular-nums">{{ row.amount|inr }}</td>
+                        <td><a href="{% url 'expense_list' %}?status={{ row.status }}">Open</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "reversals" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Reversal register</h2>
+        <p class="text-secondary small">Filtered by reversal date. Reversals are corrections, not refunds. No restore/delete.</p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Payment #</th><th>Expense</th><th>Centre</th><th class="text-end">Amount</th>
+                        <th>Paid on</th><th>Mode</th><th>Kind</th><th>Reversed</th><th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pay in reversals %}
+                    <tr>
+                        <td class="tabular-nums">{{ pay.payment_number }}</td>
+                        <td><a href="{% url 'expense_detail' pay.expense_id %}">{{ pay.expense_number_snapshot }}</a></td>
+                        <td>{{ pay.centre_code_snapshot }}</td>
+                        <td class="text-end tabular-nums">{{ pay.amount|inr }}</td>
+                        <td>{{ pay.payment_date|date:"d M Y" }}</td>
+                        <td>{{ pay.get_mode_display }}</td>
+                        <td>{{ pay.get_payment_kind_display }}</td>
+                        <td>{{ pay.reversed_at|date:"d M Y H:i" }}{% if pay.reversed_by %} · {{ pay.reversed_by.get_username }}{% endif %}</td>
+                        <td class="text-break">{{ pay.reversal_reason }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="9" class="text-secondary">No reversals in this period.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "reimbursement" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Employee reimbursement</h2>
+        <p class="text-secondary">{{ reimbursement.note }}</p>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Approved claims</dt><dd class="col-sm-8 tabular-nums">{{ reimbursement.approved_claim_amount|inr }} ({{ reimbursement.approved_claim_count }})</dd>
+            <dt class="col-sm-4">Valid reimbursements paid</dt><dd class="col-sm-8 tabular-nums">{{ reimbursement.valid_reimbursements|inr }}</dd>
+            <dt class="col-sm-4">Outstanding</dt><dd class="col-sm-8 tabular-nums">{{ reimbursement.outstanding_reimbursement|inr }}</dd>
+            <dt class="col-sm-4">Pending / rejected / reversed</dt>
+            <dd class="col-sm-8">{{ reimbursement.pending_count }} / {{ reimbursement.rejected_count }} / {{ reimbursement.reversed_count }}</dd>
+        </dl>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "retrospective" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Retrospective recognition (EX07)</h2>
+        <p class="text-secondary">{{ retrospective.note }}</p>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Pending approval</dt><dd class="col-sm-8">{{ retrospective.pending_approval_count }}</dd>
+            <dt class="col-sm-4">Approved recognition pending</dt><dd class="col-sm-8">{{ retrospective.approved_recognition_pending_count }}</dd>
+            <dt class="col-sm-4">Recognized payments</dt><dd class="col-sm-8 tabular-nums">{{ retrospective.recognized_payment_amount|inr }} ({{ retrospective.recognized_payment_count }})</dd>
+            <dt class="col-sm-4">Rejected / reversed recognition</dt>
+            <dd class="col-sm-8">{{ retrospective.rejected_count }} / {{ retrospective.reversed_recognition_count }}</dd>
+        </dl>
+    </div>
+</div>
+{% endif %}
+
+{% if report == "recurring" %}
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <h2 class="h5">Recurring expense report</h2>
+        <p class="text-secondary">{{ recurring.exclusion_note }}</p>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Active / paused templates</dt><dd class="col-sm-8">{{ recurring.active_templates }} / {{ recurring.paused_templates }}</dd>
+            <dt class="col-sm-4">Due today / overdue / upcoming 30d</dt>
+            <dd class="col-sm-8">{{ recurring.due_today }} / {{ recurring.overdue }} / {{ recurring.upcoming_30 }}</dd>
+            <dt class="col-sm-4">Generated / skipped occurrences</dt>
+            <dd class="col-sm-8">{{ recurring.generated_occurrence_count }} / {{ recurring.skipped_occurrence_count }}</dd>
+            <dt class="col-sm-4">Active fixed expected sum</dt>
+            <dd class="col-sm-8 tabular-nums">{{ recurring.active_fixed_expected_sum|inr }} <span class="text-secondary">(estimate only)</span></dd>
+        </dl>
+        <a class="btn btn-outline-primary mt-3" href="{% url 'recurring_expense_list' %}?due=OVERDUE">Open overdue occurrences</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

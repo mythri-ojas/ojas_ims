@@ -1,0 +1,8 @@
+P018-B6A regression
+Previous B5: 835
+Collected/Passed dots: 845
+Passed: 845
+Failed: 0
+Browser: 112 combinations, overflow=0, console=0
+Migration: none (reporting-only); finance latest 0018
+Matrix: 230/230 PASS

@@ -1,0 +1,18 @@
+config.settings.test — full suite after P019-BA harness
+
+929 passed
+0 failed
+0 skipped
+0 errors
+
+Baseline B6A: 927
+Delta: +2 (BA harness tests)
+
+Embedded matrix scenarios: 310 PASS
+E2E A–Y: PASS (embedded)
+
+Django check: PASS
+makemigrations --check --dry-run: No changes detected
+Latest migration: finance.0022_faculty_compensation_payout_foundation
+
+Browser: 196 combinations, 0 overflow, 0 console

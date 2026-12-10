@@ -1,0 +1,4 @@
+vendor=sqlite
+F-PG-01=OPEN
+F-FILE-01-prod=PENDING
+HSTS-deploy=PENDING

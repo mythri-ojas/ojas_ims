@@ -1,0 +1,16 @@
+config.settings.test — full suite after P019-B6/B6A
+
+927 passed
+0 failed
+0 skipped
+0 errors
+
+Delta vs B5A (916): +11
+
+Focused modules:
+- test_faculty_compensation_dashboard_b6.py PASS
+- test_faculty_compensation_b6a_acceptance.py PASS (matrix 150 + E2E A–O)
+
+Django check: PASS
+makemigrations --check --dry-run: No changes detected
+Latest migration: finance.0022_faculty_compensation_payout_foundation

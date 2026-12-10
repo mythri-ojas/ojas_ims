@@ -1,0 +1,43 @@
+{
+  "n": 20,
+  "total_queries": 175,
+  "unique_fingerprints": 23,
+  "note": "Captured before shared helper optimization (build_admission_due_breakdown → build_reconciliation_summary N+1).",
+  "top_fingerprints": [
+    {
+      "count": 33,
+      "sql": "SELECT finance_feeschedule ... per-admission schedule lookup"
+    },
+    {
+      "count": 24,
+      "sql": "SELECT SUM(finance_payment.amount) ... admission_financial_summary"
+    },
+    {
+      "count": 24,
+      "sql": "SELECT EXISTS finance_payment ... admission_financial_summary.has_posted"
+    },
+    {
+      "count": 24,
+      "sql": "SELECT SUM(finance_paymentallocation.amount) ... build_reconciliation_summary valid_alloc"
+    },
+    {
+      "count": 15,
+      "sql": "SELECT finance_feeinstallment ... schedule.installments without bulk reuse"
+    },
+    {
+      "count": 12,
+      "sql": "SELECT SUM allocation via scheduled_remaining_for_schedule"
+    },
+    {
+      "count": 12,
+      "sql": "SELECT COUNT FeeScheduleReviewEvent per schedule"
+    }
+  ],
+  "root_cause": [
+    "build_admission_due_breakdown always called build_reconciliation_summary",
+    "build_reconciliation_summary re-queried payment totals even when annotated summary existed",
+    "valid_allocation_qs.aggregate + scheduled_remaining_for_schedule + review event count per admission",
+    "Explicit schedule=None after prefetch still re-called current_operational_schedule",
+    "Review-required pass called build_admission_due_breakdown without prefetch"
+  ]
+}

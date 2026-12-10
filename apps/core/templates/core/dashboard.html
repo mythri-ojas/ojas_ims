@@ -1,84 +1,1060 @@
 {% extends "layouts/base.html" %}
+{% load finance_extras %}
 
-{% block title %}Dashboard | OjasIMS{% endblock %}
+{% block title %}{{ page_title }} | OjasIMS{% endblock %}
 
 {% block content %}
+<div class="ojas-content">
+    <header class="ojas-page-header mb-4">
+        <h1 class="ojas-page-title mb-1">Operations Dashboard</h1>
+        <p class="ojas-page-description mb-0">
+            Overview of institute admissions, enquiries and daily operations.
+        </p>
+    </header>
 
-<h4 class="mb-2">Welcome, {{ request.user.get_full_name|default:request.user.username }}</h4>
-<p class="text-muted mb-4">Ojas Institute Management System</p>
+    <section class="ojas-kpi-grid mb-4" aria-label="Operations KPIs">
+        {% for kpi in kpis %}
+        {% if kpi.available and kpi.url %}
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ kpi.tone }}"
+           href="{{ kpi.url }}">
+            <div class="ojas-kpi-card-top">
+                <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ kpi.icon }}"></i></span>
+                <span class="ojas-kpi-title">{{ kpi.title }}</span>
+            </div>
+            <p class="ojas-kpi-value mb-0">{{ kpi.value }}</p>
+            <span class="visually-hidden">Open {{ kpi.title }}</span>
+        </a>
+        {% elif kpi.available %}
+        <div class="ojas-kpi-card ojas-kpi-card--{{ kpi.tone }}">
+            <div class="ojas-kpi-card-top">
+                <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ kpi.icon }}"></i></span>
+                <span class="ojas-kpi-title">{{ kpi.title }}</span>
+            </div>
+            <p class="ojas-kpi-value mb-0">{{ kpi.value }}</p>
+        </div>
+        {% elif kpi.url %}
+        <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--unavailable"
+           href="{{ kpi.url }}"
+           aria-label="{{ kpi.title }} unavailable. Open related page.">
+            <div class="ojas-kpi-card-top">
+                <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ kpi.icon }}"></i></span>
+                <span class="ojas-kpi-title">{{ kpi.title }}</span>
+            </div>
+            <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+            <p class="ojas-kpi-meta mb-0">{{ kpi.unavailable_reason }}</p>
+        </a>
+        {% else %}
+        <div class="ojas-kpi-card ojas-kpi-card--unavailable"
+             aria-label="{{ kpi.title }} unavailable. {{ kpi.unavailable_reason }}">
+            <div class="ojas-kpi-card-top">
+                <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ kpi.icon }}"></i></span>
+                <span class="ojas-kpi-title">{{ kpi.title }}</span>
+            </div>
+            <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+            <p class="ojas-kpi-meta mb-0">{{ kpi.unavailable_reason }}</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </section>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Total Enquiries</h6>
-                <h2 class="fw-bold mb-0">{{ total_enquiries }}</h2>
+    {% if unified_finance_section_visible %}
+    <section class="ojas-content-card mb-4" aria-labelledby="unified-finance-heading" id="unified-finance-overview">
+        <div class="ojas-section-head">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="unified-finance-heading">
+                    Unified Financial Overview
+                </h2>
+                <p class="ojas-page-description mb-0">
+                    Cross-domain recorded activity and current balances. Scope labels differ by domain —
+                    student finance remains organization-level without Centre attribution.
+                </p>
+            </div>
+            <div class="text-end">
+                <p class="small text-muted mb-0">{{ unified_as_of_label }}</p>
+                <p class="small text-muted mb-0">{{ unified_scope_label }}</p>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Total Admissions</h6>
-                <h2 class="fw-bold mb-0">{{ total_admissions }}</h2>
-                <small class="text-muted">Module pending</small>
+        <form method="get" class="row g-2 align-items-end mb-4" aria-label="Unified finance reporting controls">
+            <div class="col-12 col-md-3">
+                <label class="form-label small mb-1" for="uf_period">Activity period</label>
+                <select class="form-select form-select-sm" id="uf_period" name="uf_period">
+                    {% for opt in unified_period_choices %}
+                    <option value="{{ opt.value }}" {% if unified_period_preset == opt.value %}selected{% endif %}>{{ opt.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_start">Custom start</label>
+                <input class="form-control form-control-sm" type="date" id="uf_start" name="uf_start" value="{{ unified_custom_start }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="uf_end">Custom end</label>
+                <input class="form-control form-control-sm" type="date" id="uf_end" name="uf_end" value="{{ unified_custom_end }}">
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label small mb-1" for="uf_centre">Centre</label>
+                <select class="form-select form-select-sm" id="uf_centre" name="uf_centre">
+                    <option value="all" {% if unified_selected_centre_id == "all" %}selected{% endif %}>All authorized Centres</option>
+                    {% for c in unified_centre_choices %}
+                    <option value="{{ c.id }}" {% if unified_selected_centre_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.code }} — {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-sm btn-primary w-100">Apply</button>
+            </div>
+        </form>
+
+        <h3 class="h6 mb-2">Period activity · {{ unified_period_label }}</h3>
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4" aria-label="Unified financial activity">
+            {% for card in unified_activity_cards %}
+            {% if card.available and card.clickable %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+                {% if card.scope_hint %}<p class="ojas-kpi-meta mb-0">{{ card.scope_hint }}</p>{% endif %}
+            </a>
+            {% elif card.available %}
+            <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+                {% if card.scope_hint %}<p class="ojas-kpi-meta mb-0">{{ card.scope_hint }}</p>{% endif %}
+            </div>
+            {% else %}
+            <div class="ojas-kpi-card ojas-kpi-card--unavailable" aria-label="{{ card.label }} unavailable">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        <p class="small text-muted mb-4">{{ unified_diff_caption }}</p>
+
+        <h3 class="h6 mb-2">Current financial position</h3>
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4" aria-label="Current balances">
+            {% for card in unified_balance_cards %}
+            {% if card.available and card.clickable %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+                {% if card.scope_hint %}<p class="ojas-kpi-meta mb-0">{{ card.scope_hint }}</p>{% endif %}
+            </a>
+            {% elif card.available %}
+            <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+            </div>
+            {% else %}
+            <div class="ojas-kpi-card ojas-kpi-card--unavailable">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if unified_recv_distribution %}
+        <div class="mb-4" aria-labelledby="unified-recv-dist-heading">
+            <h3 class="h6 mb-1" id="unified-recv-dist-heading">Student receivables distribution</h3>
+            <p class="small text-muted mb-2">{{ unified_recv_distribution.scope_label }} · Total {{ unified_recv_distribution.total_display }}
+                {% if unified_recv_distribution.reconciles %}· reconciled{% else %}· reconciliation issue{% endif %}
+            </p>
+            <div class="ojas-kpi-grid ojas-fee-dues-metric-grid">
+                {% for segment in unified_recv_distribution.segments %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ segment.tone }}" href="{{ segment.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-title">{{ segment.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-0">{{ segment.display }}</p>
+                </a>
+                {% endfor %}
             </div>
         </div>
-    </div>
+        {% endif %}
 
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Today's Collection</h6>
-                <h2 class="fw-bold mb-0">₹{{ todays_collection }}</h2>
-                <small class="text-muted">Module pending</small>
+        {% if unified_exception_cards %}
+        <h3 class="h6 mb-2">Financial exceptions (not payables)</h3>
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4" aria-label="Financial exceptions">
+            {% for card in unified_exception_cards %}
+            {% if card.available and card.clickable %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </a>
+            {% elif card.available %}
+            <div class="ojas-kpi-card ojas-kpi-card--{{ card.tone }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+            </div>
+            {% else %}
+            <div class="ojas-kpi-card ojas-kpi-card--unavailable">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-1" aria-hidden="true">—</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if unified_trend_months %}
+        <div class="mb-4" aria-labelledby="unified-trend-heading">
+            <h3 class="h6 mb-1" id="unified-trend-heading">Six-month financial activity</h3>
+            <p class="small text-muted mb-3">{{ unified_trend_label }}</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <caption class="visually-hidden">Monthly valid posted activity by domain</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Month</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Expense</th>
+                            <th scope="col">Faculty</th>
+                            <th scope="col">Outflows</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in unified_trend_months %}
+                        <tr>
+                            <th scope="row">{{ m.label }}</th>
+                            <td>
+                                <span class="visually-hidden">{{ m.student_display }}</span>
+                                <div class="progress" style="height: 0.5rem;" aria-hidden="true"><div class="progress-bar bg-success" style="width: {{ m.student_pct }}%"></div></div>
+                                <span class="small">{{ m.student_display }}</span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 0.5rem;" aria-hidden="true"><div class="progress-bar" style="width: {{ m.expense_pct }}%"></div></div>
+                                <span class="small">{{ m.expense_display }}</span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 0.5rem;" aria-hidden="true"><div class="progress-bar bg-info" style="width: {{ m.faculty_pct }}%"></div></div>
+                                <span class="small">{{ m.faculty_display }}</span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 0.5rem;" aria-hidden="true"><div class="progress-bar bg-primary" style="width: {{ m.outflow_pct }}%"></div></div>
+                                <span class="small">{{ m.outflow_display }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
-</div>
+        {% endif %}
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-            <h5 class="fw-semibold mb-0">Overdue Follow-ups</h5>
-            <small class="text-muted">Enquiries with next follow-up due today or earlier</small>
+        {% if unified_centre_comparison and unified_centre_comparison.available %}
+        <div class="mb-4" aria-labelledby="unified-centre-cmp-heading">
+            <h3 class="h6 mb-1" id="unified-centre-cmp-heading">Centre comparison</h3>
+            <p class="small text-muted mb-2">
+                Activity period: {{ unified_centre_comparison.period_label }} ·
+                Payables: {{ unified_centre_comparison.as_of_label }}
+            </p>
+            <p class="small text-muted mb-3">{{ unified_centre_comparison.student_note }}</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Centre</th>
+                            <th scope="col">Expense</th>
+                            <th scope="col">Faculty</th>
+                            <th scope="col">Outflows</th>
+                            <th scope="col">Current payables</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in unified_centre_comparison.rows %}
+                        <tr>
+                            <th scope="row">{{ row.centre_code }} — {{ row.centre_name }}</th>
+                            <td>
+                                <div class="progress mb-1" style="height: 0.45rem;" aria-hidden="true"><div class="progress-bar" style="width: {{ row.expense_pct }}%"></div></div>
+                                {{ row.expense_display }}
+                            </td>
+                            <td>
+                                <div class="progress mb-1" style="height: 0.45rem;" aria-hidden="true"><div class="progress-bar bg-info" style="width: {{ row.faculty_pct }}%"></div></div>
+                                {{ row.faculty_display }}
+                            </td>
+                            <td>{{ row.outflow_display }}</td>
+                            <td>{{ row.payables_display }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge {% if overdue_follow_ups_count %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
-                {{ overdue_follow_ups_count }} overdue
-            </span>
-            <a href="{% url 'enquiry_list' %}" class="btn btn-sm btn-outline-primary">View all enquiries</a>
+        {% elif unified_centre_comparison %}
+        <p class="small text-muted mb-4">Centre comparison unavailable: {{ unified_centre_comparison.reason }}</p>
+        {% endif %}
+
+        {% if unified_action_centre_available %}
+        <div class="mb-2" aria-labelledby="unified-action-heading" id="financial-action-centre">
+            <h3 class="h6 mb-2" id="unified-action-heading">Financial Action Centre</h3>
+            <p class="ojas-page-description small mb-3">
+                Authorized workflow counts from existing fee dues, expense and faculty helpers.
+            </p>
+            <div class="ojas-kpi-grid ojas-fee-dues-action-grid" aria-label="Financial action metrics">
+                {% for card in unified_action_centre %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                        <span class="ojas-kpi-title">{{ card.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                    <p class="ojas-kpi-meta mb-0">{{ card.group }}</p>
+                    {% if card.hint %}<p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>{% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if fee_dues_overview_available or fee_dues_followup_centre_available %}
+    <section class="ojas-content-card mb-4" aria-labelledby="fee-dues-overview-heading">
+        <div class="ojas-section-head">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="fee-dues-overview-heading">
+                    Fee Dues &amp; Follow-up Overview
+                </h2>
+                <p class="ojas-page-description mb-0">
+                    Outstanding fees, scheduled dues and collection priorities.
+                </p>
+            </div>
+            <p class="small text-muted mb-0" aria-label="Business date">
+                {{ fee_dues_as_of_label }}
+            </p>
+        </div>
+
+        {% if fee_dues_overview_available %}
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4"
+             aria-label="Fee dues financial summary">
+            {% for card in fee_dues_financial_cards %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+               href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                {% endif %}
+                <span class="visually-hidden">Open {{ card.label }} in Fee Dues</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if fee_dues_distribution %}
+        <div class="ojas-fee-dues-distribution mb-4"
+             aria-labelledby="fee-dues-distribution-heading">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+                <h3 class="h6 mb-0" id="fee-dues-distribution-heading">
+                    Outstanding Fee Distribution
+                </h3>
+                <p class="small text-muted mb-0">
+                    Total outstanding {{ fee_dues_distribution.total_display }}
+                </p>
+            </div>
+            {% if not fee_dues_distribution.reconciles %}
+            <div class="ojas-empty" role="status">
+                <p class="mb-1 fw-semibold">Distribution unavailable</p>
+                <p class="mb-0 small">
+                    Authoritative category totals do not reconcile to total outstanding.
+                    Review admissions with schedule anomalies in Fee Dues.
+                </p>
+            </div>
+            {% elif fee_dues_distribution.empty %}
+            <div class="ojas-empty" role="status">
+                <p class="mb-0">No outstanding fees to distribute.</p>
+            </div>
+            {% else %}
+            <div class="ojas-fee-dues-bar"
+                 role="img"
+                 aria-label="Outstanding fee distribution bar">
+                {% for segment in fee_dues_distribution.segments %}
+                {% if segment.amount %}
+                <a class="ojas-fee-dues-bar-segment ojas-fee-dues-bar-segment--{{ segment.tone }}"
+                   href="{{ segment.url }}"
+                   style="width: {{ segment.percent }}%;"
+                   title="{{ segment.label }}: {{ segment.display }} ({{ segment.percent }}%)">
+                    <span class="visually-hidden">
+                        {{ segment.label }} {{ segment.display }}, {{ segment.percent }} percent
+                    </span>
+                </a>
+                {% endif %}
+                {% endfor %}
+            </div>
+            <ul class="ojas-fee-dues-legend list-unstyled mb-0">
+                {% for segment in fee_dues_distribution.segments %}
+                <li>
+                    <a class="ojas-fee-dues-legend-link" href="{{ segment.url }}">
+                        <span class="ojas-fee-dues-swatch ojas-fee-dues-swatch--{{ segment.tone }}"
+                              aria-hidden="true"></span>
+                        <span class="ojas-fee-dues-legend-label">{{ segment.label }}</span>
+                        <span class="ojas-fee-dues-legend-value">
+                            {{ segment.display }}
+                            {% if not fee_dues_distribution.empty %}
+                            <span class="text-muted">({{ segment.percent }}%)</span>
+                            {% endif %}
+                        </span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endif %}
+
+        {% if fee_dues_followup_centre_available %}
+        <div aria-labelledby="fee-followup-action-heading">
+            <h3 class="h6 mb-2" id="fee-followup-action-heading">
+                Follow-up Action Centre
+            </h3>
+            <p class="ojas-page-description small mb-3">
+                Fee collection and follow-up priorities (distinct from enquiry follow-ups).
+            </p>
+            <div class="ojas-kpi-grid ojas-fee-dues-action-grid"
+                 aria-label="Fee follow-up action metrics">
+                {% for card in fee_dues_action_centre %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+                   href="{{ card.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                        <span class="ojas-kpi-title">{{ card.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                    {% if card.hint %}
+                    <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                    {% endif %}
+                    <span class="visually-hidden">Open {{ card.label }} in Fee Dues</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if expense_overview_available %}
+    <section class="ojas-content-card mb-4" aria-labelledby="expense-overview-heading" id="expense-overview">
+        <div class="ojas-section-head">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="expense-overview-heading">
+                    Expense Overview
+                </h2>
+                <p class="ojas-page-description mb-0">
+                    Centre-scoped approved obligations, recorded payments and payables
+                    (separate from student collections). Period: {{ expense_period_label }}.
+                </p>
+            </div>
+            <div class="text-end">
+                <p class="small text-muted mb-1" aria-label="Expense as-of date">
+                    {{ expense_as_of_label }}
+                </p>
+                {% if expense_reports_url %}
+                <a href="{{ expense_reports_url }}" class="btn btn-sm btn-outline-primary">Expense reports</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4"
+             aria-label="Expense financial summary">
+            {% for card in expense_financial_cards %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+               href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                {% if card.hint %}
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                {% endif %}
+                <span class="visually-hidden">Open {{ card.label }}</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if expense_anomaly_hint %}
+        <div class="ojas-empty mb-3" role="status">
+            <p class="mb-0 small">{{ expense_anomaly_hint }}</p>
+        </div>
+        {% endif %}
+        <p class="small text-muted mb-3">{{ expense_historical_balance_limitation }}</p>
+
+        {% if expense_action_centre_available %}
+        <div class="mb-4" aria-labelledby="expense-action-heading">
+            <h3 class="h6 mb-2" id="expense-action-heading">Expense Action Centre</h3>
+            <p class="ojas-page-description small mb-3">
+                Authorized operational counts (expenses, claims, or recurring occurrences).
+            </p>
+            <div class="ojas-kpi-grid ojas-fee-dues-action-grid"
+                 aria-label="Expense action metrics">
+                {% for card in expense_action_centre %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+                   href="{{ card.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                        <span class="ojas-kpi-title">{{ card.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-0">{{ card.value }}</p>
+                    {% if card.hint %}
+                    <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-7">
+                <h3 class="h6 mb-2" id="expense-trend-heading">Monthly Expense Trend</h3>
+                <p class="small text-muted mb-2">
+                    Last six calendar months. Obligations by expense date; payments by actual payment date.
+                    Reversals are adjustments, not refunds.
+                </p>
+                {% if expense_monthly_trend %}
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0" aria-labelledby="expense-trend-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col" class="text-end">Approved obligations</th>
+                                <th scope="col" class="text-end">Valid payments</th>
+                                <th scope="col" class="text-end">Reversal adj.</th>
+                                <th scope="col" class="text-end">Net adjusted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in expense_monthly_trend %}
+                            <tr>
+                                <td class="text-nowrap">{{ row.month|date:"M Y" }}</td>
+                                <td class="text-end text-nowrap">{{ row.approved_obligations_expense_date|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.valid_payments_payment_date|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.reversal_adjustments_reversal_date|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.net_adjusted|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No monthly expense activity in range.</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-12 col-xl-5">
+                <h3 class="h6 mb-2" id="expense-category-heading">Category Analysis</h3>
+                <p class="small text-muted mb-2">
+                    Current-month approved obligations by category snapshot.
+                </p>
+                {% if expense_category_rows %}
+                <ul class="list-unstyled mb-0" aria-labelledby="expense-category-heading">
+                    {% for row in expense_category_rows %}
+                    <li class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
+                        <a href="{{ row.url }}" class="text-decoration-none">
+                            {{ row.category_name }}
+                            <span class="small text-muted">({{ row.expense_count }})</span>
+                        </a>
+                        <span class="text-nowrap fw-semibold">{{ row.approved_amount|inr }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No approved obligations this month.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if expense_reversal_month %}
+        <div class="row g-3 mb-4" aria-label="Current-month expense payment layers">
+            <div class="col-6 col-md-3">
+                <p class="small text-muted mb-1">Gross recorded (month)</p>
+                <p class="fw-semibold mb-0">{{ expense_reversal_month.gross|inr }}</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="small text-muted mb-1">Valid posted (month)</p>
+                <p class="fw-semibold mb-0">{{ expense_reversal_month.valid|inr }}</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="small text-muted mb-1">
+                    <a href="{{ expense_reversal_month.url }}">Reversal adjustments</a>
+                </p>
+                <p class="fw-semibold mb-0">{{ expense_reversal_month.reversals|inr }}</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="small text-muted mb-1">Net adjusted</p>
+                <p class="fw-semibold mb-0">{{ expense_reversal_month.net|inr }}</p>
+            </div>
+            <div class="col-12">
+                <p class="small text-muted mb-0">{{ expense_reversal_month.hint }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-12 col-xl-6">
+                <h3 class="h6 mb-2" id="expense-today-heading">Today’s Recorded Expense Payments</h3>
+                <p class="small text-muted mb-2">
+                    Actual payment date = today (Asia/Kolkata). Online = UPI + Bank Transfer + Card.
+                </p>
+                {% if expense_today_payments and not expense_today_payments.empty %}
+                <div class="row g-3 mb-3" aria-label="Today expense payment totals">
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Total</p>
+                        <p class="fw-semibold mb-0">{{ expense_today_payments.total|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Cash</p>
+                        <p class="fw-semibold mb-0">{{ expense_today_payments.cash|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Online</p>
+                        <p class="fw-semibold mb-0">{{ expense_today_payments.online|inr }}</p>
+                    </div>
+                </div>
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0" aria-labelledby="expense-today-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Category</th>
+                                <th scope="col" class="text-end">Cash</th>
+                                <th scope="col" class="text-end">Online</th>
+                                <th scope="col" class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in expense_today_payments.rows %}
+                            <tr>
+                                <td><a href="{{ row.url }}">{{ row.category_name }}</a></td>
+                                <td class="text-end text-nowrap">{{ row.cash|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.online|inr }}</td>
+                                <td class="text-end text-nowrap">{{ row.total|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No expense payments with today’s payment date.</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-12 col-xl-6">
+                <h3 class="h6 mb-2" id="expense-recent-heading">Recent Expense Records</h3>
+                <p class="small text-muted mb-2">
+                    Latest five authorized expenses by creation time (not payment date).
+                </p>
+                {% if expense_recent %}
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0" aria-labelledby="expense-recent-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Number</th>
+                                <th scope="col">Title</th>
+                                <th scope="col">Centre</th>
+                                <th scope="col" class="text-end">Amount</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in expense_recent %}
+                            <tr>
+                                <td class="text-nowrap">
+                                    <a href="{{ row.url }}">{{ row.expense_number }}</a>
+                                </td>
+                                <td>{{ row.title }}</td>
+                                <td>{{ row.centre_name }}</td>
+                                <td class="text-end text-nowrap">{{ row.amount|inr }}</td>
+                                <td>
+                                    <span class="small">{{ row.approval_status_label }}</span>
+                                    <span class="small text-muted d-block">{{ row.payment_status }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No expense records yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if faculty_comp_overview_available %}
+    <section class="ojas-content-card mb-4" aria-labelledby="faculty-comp-overview-heading" id="faculty-compensation-overview">
+        <div class="ojas-section-head mb-3">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="faculty-comp-overview-heading">
+                    Faculty Compensation Overview
+                </h2>
+                <p class="ojas-page-description mb-0">
+                    Obligations vs recorded payouts (separate from expenses and student collections).
+                    Activity period: {{ faculty_comp_period_label }}.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="small text-muted">{{ faculty_comp_as_of_label }}</span>
+                {% if faculty_comp_reports_url %}
+                <a href="{{ faculty_comp_reports_url }}" class="btn btn-sm btn-outline-primary">Faculty reports</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="ojas-kpi-grid ojas-fee-dues-metric-grid mb-4" aria-label="Faculty compensation metrics">
+            {% for card in faculty_comp_financial_cards %}
+            <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                <div class="ojas-kpi-card-top">
+                    <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                    <span class="ojas-kpi-title">{{ card.label }}</span>
+                </div>
+                <p class="ojas-kpi-value tabular-nums mb-1">{{ card.value }}</p>
+                <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if faculty_comp_historical_as_of_deferred %}
+        <p class="small text-muted mb-3">Historical as-of outstanding reconstruction remains deferred.</p>
+        {% endif %}
+
+        {% if faculty_comp_settlement_distribution %}
+        <div class="mb-4" aria-labelledby="faculty-comp-distribution-heading">
+            <h3 class="h6 mb-2" id="faculty-comp-distribution-heading">Current Settlement Distribution</h3>
+            <p class="small text-muted mb-2">{{ faculty_comp_settlement_distribution.date_basis }}</p>
+            {% if faculty_comp_settlement_distribution.empty %}
+            <p class="text-secondary mb-0">No approved obligations in scope.</p>
+            {% else %}
+            <div class="progress mb-2" style="height: 0.75rem;" role="img"
+                 aria-label="Settled {{ faculty_comp_settlement_distribution.settled_percent|floatformat:0 }} percent, outstanding {{ faculty_comp_settlement_distribution.outstanding_percent|floatformat:0 }} percent">
+                <div class="progress-bar bg-success" style="width: {{ faculty_comp_settlement_distribution.settled_percent }}%;"></div>
+                <div class="progress-bar bg-warning" style="width: {{ faculty_comp_settlement_distribution.outstanding_percent }}%;"></div>
+            </div>
+            <ul class="list-unstyled small mb-0">
+                {% for segment in faculty_comp_settlement_distribution.segments %}
+                <li class="mb-1">
+                    <a href="{{ segment.url }}">{{ segment.label }}</a>
+                    — <span class="tabular-nums">{{ segment.amount|inr }}</span>
+                    ({{ segment.percent|floatformat:0 }}%)
+                </li>
+                {% endfor %}
+            </ul>
+            {% if not faculty_comp_settlement_distribution.reconciles %}
+            <p class="small text-danger mb-0 mt-2">Settlement parts do not reconcile to approved total.</p>
+            {% endif %}
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if faculty_comp_action_centre_available %}
+        <div class="mb-4" aria-labelledby="faculty-comp-action-heading">
+            <h3 class="h6 mb-2" id="faculty-comp-action-heading">Faculty Compensation Action Centre</h3>
+            <div class="ojas-kpi-grid ojas-fee-dues-action-grid" aria-label="Faculty compensation actions">
+                {% for card in faculty_comp_action_centre %}
+                <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}" href="{{ card.url }}">
+                    <div class="ojas-kpi-card-top">
+                        <span class="ojas-kpi-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></span>
+                        <span class="ojas-kpi-title">{{ card.label }}</span>
+                    </div>
+                    <p class="ojas-kpi-value mb-1">{{ card.value }}</p>
+                    <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-7">
+                <h3 class="h6 mb-2" id="faculty-comp-trend-heading">Monthly Compensation Trend</h3>
+                <p class="small text-muted mb-2">
+                    Latest six calendar months. Approvals by approval date; payouts by actual payout date.
+                </p>
+                {% if faculty_comp_monthly_trend %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0" aria-labelledby="faculty-comp-trend-heading">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th class="text-end">Approved activity</th>
+                                <th class="text-end">Valid payouts</th>
+                                <th class="text-end">Reversal adj.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in faculty_comp_monthly_trend %}
+                            <tr>
+                                <td>{{ row.label }}</td>
+                                <td class="text-end tabular-nums">{{ row.approved_amount|inr }}</td>
+                                <td class="text-end tabular-nums">{{ row.valid_payout_amount|inr }}</td>
+                                <td class="text-end tabular-nums">{{ row.reversal_adjustment_amount|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-secondary mb-0">No monthly compensation activity in range.</p>
+                {% endif %}
+            </div>
+            <div class="col-12 col-lg-5">
+                {% if faculty_comp_reversal_month %}
+                <h3 class="h6 mb-2">Current-month payout layers</h3>
+                <ul class="list-unstyled small mb-3">
+                    <li>Gross original recorded: <span class="tabular-nums fw-semibold">{{ faculty_comp_reversal_month.gross|inr }}</span></li>
+                    <li>Valid POSTED: <span class="tabular-nums fw-semibold">{{ faculty_comp_reversal_month.valid|inr }}</span></li>
+                    <li>
+                        <a href="{{ faculty_comp_reversal_month.url }}">Reversal adjustments</a>:
+                        <span class="tabular-nums fw-semibold">{{ faculty_comp_reversal_month.reversals|inr }}</span>
+                    </li>
+                    <li>Net adjusted: <span class="tabular-nums fw-semibold">{{ faculty_comp_reversal_month.net|inr }}</span></li>
+                </ul>
+                <p class="small text-muted">{{ faculty_comp_reversal_month.hint }}</p>
+                {% endif %}
+
+                <h3 class="h6 mb-2">Top {{ faculty_comp_top_faculty_limit }} by Current Outstanding</h3>
+                {% if faculty_comp_top_faculty %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-2">
+                        <thead>
+                            <tr>
+                                <th>Faculty</th>
+                                <th class="text-end">Outstanding</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in faculty_comp_top_faculty %}
+                            <tr>
+                                <td><a href="{{ row.url }}">{{ row.faculty_name }}</a></td>
+                                <td class="text-end tabular-nums">{{ row.outstanding_amount|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if faculty_comp_outstanding_url %}
+                <a class="btn btn-sm btn-outline-secondary" href="{{ faculty_comp_outstanding_url }}">View all outstanding</a>
+                {% endif %}
+                {% else %}
+                <p class="text-secondary mb-0">No outstanding faculty payables.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-xl-6">
+            <section class="ojas-content-card h-100" aria-labelledby="latest-admissions-heading">
+                <div class="ojas-section-head">
+                    <div>
+                        <h2 class="ojas-section-title mb-1" id="latest-admissions-heading">Latest Admissions</h2>
+                        <p class="ojas-page-description mb-0">Most recent admission records.</p>
+                    </div>
+                    <a href="{{ admission_list_url }}" class="btn btn-sm btn-outline-primary">View all</a>
+                </div>
+                {% if latest_admissions %}
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student</th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Batch</th>
+                                <th scope="col">Date</th>
+                                {% if show_admission_payment_status %}
+                                <th scope="col">Payment</th>
+                                {% endif %}
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for admission in latest_admissions %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-break">{{ admission.student_name }}</div>
+                                    <div class="small text-muted">{{ admission.admission_number }}</div>
+                                </td>
+                                <td>{{ admission.course.name }}</td>
+                                <td class="text-nowrap">{{ admission.batch.batch_number }}</td>
+                                <td class="text-nowrap">{{ admission.admission_date|date:"d M Y" }}</td>
+                                {% if show_admission_payment_status %}
+                                <td class="text-nowrap">{{ admission.finance.payment_status_label }}</td>
+                                {% endif %}
+                                <td>
+                                    <a href="{% url 'admission_detail' admission.pk %}"
+                                       class="btn btn-sm btn-outline-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-1 fw-semibold">No admissions yet</p>
+                    <p class="mb-0 small">
+                        New active admissions will appear here.
+                    </p>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <section class="ojas-content-card h-100" aria-labelledby="course-enquiries-heading">
+                <div class="ojas-section-head">
+                    <div>
+                        <h2 class="ojas-section-title mb-1" id="course-enquiries-heading">Course-wise Enquiries</h2>
+                        <p class="ojas-page-description mb-0">
+                            Recent enquiries with the recorded course interest.
+                        </p>
+                    </div>
+                    <a href="{{ enquiry_list_url }}" class="btn btn-sm btn-outline-primary">View all</a>
+                </div>
+
+                {% if recent_enquiries %}
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student Name</th>
+                                <th scope="col">Courses</th>
+                                <th scope="col">Preferred Timings</th>
+                                <th scope="col">Contact</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enquiry in recent_enquiries %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-break">{{ enquiry.candidate_name }}</div>
+                                    <div class="small text-muted">{{ enquiry.enquiry_code }}</div>
+                                </td>
+                                <td>{{ enquiry.course.name }}</td>
+                                <td>
+                                    <span class="ojas-status ojas-status--neutral" title="Preferred timings are not stored on the enquiry model yet.">
+                                        Not captured
+                                    </span>
+                                </td>
+                                <td class="text-nowrap">{{ enquiry.mobile }}</td>
+                                <td>
+                                    <div class="ojas-actions">
+                                        <a href="{% url 'enquiry_detail' enquiry.pk %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Open
+                                        </a>
+                                        <a href="{% url 'enquiry_detail' enquiry.pk %}?record_followup=1"
+                                           class="btn btn-sm btn-outline-success">
+                                            Follow-up
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-0">No enquiries yet. New enquiries will appear here.</p>
+                </div>
+                {% endif %}
+            </section>
         </div>
     </div>
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+
+    <section class="ojas-content-card mb-4" id="dashboard-enquiry-followups" aria-labelledby="enquiry-followups-heading">
+        <div class="ojas-section-head">
+            <div>
+                <h2 class="ojas-section-title mb-1" id="enquiry-followups-heading">Enquiry Follow-ups Due</h2>
+                <p class="ojas-page-description mb-0">
+                    Open enquiries with a next follow-up due today or earlier.
+                </p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="ojas-status {% if enquiry_follow_ups_count %}ojas-status--danger{% else %}ojas-status--neutral{% endif %}">
+                    {{ enquiry_follow_ups_count }} due
+                </span>
+                <a href="{{ due_followups_url }}" class="btn btn-sm btn-outline-primary">View due follow-ups</a>
+            </div>
+        </div>
+
+        {% if enquiry_follow_ups %}
+        <div class="ojas-table-wrap">
+            <table class="table align-middle mb-0">
+                <thead>
                     <tr>
-                        <th>Enquiry ID</th>
-                        <th>Candidate</th>
-                        <th>Course</th>
-                        <th>Status</th>
-                        <th>Due</th>
-                        <th>Assigned</th>
-                        <th></th>
+                        <th scope="col">Enquiry ID</th>
+                        <th scope="col">Candidate</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Due</th>
+                        <th scope="col">Assigned</th>
+                        <th scope="col">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for enquiry in overdue_follow_ups %}
-                    <tr class="table-warning">
+                    {% for enquiry in enquiry_follow_ups %}
+                    <tr>
                         <td class="fw-semibold">
                             <a href="{% url 'enquiry_detail' enquiry.pk %}" class="text-decoration-none">
                                 {{ enquiry.enquiry_code }}
                             </a>
                         </td>
                         <td>
-                            {{ enquiry.candidate_name }}
+                            <div class="text-break">{{ enquiry.candidate_name }}</div>
                             <div class="small text-muted">{{ enquiry.mobile }}</div>
                         </td>
                         <td>{{ enquiry.course.name }}</td>
-                        <td>{{ enquiry.get_status_display }}</td>
+                        <td>
+                            <span class="ojas-status ojas-status--warning">{{ enquiry.get_status_display }}</span>
+                        </td>
                         <td>
                             {{ enquiry.next_follow_up_at|date:"d M Y, H:i" }}
                             {% if enquiry.next_follow_up_action %}
@@ -93,27 +1069,200 @@
                             {% endif %}
                         </td>
                         <td class="text-nowrap">
-                            <a href="{% url 'enquiry_detail' enquiry.pk %}" class="btn btn-sm btn-outline-success">
+                            <a href="{% url 'enquiry_detail' enquiry.pk %}?record_followup=1"
+                               class="btn btn-sm btn-outline-success">
                                 Follow-up
                             </a>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="7" class="text-center text-muted py-4">
-                            No overdue follow-ups. Great work staying current.
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        {% if overdue_follow_ups_count > overdue_follow_ups|length %}
-        <div class="text-muted small mt-3">
-            Showing {{ overdue_follow_ups|length }} of {{ overdue_follow_ups_count }} overdue follow-ups.
+        {% if enquiry_follow_ups_count > enquiry_follow_ups|length %}
+        <p class="text-muted small mt-3 mb-0">
+            Showing {{ enquiry_follow_ups|length }} of {{ enquiry_follow_ups_count }} due follow-ups.
+        </p>
+        {% endif %}
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-0">No overdue follow-ups. Great work staying current.</p>
         </div>
         {% endif %}
+    </section>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <section class="ojas-content-card h-100" aria-labelledby="action-centre-heading">
+                <div class="ojas-section-head">
+                    <div>
+                        <h2 class="ojas-section-title mb-1" id="action-centre-heading">Action Centre</h2>
+                        <p class="ojas-page-description mb-0">Latest admissions grouped by batch.</p>
+                    </div>
+                </div>
+                <div class="ojas-empty" role="status">
+                    <p class="mb-1 fw-semibold">Batch grouping unavailable</p>
+                    <p class="mb-0 small">
+                        Action Centre needs Admission and Batch Management relationships before
+                        latest admissions can be grouped by batch.
+                    </p>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-lg-6">
+            <section class="ojas-content-card h-100" aria-labelledby="finance-heading">
+                <div class="ojas-section-head">
+                    <div>
+                        <h2 class="ojas-section-title mb-1" id="finance-heading">Today’s Collections</h2>
+                        <p class="ojas-page-description mb-0">
+                            Valid posted payments by payment date (local). Agreed fees and fee approvals are not collections.
+                            Reversal adjustments are accounting corrections, not refunds.
+                        </p>
+                    </div>
+                </div>
+                {% if finance_section_available and finance_summary %}
+                <p class="small text-uppercase text-secondary mb-2">Valid recorded collections (POSTED)</p>
+                <div class="row g-3 mb-3" aria-label="Today valid collection summary">
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Total</p>
+                        <p class="fw-semibold mb-0">{{ finance_summary.total|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Cash</p>
+                        <p class="fw-semibold mb-0">{{ finance_summary.cash|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Online</p>
+                        <p class="fw-semibold mb-0">{{ finance_summary.online|inr }}</p>
+                    </div>
+                </div>
+                {% if net_recorded %}
+                <p class="small text-uppercase text-secondary mb-2">Gross / adjustments / net (reporting)</p>
+                <div class="row g-3 mb-3" aria-label="Today gross reversal and net activity">
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Gross recorded</p>
+                        <p class="fw-semibold mb-0">{{ net_recorded.gross.total|inr }}</p>
+                        <p class="small text-muted mb-0">Cash {{ net_recorded.gross.cash|inr }} · Online {{ net_recorded.gross.online|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Reversal adjustments</p>
+                        <p class="fw-semibold mb-0">{{ net_recorded.adjustments.total|inr }}</p>
+                        <p class="small text-muted mb-0">Cash {{ net_recorded.adjustments.cash|inr }} · Online {{ net_recorded.adjustments.online|inr }}</p>
+                    </div>
+                    <div class="col-4">
+                        <p class="small text-muted mb-1">Net recorded</p>
+                        <p class="fw-semibold mb-0">{{ net_recorded.total|inr }}</p>
+                        <p class="small text-muted mb-0">Cash {{ net_recorded.cash|inr }} · Online {{ net_recorded.online|inr }}</p>
+                    </div>
+                </div>
+                {% if batch_reversal_adjustments or unallocated_reversal_adjustments.payment_count %}
+                <div class="ojas-table-wrap mb-3">
+                    <table class="table align-middle mb-0">
+                        <caption class="caption-top small text-muted">Today’s reversal adjustments by payment-time batch</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Batch</th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Cash</th>
+                                <th scope="col">Online</th>
+                                <th scope="col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in batch_reversal_adjustments %}
+                            <tr>
+                                <td class="text-nowrap">{{ row.batch_number }}</td>
+                                <td>{{ row.course_name }}</td>
+                                <td class="text-nowrap">{{ row.cash|inr }}</td>
+                                <td class="text-nowrap">{{ row.online|inr }}</td>
+                                <td class="text-nowrap">{{ row.total|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if unallocated_reversal_adjustments.payment_count %}
+                            <tr>
+                                <td colspan="2">
+                                    Unallocated Historical Reversal Adjustments
+                                    <span class="small text-muted d-block">No verified payment-time batch</span>
+                                </td>
+                                <td class="text-nowrap">{{ unallocated_reversal_adjustments.cash|inr }}</td>
+                                <td class="text-nowrap">{{ unallocated_reversal_adjustments.online|inr }}</td>
+                                <td class="text-nowrap">{{ unallocated_reversal_adjustments.total|inr }}</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                {% endif %}
+                {% if batch_collections or unallocated_collections.payment_count %}
+                <div class="ojas-table-wrap">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Batch</th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Cash</th>
+                                <th scope="col">Online</th>
+                                <th scope="col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in batch_collections %}
+                            <tr>
+                                <td class="text-nowrap">{{ row.batch_number }}</td>
+                                <td>{{ row.course_name }}</td>
+                                <td class="text-nowrap">{{ row.cash|inr }}</td>
+                                <td class="text-nowrap">{{ row.online|inr }}</td>
+                                <td class="text-nowrap">{{ row.total|inr }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if unallocated_collections.payment_count %}
+                            <tr>
+                                <td colspan="2">
+                                    Unallocated Historical Collections
+                                    <span class="small text-muted d-block">
+                                        No verified payment-time batch
+                                    </span>
+                                </td>
+                                <td class="text-nowrap">{{ unallocated_collections.cash|inr }}</td>
+                                <td class="text-nowrap">{{ unallocated_collections.online|inr }}</td>
+                                <td class="text-nowrap">{{ unallocated_collections.total|inr }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr class="fw-semibold">
+                                <td colspan="2">Total</td>
+                                <td class="text-nowrap">{{ finance_summary.cash|inr }}</td>
+                                <td class="text-nowrap">{{ finance_summary.online|inr }}</td>
+                                <td class="text-nowrap">{{ finance_summary.total|inr }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-1 fw-semibold">No batch collections today</p>
+                    <p class="mb-0 small">
+                        No posted payments recorded for today’s payment date.
+                    </p>
+                </div>
+                {% endif %}
+                {% elif finance_section_unauthorized %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-1 fw-semibold">Not authorized</p>
+                    <p class="mb-0 small">
+                        You do not have permission to view today’s collection totals.
+                    </p>
+                </div>
+                {% else %}
+                <div class="ojas-empty" role="status">
+                    <p class="mb-1 fw-semibold">Finance data unavailable</p>
+                    <p class="mb-0 small">
+                        Sign in with a role that can view payment information to see today’s collections.
+                    </p>
+                </div>
+                {% endif %}
+            </section>
+        </div>
     </div>
 </div>
-
 {% endblock %}

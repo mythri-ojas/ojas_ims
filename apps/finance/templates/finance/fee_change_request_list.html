@@ -1,0 +1,145 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Fee-change Requests | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Fee-change Requests</h1>
+        <p class="text-secondary mb-0">
+            {% if is_approver %}
+            Review and approve post-payment agreed fee changes.
+            {% else %}
+            Your submitted fee-change requests.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'admission_list' %}" class="btn btn-outline-secondary">Back to Admissions</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body py-3">
+                <p class="small text-secondary mb-1">Pending</p>
+                <p class="h4 mb-0">{{ counts.pending }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body py-3">
+                <p class="small text-secondary mb-1">Approved</p>
+                <p class="h4 mb-0">{{ counts.approved }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body py-3">
+                <p class="small text-secondary mb-1">Rejected</p>
+                <p class="h4 mb-0">{{ counts.rejected }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                {{ filter_form.q }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+                {{ filter_form.status }}
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <p class="small text-muted mb-3">{{ result_count }} request{{ result_count|pluralize }}</p>
+        {% if requests %}
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Request</th>
+                        <th scope="col">Admission</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Original</th>
+                        <th scope="col">Proposed</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in requests %}
+                    <tr>
+                        <td class="text-nowrap fw-semibold">#{{ item.pk }}</td>
+                        <td class="text-nowrap">
+                            <a href="{% url 'admission_detail' item.admission_id %}">
+                                {{ item.admission.admission_number }}
+                            </a>
+                        </td>
+                        <td>{{ item.admission.student_name }}</td>
+                        <td class="text-nowrap">{{ item.original_agreed_fee|inr }}</td>
+                        <td class="text-nowrap">{{ item.proposed_agreed_fee|inr }}</td>
+                        <td>
+                            {% if item.status == "PENDING" %}
+                            <span class="ojas-status ojas-status--warning">Pending</span>
+                            {% elif item.status == "APPROVED" %}
+                            <span class="ojas-status ojas-status--success">Approved</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">{{ item.requested_at|date:"d M Y H:i" }}</td>
+                        <td class="text-nowrap">
+                            <a href="{% url 'fee_change_request_detail' item.pk %}" class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-3" aria-label="Fee-change request pages">
+            <ul class="pagination mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.status %}&amp;status={{ request.GET.status|urlencode }}{% endif %}">Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.status %}&amp;status={{ request.GET.status|urlencode }}{% endif %}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-1 fw-semibold">No fee-change requests found</p>
+            <p class="mb-0 small">Adjust filters or submit a request from an admission with payment history.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

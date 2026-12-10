@@ -1,0 +1,210 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{% if is_edit %}Edit Batch{% else %}Start New Batch{% endif %} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{% if is_edit %}Edit Batch{% else %}Start New Batch{% endif %}</h1>
+        <p class="text-secondary mb-0">
+            {% if is_edit %}
+            Update schedule details. The batch number stays unchanged.
+            {% else %}
+            Allocate a course and eligible faculty, then set the schedule.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'batch_list' %}" class="btn btn-outline-secondary">Back to Batch Management</a>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate id="batchForm"
+              data-eligible-url="{{ eligible_faculty_url }}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Course and faculty</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.course.id_for_label }}">
+                        Course <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ form.course }}
+                    {% if form.course.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.course.id_for_label }}_error" role="alert">
+                        {{ form.course.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.faculty.id_for_label }}">
+                        Faculty <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ form.faculty }}
+                    {% if form.faculty.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.faculty.id_for_label }}_error" role="alert">
+                        {{ form.faculty.errors|striptags }}
+                    </div>
+                    {% endif %}
+                    <p class="form-text mb-0" id="facultyHelp">
+                        Faculty list shows active trainers mapped to the selected course.
+                    </p>
+                </div>
+            </div>
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Batch schedule</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ form.start_date.id_for_label }}">
+                        Start date <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ form.start_date }}
+                    {% if form.start_date.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.start_date.id_for_label }}_error" role="alert">
+                        {{ form.start_date.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ form.end_date.id_for_label }}">
+                        End date <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ form.end_date }}
+                    {% if form.end_date.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.end_date.id_for_label }}_error" role="alert">
+                        {{ form.end_date.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ form.start_time.id_for_label }}">
+                        Start time <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ form.start_time }}
+                    {% if form.start_time.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.start_time.id_for_label }}_error" role="alert">
+                        {{ form.start_time.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ form.end_time.id_for_label }}">
+                        End time <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ form.end_time }}
+                    {% if form.end_time.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.end_time.id_for_label }}_error" role="alert">
+                        {{ form.end_time.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Batch information</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="batchNumberPreview">Batch number</label>
+                    <input type="text"
+                           class="form-control"
+                           id="batchNumberPreview"
+                           value="{% if is_edit %}{{ batch.batch_number }}{% elif number_preview %}{{ number_preview }}{% endif %}"
+                           readonly
+                           aria-describedby="batchNumberHelp">
+                    <p class="form-text mb-0" id="batchNumberHelp">
+                        {% if is_edit %}
+                        Assigned at creation and never regenerated.
+                        {% else %}
+                        Preview only. The server assigns the final unique number on save.
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ form.max_capacity.id_for_label }}">Max capacity</label>
+                    {{ form.max_capacity }}
+                    {% if form.max_capacity.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.max_capacity.id_for_label }}_error" role="alert">
+                        {{ form.max_capacity.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ form.status.id_for_label }}">Status</label>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.status.id_for_label }}_error" role="alert">
+                        {{ form.status.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.remarks.id_for_label }}">Remarks</label>
+                    {{ form.remarks }}
+                    {% if form.remarks.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.remarks.id_for_label }}_error" role="alert">
+                        {{ form.remarks.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-primary">
+                    {% if is_edit %}Save Batch{% else %}Create Batch{% endif %}
+                </button>
+                <a href="{% url 'batch_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var form = document.getElementById("batchForm");
+  if (!form) return;
+  var course = document.getElementById("id_batch_course");
+  var faculty = document.getElementById("id_batch_faculty");
+  var url = form.getAttribute("data-eligible-url");
+  if (!course || !faculty || !url) return;
+
+  function loadFaculty() {
+    var courseId = course.value;
+    var selected = faculty.value;
+    faculty.innerHTML = "";
+    var placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = courseId ? "Select faculty" : "Select a course first";
+    faculty.appendChild(placeholder);
+    if (!courseId) return;
+    fetch(url + "?course=" + encodeURIComponent(courseId), {
+      headers: { "Accept": "application/json" },
+      credentials: "same-origin"
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        (data.faculty || []).forEach(function (row) {
+          var opt = document.createElement("option");
+          opt.value = row.id;
+          opt.textContent = row.name;
+          if (String(row.id) === String(selected)) opt.selected = true;
+          faculty.appendChild(opt);
+        });
+        if (!(data.faculty || []).length) {
+          placeholder.textContent = "No active faculty mapped to this course";
+        }
+      })
+      .catch(function () {
+        placeholder.textContent = "Unable to load faculty";
+      });
+  }
+
+  course.addEventListener("change", loadFaculty);
+})();
+</script>
+{% endblock %}

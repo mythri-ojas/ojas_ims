@@ -1,0 +1,7 @@
+﻿P018-B2A regression
+Previous CF: 748
+Collected: 776
+Passed: 776
+Failed: 0
+Browser: 70 combinations, overflow=0, console=0
+Migration: finance.0015_expense_creation_foundation

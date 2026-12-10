@@ -1,0 +1,64 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Fee Dues | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Fee Dues</h1>
+        <p class="text-secondary mb-0">
+            {{ page_subtitle|default:"Manage outstanding fees, installments and student follow-ups." }}
+        </p>
+    </div>
+</div>
+
+<nav class="ojas-workspace-tabs mb-3" aria-label="Fee Dues workspace tabs">
+    <ul class="nav nav-tabs ojas-workspace-tablist flex-nowrap" role="tablist">
+        {% for tab in workspace_tabs %}
+            {% if tab.allowed %}
+            <li class="nav-item" role="presentation">
+                <a class="nav-link{% if workspace_tab == tab.id %} active{% endif %}"
+                   href="{{ tab.url }}"
+                   role="tab"
+                   {% if workspace_tab == tab.id %}aria-current="page"{% endif %}>
+                    {{ tab.label }}
+                </a>
+            </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+
+<section class="ojas-kpi-grid mb-3" aria-label="Fee Dues workspace summary">
+    {% for card in primary_summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+       href="{{ card.url }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-icon" aria-hidden="true">
+                <i class="bi {{ card.icon }}"></i>
+            </span>
+            <span class="ojas-kpi-title">{{ card.label }}</span>
+        </div>
+        <p class="ojas-kpi-value mb-1 tabular-nums">{{ card.value }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </a>
+    {% endfor %}
+</section>
+<p class="small text-muted mb-3">
+    Primary summary cards use the full authorized workspace scope before tab filters.
+    Tab lists show matching filtered populations and pagination counts below.
+</p>
+
+{% if workspace_tab == "outstanding" or workspace_tab == "installments" %}
+    {% include "finance/includes/fee_dues_outstanding_tab.html" %}
+{% elif workspace_tab == "followups" %}
+    {% include "finance/includes/fee_dues_followups_tab.html" %}
+{% elif workspace_tab == "closure_requests" %}
+    {% include "finance/includes/fee_dues_closure_requests_tab.html" %}
+{% elif workspace_tab == "reopened_reviews" %}
+    {% include "finance/includes/fee_dues_reopened_reviews_tab.html" %}
+{% endif %}
+
+{% endblock %}

@@ -22,6 +22,11 @@ db.sqlite3
 # User-uploaded files
 media/
 
+# Isolated synthetic UAT disposable root (DB, media, credentials)
+.uat/
+.uat_test_media/
+**/credentials.local.txt
+
 # Generated static files
 staticfiles/
 

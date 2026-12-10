@@ -1,0 +1,853 @@
+{
+  "widths": [
+    320,
+    375,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "screen_states": 16,
+  "combinations": 112,
+  "overflow_failures": 0,
+  "console_errors": [],
+  "pages": [
+    {
+      "slug": "outstanding",
+      "path": "/finance/fee-dues/?tab=outstanding",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-outstanding-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-outstanding-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-outstanding-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-outstanding-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-outstanding-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-outstanding-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-outstanding-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "installments-all",
+      "path": "/finance/fee-dues/?tab=installments",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-installments-all-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-installments-all-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-installments-all-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-installments-all-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-installments-all-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-installments-all-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-installments-all-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "installments-review",
+      "path": "/finance/fee-dues/?tab=installments&due_category=review",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-installments-review-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-installments-review-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-installments-review-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-installments-review-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-installments-review-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-installments-review-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-installments-review-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "followups-active",
+      "path": "/finance/fee-dues/?tab=followups&fu_class=active",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-followups-active-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-followups-active-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-followups-active-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-followups-active-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-followups-active-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-followups-active-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-followups-active-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "followups-overdue",
+      "path": "/finance/fee-dues/?tab=followups&fu_class=overdue",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-followups-overdue-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-followups-overdue-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-followups-overdue-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-followups-overdue-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-followups-overdue-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-followups-overdue-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-followups-overdue-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "followups-due-today",
+      "path": "/finance/fee-dues/?tab=followups&fu_class=due_today",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-followups-due-today-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-followups-due-today-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-followups-due-today-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-followups-due-today-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-followups-due-today-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-followups-due-today-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-followups-due-today-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "followups-upcoming",
+      "path": "/finance/fee-dues/?tab=followups&fu_class=upcoming",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-followups-upcoming-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-followups-upcoming-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-followups-upcoming-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-followups-upcoming-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-followups-upcoming-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-followups-upcoming-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-followups-upcoming-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "followups-missed",
+      "path": "/finance/fee-dues/?tab=followups&fu_class=missed_promises",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-followups-missed-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-followups-missed-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-followups-missed-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-followups-missed-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-followups-missed-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-followups-missed-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-followups-missed-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "followups-closed",
+      "path": "/finance/fee-dues/?tab=followups&fu_class=closed",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-followups-closed-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-followups-closed-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-followups-closed-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-followups-closed-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-followups-closed-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-followups-closed-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-followups-closed-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "followups-my",
+      "path": "/finance/fee-dues/?tab=followups&my_followups=1",
+      "actor": "b35_cou",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-followups-my-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-followups-my-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-followups-my-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-followups-my-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-followups-my-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-followups-my-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-followups-my-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "closure-pending",
+      "path": "/finance/fee-dues/?tab=closure_requests&closure_status=PENDING",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-closure-pending-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-closure-pending-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-closure-pending-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-closure-pending-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-closure-pending-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-closure-pending-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-closure-pending-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "closure-historical",
+      "path": "/finance/fee-dues/?tab=closure_requests&closure_status=WITHDRAWN",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-closure-historical-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-closure-historical-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-closure-historical-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-closure-historical-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-closure-historical-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-closure-historical-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-closure-historical-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "reopened-pending",
+      "path": "/finance/fee-dues/?tab=reopened_reviews&reopen_status=PENDING",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-reopened-pending-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-reopened-pending-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-reopened-pending-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-reopened-pending-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-reopened-pending-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-reopened-pending-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-reopened-pending-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "reopened-resolved",
+      "path": "/finance/fee-dues/?tab=reopened_reviews&reopen_status=RESOLVED",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-reopened-resolved-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-reopened-resolved-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-reopened-resolved-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-reopened-resolved-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-reopened-resolved-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-reopened-resolved-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-reopened-resolved-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "empty-filtered",
+      "path": "/finance/fee-dues/?tab=followups&q=ZZZ-NO-MATCH-B35",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-empty-filtered-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-empty-filtered-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-empty-filtered-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-empty-filtered-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-empty-filtered-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-empty-filtered-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-empty-filtered-1920.png",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "slug": "followup-detail",
+      "path": "/finance/fee-followups/1/",
+      "actor": "b35_admin",
+      "widths": [
+        {
+          "width": 320,
+          "page_width": 320,
+          "path": "screenshots/b35-followup-detail-320.png",
+          "overflow": false
+        },
+        {
+          "width": 375,
+          "page_width": 375,
+          "path": "screenshots/b35-followup-detail-375.png",
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "page_width": 390,
+          "path": "screenshots/b35-followup-detail-390.png",
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "page_width": 768,
+          "path": "screenshots/b35-followup-detail-768.png",
+          "overflow": false
+        },
+        {
+          "width": 1024,
+          "page_width": 1024,
+          "path": "screenshots/b35-followup-detail-1024.png",
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "page_width": 1440,
+          "path": "screenshots/b35-followup-detail-1440.png",
+          "overflow": false
+        },
+        {
+          "width": 1920,
+          "page_width": 1920,
+          "path": "screenshots/b35-followup-detail-1920.png",
+          "overflow": false
+        }
+      ]
+    }
+  ],
+  "workflow": [
+    {
+      "step": "nav-outstanding",
+      "ok": true,
+      "overflow": false
+    },
+    {
+      "step": "nav-installments",
+      "ok": true,
+      "overflow": false
+    },
+    {
+      "step": "nav-followups",
+      "ok": true,
+      "overflow": false
+    },
+    {
+      "step": "nav-closure_requests",
+      "ok": true,
+      "overflow": false
+    },
+    {
+      "step": "nav-reopened_reviews",
+      "ok": true,
+      "overflow": false
+    },
+    {
+      "step": "open-followup-detail",
+      "ok": true
+    },
+    {
+      "step": "interaction-form",
+      "ok": true
+    },
+    {
+      "step": "closure-tab-mobile",
+      "ok": true,
+      "overflow": false
+    },
+    {
+      "step": "reopen-detail",
+      "ok": true
+    }
+  ],
+  "follow_up_detail_pk": 1,
+  "seed_users": {
+    "admin": "b35_admin",
+    "manager": "b35_mgr",
+    "counsellor": "b35_cou",
+    "director": "b35_dir"
+  },
+  "settings": "docs/verification/p017-b3-5/preview_settings.py"
+}

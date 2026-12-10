@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Pending expense approvals | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Pending expense approvals</h1>
+        <p class="text-secondary mb-0">
+            {{ result_count }} awaiting decision · {{ approval_stats.pending_amount|inr }} total
+        </p>
+    </div>
+    <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary">All expenses</a>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Submitted</th>
+                        <th>Number</th>
+                        <th>Title</th>
+                        <th>Centre</th>
+                        <th class="text-end">Amount</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td class="tabular-nums text-nowrap">{{ expense.submitted_at|date:"d M Y H:i" }}</td>
+                        <td class="tabular-nums">{{ expense.expense_number }}</td>
+                        <td>{{ expense.title }}</td>
+                        <td>{{ expense.centre_code_snapshot }}</td>
+                        <td class="text-end tabular-nums fw-semibold">{{ expense.amount|inr }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'expense_detail' expense.pk %}" class="btn btn-sm btn-primary">Review</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-5">No expenses pending approval.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-3" aria-label="Pending approvals pagination">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

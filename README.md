@@ -1,11 +1,16 @@
 # OjasIMS — Ojas Institute Management System
 
-**Mythri Ojas Technologies Pvt Ltd**  
-**Status:** Active development · Local app working · GitHub connected · Render preview setup in progress
+**A product of Mythri Ojas Technologies Private Limited**
 
-OjasIMS is a modular Django web application for managing institute operations, starting with the Ananthapur training centre. It replaces disconnected enquiry and admin spreadsheets with a centralized, role-aware system.
+**Developed and maintained by Mythri Ojas Technologies Private Limited.**
 
-> **Note:** Login/logout, dashboard, Enquiry, and Admissions navigation pages work locally. Dashboard values are placeholders. Full business workflows are still being built. Production deployment has not been fully verified.
+**Website:** https://mythriojas.com
+
+OjasIMS — Institute Management System for managing enquiries, admissions, academic operations, student finance, expenses, faculty compensation and management reporting.
+
+OjasIMS is a modular Django application for institute operations. It replaces disconnected enquiry and administration spreadsheets with a centralized, role-aware system.
+
+> **Note:** Release 1 application workflows are implemented for controlled hosted validation. Operational receipt issuance, fee-schedule activation, and private document uploads remain restricted until separately authorized. Production deployment has not been fully verified.
 
 ## Technology stack
 
@@ -282,12 +287,12 @@ Prefer feature branches and pull requests for team work.
 | `TemplateDoesNotExist` | Shared `templates/` and app templates |
 | Missing CSS/JS | `collectstatic`, WhiteNoise, build logs |
 
-## Current milestone
+## Current status
 
-- **Done locally:** Django project, Neon connection, custom auth, Admin, shared Bootstrap layout, dashboard, Enquiry and Admissions pages
-- **Done:** Git setup, private GitHub repo, initial push
-- **In progress:** Render Blueprint / live deployment verification
-- **Next:** Enquiry, follow-up, and Admissions models, forms, validation, and role-aware workflows
+- Release 1 covers authentication, enquiries, courses, faculty, batches, admissions, student finance, expenses, faculty compensation, and management reporting.
+- Hosted validation configuration is prepared for the existing GitHub repository, Neon PostgreSQL, and Render.
+- Human business acceptance remains pending.
+- Operational financial activation remains restricted.
 
 ## Links
 
@@ -297,6 +302,10 @@ Prefer feature branches and pull requests for team work.
 
 ---
 
-**Project:** OjasIMS — Ojas Institute Management System  
-**Organization:** Mythri Ojas Technologies Pvt Ltd  
-**Initial deployment target:** Ananthapur institute
+**Project:** OjasIMS — Ojas Institute Management System
+
+**Organization:** Mythri Ojas Technologies Private Limited
+
+**Attribution:** Developed by Mythri Ojas Technologies Private Limited.
+
+**Copyright:** © Mythri Ojas Technologies Private Limited. All rights reserved.

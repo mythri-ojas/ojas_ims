@@ -1,0 +1,59 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Faculty Payout | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ payout.payout_number }}</h1>
+        <p class="text-secondary mb-0">Faculty payout — not an expense payment.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light" href="{% url 'faculty_compensation_payout_list' %}">Register</a>
+        <a class="btn btn-light" href="{% url 'faculty_compensation_entitlement_detail' payout.entitlement_id %}">Entitlement</a>
+        {% if can_reverse_this_payout %}
+        <a class="btn btn-outline-danger" href="{% url 'faculty_compensation_payout_reverse' payout.pk %}">Reverse</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Payout details</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Faculty</dt><dd class="col-sm-8">{{ payout.faculty_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Course</dt><dd class="col-sm-8">{{ payout.course_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Centre</dt><dd class="col-sm-8">{{ payout.centre_name_snapshot }}</dd>
+                    <dt class="col-sm-4">Entitlement</dt><dd class="col-sm-8">{{ payout.entitlement_number_snapshot }}</dd>
+                    <dt class="col-sm-4">Amount</dt><dd class="col-sm-8">₹{{ payout.amount }}</dd>
+                    <dt class="col-sm-4">Mode</dt><dd class="col-sm-8">{{ payout.get_mode_display }}</dd>
+                    <dt class="col-sm-4">Reference</dt><dd class="col-sm-8">{{ payout.transaction_reference|default:"—" }}</dd>
+                    <dt class="col-sm-4">Payment date</dt><dd class="col-sm-8">{{ payout.payment_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ payout.get_status_display }}</dd>
+                    <dt class="col-sm-4">Recorded by</dt><dd class="col-sm-8">{% if payout.recorded_by %}{{ payout.recorded_by.get_username }}{% else %}—{% endif %} · {{ payout.recorded_at|date:"d M Y H:i" }}</dd>
+                    {% if payout.status == "REVERSED" %}
+                    <dt class="col-sm-4">Reversed by</dt><dd class="col-sm-8">{% if payout.reversed_by %}{{ payout.reversed_by.get_username }}{% else %}—{% endif %} · {{ payout.reversed_at|date:"d M Y H:i" }}</dd>
+                    <dt class="col-sm-4">Reversal reason</dt><dd class="col-sm-8">{{ payout.reversal_reason }}</dd>
+                    {% endif %}
+                    <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">{{ payout.remarks|default:"—" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Entitlement settlement</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Approved</dt><dd class="col-sm-6">₹{{ summary.approved_amount }}</dd>
+                    <dt class="col-sm-6">Valid paid</dt><dd class="col-sm-6">₹{{ summary.valid_paid }}</dd>
+                    <dt class="col-sm-6">Outstanding</dt><dd class="col-sm-6">{% if summary.outstanding != None %}₹{{ summary.outstanding }}{% else %}—{% endif %}</dd>
+                    <dt class="col-sm-6">Status</dt><dd class="col-sm-6">{{ summary.settlement_status }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

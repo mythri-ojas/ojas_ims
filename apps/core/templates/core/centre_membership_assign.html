@@ -1,0 +1,42 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Assign user | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">Assign user</h1>
+    <p class="text-secondary mb-0">
+        Assign an active user to <strong>{{ centre.name }}</strong> (<code>{{ centre.code }}</code>).
+    </p>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.user.id_for_label }}">User</label>
+                {{ form.user }}
+                {% if form.user.errors %}
+                <div class="invalid-feedback d-block" role="alert">{{ form.user.errors|striptags }}</div>
+                {% endif %}
+            </div>
+            <div class="form-check mb-4">
+                {{ form.make_default }}
+                <label class="form-check-label" for="{{ form.make_default.id_for_label }}">
+                    {{ form.make_default.label }}
+                </label>
+            </div>
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-primary">Assign</button>
+                <a href="{% url 'centre_detail' centre.pk %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

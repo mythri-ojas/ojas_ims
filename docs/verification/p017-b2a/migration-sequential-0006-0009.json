@@ -1,0 +1,109 @@
+{
+  "phase": "sequential_upgrade_0005_to_0009",
+  "database": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_b2a_mig\\upgrade.sqlite3",
+  "steps": [
+    {
+      "after": "0005",
+      "counts": {
+        "admissions": 3,
+        "payments": 2,
+        "posted": 2,
+        "reversed": 0,
+        "schedules": null,
+        "installments": null,
+        "baselines": null,
+        "allocations": null,
+        "review_events": null,
+        "receipts": 0
+      },
+      "seed": {
+        "admissions": 3,
+        "payments": 2,
+        "a1_agreed": "15000.00",
+        "p1": 1,
+        "p2": 2,
+        "a1": 2,
+        "a2": 3,
+        "a0": 1,
+        "admin": 1
+      }
+    },
+    {
+      "after": "0006",
+      "counts": {
+        "admissions": 3,
+        "payments": 2,
+        "posted": 2,
+        "reversed": 0,
+        "schedules": 0,
+        "installments": 0,
+        "baselines": null,
+        "allocations": null,
+        "review_events": null,
+        "receipts": 0
+      }
+    },
+    {
+      "after": "0007",
+      "counts": {
+        "admissions": 3,
+        "payments": 2,
+        "posted": 2,
+        "reversed": 0,
+        "schedules": 0,
+        "installments": 0,
+        "baselines": 0,
+        "allocations": 0,
+        "review_events": null,
+        "receipts": 0
+      }
+    },
+    {
+      "after": "0008",
+      "counts": {
+        "admissions": 3,
+        "payments": 2,
+        "posted": 2,
+        "reversed": 0,
+        "schedules": 0,
+        "installments": 0,
+        "baselines": 0,
+        "allocations": 0,
+        "review_events": 0,
+        "receipts": 0
+      }
+    },
+    {
+      "after": "0009",
+      "counts": {
+        "admissions": 3,
+        "payments": 2,
+        "posted": 2,
+        "reversed": 0,
+        "schedules": 0,
+        "installments": 0,
+        "baselines": 0,
+        "allocations": 0,
+        "review_events": 0,
+        "receipts": 0
+      }
+    }
+  ],
+  "financial_preservation": {
+    "admissions_constant": true,
+    "payments_constant": true,
+    "posted_constant": true,
+    "reversed_constant": true,
+    "a1_agreed": "15000.00",
+    "a1_paid": "5000.00",
+    "a1_outstanding": "10000.00"
+  },
+  "legacy_draft": {
+    "pk": 1,
+    "fcr": null,
+    "review": null,
+    "stale": true
+  },
+  "no_fabricated_schedules_on_upgrade": true,
+  "neon_or_production": false
+}

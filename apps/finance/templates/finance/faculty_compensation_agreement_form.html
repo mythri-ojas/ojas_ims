@@ -1,0 +1,103 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{% if mode == "revise" %}Revise{% else %}Add{% endif %} Compensation Configuration | OjasIMS{% endblock %}
+
+{% block content %}
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">
+        {% if mode == "revise" %}Revise compensation configuration{% else %}Add compensation configuration{% endif %}
+    </h1>
+    <p class="text-secondary mb-0">
+        Configuration only — saving does not create earnings, payables, expenses, or student payments.
+    </p>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate id="facultyCompensationForm">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.faculty.id_for_label }}">Faculty</label>
+                    {{ form.faculty }}
+                    {% if form.faculty.errors %}<div class="invalid-feedback d-block">{{ form.faculty.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.course.id_for_label }}">Course</label>
+                    {{ form.course }}
+                    {% if form.course.errors %}<div class="invalid-feedback d-block">{{ form.course.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.centre.id_for_label }}">Centre</label>
+                    {{ form.centre }}
+                    {% if form.centre.errors %}<div class="invalid-feedback d-block">{{ form.centre.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.scheme.id_for_label }}">Compensation model</label>
+                    {{ form.scheme }}
+                    {% if form.scheme.errors %}<div class="invalid-feedback d-block">{{ form.scheme.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6" id="fixedAmountWrap">
+                    <label class="form-label" for="{{ form.fixed_amount.id_for_label }}">Fixed amount (₹)</label>
+                    {{ form.fixed_amount }}
+                    {% if form.fixed_amount.errors %}<div class="invalid-feedback d-block">{{ form.fixed_amount.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6" id="percentRateWrap">
+                    <label class="form-label" for="{{ form.percent_rate.id_for_label }}">Percentage rate (%)</label>
+                    {{ form.percent_rate }}
+                    {% if form.percent_rate.errors %}<div class="invalid-feedback d-block">{{ form.percent_rate.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.effective_from.id_for_label }}">Effective from</label>
+                    {{ form.effective_from }}
+                    {% if form.effective_from.errors %}<div class="invalid-feedback d-block">{{ form.effective_from.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.effective_to.id_for_label }}">Effective to (optional)</label>
+                    {{ form.effective_to }}
+                    {% if form.effective_to.errors %}<div class="invalid-feedback d-block">{{ form.effective_to.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.notes.id_for_label }}">Remarks</label>
+                    {{ form.notes }}
+                    {% if form.notes.errors %}<div class="invalid-feedback d-block">{{ form.notes.errors|striptags }}</div>{% endif %}
+                </div>
+                {% if mode == "revise" %}
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.reason.id_for_label }}">Revision reason{% if agreement.status == "ACTIVE" %} *{% endif %}</label>
+                    {{ form.reason }}
+                    {% if form.reason.errors %}<div class="invalid-feedback d-block">{{ form.reason.errors|striptags }}</div>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Save configuration</button>
+                <a class="btn btn-light" href="{% if agreement %}{% url 'faculty_compensation_agreement_detail' agreement.pk %}{% else %}{% url 'faculty_compensation_agreement_list' %}{% endif %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const scheme = document.getElementById("id_fca_scheme") || document.getElementById("id_scheme");
+  const fixedWrap = document.getElementById("fixedAmountWrap");
+  const percentWrap = document.getElementById("percentRateWrap");
+  function sync() {
+    if (!scheme || !fixedWrap || !percentWrap) return;
+    const isFixed = scheme.value === "FIXED";
+    fixedWrap.hidden = !isFixed;
+    percentWrap.hidden = isFixed;
+  }
+  if (scheme) {
+    scheme.addEventListener("change", sync);
+    sync();
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} · OjasIMS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/receipt.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="Breadcrumb" class="ojas-breadcrumb">
+  <ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
+    {% if rx.admission_pk %}
+    <li class="breadcrumb-item"><a href="{% url 'admission_detail' rx.admission_pk %}">{{ rx.admission_number }}</a></li>
+    {% endif %}
+    <li class="breadcrumb-item active" aria-current="page">{{ rx.receipt_number }}</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="ojas-page-header d-flex flex-wrap align-items-start justify-content-between gap-3">
+  <div>
+    <h1 class="ojas-page-title mb-1">Receipt {{ rx.receipt_number }}</h1>
+    <p class="ojas-page-subtitle mb-0">
+      {{ rx.status_label }} · {{ rx.student_name }} · {{ rx.payment_number }}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 ojas-receipt-actions">
+    {% if rx.admission_pk %}
+    <a class="btn btn-outline-primary" href="{% url 'admission_detail' rx.admission_pk %}">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to admission
+    </a>
+    {% endif %}
+    {% if can_print_this_receipt %}
+    <a class="btn btn-outline-primary" href="{% url 'receipt_print' receipt.pk %}" target="_blank" rel="noopener">
+      <i class="bi bi-printer" aria-hidden="true"></i> Print receipt
+    </a>
+    <a class="btn btn-primary" href="{% url 'receipt_pdf' receipt.pk %}">
+      <i class="bi bi-filetype-pdf" aria-hidden="true"></i> Download PDF
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="ojas-receipt-preview-wrap mt-3">
+  {% include "finance/includes/receipt_document.html" with rx=rx %}
+</div>
+{% endblock %}

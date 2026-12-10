@@ -1,14 +1,197 @@
 {% extends "layouts/base.html" %}
+{% load finance_extras %}
 
-{% block title %}Admissions | OjasIMS{% endblock %}
+{% block title %}Admission Management | OjasIMS{% endblock %}
 
 {% block content %}
-<h4 class="mb-2">Admission Management</h4>
-<p class="text-muted mb-4">Manage student admissions and enrolments.</p>
 
-<div class="card border-0 shadow-sm">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Admission Management</h1>
+        <p class="text-secondary mb-0">
+            Student enrolments against institute training batches.
+        </p>
+    </div>
+    {% if can_manage_admissions %}
+    <a class="btn btn-primary" href="{% url 'admission_create' %}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        New Admission
+    </a>
+    {% endif %}
+</div>
+
+<section class="ojas-kpi-grid mb-4" aria-label="Admission summary">
+    {% for card in summary_cards %}
+    <a class="ojas-kpi-card ojas-kpi-card--link ojas-kpi-card--{{ card.tone }}"
+       href="{{ card.url }}">
+        <div class="ojas-kpi-card-top">
+            <span class="ojas-kpi-icon" aria-hidden="true">
+                <i class="bi {{ card.icon }}"></i>
+            </span>
+            <span class="ojas-kpi-title">{{ card.label }}</span>
+        </div>
+        <p class="ojas-kpi-value mb-1">{{ card.value }}</p>
+        <p class="ojas-kpi-meta mb-0">{{ card.hint }}</p>
+    </a>
+    {% endfor %}
+</section>
+<p class="small text-muted mb-4">
+    Active admissions count towards batch enrolment. Paid and outstanding amounts use posted payments only.
+    Admission numbers are assigned on create and do not change when details are edited.
+</p>
+
+<div class="ojas-content-card card border-0 mb-4">
     <div class="card-body">
-        <p class="mb-0">Admissions module setup completed. No admissions displayed yet.</p>
+        <form method="get" action="{% url 'admission_list' %}" class="ojas-enquiry-filters" id="admissionFilterForm">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Admission records</h2>
+                <div class="ojas-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel" aria-hidden="true"></i>
+                        Apply Filters
+                    </button>
+                    <a href="{% url 'admission_list' %}" class="btn btn-light">Reset Filters</a>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.q.id_for_label }}">Search</label>
+                    {{ filter_form.q }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+                    {{ filter_form.status }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.course.id_for_label }}">Course</label>
+                    {{ filter_form.course }}
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <label class="form-label" for="{{ filter_form.batch.id_for_label }}">Batch</label>
+                    {{ filter_form.batch }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.date_from.id_for_label }}">From</label>
+                    {{ filter_form.date_from }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.date_to.id_for_label }}">To</label>
+                    {{ filter_form.date_to }}
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label" for="{{ filter_form.page_size.id_for_label }}">Page size</label>
+                    {{ filter_form.page_size }}
+                </div>
+            </div>
+        </form>
     </div>
 </div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        {% if admissions %}
+        <p class="small text-muted mb-3">
+            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ result_count }} admissions
+            {% if has_active_filters %}(filtered){% endif %}.
+        </p>
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Admission no</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Agreed fee</th>
+                        <th scope="col">Paid</th>
+                        <th scope="col">Outstanding</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for admission in admissions %}
+                    <tr>
+                        <td class="text-nowrap fw-semibold">{{ admission.admission_number }}</td>
+                        <td>
+                            <div class="fw-semibold text-break">{{ admission.student_name }}</div>
+                            <div class="small text-muted">{{ admission.mobile }}</div>
+                        </td>
+                        <td>{{ admission.course.name }}</td>
+                        <td class="text-nowrap">{{ admission.batch.batch_number }}</td>
+                        <td class="text-nowrap">{{ admission.admission_date|date:"d M Y" }}</td>
+                        <td class="text-nowrap">{{ admission.finance.agreed_fee|inr }}</td>
+                        <td class="text-nowrap">{{ admission.finance.total_paid|inr }}</td>
+                        <td class="text-nowrap">{{ admission.finance.outstanding|inr }}</td>
+                        <td class="text-nowrap">{{ admission.finance.payment_status_label }}</td>
+                        <td>
+                            {% if admission.status == "ACTIVE" %}
+                            <span class="ojas-status ojas-status--success">Active</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--neutral">Cancelled</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="ojas-actions">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   href="{% url 'admission_detail' admission.pk %}">View</a>
+                                {% if can_manage_admissions and admission.status == "ACTIVE" %}
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   href="{% url 'admission_update' admission.pk %}">Edit</a>
+                                {% endif %}
+                                {% if can_cancel_admissions and admission.status == "ACTIVE" %}
+                                <form method="post"
+                                      action="{% url 'admission_cancel' admission.pk %}"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Cancel admission {{ admission.admission_number }}?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'admission_list' %}{% if list_query %}?{{ list_query }}{% endif %}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-3" aria-label="Admission pagination">
+            <ul class="pagination mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}{% if list_query %}&amp;{{ list_query }}{% endif %}">Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}{% if list_query %}&amp;{{ list_query }}{% endif %}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-1 fw-semibold">No admissions found</p>
+            <p class="mb-0 small">
+                {% if has_active_filters %}
+                Try clearing filters or broadening the search.
+                {% else %}
+                Create a new admission against a scheduled or ongoing batch.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
 {% endblock %}

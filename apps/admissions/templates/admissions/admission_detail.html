@@ -1,0 +1,508 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}{{ admission.admission_number }} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{{ admission.admission_number }}</h1>
+        <p class="text-secondary mb-0">
+            {{ admission.student_name }} · {{ admission.course.name }}
+        </p>
+    </div>
+    <div class="ojas-actions">
+        <a href="{% url 'admission_list' %}" class="btn btn-outline-secondary">Back to Admissions</a>
+        {% if can_manage_admissions and admission.status == "ACTIVE" %}
+        <a href="{% url 'admission_update' admission.pk %}" class="btn btn-primary">Edit</a>
+        {% endif %}
+        {% if can_collect_payments and admission.status == "ACTIVE" and finance.outstanding > 0 %}
+        <a href="{% url 'collect_payment' admission.pk %}" class="btn btn-primary">Collect Payment</a>
+        {% endif %}
+        {% if can_submit_fee_change %}
+        <a href="{% url 'fee_change_request_create' admission.pk %}" class="btn btn-outline-primary">Request Fee Change</a>
+        {% endif %}
+        {% if can_create_fee_followup and not open_fee_followup and finance.outstanding > 0 and admission.status == "ACTIVE" %}
+        <a href="{% url 'fee_followup_create' admission.pk %}" class="btn btn-outline-primary">Create Fee Follow-up</a>
+        {% endif %}
+        {% if can_view_fee_followups and open_fee_followup %}
+        <a href="{% url 'fee_followup_detail' open_fee_followup.pk %}" class="btn btn-outline-secondary">View Fee Follow-up</a>
+        {% endif %}
+        {% if can_view_fee_followups and pending_reopen_review %}
+        <a href="{% url 'fee_followup_reopen_review_detail' pending_reopen_review.pk %}" class="btn btn-outline-warning">Reopened Outstanding Review</a>
+        {% endif %}
+        {% if can_view_fee_change_requests %}
+        <a href="{% url 'fee_change_request_list' %}" class="btn btn-outline-secondary">Fee-change Requests</a>
+        {% endif %}
+        {% if can_cancel_admissions and admission.status == "ACTIVE" %}
+            {% if can_cancel_with_finance %}
+            <form method="post"
+                  action="{% url 'admission_cancel' admission.pk %}"
+                  class="d-inline"
+                  onsubmit="return confirm('Cancel admission {{ admission.admission_number }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">Cancel Admission</button>
+            </form>
+            {% else %}
+            <button type="button" class="btn btn-outline-danger" disabled
+                    title="Cancellation blocked while payment history exists.">
+                Cancel Admission
+            </button>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Student</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Name</dt>
+                    <dd class="col-sm-8">{{ admission.student_name }}</dd>
+                    <dt class="col-sm-4">Mobile</dt>
+                    <dd class="col-sm-8">{{ admission.mobile }}</dd>
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">{{ admission.email|default:"—" }}</dd>
+                    <dt class="col-sm-4">Qualification</dt>
+                    <dd class="col-sm-8">{{ admission.qualification|default:"—" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Enrolment</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">
+                        {% if admission.status == "ACTIVE" %}
+                        <span class="ojas-status ojas-status--success">Active</span>
+                        {% else %}
+                        <span class="ojas-status ojas-status--neutral">Cancelled</span>
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Admission date</dt>
+                    <dd class="col-sm-7">{{ admission.admission_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }} ({{ admission.course.course_code }})</dd>
+                    <dt class="col-sm-5">Batch</dt>
+                    <dd class="col-sm-7">{{ admission.batch.batch_number }}</dd>
+                    <dt class="col-sm-5">Faculty</dt>
+                    <dd class="col-sm-7">{{ admission.batch.faculty.name }}</dd>
+                    <dt class="col-sm-5">Enquiry</dt>
+                    <dd class="col-sm-7">
+                        {% if admission.enquiry %}
+                        <a href="{% url 'enquiry_detail' admission.enquiry.pk %}">
+                            {{ admission.enquiry.enquiry_code }}
+                        </a>
+                        {% else %}
+                        Direct admission
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if pending_fee_request %}
+<div class="alert alert-warning mt-4" role="status">
+    Pending fee-change request #{{ pending_fee_request.pk }}:
+    {{ pending_fee_request.original_agreed_fee|inr }} → {{ pending_fee_request.proposed_agreed_fee|inr }}.
+    <a href="{% url 'fee_change_request_detail' pending_fee_request.pk %}" class="alert-link">View request</a>
+</div>
+{% endif %}
+
+{% if can_view_payment_details %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Fee summary</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Agreed fee</dt>
+            <dd class="col-sm-8">{{ finance.agreed_fee|inr }}</dd>
+            <dt class="col-sm-4">Standard fee at admission</dt>
+            <dd class="col-sm-8">
+                {% if admission.standard_fee_at_admission is not None %}
+                {{ admission.standard_fee_at_admission|inr }}
+                {% else %}
+                Not captured
+                {% endif %}
+            </dd>
+            <dt class="col-sm-4">Total paid</dt>
+            <dd class="col-sm-8">{{ finance.total_paid|inr }}</dd>
+            <dt class="col-sm-4">Outstanding</dt>
+            <dd class="col-sm-8">{{ finance.outstanding|inr }}</dd>
+            {% if fee_schedule.due_breakdown %}
+            <dt class="col-sm-4">Confirmed overdue</dt>
+            <dd class="col-sm-8 tabular-nums text-danger">{{ fee_schedule.due_breakdown.confirmed_overdue|inr }}</dd>
+            <dt class="col-sm-4">Due today</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.due_breakdown.due_today|inr }}</dd>
+            <dt class="col-sm-4">Upcoming scheduled</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.due_breakdown.upcoming_scheduled|inr }}</dd>
+            <dt class="col-sm-4">Unscheduled remaining</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.due_breakdown.unscheduled_remaining|inr }}</dd>
+            {% endif %}
+            <dt class="col-sm-4">Payment status</dt>
+            <dd class="col-sm-8">
+                <span class="ojas-status ojas-status--info">{{ finance.payment_status_label }}</span>
+            </dd>
+        </dl>
+    </div>
+</div>
+{% endif %}
+
+{% if can_view_payment_details %}
+<div class="ojas-content-card card border-0 mt-4" id="installments">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 text-uppercase text-secondary mb-0">Fee installment schedule</h2>
+            <div class="ojas-actions">
+                {% if fee_schedule.draft or fee_schedule.active_schedule %}
+                <a href="{% url 'fee_schedule_detail' admission.pk %}#installments" class="btn btn-sm btn-outline-primary">View Schedule</a>
+                {% if fee_schedule.draft and can_configure_fee_schedules %}
+                <a href="{% url 'fee_schedule_configure' admission.pk %}" class="btn btn-sm btn-primary">Revise Draft</a>
+                {% endif %}
+                {% elif can_configure_fee_schedules and fee_schedule.eligible %}
+                <a href="{% url 'fee_schedule_configure' admission.pk %}" class="btn btn-sm btn-primary">Configure Schedule</a>
+                {% elif fee_schedule.history_count %}
+                <a href="{% url 'fee_schedule_history' admission.pk %}" class="btn btn-sm btn-outline-primary">Version History</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if fee_schedule.draft_is_stale %}
+        <div class="alert alert-warning py-2" role="status">
+            Draft snapshots differ from current financial values. Revise the draft before relying on scheduled amounts.
+        </div>
+        {% endif %}
+        {% if fee_schedule.draft %}
+        <p class="small mb-2">
+            <span class="ojas-status ojas-status--info">DRAFT v{{ fee_schedule.draft.version }}</span>
+            — planning only; not operational. Activation unavailable until allocation and reconciliation are ready.
+        </p>
+        <dl class="row mb-3">
+            <dt class="col-sm-4">Current outstanding</dt>
+            <dd class="col-sm-8 tabular-nums">{{ finance.outstanding|inr }}</dd>
+            <dt class="col-sm-4">Draft scheduled (snapshot)</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.draft.total_scheduled_amount|inr }}</dd>
+            <dt class="col-sm-4">Draft unscheduled (snapshot)</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.unscheduled_at_draft|inr }}</dd>
+            <dt class="col-sm-4">Snapshot outstanding</dt>
+            <dd class="col-sm-8 tabular-nums">{{ fee_schedule.draft.outstanding_baseline_snapshot|inr }}</dd>
+        </dl>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Seq</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Due date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inst in fee_schedule.installments %}
+                    <tr>
+                        <td>{{ inst.sequence }}</td>
+                        <td class="tabular-nums text-end">{{ inst.amount|inr }}</td>
+                        <td>{{ inst.due_date|date:"d M Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% elif fee_schedule.active_schedule and fee_schedule.installment_views %}
+        <p class="small mb-2">
+            <span class="ojas-status ojas-status--success">{{ fee_schedule.active_schedule.status }} v{{ fee_schedule.active_schedule.version }}</span>
+            — remaining amounts and overdue are derived; not stored statuses.
+        </p>
+        <div class="table-responsive ojas-table-wrap">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Seq</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col" class="text-end">Scheduled</th>
+                        <th scope="col" class="text-end">Paid</th>
+                        <th scope="col" class="text-end">Remaining</th>
+                        <th scope="col">Due status</th>
+                        <th scope="col">Aging</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in fee_schedule.installment_views %}
+                    <tr>
+                        <td>{{ row.sequence }}</td>
+                        <td>{{ row.due_date|date:"d M Y" }}</td>
+                        <td class="tabular-nums text-end">{{ row.scheduled_amount|inr }}</td>
+                        <td class="tabular-nums text-end">{{ row.paid_amount|inr }}</td>
+                        <td class="tabular-nums text-end">{{ row.remaining_amount|inr }}</td>
+                        <td>
+                            {% if row.due_status == "OVERDUE" %}
+                            <span class="text-danger">Overdue</span>
+                            {% elif row.due_status == "DUE_TODAY" %}
+                            Due today
+                            {% elif row.due_status == "UPCOMING" %}
+                            Upcoming
+                            {% elif row.due_status == "REVIEW_REQUIRED" %}
+                            Review required
+                            {% elif row.due_status == "NOT_OPERATIONAL" %}
+                            Not operational
+                            {% else %}
+                            Settled
+                            {% endif %}
+                        </td>
+                        <td>{% if row.aging_bucket %}{{ row.aging_bucket }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if fee_schedule.history_count > 1 %}
+        <p class="small mt-3 mb-0">
+            <a href="{% url 'fee_schedule_history' admission.pk %}">View {{ fee_schedule.history_count }} schedule versions</a>
+        </p>
+        {% endif %}
+        {% else %}
+        <p class="mb-0 text-muted">
+            {% if fee_schedule.eligibility_reasons %}
+            {{ fee_schedule.eligibility_reasons.0 }}
+            {% else %}
+            No draft fee schedule configured.
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if admission.remarks %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-2">Remarks</h2>
+        <p class="mb-0">{{ admission.remarks }}</p>
+    </div>
+</div>
+{% endif %}
+
+{% if can_view_payment_details %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 text-uppercase text-secondary mb-0">Payment history</h2>
+            {% if can_collect_payments and admission.status == "ACTIVE" and finance.outstanding > 0 %}
+            <a href="{% url 'collect_payment' admission.pk %}" class="btn btn-sm btn-primary">Collect Payment</a>
+            {% endif %}
+        </div>
+        <p class="small text-muted mb-3">
+            Payment numbers are internal identifiers, not MOT receipt numbers.
+            Payment batch is the batch at collection time; current enrolment batch is
+            {{ admission.batch.batch_number }}.
+            Reversed rows remain in history; valid paid uses POSTED payments only.
+        </p>
+        {% if payments %}
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Payment no</th>
+                        <th scope="col">Official receipt</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Payment batch</th>
+                        <th scope="col">Reference</th>
+                        <th scope="col">Collected by</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Reversal</th>
+                        {% if can_reverse_payments %}
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr {% if payment.status == "REVERSED" %}class="table-secondary"{% endif %}>
+                        <td class="text-nowrap fw-semibold">{{ payment.payment_number }}</td>
+                        <td class="text-nowrap">
+                            {% if payment.official_receipt %}
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="fw-semibold">{{ payment.official_receipt.receipt_number }}</span>
+                                {% if payment.official_receipt.status == "VOID" %}
+                                <span class="ojas-status ojas-status--danger">VOID</span>
+                                {% else %}
+                                <span class="ojas-status ojas-status--success">Issued</span>
+                                {% endif %}
+                                {% if can_view_receipts %}
+                                <a class="btn btn-sm btn-outline-primary py-0 px-2"
+                                   href="{% url 'receipt_detail' payment.official_receipt.pk %}">
+                                    View
+                                </a>
+                                {% endif %}
+                                {% if can_print_receipts %}
+                                <a class="btn btn-sm btn-outline-primary py-0 px-2"
+                                   href="{% url 'receipt_print' payment.official_receipt.pk %}"
+                                   target="_blank" rel="noopener">
+                                    Print
+                                </a>
+                                <a class="btn btn-sm btn-outline-primary py-0 px-2"
+                                   href="{% url 'receipt_pdf' payment.official_receipt.pk %}">
+                                    PDF
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% if payment.official_receipt.status == "VOID" and payment.status == "REVERSED" %}
+                            <span class="small text-muted d-block mt-1">
+                                Voided
+                                {% if payment.official_receipt.voided_by %}
+                                by {{ payment.official_receipt.voided_by.get_full_name|default:payment.official_receipt.voided_by.username }}
+                                {% endif %}
+                                {% if payment.official_receipt.voided_at %}
+                                · {{ payment.official_receipt.voided_at|date:"d M Y H:i" }}
+                                {% endif %}
+                            </span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted">No official receipt</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">{{ payment.payment_date|date:"d M Y" }}</td>
+                        <td class="text-nowrap">{{ payment.amount|inr }}</td>
+                        <td>{{ payment.get_mode_display }}</td>
+                        <td class="text-nowrap">
+                            {% if payment.batch_at_payment_id %}
+                            {{ payment.batch_at_payment.batch_number }}
+                            {% if payment.batch_at_payment_id != admission.batch_id %}
+                            <span class="small text-muted d-block">At payment (differs from current)</span>
+                            {% else %}
+                            <span class="small text-muted d-block">At payment</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted">Unknown historical</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-break">{{ payment.external_reference|default:"—" }}</td>
+                        <td>
+                            {% if payment.collected_by %}
+                            {{ payment.collected_by.get_full_name|default:payment.collected_by.username }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if payment.status == "REVERSED" %}
+                            <span class="ojas-status ojas-status--danger">Reversed</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--success">Posted</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if payment.status == "REVERSED" %}
+                            <span class="small d-block">{{ payment.reversal_reason }}</span>
+                            <span class="small text-muted">
+                                {% if payment.reversed_by %}
+                                {{ payment.reversed_by.get_full_name|default:payment.reversed_by.username }}
+                                {% endif %}
+                                {% if payment.reversed_at %}
+                                · {{ payment.reversed_at|date:"d M Y H:i" }}
+                                {% endif %}
+                            </span>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        {% if can_reverse_payments %}
+                        <td class="text-nowrap">
+                            {% if payment.status == "POSTED" %}
+                            <a href="{% url 'reverse_payment' payment.pk %}" class="btn btn-sm btn-outline-danger">
+                                Reverse
+                            </a>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-1 fw-semibold">No payments recorded</p>
+            <p class="mb-0 small">Use Collect Payment to record the first installment.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if can_view_fee_change_requests %}
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 text-uppercase text-secondary mb-0">Fee-change history</h2>
+            {% if can_submit_fee_change %}
+            <a href="{% url 'fee_change_request_create' admission.pk %}" class="btn btn-sm btn-outline-primary">
+                Request Fee Change
+            </a>
+            {% endif %}
+        </div>
+        {% if fee_change_requests %}
+        <div class="ojas-table-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Request</th>
+                        <th scope="col">Original</th>
+                        <th scope="col">Proposed</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col">Reviewed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in fee_change_requests %}
+                    <tr>
+                        <td class="text-nowrap">
+                            <a href="{% url 'fee_change_request_detail' item.pk %}">#{{ item.pk }}</a>
+                        </td>
+                        <td class="text-nowrap">{{ item.original_agreed_fee|inr }}</td>
+                        <td class="text-nowrap">{{ item.proposed_agreed_fee|inr }}</td>
+                        <td>
+                            {% if item.status == "PENDING" %}
+                            <span class="ojas-status ojas-status--warning">Pending</span>
+                            {% elif item.status == "APPROVED" %}
+                            <span class="ojas-status ojas-status--success">Approved</span>
+                            {% else %}
+                            <span class="ojas-status ojas-status--danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap">{{ item.requested_at|date:"d M Y H:i" }}</td>
+                        <td class="text-nowrap">
+                            {% if item.reviewed_at %}
+                            {{ item.reviewed_at|date:"d M Y H:i" }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="ojas-empty" role="status">
+            <p class="mb-1 fw-semibold">No fee-change requests</p>
+            <p class="mb-0 small">
+                After payment history exists, a counsellor may request an agreed-fee change for approval.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

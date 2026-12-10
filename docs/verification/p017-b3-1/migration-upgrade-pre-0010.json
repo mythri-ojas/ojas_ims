@@ -1,0 +1,32 @@
+{
+  "phase": "pre_0010",
+  "counts": {
+    "admissions": 3,
+    "payments": 2,
+    "posted": 1,
+    "reversed": 1,
+    "receipts": 2,
+    "receipt_sequences": 1,
+    "schedules": 3,
+    "installments": 2,
+    "baselines": 1,
+    "allocations": 0,
+    "fee_changes": 1,
+    "review_events": 1,
+    "fee_follow_ups": null,
+    "fee_follow_up_interactions": null,
+    "fee_follow_up_assignments": null,
+    "fee_follow_up_closure_requests": null,
+    "fee_follow_up_reopen_reviews": null,
+    "fee_follow_up_sequences": null,
+    "meta": {
+      "a1_agreed": "15000.00",
+      "a1_paid": "5000.00",
+      "a1_outstanding": "10000.00",
+      "draft": 1,
+      "active": 2,
+      "hist": 3,
+      "p1": 1
+    }
+  }
+}

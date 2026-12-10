@@ -1,0 +1,14 @@
+receipt_number=MOT20270
+payment_number=PAY-2026-0001
+payment_status=REVERSED
+receipt_status=VOID
+payment_amount_snapshot=5000.00
+total_valid_paid_snapshot=5000.00
+void_reason=Synthetic B4 VOID evidence — erroneous entry
+voided_by=2
+pdf_filename=MOT20270-VOID.pdf
+page_size_points=(419.52755905511816, 595.2755905511812)
+A5=(419.52755905511816, 595.2755905511812)
+is_void=True
+status_label=VOID
+pdf_bytes=700819

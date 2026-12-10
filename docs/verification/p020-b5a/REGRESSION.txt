@@ -1,0 +1,23 @@
+P020-B5 / B5A consolidated regression
+=====================================
+Parent: b9f2f59585ccfdc6759ab4bd755418c9e51aa6ff (P020-B4/B4A)
+Settings: config.settings.test (DATABASE_URL cleared)
+Date: 2026-12-06
+
+Commands:
+  python manage.py check --settings=config.settings.test
+    → System check identified no issues (0 silenced).
+  python manage.py makemigrations --check --dry-run --settings=config.settings.test
+    → No changes detected
+  Latest finance migration: finance.0022
+  python -m pytest -q
+    → 1007 collected, 1007 passed, 0 failed
+  Browser: docs/verification/p020-b5/_browser_verify.py
+    → 112 combinations, overflows=0, console_errors=0
+  Matrix: 200 PASS; E2E A–Y PASS
+  git diff --check: clean after trailing-whitespace fix
+
+ORM notes:
+  TruncMonth monthly_activity_series; ORG_WIDE Centre comparison gated behind explicit selection.
+  UNIFIED_DASHBOARD_QUERY_BUDGET=220; absolute dashboard caps raised for B5 delta in Fee Dues / Faculty harnesses.
+  PostgreSQL EXPLAIN / concurrency: still pending (do not access Neon).

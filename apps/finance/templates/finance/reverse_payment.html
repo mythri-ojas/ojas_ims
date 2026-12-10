@@ -1,0 +1,141 @@
+{% extends "layouts/base.html" %}
+{% load finance_extras %}
+
+{% block title %}Reverse Payment | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">Reverse Payment</h1>
+        <p class="text-secondary mb-0">
+            {{ payment.payment_number }} · {{ admission.admission_number }}
+        </p>
+    </div>
+    <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-outline-secondary">Back to Admission</a>
+</div>
+
+<div class="alert alert-warning" role="alert">
+    This operation corrects the recorded payment. It does
+    <strong>not</strong> automatically refund money. Refunds require a separate approved workflow.
+</div>
+
+{% if associated_receipt %}
+<div class="alert alert-danger" role="alert">
+    Reversing this payment will automatically mark its official receipt
+    <strong>{{ associated_receipt.receipt_number }}</strong> as VOID.
+    The original payment and receipt records will be preserved.
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Payment (read-only)</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Payment</dt>
+                    <dd class="col-sm-7">{{ payment.payment_number }}</dd>
+                    <dt class="col-sm-5">Admission</dt>
+                    <dd class="col-sm-7">{{ admission.admission_number }}</dd>
+                    <dt class="col-sm-5">Student</dt>
+                    <dd class="col-sm-7">{{ admission.student_name }}</dd>
+                    <dt class="col-sm-5">Course</dt>
+                    <dd class="col-sm-7">{{ admission.course.name }}</dd>
+                    <dt class="col-sm-5">Current batch</dt>
+                    <dd class="col-sm-7">{{ admission.batch.batch_number }}</dd>
+                    <dt class="col-sm-5">Payment-time batch</dt>
+                    <dd class="col-sm-7">
+                        {% if payment.batch_at_payment_id %}
+                        {{ payment.batch_at_payment.batch_number }}
+                        {% else %}
+                        Unknown historical
+                        {% endif %}
+                    </dd>
+                    <dt class="col-sm-5">Amount</dt>
+                    <dd class="col-sm-7">{{ payment.amount|inr }}</dd>
+                    <dt class="col-sm-5">Mode</dt>
+                    <dd class="col-sm-7">{{ payment.get_mode_display }}</dd>
+                    <dt class="col-sm-5">Payment date</dt>
+                    <dd class="col-sm-7">{{ payment.payment_date|date:"d M Y" }}</dd>
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7">{{ payment.get_status_display }}</dd>
+                    {% if associated_receipt %}
+                    <dt class="col-sm-5">Official receipt</dt>
+                    <dd class="col-sm-7">
+                        <span class="fw-semibold">{{ associated_receipt.receipt_number }}</span>
+                        <span class="ojas-status ojas-status--success ms-1">Issued</span>
+                    </dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="ojas-content-card card border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-secondary mb-3">Financial impact (preview)</h2>
+                <p class="small text-secondary mb-3">
+                    Preview values are informational. Authoritative balances are recalculated on the server.
+                </p>
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Agreed fee</dt>
+                    <dd class="col-sm-6">{{ summary.agreed_fee|inr }}</dd>
+                    <dt class="col-sm-6">Current valid paid</dt>
+                    <dd class="col-sm-6">{{ summary.total_paid|inr }}</dd>
+                    <dt class="col-sm-6">Amount being reversed</dt>
+                    <dd class="col-sm-6">{{ payment.amount|inr }}</dd>
+                    <dt class="col-sm-6">Current outstanding</dt>
+                    <dd class="col-sm-6">{{ summary.outstanding|inr }}</dd>
+                    <dt class="col-sm-6">Expected valid paid</dt>
+                    <dd class="col-sm-6 fw-semibold">{{ projected_paid|inr }}</dd>
+                    <dt class="col-sm-6">Expected outstanding</dt>
+                    <dd class="col-sm-6 fw-semibold">{{ projected_outstanding|inr }}</dd>
+                    {% if projected_receipt_status %}
+                    <dt class="col-sm-6">Receipt after reversal</dt>
+                    <dd class="col-sm-6 fw-semibold">
+                        <span class="ojas-status ojas-status--danger">{{ projected_receipt_status }}</span>
+                    </dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ojas-content-card card border-0 mt-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-secondary mb-3">Reversal details</h2>
+        <form method="post" novalidate
+              onsubmit="return confirm('{% if associated_receipt %}Reverse {{ payment.payment_number }} and mark receipt {{ associated_receipt.receipt_number }} VOID? Original records are preserved. This is not a refund.{% else %}Reverse {{ payment.payment_number }}? Original amount and identifiers will be preserved. This is not a refund.{% endif %}');">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.reversal_reason.id_for_label }}">
+                    Reversal reason <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                {{ form.reversal_reason }}
+                {% if form.reversal_reason.errors %}
+                <div class="invalid-feedback d-block">{{ form.reversal_reason.errors|striptags }}</div>
+                {% endif %}
+            </div>
+            <div class="form-check mb-3">
+                {{ form.confirm_erroneous_entry }}
+                <label class="form-check-label" for="{{ form.confirm_erroneous_entry.id_for_label }}">
+                    {{ form.confirm_erroneous_entry.label }}
+                </label>
+                {% if form.confirm_erroneous_entry.errors %}
+                <div class="invalid-feedback d-block">{{ form.confirm_erroneous_entry.errors|striptags }}</div>
+                {% endif %}
+            </div>
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-outline-danger">Reverse payment</button>
+                <a href="{% url 'admission_detail' admission.pk %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

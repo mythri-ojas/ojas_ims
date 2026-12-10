@@ -1,0 +1,3 @@
+﻿ Prod storage
+
+PENDING — see `docs/P021_B5_PRODUCTION_STORAGE_READINESS.md`.

@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Edit Expense Category | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="ojas-page-header mb-4">
+    <h1 class="ojas-page-title h4 mb-1">Edit Expense Category</h1>
+    <p class="text-secondary mb-0">Update category details. Activation status is changed separately.</p>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.name.id_for_label }}">
+                    Category name <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <div class="invalid-feedback d-block" role="alert">{{ form.name.errors|striptags }}</div>
+                {% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.code.id_for_label }}">Category code</label>
+                {{ form.code }}
+                {% if form.code.errors %}
+                <div class="invalid-feedback d-block" role="alert">{{ form.code.errors|striptags }}</div>
+                {% endif %}
+                <p class="form-text mb-0">Optional. Letters, numbers, underscore, or hyphen. Stored uppercase.</p>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                <div class="invalid-feedback d-block" role="alert">{{ form.description.errors|striptags }}</div>
+                {% endif %}
+            </div>
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-primary">Save Category</button>
+                <a href="{% url 'expense_category_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

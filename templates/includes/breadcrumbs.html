@@ -1,0 +1,59 @@
+{% with name=request.resolver_match.url_name %}
+<nav class="app-breadcrumbs" aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+        {% if name == "dashboard" %}
+        <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+        {% elif name == "enquiry_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Enquiry</li>
+        {% elif name == "enquiry_followup_list" %}
+        <li class="breadcrumb-item"><a href="{% url 'enquiry_list' %}">Enquiry</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Follow-ups</li>
+        {% elif name == "enquiry_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'enquiry_list' %}">Enquiry</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New Enquiry</li>
+        {% elif name == "enquiry_detail" or name == "enquiry_followup_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'enquiry_list' %}">Enquiry</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Details</li>
+        {% elif name == "enquiry_update" %}
+        <li class="breadcrumb-item"><a href="{% url 'enquiry_list' %}">Enquiry</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Enquiry</li>
+        {% elif name == "course_list" or name == "course_create" %}
+        <li class="breadcrumb-item active" aria-current="page">Courses</li>
+        {% elif name == "course_update" %}
+        <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Courses</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Course</li>
+        {% elif name == "faculty_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Faculty</li>
+        {% elif name == "faculty_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'faculty_list' %}">Faculty</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add Faculty</li>
+        {% elif name == "faculty_update" %}
+        <li class="breadcrumb-item"><a href="{% url 'faculty_list' %}">Faculty</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Faculty</li>
+        {% elif name == "batch_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Batches</li>
+        {% elif name == "batch_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'batch_list' %}">Batches</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Start New Batch</li>
+        {% elif name == "batch_update" %}
+        <li class="breadcrumb-item"><a href="{% url 'batch_list' %}">Batches</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Batch</li>
+        {% elif name == "admission_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Admissions</li>
+        {% elif name == "admission_create" %}
+        <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New Admission</li>
+        {% elif name == "admission_detail" %}
+        <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Details</li>
+        {% elif name == "admission_update" %}
+        <li class="breadcrumb-item"><a href="{% url 'admission_list' %}">Admissions</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Admission</li>
+        {% elif name == "fee_dues_list" %}
+        <li class="breadcrumb-item active" aria-current="page">Fee Dues</li>
+        {% else %}
+        <li class="breadcrumb-item active" aria-current="page">{{ page_title|default:"OjasIMS" }}</li>
+        {% endif %}
+    </ol>
+</nav>
+{% endwith %}

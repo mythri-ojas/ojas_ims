@@ -1,0 +1,8 @@
+﻿P021-B4/B4A regression — 7 December 2026
+Baseline: 84aca7f33c33203dda65f35a83ab307dc83e90fd
+check OK; makemigrations no drift beyond finance.0023
+pytest -q -> 1075 passed
+Browser: 126/126; overflows=0; console=0
+Acceptance: 325 PASS
+F-PG-01 OPEN (sqlite only)
+Schema: accounts.0002 + finance.0023

@@ -1,0 +1,39 @@
+{
+  "fresh": {
+    "mode": "fresh",
+    "db": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_p019_b4a_mig\\fresh_0022.sqlite3",
+    "has_0022": true,
+    "finance_tip": "0022_faculty_compensation_payout_foundation",
+    "missing_tables": [],
+    "ok": true
+  },
+  "upgrade": {
+    "mode": "upgrade_0021_to_0022",
+    "db": "C:\\Users\\venup\\AppData\\Local\\Temp\\ojas_p019_b4a_mig\\upgrade_0021_to_0022.sqlite3",
+    "pre": {
+      "agreement_id": 1,
+      "entitlement_id": 1,
+      "entitlement_number": "FCE-2026-0001",
+      "calculated_amount": "5000.00",
+      "expense_count": 0,
+      "payment_count": 0,
+      "agreement_count": 1,
+      "entitlement_count": 1
+    },
+    "post": {
+      "agreement_id": 1,
+      "entitlement_id": 1,
+      "entitlement_number": "FCE-2026-0001",
+      "calculated_amount": "5000.00",
+      "expense_count": 0,
+      "payment_count": 0,
+      "agreement_count": 1,
+      "entitlement_count": 1,
+      "has_payout_table": true,
+      "has_payout_seq": true,
+      "has_0022": true
+    },
+    "ok": true
+  },
+  "ok": true
+}

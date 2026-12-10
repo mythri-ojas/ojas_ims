@@ -1,0 +1,32 @@
+[
+  {
+    "population": 0,
+    "helper_queries": 29,
+    "dashboard_queries": 114,
+    "dashboard_budget": 129
+  },
+  {
+    "population": 10,
+    "helper_queries": 29,
+    "dashboard_queries": 114,
+    "dashboard_budget": 129
+  },
+  {
+    "population": 100,
+    "helper_queries": 29,
+    "dashboard_queries": 114,
+    "dashboard_budget": 129
+  },
+  {
+    "population": 500,
+    "helper_queries": 29,
+    "dashboard_queries": 114,
+    "dashboard_budget": 129
+  },
+  {
+    "population": 1000,
+    "helper_queries": 29,
+    "dashboard_queries": 114,
+    "dashboard_budget": 129
+  }
+]

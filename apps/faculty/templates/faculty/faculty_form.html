@@ -1,0 +1,186 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{% if is_edit %}Edit Faculty{% else %}Add Faculty{% endif %} | OjasIMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div class="ojas-page-header">
+        <h1 class="ojas-page-title h4 mb-1">{% if is_edit %}Edit Faculty{% else %}Add Faculty{% endif %}</h1>
+        <p class="text-secondary mb-0">
+            {% if is_edit %}
+            Update trainer details and course expertise.
+            {% else %}
+            Capture trainer contact details and course expertise.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'faculty_list' %}" class="btn btn-outline-secondary">Back to Faculty Master</a>
+</div>
+
+<div class="ojas-content-card card border-0">
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Personal information</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.name.id_for_label }}">
+                        Faculty name <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.name.id_for_label }}_error" role="alert">
+                        {{ form.name.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.mobile.id_for_label }}">
+                        Mobile number <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    {{ form.mobile }}
+                    {% if form.mobile.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.mobile.id_for_label }}_error" role="alert">
+                        {{ form.mobile.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.alternate_mobile.id_for_label }}">
+                        Alternate mobile
+                    </label>
+                    {{ form.alternate_mobile }}
+                    {% if form.alternate_mobile.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.alternate_mobile.id_for_label }}_error" role="alert">
+                        {{ form.alternate_mobile.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.email.id_for_label }}_error" role="alert">
+                        {{ form.email.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.address.id_for_label }}">Address</label>
+                    {{ form.address }}
+                    {% if form.address.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.address.id_for_label }}_error" role="alert">
+                        {{ form.address.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Professional information</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.qualification.id_for_label }}">Qualification</label>
+                    {{ form.qualification }}
+                    {% if form.qualification.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.qualification.id_for_label }}_error" role="alert">
+                        {{ form.qualification.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ form.experience_years.id_for_label }}">Experience (years)</label>
+                    {{ form.experience_years }}
+                    {% if form.experience_years.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.experience_years.id_for_label }}_error" role="alert">
+                        {{ form.experience_years.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ form.faculty_type.id_for_label }}">Faculty type</label>
+                    {{ form.faculty_type }}
+                    {% if form.faculty_type.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.faculty_type.id_for_label }}_error" role="alert">
+                        {{ form.faculty_type.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.joining_date.id_for_label }}">Joining date</label>
+                    {{ form.joining_date }}
+                    {% if form.joining_date.errors %}
+                    <div class="invalid-feedback d-block" id="{{ form.joining_date.id_for_label }}_error" role="alert">
+                        {{ form.joining_date.errors|striptags }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Course expertise</h2>
+            <fieldset class="mb-4">
+                <legend class="visually-hidden">Associated courses</legend>
+                {% if form.courses.field.queryset.exists %}
+                <div class="row g-2">
+                    {% for checkbox in form.courses %}
+                    <div class="col-md-6 col-xl-4">
+                        <div class="form-check">
+                            {{ checkbox.tag }}
+                            <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                {{ checkbox.choice_label }}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-secondary mb-0" role="status">
+                    No active courses are available. Activate a course in Course Master before assigning expertise,
+                    or save the faculty record without courses.
+                </p>
+                {% endif %}
+                {% if form.courses.errors %}
+                <div class="invalid-feedback d-block" id="{{ form.courses.id_for_label }}_error" role="alert">
+                    {{ form.courses.errors|striptags }}
+                </div>
+                {% endif %}
+                <p class="form-text mt-2 mb-0">
+                    Inactive courses already linked remain listed so historical expertise is not removed on save.
+                </p>
+            </fieldset>
+
+            <h2 class="h6 text-uppercase text-secondary mb-3">Additional information</h2>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.remarks.id_for_label }}">Remarks</label>
+                {{ form.remarks }}
+                {% if form.remarks.errors %}
+                <div class="invalid-feedback d-block" id="{{ form.remarks.id_for_label }}_error" role="alert">
+                    {{ form.remarks.errors|striptags }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="form-check mb-4">
+                {{ form.is_active }}
+                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                    Active (available for new batch allocations)
+                </label>
+            </div>
+
+            <div class="ojas-actions">
+                <button type="submit" class="btn btn-primary">
+                    {% if is_edit %}Save Faculty{% else %}Save Faculty{% endif %}
+                </button>
+                <a href="{% url 'faculty_list' %}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+        <p class="form-text mt-3 mb-0">
+            Faculty Master does not create login accounts. Compensation fields are not collected here.
+        </p>
+    </div>
+</div>
+
+{% endblock %}

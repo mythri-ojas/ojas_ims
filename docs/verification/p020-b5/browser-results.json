@@ -1,0 +1,1015 @@
+{
+  "total": 112,
+  "overflows": 0,
+  "console_errors": 0,
+  "combinations": [
+    {
+      "screen": "director_default",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_default_320.png"
+    },
+    {
+      "screen": "director_default",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_default_375.png"
+    },
+    {
+      "screen": "director_default",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_default_390.png"
+    },
+    {
+      "screen": "director_default",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_default_768.png"
+    },
+    {
+      "screen": "director_default",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_default_1024.png"
+    },
+    {
+      "screen": "director_default",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_default_1440.png"
+    },
+    {
+      "screen": "director_default",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_default_1920.png"
+    },
+    {
+      "screen": "admin_scoped",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\admin_scoped_320.png"
+    },
+    {
+      "screen": "admin_scoped",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\admin_scoped_375.png"
+    },
+    {
+      "screen": "admin_scoped",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\admin_scoped_390.png"
+    },
+    {
+      "screen": "admin_scoped",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\admin_scoped_768.png"
+    },
+    {
+      "screen": "admin_scoped",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\admin_scoped_1024.png"
+    },
+    {
+      "screen": "admin_scoped",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\admin_scoped_1440.png"
+    },
+    {
+      "screen": "admin_scoped",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\admin_scoped_1920.png"
+    },
+    {
+      "screen": "manager_scoped",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_scoped_320.png"
+    },
+    {
+      "screen": "manager_scoped",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_scoped_375.png"
+    },
+    {
+      "screen": "manager_scoped",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_scoped_390.png"
+    },
+    {
+      "screen": "manager_scoped",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_scoped_768.png"
+    },
+    {
+      "screen": "manager_scoped",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_scoped_1024.png"
+    },
+    {
+      "screen": "manager_scoped",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_scoped_1440.png"
+    },
+    {
+      "screen": "manager_scoped",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_scoped_1920.png"
+    },
+    {
+      "screen": "finance_scoped",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_scoped_320.png"
+    },
+    {
+      "screen": "finance_scoped",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_scoped_375.png"
+    },
+    {
+      "screen": "finance_scoped",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_scoped_390.png"
+    },
+    {
+      "screen": "finance_scoped",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_scoped_768.png"
+    },
+    {
+      "screen": "finance_scoped",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_scoped_1024.png"
+    },
+    {
+      "screen": "finance_scoped",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_scoped_1440.png"
+    },
+    {
+      "screen": "finance_scoped",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_scoped_1920.png"
+    },
+    {
+      "screen": "counsellor",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\counsellor_320.png"
+    },
+    {
+      "screen": "counsellor",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\counsellor_375.png"
+    },
+    {
+      "screen": "counsellor",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\counsellor_390.png"
+    },
+    {
+      "screen": "counsellor",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\counsellor_768.png"
+    },
+    {
+      "screen": "counsellor",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\counsellor_1024.png"
+    },
+    {
+      "screen": "counsellor",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\counsellor_1440.png"
+    },
+    {
+      "screen": "counsellor",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\counsellor_1920.png"
+    },
+    {
+      "screen": "empty_authorized",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\empty_authorized_320.png"
+    },
+    {
+      "screen": "empty_authorized",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\empty_authorized_375.png"
+    },
+    {
+      "screen": "empty_authorized",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\empty_authorized_390.png"
+    },
+    {
+      "screen": "empty_authorized",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\empty_authorized_768.png"
+    },
+    {
+      "screen": "empty_authorized",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\empty_authorized_1024.png"
+    },
+    {
+      "screen": "empty_authorized",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\empty_authorized_1440.png"
+    },
+    {
+      "screen": "empty_authorized",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\empty_authorized_1920.png"
+    },
+    {
+      "screen": "single_centre",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\single_centre_320.png"
+    },
+    {
+      "screen": "single_centre",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\single_centre_375.png"
+    },
+    {
+      "screen": "single_centre",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\single_centre_390.png"
+    },
+    {
+      "screen": "single_centre",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\single_centre_768.png"
+    },
+    {
+      "screen": "single_centre",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\single_centre_1024.png"
+    },
+    {
+      "screen": "single_centre",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\single_centre_1440.png"
+    },
+    {
+      "screen": "single_centre",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\single_centre_1920.png"
+    },
+    {
+      "screen": "all_centres",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\all_centres_320.png"
+    },
+    {
+      "screen": "all_centres",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\all_centres_375.png"
+    },
+    {
+      "screen": "all_centres",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\all_centres_390.png"
+    },
+    {
+      "screen": "all_centres",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\all_centres_768.png"
+    },
+    {
+      "screen": "all_centres",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\all_centres_1024.png"
+    },
+    {
+      "screen": "all_centres",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\all_centres_1440.png"
+    },
+    {
+      "screen": "all_centres",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\all_centres_1920.png"
+    },
+    {
+      "screen": "custom_period",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\custom_period_320.png"
+    },
+    {
+      "screen": "custom_period",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\custom_period_375.png"
+    },
+    {
+      "screen": "custom_period",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\custom_period_390.png"
+    },
+    {
+      "screen": "custom_period",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\custom_period_768.png"
+    },
+    {
+      "screen": "custom_period",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\custom_period_1024.png"
+    },
+    {
+      "screen": "custom_period",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\custom_period_1440.png"
+    },
+    {
+      "screen": "custom_period",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\custom_period_1920.png"
+    },
+    {
+      "screen": "this_week",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\this_week_320.png"
+    },
+    {
+      "screen": "this_week",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\this_week_375.png"
+    },
+    {
+      "screen": "this_week",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\this_week_390.png"
+    },
+    {
+      "screen": "this_week",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\this_week_768.png"
+    },
+    {
+      "screen": "this_week",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\this_week_1024.png"
+    },
+    {
+      "screen": "this_week",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\this_week_1440.png"
+    },
+    {
+      "screen": "this_week",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\this_week_1920.png"
+    },
+    {
+      "screen": "last_month",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\last_month_320.png"
+    },
+    {
+      "screen": "last_month",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\last_month_375.png"
+    },
+    {
+      "screen": "last_month",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\last_month_390.png"
+    },
+    {
+      "screen": "last_month",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\last_month_768.png"
+    },
+    {
+      "screen": "last_month",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\last_month_1024.png"
+    },
+    {
+      "screen": "last_month",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\last_month_1440.png"
+    },
+    {
+      "screen": "last_month",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\last_month_1920.png"
+    },
+    {
+      "screen": "fy_period",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\fy_period_320.png"
+    },
+    {
+      "screen": "fy_period",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\fy_period_375.png"
+    },
+    {
+      "screen": "fy_period",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\fy_period_390.png"
+    },
+    {
+      "screen": "fy_period",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\fy_period_768.png"
+    },
+    {
+      "screen": "fy_period",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\fy_period_1024.png"
+    },
+    {
+      "screen": "fy_period",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\fy_period_1440.png"
+    },
+    {
+      "screen": "fy_period",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\fy_period_1920.png"
+    },
+    {
+      "screen": "director_action",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_action_320.png"
+    },
+    {
+      "screen": "director_action",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_action_375.png"
+    },
+    {
+      "screen": "director_action",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_action_390.png"
+    },
+    {
+      "screen": "director_action",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_action_768.png"
+    },
+    {
+      "screen": "director_action",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_action_1024.png"
+    },
+    {
+      "screen": "director_action",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_action_1440.png"
+    },
+    {
+      "screen": "director_action",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_action_1920.png"
+    },
+    {
+      "screen": "manager_centre",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_centre_320.png"
+    },
+    {
+      "screen": "manager_centre",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_centre_375.png"
+    },
+    {
+      "screen": "manager_centre",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_centre_390.png"
+    },
+    {
+      "screen": "manager_centre",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_centre_768.png"
+    },
+    {
+      "screen": "manager_centre",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_centre_1024.png"
+    },
+    {
+      "screen": "manager_centre",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_centre_1440.png"
+    },
+    {
+      "screen": "manager_centre",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\manager_centre_1920.png"
+    },
+    {
+      "screen": "finance_trends",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_trends_320.png"
+    },
+    {
+      "screen": "finance_trends",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_trends_375.png"
+    },
+    {
+      "screen": "finance_trends",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_trends_390.png"
+    },
+    {
+      "screen": "finance_trends",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_trends_768.png"
+    },
+    {
+      "screen": "finance_trends",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_trends_1024.png"
+    },
+    {
+      "screen": "finance_trends",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_trends_1440.png"
+    },
+    {
+      "screen": "finance_trends",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\finance_trends_1920.png"
+    },
+    {
+      "screen": "director_overview",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_overview_320.png"
+    },
+    {
+      "screen": "director_overview",
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_overview_375.png"
+    },
+    {
+      "screen": "director_overview",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_overview_390.png"
+    },
+    {
+      "screen": "director_overview",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_overview_768.png"
+    },
+    {
+      "screen": "director_overview",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_overview_1024.png"
+    },
+    {
+      "screen": "director_overview",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_overview_1440.png"
+    },
+    {
+      "screen": "director_overview",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "console_errors": 0,
+      "screenshot": "screenshots\\director_overview_1920.png"
+    }
+  ]
+}

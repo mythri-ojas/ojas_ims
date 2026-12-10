@@ -1,0 +1,17 @@
+{
+  "category_list": {
+    "0": 4,
+    "10": 5,
+    "100": 5,
+    "500": 5,
+    "1000": 5
+  },
+  "dashboard": {
+    "0": 22,
+    "10": 25,
+    "100": 25,
+    "500": 25,
+    "1000": 25
+  },
+  "notes": "Category list stays bounded (no per-row growth). Dashboard compared to P017-B4A accepted 22/25/25/25/25."
+}

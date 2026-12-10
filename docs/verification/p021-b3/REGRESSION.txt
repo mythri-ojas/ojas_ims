@@ -1,0 +1,11 @@
+P021-B3/B3A regression — 7 December 2026
+
+Baseline: 9a6050dfa6b2f8fe39bdcdd4977ad19a9d9626d9
+
+python manage.py check --settings=config.settings.test -> OK
+python manage.py makemigrations --check --dry-run --settings=config.settings.test -> No changes detected
+python -m pytest -q -> 1066 passed
+
+Browser: 140/140; overflows=0; console=0
+Acceptance matrix: 280 PASS
+Schema: accounts.0002 + finance.0022 (unchanged)

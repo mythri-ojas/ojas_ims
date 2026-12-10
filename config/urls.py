@@ -15,10 +15,20 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path,include
+from django.urls import path, include
+
+from apps.accounts.views import OjasLoginView
+from apps.core import error_views
+
+handler400 = "apps.core.error_views.bad_request"
+handler403 = "apps.core.error_views.permission_denied"
+handler404 = "apps.core.error_views.page_not_found"
+handler500 = "apps.core.error_views.server_error"
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # Custom login must be registered before django.contrib.auth.urls.
+    path("accounts/login/", OjasLoginView.as_view(), name="login"),
     path(
         "accounts/",
         include("django.contrib.auth.urls"),
@@ -32,7 +42,23 @@ urlpatterns = [
         include("apps.enquiries.urls"),
     ),
     path(
+        "courses/",
+        include("apps.courses.urls"),
+    ),
+    path(
+        "faculty/",
+        include("apps.faculty.urls"),
+    ),
+    path(
+        "batches/",
+        include("apps.batches.urls"),
+    ),
+    path(
         "admissions/",
         include("apps.admissions.urls"),
+    ),
+    path(
+        "finance/",
+        include("apps.finance.urls"),
     ),
 ]

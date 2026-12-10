@@ -1,0 +1,15 @@
+P020-B4 / B4A full regression (config.settings.test)
+
+Commands:
+  python manage.py check --settings=config.settings.test  → 0 issues
+  python manage.py makemigrations --check --dry-run --settings=config.settings.test  → No changes detected
+  Latest finance migration baseline: finance.0022
+  python -m pytest -q  → all passed
+  git diff --check → clean
+
+Collected: 991
+Passed: 991
+Failed: 0
+Browser: N/A
+PostgreSQL EXPLAIN / concurrency: pending (no Neon)
+B3 baseline parent: 0900c73fc8e3b696a00c0ce50a73ece75380e14c

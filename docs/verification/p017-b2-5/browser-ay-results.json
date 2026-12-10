@@ -1,0 +1,62 @@
+{
+  "verification": "P017-B2.5 Scenario CM / seven-width browser",
+  "date": "2026-12-03",
+  "preview": {
+    "settings": "_preview_b25.settings",
+    "host": "127.0.0.1:8780",
+    "database": "disposable SQLite under %TEMP%/ojas_b25_preview (removed after verification)",
+    "neon_or_production": false
+  },
+  "actor": "b25_director",
+  "widths": [320, 375, 390, 768, 1024, 1440, 1920],
+  "overflow_failures": 0,
+  "pages": [
+    {
+      "path": "/finance/fee-dues/",
+      "screenshots": [
+        "p017-b2-5-fee-dues-320.png",
+        "p017-b2-5-fee-dues-375.png",
+        "p017-b2-5-fee-dues-390.png",
+        "p017-b2-5-fee-dues-768.png",
+        "p017-b2-5-fee-dues-1024.png",
+        "p017-b2-5-fee-dues-1440.png",
+        "p017-b2-5-fee-dues-1920.png"
+      ],
+      "overflow": {
+        "320": false,
+        "375": false,
+        "390": false,
+        "768": false,
+        "1024": false,
+        "1440": false,
+        "1920": false
+      }
+    },
+    {
+      "path": "/finance/fee-dues/?due_category=overdue",
+      "screenshots": ["p017-b2-5-fee-dues-overdue-filter.png"],
+      "notes": "Filtered to 1 overdue admission; matching outstanding ₹7,000.00"
+    },
+    {
+      "path": "/admissions/1/",
+      "screenshots": ["p017-b2-5-admission-detail-installments.png"],
+      "notes": "Fee summary due breakdown + ACTIVE installment derived statuses"
+    },
+    {
+      "path": "/finance/admissions/1/fee-schedule/",
+      "screenshots": [
+        "p017-b2-5-schedule-detail-installments.png",
+        "p017-b2-5-schedule-detail-full.png"
+      ],
+      "notes": "Confirmed overdue/due today/upcoming/unscheduled; Activate disabled"
+    }
+  ],
+  "interactions": {
+    "director_login": "pass",
+    "fee_dues_cards_and_aging": "pass",
+    "overdue_filter": "pass",
+    "admission_installment_section": "pass",
+    "schedule_detail_installments": "pass",
+    "activate_control_disabled": "pass"
+  }
+}

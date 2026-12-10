@@ -1,0 +1,151 @@
+{
+  "engine": "sqlite",
+  "rows": [
+    {
+      "screen": "dashboard",
+      "queries": 344,
+      "status": 200,
+      "path": "/"
+    },
+    {
+      "screen": "expense_list",
+      "queries": 16,
+      "status": 200,
+      "path": "/finance/expenses/"
+    },
+    {
+      "screen": "expense_pending",
+      "queries": 8,
+      "status": 200,
+      "path": "/finance/expenses/pending/"
+    },
+    {
+      "screen": "expense_reports",
+      "queries": 29,
+      "status": 200,
+      "path": "/finance/expenses/reports/"
+    },
+    {
+      "screen": "expense_categories",
+      "queries": 5,
+      "status": 200,
+      "path": "/finance/expenses/categories/"
+    },
+    {
+      "screen": "recurring_list",
+      "queries": 15,
+      "status": 200,
+      "path": "/finance/expenses/recurring/"
+    },
+    {
+      "screen": "agreement_list",
+      "queries": 9,
+      "status": 200,
+      "path": "/finance/faculty-compensation/"
+    },
+    {
+      "screen": "entitlement_list",
+      "queries": 7,
+      "status": 200,
+      "path": "/finance/faculty-compensation/entitlements/"
+    },
+    {
+      "screen": "payout_list",
+      "queries": 7,
+      "status": 200,
+      "path": "/finance/faculty-compensation/payouts/"
+    },
+    {
+      "screen": "faculty_reports",
+      "queries": 23,
+      "status": 200,
+      "path": "/finance/faculty-compensation/reports/"
+    },
+    {
+      "screen": "expense_detail",
+      "queries": 14,
+      "status": 200,
+      "path": "/finance/expenses/5/"
+    },
+    {
+      "screen": "recurring_detail",
+      "queries": 12,
+      "status": 200,
+      "path": "/finance/expenses/recurring/1/"
+    },
+    {
+      "screen": "agreement_detail",
+      "queries": 5,
+      "status": 200,
+      "path": "/finance/faculty-compensation/1/"
+    },
+    {
+      "screen": "entitlement_detail",
+      "queries": 11,
+      "status": 200,
+      "path": "/finance/faculty-compensation/entitlements/1/"
+    },
+    {
+      "screen": "payout_create",
+      "queries": 9,
+      "status": 200,
+      "path": "/finance/faculty-compensation/entitlements/1/payouts/create/"
+    }
+  ],
+  "max_queries": 344,
+  "populations": [
+    {
+      "requested": 0,
+      "expense_count": 5,
+      "expense_list_queries": 16,
+      "expense_list_status": 200,
+      "expense_detail_queries": 14,
+      "expense_detail_status": 200,
+      "dashboard_queries": 344,
+      "dashboard_status": 200
+    },
+    {
+      "requested": 10,
+      "expense_count": 10,
+      "expense_list_queries": 16,
+      "expense_list_status": 200,
+      "expense_detail_queries": 14,
+      "expense_detail_status": 200,
+      "dashboard_queries": 344,
+      "dashboard_status": 200
+    },
+    {
+      "requested": 100,
+      "expense_count": 100,
+      "expense_list_queries": 16,
+      "expense_list_status": 200,
+      "expense_detail_queries": 14,
+      "expense_detail_status": 200,
+      "dashboard_queries": 344,
+      "dashboard_status": 200
+    },
+    {
+      "requested": 500,
+      "expense_count": 500,
+      "expense_list_queries": 16,
+      "expense_list_status": 200,
+      "expense_detail_queries": 14,
+      "expense_detail_status": 200,
+      "dashboard_queries": 344,
+      "dashboard_status": 200
+    },
+    {
+      "requested": 1000,
+      "expense_count": 1000,
+      "expense_list_queries": 16,
+      "expense_list_status": 200,
+      "expense_detail_queries": 14,
+      "expense_detail_status": 200,
+      "dashboard_queries": 344,
+      "dashboard_status": 200
+    }
+  ],
+  "note": "SQLite UAT only \u2014 not PostgreSQL performance evidence",
+  "list_growth_bounded": true,
+  "detail_growth_bounded": true
+}
