@@ -1,5 +1,7 @@
 # Cursor Workflow
 
+Internal engineering workflow for ongoing development. This document is not application content and is not served by the deployed application.
+
 Use this for every OjasIMS implementation task after the foundation baseline.
 
 ## Rules to read first

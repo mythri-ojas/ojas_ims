@@ -64,7 +64,7 @@ Bootstrap CSS and JavaScript and Bootstrap Icons load from jsDelivr in `template
 
 `django-debug-toolbar` is listed for local installs and is not enabled in settings. Do not enable it in production.
 
-## Operational rules for Cursor tasks
+## Operational rules for engineering tasks
 
 - Do not print environment variables or connection strings.
 - Do not add production credentials to settings files.
