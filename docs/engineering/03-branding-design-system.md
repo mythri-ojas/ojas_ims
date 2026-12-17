@@ -1,9 +1,3 @@
----
-description: Mythri Ojas logo, typography, and CSS design tokens
-globs: templates/**/*.html,apps/**/templates/**/*.html,static/**/*.css,static/**/*.js
-alwaysApply: false
----
-
 # Branding and Design System
 
 Use the official Mythri Ojas logo and the tokens in `docs/DESIGN_SYSTEM.md`. Do not invent a logo or a second palette.

@@ -1,11 +1,6 @@
----
-description: OjasIMS identity, stack, scope boundaries, and preservation rules
-alwaysApply: true
----
-
 # OjasIMS Project Context
 
-OjasIMS (Ojas Institute Management System) is an existing Django monolith owned by Mythri Ojas Technologies Pvt Ltd. Release 1 is developed in Cursor. Do not recreate the project.
+OjasIMS (Ojas Institute Management System) is an existing Django monolith owned by Mythri Ojas Technologies Pvt Ltd. Do not recreate the project.
 
 ## Stack to preserve
 

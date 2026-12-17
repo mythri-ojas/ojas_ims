@@ -1,9 +1,3 @@
----
-description: Layout, Bootstrap UI, responsiveness, and accessibility standards
-globs: templates/**/*.html,apps/**/templates/**/*.html,static/**/*.css,static/**/*.js
-alwaysApply: false
----
-
 # UI, UX, and Responsive Behavior
 
 Build a modern enterprise SaaS interface that institute staff can operate without training on developer tools. Visual tokens, logo, and type are in `03-branding-design-system` and `docs/DESIGN_SYSTEM.md`.

@@ -2,7 +2,7 @@
 
 **Status:** Implemented and accepted under **C61–C62**.
 **Parent:** `docs/EXPENSE_MANAGEMENT_SPECIFICATION.md` (EX13)
-**Decisions:** RE01–RE25 (auto-accepted C61); acceptance C62.
+**Decisions:** RE01–RE25 (accepted C61); acceptance C62.
 **Migration:** `finance.0018_recurring_expense_foundation`
 **Services:** `apps/finance/recurring_expenses.py`, `recurring_schedule.py`
 **Evidence:** `docs/verification/p018-b5a/`

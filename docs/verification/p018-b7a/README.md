@@ -11,7 +11,7 @@
 | B6 regression | **845** |
 | B6 matrix | **230 PASS** |
 | B6 browser | **112 / 0 / 0** |
-| Git remote tracking | Local `origin/feature_1` already contained B5 ancestors; only B6 commit was ahead (ahead 1). B5→B6 “ahead 7 → ahead 1” reconciled as remote-tracking already including prior local commits without this agent fetching/pushing/resetting. B5 (`30864c7`) and B6 (`0039ae9`) remain ancestors of HEAD. |
+| Git remote tracking | Local `origin/feature_1` already contained B5 ancestors; only B6 commit was ahead (ahead 1). B5→B6 “ahead 7 → ahead 1” reconciled as remote-tracking already including prior local commits without fetching, pushing, or resetting. B5 (`30864c7`) and B6 (`0039ae9`) remain ancestors of HEAD. |
 
 ## Acceptance
 | Metric | Count |

@@ -77,4 +77,4 @@ Inspection branch: `feature_1`, same commit as `develop` (`91c551c`, enquiry mod
 - `DEVELOPMENT_STATUS.md` — what exists now
 - `DECISION_LOG.md` — decisions and open questions
 - `TESTING_STRATEGY.md` and `SECURITY_GUIDELINES.md`
-- `CURSOR_WORKFLOW.md`
+- `DEVELOPMENT_WORKFLOW.md`

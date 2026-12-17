@@ -1,9 +1,3 @@
----
-description: Server-side business rules, money handling, and approval gates
-globs: apps/**/models.py,apps/**/forms.py,apps/**/views.py,apps/**/services.py,apps/**/selectors.py,common/**/*.py
-alwaysApply: false
----
-
 # Business Logic
 
 Authoritative rules run in Django. The browser must not calculate stored fees, dues, salaries, or receipt numbers.

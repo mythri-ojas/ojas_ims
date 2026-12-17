@@ -1,8 +1,3 @@
----
-description: Authentication, authorization, secrets, and data protection
-alwaysApply: true
----
-
 # Security
 
 Enforce access on the server. Hiding a button is not authorization.

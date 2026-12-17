@@ -1,9 +1,3 @@
----
-description: Django modular-monolith structure, models, forms, views, and migrations
-globs: apps/**/*.py,common/**/*.py,config/**/*.py
-alwaysApply: false
----
-
 # Django Architecture
 
 Keep a modular monolith. Do not add a Django app or restructure folders unless that change is approved. Proposed layout improvements are in `docs/ARCHITECTURE_BASELINE.md`; do not apply them opportunistically.

@@ -97,4 +97,4 @@ Browser checks were skipped because `runserver` uses `config.settings.local`, wh
 
 ## Source tree after the run
 
-Application Python, templates, CSS, settings, and migrations were not edited. Git status after the run showed the same untracked documentation, Cursor rules, and logo tree as before the commands, plus the new review documents from this task.
+Application Python, templates, CSS, settings, and migrations were not edited. Git status after the run showed the same untracked documentation, engineering guidelines, and logo tree as before the commands, plus the new review documents from this task.

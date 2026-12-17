@@ -1,9 +1,3 @@
----
-description: Pytest isolation, regression coverage, and what counts as a passing test
-globs: apps/**/tests.py,apps/**/tests/**/*.py,apps/**/test_*.py,config/settings/test.py,pytest.ini
-alwaysApply: false
----
-
 # Testing
 
 Every feature change adds or updates automated tests. A change is not done because the page looks right.

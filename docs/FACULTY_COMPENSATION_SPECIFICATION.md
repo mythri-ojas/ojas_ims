@@ -157,7 +157,7 @@ Server-side role + Centre scope on every view. CSRF on mutations. POST-only muta
 
 ## 10. Open implementation decisions
 
-Tracked as **D-P019-01…** in `docs/FACULTY_COMPENSATION_IMPLEMENTATION_PLAN.md`. Architecture recommendations are recorded for autonomous acceptance under **C68**; unresolved production/operational items remain Class B/C/D.
+Tracked as **D-P019-01…** in `docs/FACULTY_COMPENSATION_IMPLEMENTATION_PLAN.md`. Architecture recommendations are recorded for owner acceptance under **C68**; unresolved production/operational items remain Class B/C/D.
 
 ---
 

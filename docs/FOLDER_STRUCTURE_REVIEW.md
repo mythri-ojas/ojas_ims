@@ -25,7 +25,7 @@ OjasIMS-R1-P002. No directories were created or moved.
 | `docs/` | Project docs and `reference/frontend_v2/` | Documentation. Prototype is reference only. |
 | `requirements/` | base, local, production, test pins | Working |
 | `media/` | Uploads | Configured. Gitignored. No file fields yet. |
-| `.cursor/rules/` | Cursor MDC rules | Created in P001 |
+| `docs/engineering/` | Engineering guidelines | Maintained with the codebase |
 
 Root files: `manage.py`, `requirements.txt`, `build.sh`, `render.yaml`, `pytest.ini`, `README.md`, `.env.example`, `.gitignore`.
 

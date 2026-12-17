@@ -38,3 +38,12 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local editor / assistant tooling (not part of the product)
+.cursor/
+.claude/
+.windsurf/
+.continue/
+.codex/
+.aider*
+.agent/

@@ -1,11 +1,6 @@
----
-description: Controlled autonomous development within authorized scope boundaries
-alwaysApply: true
----
-
 # Autonomous Development
 
-The project owner may authorize controlled autonomous development for a named overall scope. When that authorization is active for the current task, follow this workflow instead of stopping for routine approvals.
+The project owner may authorize owner-authorized continuous delivery for a named overall scope. When that authorization is active for the current task, follow this workflow instead of stopping for routine approvals.
 
 ## Workflow
 
@@ -45,16 +40,16 @@ The project owner may authorize controlled autonomous development for a named ov
 
 ## Safety rules that always remain in force
 
-Preserve `05-security`, `04-business-logic`, `06-testing`, and production receipt/MOT gates. Autonomous mode does **not** authorize production operations.
+Preserve `05-security`, `04-business-logic`, `06-testing`, and production receipt/MOT gates. Owner-authorized mode does **not** authorize production operations.
 
 Do not invent conflicting business rules. If an accepted recommendation conflicts with a previously approved financial/security rule, STOP.
 
 ## Risk-based verification (owner-approved)
 
-When autonomous verification is authorized, apply the risk-based policy: prioritize accurate business functionality; avoid repeated full regression; reuse valid acceptance evidence; prefer targeted tests; reduce repetitive browser and large-volume ORM checks; consolidate documentation; time-box noncritical verification; defer excessive long-running noncritical tests with documented reasons.
+When owner-authorized verification is authorized, apply the risk-based policy: prioritize accurate business functionality; avoid repeated full regression; reuse valid acceptance evidence; prefer targeted tests; reduce repetitive browser and large-volume ORM checks; consolidate documentation; time-box noncritical verification; defer excessive long-running noncritical tests with documented reasons.
 
 Do not fabricate results, mark skipped or deferred tests as PASS, suppress failures, remove regression tests to save time, or weaken financial or security controls. Mandatory financial calculation, authorization, isolation, migration, and integrity checks must still pass. Run full regression once at final acceptance where practical, with `config.settings.test` selected explicitly. If full regression cannot finish within a reasonable budget, preserve actual results and do not claim success for unfinished coverage.
 
 ## Commits
 
-Local commits after successful acceptance are authorized under autonomous scope. Do not push/merge/deploy unless the user explicitly asks in that request.
+Local commits after successful acceptance are authorized under owner-approved scope. Do not push/merge/deploy unless the user explicitly asks in that request.

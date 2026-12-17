@@ -1,7 +1,7 @@
 # P018-CF-BA — Consolidated Centre Foundation Acceptance
 
 **Result:** **P018-CF COMPLETE** (authorized scope)
-**Decisions:** C52 (architecture), C53 (D-CF-01…32 auto-accepted), C54 (foundation complete)
+**Decisions:** C52 (architecture), C53 (D-CF-01…32 accepted), C54 (foundation complete)
 **Placement:** `apps.core`
 **Migrations:** `core.0001_centre`, `core.0002_user_centre_membership`
 
@@ -17,7 +17,7 @@
 
 ## 2. Automatically approved D-CF decisions (C53)
 
-All D-CF-01…32 recommendations from `CENTRE_FOUNDATION_IMPLEMENTATION_PLAN.md` accepted as documented under autonomous authorization. Highlights:
+All D-CF-01…32 recommendations from `CENTRE_FOUNDATION_IMPLEMENTATION_PLAN.md` accepted as documented under owner authorization. Highlights:
 
 | ID | Approved option |
 | --- | --- |

@@ -116,7 +116,7 @@ Covered by `FeeReconciliationReceiptAndE2ETests.test_end_to_end_reconciliation_a
 
 ## 11–14. Browser / responsive AY
 
-- Preview: `127.0.0.1:8784`, disposable SQLite, Chromium Playwright headless + Cursor browser login check
+- Preview: `127.0.0.1:8784`, disposable SQLite, Chromium Playwright headless + manual browser login check
 - Widths: 320, 375, 390, 768, 1024, 1440, 1920 (height 900)
 - Pages: Fee Dues review listing, review detail, revised-schedule prepare, empty-replacement prepare
 - Overflow failures: **0** (`browser-ay-results.json`)

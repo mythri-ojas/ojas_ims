@@ -16,7 +16,7 @@ Accepted B3 baseline was verified at HEAD `b818d85a8ab4186e9aecae29840de9561919a
 
 ## Policy
 
-The owner-approved risk-based verification policy was applied and recorded in the autonomous development rules, testing rules, `docs/TESTING_STRATEGY.md`, and `docs/CURSOR_WORKFLOW.md`.
+The owner-approved risk-based verification policy was applied and recorded in the engineering guidelines, `docs/TESTING_STRATEGY.md`, and `docs/DEVELOPMENT_WORKFLOW.md`.
 
 ## Results
 
